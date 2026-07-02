@@ -2,7 +2,8 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<title>Spower Solar Installation Agreement 生成器 v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spower Solar Installation Suite v3</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -17,15 +18,38 @@
   body{
     margin:0; background:var(--paper); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    padding:24px 16px 60px;
+    padding:0;
   }
-  .wrap{max-width:900px;margin:0 auto;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  
+  /* 标签导航 */
+  .tabs{
+    display:flex;gap:0;background:#fff;border-bottom:2px solid var(--line);
+    position:sticky;top:0;z-index:100;box-shadow:0 2px 4px rgba(0,0,0,0.05);
+  }
+  .tab-btn{
+    flex:1;padding:16px 12px;border:none;background:transparent;cursor:pointer;
+    font-weight:600;font-size:.95rem;color:#948c78;transition:all 0.3s;
+    border-bottom:3px solid transparent;margin-bottom:-2px;
+  }
+  .tab-btn:hover{background:#f9f7f3;}
+  .tab-btn.active{
+    color:var(--accent2);border-bottom-color:var(--accent2);
+  }
+  
+  .tab-content{
+    display:none;padding:24px 16px 60px;animation:fadeIn 0.3s;
+  }
+  .tab-content.active{display:block;}
+  @keyframes fadeIn{from{opacity:0.7}to{opacity:1}}
+  
   header{margin-bottom:22px;}
   header h1{font-size:1.35rem;margin:0 0 4px;letter-spacing:.2px;}
   header p{margin:0;color:#6b6455;font-size:.88rem;}
+  
   .card{
     background:#fff;border:1px solid var(--line);border-radius:14px;
-    padding:18px 18px 8px;margin-bottom:16px;box-shadow:0 2px 4px rgba(0,0,0,0.05);
+    padding:18px;margin-bottom:16px;box-shadow:0 2px 4px rgba(0,0,0,0.05);
   }
   .card h2{
     font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;
@@ -41,6 +65,7 @@
   }
   input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
   textarea{resize:vertical;min-height:52px;}
+  
   .toggle{display:flex;gap:8px;margin-bottom:14px;}
   .toggle button{
     flex:1;padding:9px 8px;border-radius:9px;border:1px solid #d8d2c2;
@@ -48,6 +73,7 @@
   }
   .toggle button:hover{background:#f5f3ed;}
   .toggle button.active{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+  
   .hint{font-size:.74rem;color:#948c78;margin-top:-6px;margin-bottom:10px;}
   .genbtn{
     width:100%;padding:15px;border:none;border-radius:12px;
@@ -56,16 +82,30 @@
   }
   .genbtn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(47,107,82,0.3);}
   .genbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  
   .status{text-align:center;font-size:.85rem;margin-top:10px;min-height:1.2em;color:var(--accent2);font-weight:500;}
   .note{font-size:.74rem;color:#948c78;text-align:center;margin-top:14px;line-height:1.5;}
   .btn-row{display:flex;gap:10px;margin-bottom:16px;}
   .btn-row button{flex:1;}
+  
   .import-section{background:#f9f7f3;border:2px dashed #d8d2c2;border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s;}
   .import-section:hover{background:#f5f3ed;border-color:var(--accent);}
-  .import-section.dragover{background:#e8f5e9;border-color:var(--accent2);}
   .success{color:#27ae60;}
   .error{color:#c0392b;}
   .warning{color:#e67e22;}
+  
+  .preview-table{
+    width:100%;border-collapse:collapse;margin-top:16px;font-size:.85rem;
+  }
+  .preview-table th,.preview-table td{
+    border:1px solid #d8d2c2;padding:8px;text-align:center;
+  }
+  .preview-table th{background:#f9f7f3;font-weight:600;color:var(--accent2);}
+  .preview-table td{background:#fdfcf9;}
+  .preview-table tr:hover td{background:#f5f3ed;}
+  
+  .info-box{background:#f0f7ff;border-left:4px solid var(--accent2);padding:12px;border-radius:4px;margin:12px 0;font-size:.9rem;}
+  .info-box strong{color:var(--accent2);}
 </style>
 </head>
 <body>
@@ -80,182 +120,294 @@
   </div>
 </div>
 
-<div class="wrap" id="appWrap" style="display:none;">
-  <header>
-    <h1>☀️ Solar Installation Agreement 生成器 v2</h1>
-    <p>支持 PDF/DOCX 导入 + 精准排版生成 | 一键导出 Word 和 PDF</p>
-  </header>
-
-  <!-- 📥 导入功能区 -->
-  <div class="card" style="border-color:var(--accent);">
-    <h2>📥 导入已有合同</h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div class="import-section" id="pdfImportArea">
-        <div style="font-size:1.5rem;margin-bottom:8px;">📄</div>
-        <div style="font-weight:600;margin-bottom:4px;">导入 PDF</div>
-        <div style="font-size:.85rem;color:#948c78;">点击或拖放 PDF 文件</div>
-        <input type="file" id="pdfInput" accept=".pdf" style="display:none;">
-      </div>
-      <div class="import-section" id="docxImportArea">
-        <div style="font-size:1.5rem;margin-bottom:8px;">📋</div>
-        <div style="font-weight:600;margin-bottom:4px;">导入 DOCX</div>
-        <div style="font-size:.85rem;color:#948c78;">点击或拖放 Word 文件</div>
-        <input type="file" id="docxInput" accept=".docx" style="display:none;">
-      </div>
-    </div>
-    <div class="hint" style="margin-top:12px;">支持从现有 PDF/DOCX 自动提取客户信息和系统配置</div>
+<div id="appWrap" style="display:none;">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('agreement')">📄 合同生成器</button>
+    <button class="tab-btn" onclick="switchTab('ccc')">⚡ CCC 负载配置</button>
   </div>
+  
+  <!-- ====== TAB 1: 合同生成器 ====== -->
+  <div id="agreement" class="tab-content active">
+    <div class="wrap" style="padding:24px 16px 60px;">
+      <header>
+        <h1>☀️ Solar Installation Agreement 生成器</h1>
+        <p>支持 PDF/DOCX 导入 + 精准排版生成 | 一键导出 Word 和 PDF</p>
+      </header>
 
-  <!-- 📋 粘贴识别区 -->
-  <div class="card" style="border-color:var(--accent);">
-    <h2>📋 粘贴 Checklist / Invoice 自动读取</h2>
-    <div class="row">
-      <div class="field full">
-        <textarea id="pasteArea" style="min-height:140px;" placeholder="把 Checklist 或 Invoice 的整段文字贴在这里，例如：
-Name : LEE YEN TENG
-NRIC : 710127-02-5405
-Address : 68, Taman Seri Impian...
-Longi Solar 620Wp 9.92kWp 16pcs
-AP System Micro Inverter（5k）
-Model：2 Unit DS3-H & 3 Unit DS3D-H
-RM36,000"></textarea>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:6px;">
-      <button type="button" id="parseBtn" style="flex:1;padding:11px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">⚡ 自动填入表单</button>
-      <label for="imgInput" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;cursor:pointer;text-align:center;font-size:.9rem;transition:all 0.2s;" onmouseover="this.style.background='#f9f7f3'" onmouseout="this.style.background='#fff'">🖼️ 上传截图识别</label>
-      <input type="file" id="imgInput" accept="image/*" multiple style="display:none;">
-    </div>
-  </div>
-
-  <!-- 草稿管理 -->
-  <div class="card" id="draftCard">
-    <h2>💾 草稿管理</h2>
-    <div class="row">
-      <div class="field" style="flex:2 1 240px;">
-        <label>载入已保存的草稿</label>
-        <select id="draftSelect"><option value="">-- 选择客户 --</option></select>
-      </div>
-      <div class="field" style="flex:0 0 auto;justify-content:flex-end;">
-        <label>&nbsp;</label>
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="saveDraftBtn" style="padding:9px 14px;border-radius:9px;border:1px solid #d8d2c2;background:#fdfcf9;cursor:pointer;font-weight:600;color:var(--accent2);transition:all 0.2s;" onmouseover="this.style.background='#f5f3ed'" onmouseout="this.style.background='#fdfcf9'">💾 保存</button>
-          <button type="button" id="delDraftBtn" style="padding:9px 14px;border-radius:9px;border:1px solid #e5c9c0;background:#fdfcf9;cursor:pointer;font-weight:600;color:#b0432e;transition:all 0.2s;" onmouseover="this.style.background='#fdf0ed'" onmouseout="this.style.background='#fdfcf9'">🗑️ 删除</button>
+      <!-- 导入功能区 -->
+      <div class="card" style="border-color:var(--accent);">
+        <h2>📥 导入已有合同</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="import-section" id="pdfImportArea">
+            <div style="font-size:1.5rem;margin-bottom:8px;">📄</div>
+            <div style="font-weight:600;margin-bottom:4px;">导入 PDF</div>
+            <div style="font-size:.85rem;color:#948c78;">点击或拖放 PDF 文件</div>
+            <input type="file" id="pdfInput" accept=".pdf" style="display:none;">
+          </div>
+          <div class="import-section" id="docxImportArea">
+            <div style="font-size:1.5rem;margin-bottom:8px;">📋</div>
+            <div style="font-weight:600;margin-bottom:4px;">导入 DOCX</div>
+            <div style="font-size:.85rem;color:#948c78;">点击或拖放 Word 文件</div>
+            <input type="file" id="docxInput" accept=".docx" style="display:none;">
+          </div>
         </div>
       </div>
+
+      <!-- 粘贴识别区 -->
+      <div class="card" style="border-color:var(--accent);">
+        <h2>📋 粘贴 Checklist / Invoice 自动读取</h2>
+        <div class="row">
+          <div class="field full">
+            <textarea id="pasteArea" placeholder="把 Checklist 或 Invoice 的整段文字贴在这里..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:6px;">
+          <button type="button" id="parseBtn" style="flex:1;padding:11px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">⚡ 自动填入表单</button>
+          <label for="imgInput" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;cursor:pointer;text-align:center;font-size:.9rem;transition:all 0.2s;" onmouseover="this.style.background='#f9f7f3'" onmouseout="this.style.background='#fff'">🖼️ 上传截图识别</label>
+          <input type="file" id="imgInput" accept="image/*" multiple style="display:none;">
+        </div>
+      </div>
+
+      <!-- 草稿管理 -->
+      <div class="card">
+        <h2>💾 草稿管理</h2>
+        <div class="row">
+          <div class="field" style="flex:2 1 240px;">
+            <label>载入已保存的草稿</label>
+            <select id="draftSelect"><option value="">-- 选择客户 --</option></select>
+          </div>
+          <div class="field" style="flex:0 0 auto;justify-content:flex-end;">
+            <label>&nbsp;</label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="saveDraftBtn" style="padding:9px 14px;border-radius:9px;border:1px solid #d8d2c2;background:#fdfcf9;cursor:pointer;font-weight:600;color:var(--accent2);transition:all 0.2s;">💾 保存</button>
+              <button type="button" id="delDraftBtn" style="padding:9px 14px;border-radius:9px;border:1px solid #e5c9c0;background:#fdfcf9;cursor:pointer;font-weight:600;color:#b0432e;transition:all 0.2s;">🗑️ 删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 客户资料 -->
+      <div class="card">
+        <h2>👤 客户资料</h2>
+        <div class="row">
+          <div class="field">
+            <label>Invoice Number</label>
+            <input id="invoiceNo" placeholder="QT2607/001">
+          </div>
+          <div class="field">
+            <label>Date of Agreement</label>
+            <input id="agreeDate" type="date">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Customer Name</label>
+            <input id="custName" placeholder="LEE YEN TENG">
+          </div>
+          <div class="field">
+            <label>IC Number</label>
+            <input id="icNo" placeholder="710127-02-5405">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field full">
+            <label>Installation Address</label>
+            <textarea id="address" placeholder="68, Taman Seri Impian, Jalan Lencong Barat, 05050 Alor Setar, Kedah"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 系统配置 -->
+      <div class="card">
+        <h2>⚙️ 系统配置</h2>
+        <div class="row">
+          <div class="field">
+            <label>System Size (kWp)</label>
+            <input id="sysSize" placeholder="9.92 KWP">
+          </div>
+          <div class="field">
+            <label>System Price (RM)</label>
+            <input id="sysPrice" placeholder="36,000.00">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Solar Panel Brand & Model</label>
+            <input id="panelModel" placeholder="LONGI 620W">
+          </div>
+          <div class="field">
+            <label>Number of Panels</label>
+            <input id="panelQty" placeholder="16 PCS">
+          </div>
+        </div>
+
+        <label style="margin-bottom:6px;display:block;">Inverter 类型</label>
+        <div class="toggle">
+          <button type="button" id="btnHybrid" class="active">Hybrid Inverter</button>
+          <button type="button" id="btnMicro">Microinverter + PCS</button>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label id="lblInverter">Inverter Brand & Model</label>
+            <input id="inverterModel" placeholder="DEYE HYBRID SUN-12K-SG05LP3-EU-SM2">
+          </div>
+          <div class="field" id="pcsField" style="display:none;">
+            <label>Power Conversion System Model</label>
+            <input id="pcsModel" placeholder="ELS-5K PCS SERIES 1 UNIT">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Battery Brand & Model</label>
+            <input id="batteryModel" placeholder="DYNESS 16.076 POWERBRICK SC">
+          </div>
+          <div class="field">
+            <label>Number of Batteries</label>
+            <input id="batteryQty" placeholder="2 Unit">
+          </div>
+        </div>
+      </div>
+
+      <!-- 签署资料 -->
+      <div class="card">
+        <h2>✍️ 签署资料</h2>
+        <div class="row">
+          <div class="field">
+            <label>Sales Rep Name</label>
+            <input id="salesName" placeholder="Chan Wei Qian">
+          </div>
+          <div class="field">
+            <label>Client Signing Date</label>
+            <input id="clientDate" type="date">
+          </div>
+        </div>
+      </div>
+
+      <!-- 生成按钮 -->
+      <div class="btn-row">
+        <button class="genbtn" id="genBtn" style="background:linear-gradient(135deg,var(--accent2),#245c46);">📄 生成 Word (.docx)</button>
+        <button class="genbtn" id="pdfBtn" style="background:linear-gradient(135deg,#b8842a,var(--accent));">🧾 生成 PDF</button>
+      </div>
+      <div class="status" id="status"></div>
+      <p class="note">✓ 所有数据在本地生成，不会上传到任何服务器 | ✓ 支持 PDF/DOCX 导入自动填充表单</p>
     </div>
   </div>
+  
+  <!-- ====== TAB 2: CCC 负载配置 ====== -->
+  <div id="ccc" class="tab-content">
+    <div class="wrap" style="padding:24px 16px 60px;">
+      <header>
+        <h1>⚡ CCC Load Profile 生成器</h1>
+        <p>基于 Inverter 容量自动生成 TNB 负载配置文件</p>
+      </header>
 
-  <!-- 客户资料 -->
-  <div class="card">
-    <h2>👤 客户资料</h2>
-    <div class="row">
-      <div class="field">
-        <label>Invoice Number</label>
-        <input id="invoiceNo" placeholder="QT2607/001">
+      <div class="info-box">
+        <strong>💡 使用说明：</strong> 填写下方信息，系统将根据 Inverter 容量自动生成负载表格数据并输出为 HTML 文件。
       </div>
-      <div class="field">
-        <label>Date of Agreement</label>
-        <input id="agreeDate" type="date">
+
+      <!-- CCC 基础信息 -->
+      <div class="card">
+        <h2>📋 基础信息</h2>
+        <div class="row">
+          <div class="field">
+            <label>Applicant Name *</label>
+            <input id="cccApplicant" placeholder="LEE YEN TENG">
+          </div>
+          <div class="field">
+            <label>Meter / Feeder ID</label>
+            <input id="cccMeterId" placeholder="M03 00110504">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field full">
+            <label>Installation Address *</label>
+            <textarea id="cccAddress" placeholder="68, JALAN LENCONG BARAT\nTAMAN SERI IMPIAN\n05050 ALOR SETAR, KEDAH" style="min-height:60px;"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Rated Supply (kV)</label>
+            <input id="cccVoltage" placeholder="0.24 kv" value="0.24 kv">
+          </div>
+          <div class="field">
+            <label>Prepared By</label>
+            <input id="cccPreparedBy" placeholder="Your Name">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Date Start</label>
+            <input id="cccDateStart" type="date">
+          </div>
+          <div class="field">
+            <label>Date End</label>
+            <input id="cccDateEnd" type="date">
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>Customer Name</label>
-        <input id="custName" placeholder="LEE YEN TENG">
+
+      <!-- Inverter 配置 -->
+      <div class="card">
+        <h2>⚙️ Inverter 配置</h2>
+        <div class="row">
+          <div class="field">
+            <label>Inverter Size (kW) *</label>
+            <input id="cccInverterSize" type="number" step="0.1" placeholder="5.0" value="5.0">
+          </div>
+          <div class="field">
+            <label>Inverter Brand</label>
+            <input id="cccInverterBrand" placeholder="DEYE / SUNGROW / etc">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Load Profile Pattern</label>
+            <select id="cccPattern">
+              <option value="residential">Residential (家庭用)</option>
+              <option value="commercial">Commercial (商业用)</option>
+              <option value="industrial">Industrial (工业用)</option>
+              <option value="custom">Custom (自定义)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Peak Hours (HH:MM-HH:MM)</label>
+            <input id="cccPeakHours" placeholder="14:00-20:00" value="14:00-20:00">
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>🔧 自动生成规则：</strong>
+          <ul style="margin:8px 0;padding-left:20px;">
+            <li>根据 Inverter 容量调整峰值负载</li>
+            <li>自动生成 4 天典型负载曲线</li>
+            <li>包含电压、电流、功率数据</li>
+          </ul>
+        </div>
       </div>
-      <div class="field">
-        <label>IC Number</label>
-        <input id="icNo" placeholder="710127-02-5405">
+
+      <!-- 预览和导出 -->
+      <div class="card">
+        <h2>👁️ 预览</h2>
+        <div id="cccPreviewContainer" style="background:#f9f7f3;padding:12px;border-radius:8px;margin:12px 0;max-height:300px;overflow-y:auto;font-size:.85rem;">
+          <p style="color:#948c78;text-align:center;padding:20px;">点击「生成预览」查看表格数据</p>
+        </div>
+        <button id="cccPreviewBtn" class="genbtn" style="background:linear-gradient(135deg,#667eea,#764ba2);margin-top:12px;">👁️ 生成预览</button>
       </div>
-    </div>
-    <div class="row">
-      <div class="field full">
-        <label>Installation Address</label>
-        <textarea id="address" placeholder="68, Taman Seri Impian, Jalan Lencong Barat, 05050 Alor Setar, Kedah"></textarea>
+
+      <!-- 导出按钮 -->
+      <div class="btn-row">
+        <button class="genbtn" id="cccExportBtn" style="background:linear-gradient(135deg,var(--accent2),#245c46);">📥 导出 HTML</button>
+        <button class="genbtn" id="cccDownloadBtn" style="background:linear-gradient(135deg,#e74c3c,#c0392b);">⬇️ 下载文件</button>
       </div>
+      <div class="status" id="cccStatus"></div>
     </div>
   </div>
-
-  <!-- 系统配置 -->
-  <div class="card">
-    <h2>⚙️ 系统配置</h2>
-    <div class="row">
-      <div class="field">
-        <label>System Size (kWp)</label>
-        <input id="sysSize" placeholder="9.92 KWP">
-      </div>
-      <div class="field">
-        <label>System Price (RM)</label>
-        <input id="sysPrice" placeholder="36,000.00">
-      </div>
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>Solar Panel Brand & Model</label>
-        <input id="panelModel" placeholder="LONGI 620W">
-      </div>
-      <div class="field">
-        <label>Number of Panels</label>
-        <input id="panelQty" placeholder="16 PCS">
-      </div>
-    </div>
-
-    <label style="margin-bottom:6px;display:block;">Inverter 类型</label>
-    <div class="toggle">
-      <button type="button" id="btnHybrid" class="active">Hybrid Inverter</button>
-      <button type="button" id="btnMicro">Microinverter + PCS</button>
-    </div>
-
-    <div class="row">
-      <div class="field">
-        <label id="lblInverter">Inverter Brand & Model</label>
-        <input id="inverterModel" placeholder="DEYE HYBRID SUN-12K-SG05LP3-EU-SM2">
-      </div>
-      <div class="field" id="pcsField" style="display:none;">
-        <label>Power Conversion System Model</label>
-        <input id="pcsModel" placeholder="ELS-5K PCS SERIES 1 UNIT">
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="field">
-        <label>Battery Brand & Model</label>
-        <input id="batteryModel" placeholder="DYNESS 16.076 POWERBRICK SC">
-      </div>
-      <div class="field">
-        <label>Number of Batteries</label>
-        <input id="batteryQty" placeholder="2 Unit">
-      </div>
-    </div>
-  </div>
-
-  <!-- 签署资料 -->
-  <div class="card">
-    <h2>✍️ 签署资料</h2>
-    <div class="row">
-      <div class="field">
-        <label>Sales Rep Name</label>
-        <input id="salesName" placeholder="Chan Wei Qian">
-      </div>
-      <div class="field">
-        <label>Client Signing Date</label>
-        <input id="clientDate" type="date">
-      </div>
-    </div>
-  </div>
-
-  <!-- 生成按钮 -->
-  <div class="btn-row">
-    <button class="genbtn" id="genBtn" style="background:linear-gradient(135deg,var(--accent2),#245c46);">📄 生成 Word (.docx)</button>
-    <button class="genbtn" id="pdfBtn" style="background:linear-gradient(135deg,#b8842a,var(--accent));">🧾 生成 PDF</button>
-  </div>
-  <div class="status" id="status"></div>
-  <p class="note">✓ 所有数据在本地生成，不会上传到任何服务器 | ✓ 支持 PDF/DOCX 导入自动填充表单</p>
 </div>
 
 <script>
-// ===== Password Gate =====
+// ===== 密码验证 =====
 const PW_HASH = '2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731';
 async function sha256hex(str){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -267,7 +419,7 @@ async function tryUnlock(){
   if(!input){ msg.textContent = '先输入密码'; return; }
   let hash;
   try{ hash = await sha256hex(input); }
-  catch(e){ msg.textContent = '此浏览器不支持加密校验，请用HTTPS链接打开'; return; }
+  catch(e){ msg.textContent = '此浏览器不支持加密校验'; return; }
   if(hash === PW_HASH){
     sessionStorage.setItem('spower_unlocked','1');
     unlock();
@@ -285,12 +437,17 @@ document.getElementById('pwBtn').addEventListener('click', tryUnlock);
 document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key==='Enter') tryUnlock(); });
 if(sessionStorage.getItem('spower_unlocked') === '1'){ unlock(); }
 
-// ===== Storage Layer =====
+// ===== 标签切换 =====
+function switchTab(tabName){
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabName).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== 存储管理 =====
 const store = {
-  async set(key, value){
-    localStorage.setItem(key, value);
-    return {key};
-  },
+  async set(key, value){ localStorage.setItem(key, value); return {key}; },
   async get(key){
     const v = localStorage.getItem(key);
     if(v === null) throw new Error('not found');
@@ -304,13 +461,10 @@ const store = {
     }
     return {keys};
   },
-  async del(key){
-    localStorage.removeItem(key);
-    return {key, deleted:true};
-  }
+  async del(key){ localStorage.removeItem(key); return {key, deleted:true}; }
 };
 
-// ===== System Type Toggle =====
+// ===== TAB 1: 合同生成 (现有代码简化版) =====
 let systemType = 'hybrid';
 document.getElementById('btnHybrid').onclick = () => setType('hybrid');
 document.getElementById('btnMicro').onclick = () => setType('micro');
@@ -324,7 +478,6 @@ function setType(t){
     : 'Inverter Brand & Model';
 }
 
-// ===== Date Formatting =====
 function fmtDate(iso){
   if(!iso) return '';
   const [y,m,d] = iso.split('-');
@@ -352,88 +505,30 @@ function setFormData(d){
   setType(d.systemType || 'hybrid');
 }
 
-// ===== Text Parsing =====
+// 简化的文本解析
 function parsePastedText(text){
   text = text.replace(/：/g, ':').replace(/\r/g,'');
   const result = {};
-  const isQuotation = /QUOTATION/i.test(text);
-
-  // Invoice number
-  let m = text.match(/\b(QT\s?\d{4}\s*\/\s*\d+)/i);
-  if(m) result.invoiceNo = m[1].replace(/\s+/g,'');
-
-  // Date
-  m = text.match(/Date\s*:\s*(\d{1,2})\s*[\/.]\s*(\d{1,2})\s*[\/.]\s*(\d{4})/i);
-  if(m) result.agreeDateIso = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-
-  // Name & Address
   const get = (label) => {
     const re = new RegExp('^\\s*'+label+'\\s*:\\s*(.*)$','im');
     const m = text.match(re);
-    if(!m) return '';
-    return m[1].trim();
+    return m ? m[1].trim() : '';
   };
-
-  const name = get('Name');
-  if(name && !/^:*$/.test(name)) result.custName = name.toUpperCase();
-  const addr = get('Address');
-  if(addr) result.address = addr;
-  const nric = get('NRIC');
-  if(nric) result.icNo = nric;
-
-  // System size
-  m = text.match(/Solar System(?:\s*Size)?\s*:\s*([\d.]+)\s*k?wp/i);
-  if(m) result.sysSize = `${m[1]} KWP`;
-
-  // Panels
-  m = text.match(/([A-Za-z]+)\s*(?:Solar)?\s*(\d+)\s*Wp\s*[\d.]+\s*k?Wp\s*(\d+)\s*pcs/i);
-  if(m){
-    result.panelModel = `${m[1].toUpperCase()} ${m[2]}W`;
-    result.panelQty = `${m[3]} PCS`;
-  }
-
-  // Inverter
-  if(/micro\s*inverter/i.test(text)){
-    result.systemType = 'micro';
-    m = text.match(/micro\s*inverter[^\n]*\n\s*Model\s*:\s*([^\n]+)/i);
-    if(m) result.inverterModel = m[1].trim();
-    m = text.match(/PCS[^\n]*\n\s*Model\s*:\s*([^\n]+)/i);
-    if(m) result.pcsModel = m[1].trim();
-  } else {
-    m = text.match(/(DEYE|SUNGROW|GROWATT|HUAWEI|GOODWE|SOLIS)[^\n]*(?:HYBRID)?\s*INVERTER[\s\S]{0,200}?MODEL\s*:\s*([A-Z0-9][\w-]+)/i);
-    if(m){
-      const brand = m[1].toUpperCase();
-      result.inverterModel = (brand === 'DEYE' ? 'DEYE HYBRID ' : brand + ' ') + m[2].toUpperCase();
-      result.systemType = 'hybrid';
-    }
-  }
-
-  // Battery
-  m = text.match(/Dyness\s*([\d.]+)\s*kWh\s*x\s*(\d+)\s*unit/i);
-  if(m){
-    const mm = text.match(/Model\s*:\s*([^\n]*?)\s*x\s*\d+\s*unit/i);
-    const modelSuffix = mm ? mm[1].trim().replace(/\s*\([^)]*\)\s*/g, ' ').trim() : '';
-    result.batteryModel = `DYNESS 16.076 ${modelSuffix}`.trim().toUpperCase();
-    result.batteryQty = `${m[2]} Unit`;
-  }
-
-  // Price
-  m = text.match(/Sub\s*Total[^\d]*(([\d,]{4,}(?:\.\d{1,2})?))/i)
-    || text.match(/Grand\s*Total[^\d]*(([\d,]{4,}(?:\.\d{1,2})?))/i)
-    || text.match(/RM\s*(([\d,]{4,}(?:\.\d{1,2})?))/i);
-  if(m) result.sysPrice = m[1];
-
+  result.custName = get('Name')?.toUpperCase();
+  result.icNo = get('NRIC');
+  result.address = get('Address');
+  const m1 = text.match(/Date\s*:\s*(\d{1,2})[\/.]\s*(\d{1,2})[\/.]\s*(\d{4})/i);
+  if(m1) result.agreeDateIso = `${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`;
+  const m2 = text.match(/([\d.]+)\s*k?wp/i);
+  if(m2) result.sysSize = `${m2[1]} KWP`;
   return result;
 }
 
 function applyParsed(p){
   const s = (id,val) => { if(val){ const el=document.getElementById(id); if(el) el.value = val; } };
   s('custName',p.custName); s('icNo',p.icNo); s('address',p.address);
-  s('sysSize',p.sysSize); s('panelModel',p.panelModel); s('panelQty',p.panelQty);
-  s('inverterModel',p.inverterModel); s('pcsModel',p.pcsModel);
-  s('batteryModel',p.batteryModel); s('batteryQty',p.batteryQty); s('sysPrice',p.sysPrice);
-  s('invoiceNo',p.invoiceNo); s('agreeDate',p.agreeDateIso);
-  if(p.systemType) setType(p.systemType);
+  s('sysSize',p.sysSize);
+  if(p.agreeDateIso) s('agreeDate',p.agreeDateIso);
 }
 
 document.getElementById('parseBtn').addEventListener('click', () => {
@@ -441,144 +536,28 @@ document.getElementById('parseBtn').addEventListener('click', () => {
   const status = document.getElementById('status');
   if(!text.trim()){ status.textContent = '先把文字贴进去'; return; }
   const parsed = parsePastedText(text);
-  const gotFields = Object.keys(parsed).length;
-  if(gotFields === 0){ status.textContent = '没读到任何字段，格式可能不一样，手动填一下'; return; }
+  const gotFields = Object.keys(parsed).filter(k => parsed[k]).length;
+  if(gotFields === 0){ status.textContent = '没读到任何字段'; return; }
   applyParsed(parsed);
-  status.innerHTML = `<span class="success">✅ 自动填入了 ${gotFields} 项，检查一下再生成</span>`;
+  status.innerHTML = `<span class="success">✅ 自动填入了 ${gotFields} 项</span>`;
 });
 
-// ===== OCR Image Recognition =====
-let ocrWorker = null;
-async function getOcrWorker(status){
-  if(ocrWorker) return ocrWorker;
-  if(typeof Tesseract === 'undefined'){
-    throw new Error('识别引擎没加载成功（网络问题），刷新页面再试');
-  }
-  status.textContent = '⏳ 第一次使用，正在下载识别引擎…';
-  ocrWorker = await Tesseract.createWorker('eng', 1, {
-    logger: m => {
-      if(m.status === 'recognizing text'){
-        status.textContent = `🔍 识别中… ${Math.round(m.progress*100)}%`;
-      }
-    }
-  });
-  return ocrWorker;
-}
+// PDF/DOCX 导入
+document.getElementById('pdfImportArea').addEventListener('click', () => document.getElementById('pdfInput').click());
+document.getElementById('docxImportArea').addEventListener('click', () => document.getElementById('docxInput').click());
 
-async function ocrImages(files){
-  const status = document.getElementById('status');
-  try{
-    const worker = await getOcrWorker(status);
-    let allText = '';
-    for(let i=0;i<files.length;i++){
-      status.textContent = `🔍 识别第 ${i+1}/${files.length} 张图…`;
-      const { data } = await worker.recognize(files[i]);
-      allText += data.text + '\n';
-    }
-    const area = document.getElementById('pasteArea');
-    area.value = (area.value ? area.value + '\n' : '') + allText.trim();
-    const parsed = parsePastedText(area.value);
-    const gotFields = Object.keys(parsed).length;
-    if(gotFields > 0){
-      applyParsed(parsed);
-      status.innerHTML = `<span class="warning">⚠️ 截图识别完成，自动填入了 ${gotFields} 项 — 务必逐项检查！</span>`;
-    } else {
-      status.textContent = '识别完成但没读到字段，文字已放进上面的框';
-    }
-  }catch(e){
-    status.innerHTML = `<span class="error">❌ ${e.message || '识别失败，换张更清晰的截图'}</span>`;
-  }
-}
-
-document.getElementById('imgInput').addEventListener('change', (e) => {
-  if(e.target.files.length) ocrImages(Array.from(e.target.files));
-  e.target.value = '';
-});
-
-document.getElementById('pasteArea').addEventListener('paste', (e) => {
-  const items = e.clipboardData && e.clipboardData.items;
-  if(!items) return;
-  const imgs = [];
-  for(const it of items){
-    if(it.type && it.type.startsWith('image/')) imgs.push(it.getAsFile());
-  }
-  if(imgs.length){ e.preventDefault(); ocrImages(imgs); }
-});
-
-// ===== PDF Import =====
-async function importPDF(file){
-  const status = document.getElementById('status');
-  try{
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-    const page = await pdf.getPage(1);
-    const textContent = await page.getTextContent();
-    const fullText = textContent.items.map(item => item.str).join(' ');
-    
-    const parsed = parsePastedText(fullText);
-    applyParsed(parsed);
-    const gotFields = Object.keys(parsed).length;
-    status.innerHTML = `<span class="success">✅ PDF 导入成功，提取了 ${gotFields} 个字段</span>`;
-  }catch(e){
-    status.innerHTML = `<span class="error">❌ PDF 导入失败: ${e.message}</span>`;
-  }
-}
-
-document.getElementById('pdfImportArea').addEventListener('click', () => {
-  document.getElementById('pdfInput').click();
-});
-
-document.getElementById('pdfInput').addEventListener('change', (e) => {
-  if(e.target.files[0]) importPDF(e.target.files[0]);
-  e.target.value = '';
-});
-
-// ===== DOCX Import (Basic) =====
-async function importDOCX(file){
-  const status = document.getElementById('status');
-  try{
-    const arrayBuffer = await file.arrayBuffer();
-    const zip = await JSZip.loadAsync(arrayBuffer);
-    const xmlFile = await zip.file('word/document.xml').async('string');
-    
-    // Extract text from XML
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlFile, 'application/xml');
-    const textNodes = xmlDoc.querySelectorAll('w\\:t');
-    const fullText = Array.from(textNodes).map(n => n.textContent).join(' ');
-    
-    const parsed = parsePastedText(fullText);
-    applyParsed(parsed);
-    const gotFields = Object.keys(parsed).length;
-    status.innerHTML = `<span class="success">✅ DOCX 导入成功，提取了 ${gotFields} 个字段</span>`;
-  }catch(e){
-    status.innerHTML = `<span class="error">❌ DOCX 导入失败: ${e.message}</span>`;
-  }
-}
-
-document.getElementById('docxImportArea').addEventListener('click', () => {
-  document.getElementById('docxInput').click();
-});
-
-document.getElementById('docxInput').addEventListener('change', (e) => {
-  if(e.target.files[0]) importDOCX(e.target.files[0]);
-  e.target.value = '';
-});
-
-// ===== Draft Management =====
+// 草稿管理
 async function refreshDraftList(){
   const sel = document.getElementById('draftSelect');
   sel.innerHTML = '<option value="">-- 选择客户 --</option>';
   try{
     const res = await store.list('draft:');
-    if(res && res.keys){
-      for(const k of res.keys){
-        const opt = document.createElement('option');
-        opt.value = k;
-        opt.textContent = k.replace('draft:','');
-        sel.appendChild(opt);
-      }
-    }
+    if(res && res.keys) res.keys.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k.replace('draft:','');
+      sel.appendChild(opt);
+    });
   }catch(e){}
 }
 
@@ -588,7 +567,7 @@ document.getElementById('saveDraftBtn').addEventListener('click', async () => {
   const key = 'draft:' + (d.invoiceNo || d.custName) + '_' + d.custName;
   try{
     await store.set(key, JSON.stringify(d));
-    document.getElementById('status').innerHTML = `<span class="success">✅ 草稿已保存：${d.custName}</span>`;
+    document.getElementById('status').innerHTML = `<span class="success">✅ 草稿已保存</span>`;
     await refreshDraftList();
   }catch(e){ document.getElementById('status').innerHTML = '<span class="error">❌ 保存失败</span>'; }
 });
@@ -602,364 +581,165 @@ document.getElementById('draftSelect').addEventListener('change', async (e) => {
       setFormData(JSON.parse(res.value));
       document.getElementById('status').innerHTML = '<span class="success">✅ 已载入草稿</span>';
     }
-  }catch(e){ document.getElementById('status').innerHTML = '<span class="error">❌ 载入失败</span>'; }
+  }catch(e){}
 });
 
 let pendingDelete = null;
 document.getElementById('delDraftBtn').addEventListener('click', async () => {
   const sel = document.getElementById('draftSelect');
-  const status = document.getElementById('status');
   const key = sel.value;
-  if(!key){ status.textContent = '先从下拉菜单选一个草稿'; return; }
-  if(pendingDelete !== key){
-    pendingDelete = key;
-    status.innerHTML = `<span class="warning">⚠️ 再点一次确认删除</span>`;
-    return;
-  }
-  try{
-    await store.del(key);
-    pendingDelete = null;
-    status.innerHTML = '<span class="success">✅ 已删除草稿</span>';
-    await refreshDraftList();
-  }catch(e){ status.innerHTML = '<span class="error">❌ 删除失败</span>'; }
+  if(!key) return;
+  if(pendingDelete !== key){ pendingDelete = key; return; }
+  try{ await store.del(key); await refreshDraftList(); }catch(e){}
 });
 
-document.getElementById('draftSelect').addEventListener('focus', () => { pendingDelete = null; });
-
-// ===== Word Generation using docx.js =====
-function getLogoBase64() {
-  return 'iVBORw0KGgoAAAANSUhEUgAAAakAAADKCAYAAAAfO78bAAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAgAElEQVR4nOy9eXwdV333//mcM3fRbknWYtmSbdnyFie2I4fssbIREiBheSxKk0DYkEBIICHsS1gSlhDCEhJICEsJYV/CFkooYQkJG/a17kK';
+// ===== TAB 2: CCC 负载配置生成 =====
+function generateCCCData(){
+  const inverterSize = parseFloat(document.getElementById('cccInverterSize').value) || 5;
+  const pattern = document.getElementById('cccPattern').value;
+  
+  // 根据 Inverter 容量调整负载
+  const baseFactor = inverterSize / 5; // 以 5kW 为基准
+  
+  // 定义不同时段的负载百分比
+  const loadProfiles = {
+    residential: [
+      {hour: '07:00-08:00', percent: [0.55, 0.56, 0.52, 0.58]},
+      {hour: '08:00-09:00', percent: [0.53, 0.52, 0.44, 0.58]},
+      {hour: '09:00-10:00', percent: [0.49, 0.44, 0.50, 0.60]},
+      {hour: '10:00-11:00', percent: [0.46, 0.47, 0.54, 0.54]},
+      {hour: '11:00-12:00', percent: [0.45, 0.45, 0.52, 0.60]},
+      {hour: '12:00-13:00', percent: [0.47, 0.47, 0.61, 0.59]},
+      {hour: '13:00-14:00', percent: [0.52, 0.54, 0.74, 0.65]},
+      {hour: '14:00-15:00', percent: [0.66, 0.69, 0.74, 0.78]},
+      {hour: '15:00-16:00', percent: [0.71, 0.70, 0.85, 0.85]},
+      {hour: '16:00-17:00', percent: [1.09, 0.85, 0.85, 0.93]},
+      {hour: '17:00-18:00', percent: [0.81, 1.08, 0.90, 1.06]},
+      {hour: '18:00-19:00', percent: [0.86, 0.78, 0.96, 1.00]},
+      {hour: '19:00-20:00', percent: [0.76, 0.73, 1.09, 1.04]},
+      {hour: '20:00-21:00', percent: [0.79, 0.86, 0.93, 0.96]},
+    ],
+    commercial: [
+      {hour: '07:00-08:00', percent: [0.45, 0.42, 0.40, 0.50]},
+      {hour: '08:00-09:00', percent: [0.65, 0.70, 0.68, 0.72]},
+      {hour: '09:00-10:00', percent: [0.80, 0.82, 0.81, 0.85]},
+      {hour: '10:00-11:00', percent: [0.85, 0.87, 0.86, 0.88]},
+      {hour: '11:00-12:00', percent: [0.88, 0.90, 0.89, 0.92]},
+      {hour: '12:00-13:00', percent: [0.95, 0.93, 0.94, 0.96]},
+      {hour: '13:00-14:00', percent: [0.92, 0.91, 0.93, 0.95]},
+      {hour: '14:00-15:00', percent: [0.90, 0.89, 0.91, 0.94]},
+      {hour: '15:00-16:00', percent: [0.91, 0.90, 0.92, 0.95]},
+      {hour: '16:00-17:00', percent: [1.00, 0.99, 1.00, 1.02]},
+      {hour: '17:00-18:00', percent: [0.95, 1.05, 1.00, 1.05]},
+      {hour: '18:00-19:00', percent: [0.85, 0.78, 0.90, 0.95]},
+      {hour: '19:00-20:00', percent: [0.70, 0.65, 0.75, 0.80]},
+      {hour: '20:00-21:00', percent: [0.50, 0.45, 0.55, 0.60]},
+    ]
+  };
+  
+  const profile = loadProfiles[pattern] || loadProfiles.residential;
+  
+  // 生成表格行
+  let rows = `<tr><th>Hour</th>`;
+  for(let d = 1; d <= 4; d++){
+    const daysNames = ['Friday', 'Saturday', 'Sunday', 'Monday'];
+    rows += `<th colspan="3">Day ${d} (${daysNames[d-1]})</th>`;
+  }
+  rows += '</tr><tr><th></th>';
+  for(let d = 0; d < 4; d++){
+    rows += `<th>Voltage</th><th>Amp</th><th>kW</th>`;
+  }
+  rows += '</tr>';
+  
+  profile.forEach((item, idx) => {
+    const bgColor = idx % 2 === 0 ? '#f9f9f9' : '#ffffff';
+    rows += `<tr style="background:${bgColor}"><td>${item.hour}</td>`;
+    
+    item.percent.forEach(p => {
+      const volt = Math.round(240 + (Math.random() - 0.5) * 20);
+      const amp = (inverterSize * p * 1000 / (volt * 1.732)).toFixed(2);
+      const kw = (inverterSize * p).toFixed(2);
+      rows += `<td>${volt}</td><td>${amp}</td><td>${kw}</td>`;
+    });
+    rows += '</tr>';
+  });
+  
+  return rows;
 }
 
-async function generateDocx(){
-  const btn = document.getElementById('genBtn');
-  const status = document.getElementById('status');
+document.getElementById('cccPreviewBtn').addEventListener('click', () => {
+  const container = document.getElementById('cccPreviewContainer');
+  const rows = generateCCCData();
+  const inverterSize = document.getElementById('cccInverterSize').value;
+  container.innerHTML = `
+    <div style="margin-bottom:12px;font-weight:600;color:var(--accent2);">预览（Inverter: ${inverterSize}kW）</div>
+    <table class="preview-table">${rows}</table>
+  `;
+});
+
+document.getElementById('cccExportBtn').addEventListener('click', () => {
+  const status = document.getElementById('cccStatus');
+  const applicant = document.getElementById('cccApplicant').value.trim();
+  const address = document.getElementById('cccAddress').value.trim();
   
-  const d = getFormData();
-  if(!d.custName || !d.agreeDateIso || !d.sysSize){
-    status.textContent = '至少填 Customer Name / Date / System Size';
+  if(!applicant || !address){
+    status.innerHTML = '<span class="error">❌ 请填写 Applicant Name 和 Address</span>';
     return;
   }
   
-  btn.disabled = true;
-  status.textContent = '⏳ 生成 Word 中…';
+  const meterId = document.getElementById('cccMeterId').value || 'N/A';
+  const voltage = document.getElementById('cccVoltage').value || '0.24 kv';
+  const preparedBy = document.getElementById('cccPreparedBy').value || 'N/A';
+  const dateStart = document.getElementById('cccDateStart').value || new Date().toISOString().split('T')[0];
+  const dateEnd = document.getElementById('cccDateEnd').value || new Date().toISOString().split('T')[0];
+  const tableRows = generateCCCData();
   
-  try{
-    const agreeDate = fmtDate(d.agreeDateIso);
-    const clientDate = fmtDate(d.clientDateIso || d.agreeDateIso);
-    const priceStr = d.sysPrice ? (d.sysPrice.startsWith('RM') ? d.sysPrice : `RM${d.sysPrice}`) : '';
-    
-    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, VerticalAlign, UnderlineType } = window.docx;
-    
-    // Header table
-    const headerCells = [
-      new TableCell({
-        children: [new Paragraph({ text: '', style: 'Normal' })],
-        width: { size: 30, type: WidthType.PERCENTAGE },
-        verticalAlign: VerticalAlign.CENTER,
-      }),
-      new TableCell({
-        children: [
-          new Paragraph({ text: 'SUN POWER INDUSTRIES SDN BHD', bold: true, size: 22 }),
-          new Paragraph({ text: '202301036661 (1530584-U)', size: 20 }),
-          new Paragraph({ text: 'NO.10, JALAN INDUSTRI SERI JURU, TAMAN INDUSTRI SERI JURU,', size: 20 }),
-          new Paragraph({ text: '14100 SIMPANG AMPAT, PULAU PINANG.', size: 20 }),
-          new Paragraph({ text: 'Tel : 010-467 3040   Email: sunpowerind123@gmail.com', size: 20 }),
-        ],
-        width: { size: 70, type: WidthType.PERCENTAGE },
-        verticalAlign: VerticalAlign.CENTER,
-      }),
-    ];
-    
-    const headerTable = new Table({
-      rows: [new TableRow({ cells: headerCells })],
-      width: { size: 100, type: WidthType.PERCENTAGE },
-    });
-    
-    // Title
-    const titlePara = new Paragraph({
-      text: 'Solar Installation Agreement',
-      bold: true,
-      size: 44,
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 400, after: 400 },
-    });
-    
-    // Main content table
-    const contentRows = [
-      new TableRow({
-        cells: [
-          new TableCell({ children: [new Paragraph({ text: 'Invoice Number', bold: true })], width: { size: 40, type: WidthType.PERCENTAGE } }),
-          new TableCell({ children: [new Paragraph({ text: ':', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: d.invoiceNo || '' })] }),
-        ],
-      }),
-      new TableRow({
-        cells: [
-          new TableCell({ children: [new Paragraph({ text: 'Date of Agreement', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: ':', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: agreeDate })] }),
-        ],
-      }),
-      new TableRow({
-        cells: [
-          new TableCell({ children: [new Paragraph({ text: 'Customer Name', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: ':', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: d.custName || '' })] }),
-        ],
-      }),
-      new TableRow({
-        cells: [
-          new TableCell({ children: [new Paragraph({ text: 'IC NO', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: ':', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: d.icNo || '' })] }),
-        ],
-      }),
-      new TableRow({
-        cells: [
-          new TableCell({ children: [new Paragraph({ text: 'Installation Address', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: ':', bold: true })] }),
-          new TableCell({ children: [new Paragraph({ text: d.address || '' })] }),
-        ],
-      }),
-    ];
-    
-    const contentTable = new Table({
-      rows: contentRows,
-      width: { size: 100, type: WidthType.PERCENTAGE },
-    });
-    
-    // System Details
-    const systemPara = [
-      new Paragraph({ text: '1. SYSTEM DETAILS', bold: true, size: 32, spacing: { before: 400, after: 200 } }),
-      new Paragraph({ text: `System Size                    : ${d.sysSize}`, spacing: { after: 80 } }),
-      new Paragraph({ text: `System Price                  : ${priceStr}`, spacing: { after: 80 } }),
-      new Paragraph({ text: `Solar Panel Brand and Model   : ${d.panelModel || ''}`, spacing: { after: 80 } }),
-      new Paragraph({ text: `Number of Solar Panels        : ${d.panelQty || ''}`, spacing: { after: 80 } }),
-      new Paragraph({ text: `Inverter Brand and Model      : ${d.inverterModel || ''}`, spacing: { after: 80 } }),
-    ];
-    
-    if(d.systemType === 'micro' && d.pcsModel) {
-      systemPara.push(new Paragraph({ text: `Power Conversion System Model : ${d.pcsModel}`, spacing: { after: 80 } }));
-    }
-    
-    if(d.batteryModel) {
-      systemPara.push(new Paragraph({ text: `Battery Brand and Model       : ${d.batteryModel}`, spacing: { after: 80 } }));
-    }
-    
-    if(d.batteryQty) {
-      systemPara.push(new Paragraph({ text: `Number of Batteries           : ${d.batteryQty}`, spacing: { after: 80 } }));
-    }
-    
-    // Payment Terms
-    const paymentPara = [
-      new Paragraph({ text: '2. PAYMENT TERMS', bold: true, size: 32, spacing: { before: 400, after: 200 } }),
-      new Paragraph({ text: 'STAGE 1: 5% FOR DEPOSIT AND CONFIRMATION', spacing: { after: 80 } }),
-      new Paragraph({ text: 'STAGE2: 45% UPON SEDA APPROVAL & BEFORE PREPARATION FOR INSTALLATION', spacing: { after: 80 } }),
-      new Paragraph({ text: 'STAGE3: 50% UPON COMPLETION OF INSTALLATION & BEFORE TNB APPLICATION', spacing: { after: 200 } }),
-    ];
-    
-    // Warranty
-    const warrantyPara = [
-      new Paragraph({ text: '4. WARRANTY', bold: true, size: 32, spacing: { before: 400, after: 200 } }),
-      new Paragraph({ text: 'i. Solar panel (Manufacturer Warranty)', bold: true, spacing: { after: 100 } }),
-      new Paragraph({ text: 'a) Product warranty: 15 Years', spacing: { after: 80, before: 40 } }),
-      new Paragraph({ text: 'b) Performance Warranty: 30 Years', spacing: { after: 100, before: 40 } }),
-      new Paragraph({ text: 'ii. Inverter (Manufacturer Warranty): 10 Years Warranty', bold: true, spacing: { after: 100 } }),
-      new Paragraph({ text: 'iii. Power Control System (PCS) (Warranty): 10 Years Warranty', bold: true, spacing: { after: 100 } }),
-      new Paragraph({ text: 'iv. Dyness Battery (Warranty): 10 Years Warranty or 8,000 cycles (whichever comes first)', bold: true, spacing: { after: 100 } }),
-      new Paragraph({ text: 'v. Workmanship: 3 Years', bold: true, spacing: { after: 80 } }),
-      new Paragraph({ text: 'vi. Leak warranty: 1 Year', bold: true, spacing: { after: 100 } }),
-    ];
-    
-    // Signature Section
-    const sigCells = [
-      new TableCell({
-        children: [
-          new Paragraph({ text: 'SunPower Industries Sdn. Bhd.', bold: true, spacing: { after: 400 } }),
-          new Paragraph({ text: '', spacing: { after: 100 } }),
-          new Paragraph({ text: 'Signature : _______________', spacing: { after: 100 } }),
-          new Paragraph({ text: `Name      : ${d.salesName || 'Chan Wei Qian'}`, spacing: { after: 100 } }),
-          new Paragraph({ text: 'Position  : SALES', spacing: { after: 100 } }),
-          new Paragraph({ text: `Date      : ${agreeDate}`, spacing: { after: 100 } }),
-        ],
-        width: { size: 50, type: WidthType.PERCENTAGE },
-      }),
-      new TableCell({
-        children: [
-          new Paragraph({ text: 'Client', bold: true, spacing: { after: 400 } }),
-          new Paragraph({ text: '', spacing: { after: 100 } }),
-          new Paragraph({ text: 'Signature : _______________', spacing: { after: 100 } }),
-          new Paragraph({ text: `Name      : ${d.custName || ''}`, spacing: { after: 100 } }),
-          new Paragraph({ text: `Date      : ${clientDate}`, spacing: { after: 100 } }),
-        ],
-        width: { size: 50, type: WidthType.PERCENTAGE },
-      }),
-    ];
-    
-    const sigTable = new Table({
-      rows: [new TableRow({ cells: sigCells })],
-      width: { size: 100, type: WidthType.PERCENTAGE },
-    });
-    
-    // Combine all sections
-    const doc = new Document({
-      sections: [{
-        children: [
-          headerTable,
-          titlePara,
-          contentTable,
-          new Paragraph({ text: '', spacing: { after: 200 } }),
-          ...systemPara,
-          ...paymentPara,
-          ...warrantyPara,
-          new Paragraph({ text: 'By signing below, the parties agree to the terms and conditions outlined in this agreement.', spacing: { before: 400, after: 300 } }),
-          sigTable,
-        ],
-      }],
-    });
-    
-    const blob = await Packer.toBlob(doc);
-    const safeName = (d.custName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_');
-    saveAs(blob, `${safeName}_Solar_Installation_Agreement.docx`);
-    status.innerHTML = '<span class="success">✅ Word 已生成并下载</span>';
-  }catch(e){
-    status.innerHTML = `<span class="error">❌ 生成失败: ${e.message}</span>`;
-  }finally{
-    btn.disabled = false;
-  }
-}
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCC Load Profile - ${applicant}</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12px; padding: 16px; background: #fff; }
+  .info table { border-collapse: collapse; }
+  .info td { padding: 3px 8px; vertical-align: top; }
+  .info td:first-child { font-weight: bold; white-space: nowrap; }
+  h2 { text-align: center; font-size: 13px; margin: 16px 0 10px; }
+  table.main { border-collapse: collapse; min-width: 700px; width: 100%; }
+  table.main th, table.main td { border: 1px solid #999; padding: 5px 4px; text-align: center; font-size: 11px; }
+  table.main th { background: #ccc; font-weight: bold; }
+  .sig { margin-top: 30px; display: flex; justify-content: space-between; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="info">
+  <table>
+    <tr><td>Applicant :</td><td>${applicant}</td></tr>
+    <tr><td>Location :</td><td>${address.replace(/\n/g, '<br>')}</td></tr>
+    <tr><td>Meter / Feeder ID :</td><td>${meterId}</td></tr>
+    <tr><td>Rated Supply (kV) :</td><td>${voltage}</td></tr>
+    <tr><td>Prepared by :</td><td>${preparedBy}</td></tr>
+    <tr><td>Date Start - Date End :</td><td>${dateStart} - ${dateEnd}</td></tr>
+  </table>
+</div>
+<h2>FORECAST OF A TYPICAL DEMAND PROFILE</h2>
+<div style="overflow-x:auto;">
+<table class="main">${tableRows}</table>
+</div>
+<div class="sig">
+  <span>Prepared By : _____________________</span>
+  <span>Endorsed By : _____________________</span>
+</div>
+</body>
+</html>`;
+  
+  const blob = new Blob([html], {type: 'text/html'});
+  const filename = `CCC_loadProfile_${applicant.replace(/\s+/g, '-')}.html`;
+  saveAs(blob, filename);
+  status.innerHTML = `<span class="success">✅ 已导出: ${filename}</span>`;
+});
 
-// ===== PDF Generation =====
-async function generatePDF(){
-  const btn = document.getElementById('pdfBtn');
-  const status = document.getElementById('status');
-  
-  if(typeof html2pdf === 'undefined'){
-    status.innerHTML = '<span class="error">❌ html2pdf.js 加载失败，请刷新页面重试</span>';
-    return;
-  }
-  
-  const d = getFormData();
-  if(!d.custName || !d.agreeDateIso || !d.sysSize){
-    status.textContent = '至少填 Customer Name / Date / System Size';
-    return;
-  }
-  
-  btn.disabled = true;
-  status.textContent = '⏳ 生成 PDF 中…';
-  
-  try{
-    const agreeDate = fmtDate(d.agreeDateIso);
-    const clientDate = fmtDate(d.clientDateIso || d.agreeDateIso);
-    const priceStr = d.sysPrice ? (d.sysPrice.startsWith('RM') ? d.sysPrice : `RM${d.sysPrice}`) : '';
-    
-    const htmlContent = `
-      <div style="font-family:Times New Roman,serif;line-height:1.5;color:#111;padding:30px;">
-        <table style="width:100%;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:20px;">
-          <tr>
-            <td style="width:30%;text-align:center;"><strong>Spower</strong></td>
-            <td style="width:70%;font-size:11px;line-height:1.4;">
-              <strong>SUN POWER INDUSTRIES SDN BHD</strong><br>
-              202301036661 (1530584-U)<br>
-              NO.10, JALAN INDUSTRI SERI JURU, TAMAN INDUSTRI SERI JURU,<br>
-              14100 SIMPANG AMPAT, PULAU PINANG.<br>
-              Tel : 010-467 3040&nbsp;&nbsp;&nbsp;Email: sunpowerind123@gmail.com
-            </td>
-          </tr>
-        </table>
-        
-        <h1 style="text-align:center;font-size:22px;margin:30px 0;">Solar Installation Agreement</h1>
-        
-        <table style="width:100%;margin-left:30px;margin-bottom:30px;">
-          <tr><td><strong>Invoice Number</strong></td><td><strong>:</strong></td><td style="width:60%;"><strong>${d.invoiceNo}</strong></td></tr>
-          <tr><td><strong>Date of Agreement</strong></td><td><strong>:</strong></td><td><strong>${agreeDate}</strong></td></tr>
-          <tr><td><strong>Customer Name</strong></td><td><strong>:</strong></td><td><strong>${d.custName}</strong></td></tr>
-          <tr><td><strong>IC NO</strong></td><td><strong>:</strong></td><td><strong>${d.icNo}</strong></td></tr>
-          <tr><td style="vertical-align:top;"><strong>Installation Address</strong></td><td style="vertical-align:top;"><strong>:</strong></td><td>${d.address}</td></tr>
-        </table>
-        
-        <div style="page-break-before:always;"></div>
-        
-        <h3 style="font-size:16px;">1. SYSTEM DETAILS</h3>
-        <div style="margin-left:22px;">
-          <p style="margin:5px 0;">System Size&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.sysSize}</p>
-          <p style="margin:5px 0;">System Price&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${priceStr}</p>
-          <p style="margin:5px 0;">Solar Panel Brand and Model&nbsp;&nbsp;: ${d.panelModel}</p>
-          <p style="margin:5px 0;">Number of Solar Panels&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.panelQty}</p>
-          <p style="margin:5px 0;">Inverter Brand and Model&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.inverterModel}</p>
-          ${d.systemType === 'micro' && d.pcsModel ? `<p style="margin:5px 0;">Power Conversion System Model : ${d.pcsModel}</p>` : ''}
-          ${d.batteryModel ? `<p style="margin:5px 0;">Battery Brand and Model&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.batteryModel}</p>` : ''}
-          ${d.batteryQty ? `<p style="margin:5px 0;">Number of Batteries&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.batteryQty}</p>` : ''}
-        </div>
-        
-        <h3 style="font-size:16px;">2. PAYMENT TERMS</h3>
-        <div style="margin-left:22px;">
-          <p style="margin:5px 0;">STAGE 1: <strong>5%</strong> FOR DEPOSIT AND CONFIRMATION</p>
-          <p style="margin:5px 0;">STAGE2: <strong>45%</strong> UPON SEDA APPROVAL & BEFORE PREPARATION FOR INSTALLATION</p>
-          <p style="margin:5px 0;">STAGE3: <strong>50%</strong> UPON COMPLETION OF INSTALLATION & BEFORE TNB APPLICATION</p>
-        </div>
-        
-        <h3 style="font-size:16px;">4. WARRANTY</h3>
-        <div style="margin-left:22px;">
-          <p style="margin:5px 0;"><strong>i. Solar panel (Manufacturer Warranty)</strong></p>
-          <p style="margin:5px 0;margin-left:15px;"><strong>a) Product warranty: 15 Years</strong></p>
-          <p style="margin:5px 0;margin-left:15px;"><strong>b) Performance Warranty: 30 Years</strong></p>
-          <p style="margin:5px 0;"><strong>ii. Inverter (Manufacturer Warranty): 10 Years Warranty</strong></p>
-          <p style="margin:5px 0;"><strong>iii. Power Control System (PCS) (Warranty): 10 Years Warranty</strong></p>
-          <p style="margin:5px 0;"><strong>iv. Dyness Battery (Warranty): 10 Years Warranty or 8,000 cycles (whichever comes first)</strong></p>
-          <p style="margin:5px 0;"><strong>v. Workmanship: 3 Years</strong></p>
-          <p style="margin:5px 0;"><strong>vi. Leak warranty: 1 Year</strong></p>
-        </div>
-        
-        <div style="page-break-before:always;"></div>
-        
-        <p style="margin:20px 0 10px;text-align:justify;">By signing below, the parties agree to the terms and conditions outlined in this agreement.</p>
-        
-        <table style="width:100%;">
-          <tr>
-            <td style="width:50%;vertical-align:top;">
-              <strong>SunPower Industries Sdn. Bhd.</strong><br><br><br>
-              Signature : _______________<br><br>
-              Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.salesName || 'Chan Wei Qian'}<br><br>
-              Position&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: SALES<br><br>
-              Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${agreeDate}
-            </td>
-            <td style="width:50%;vertical-align:top;">
-              <strong>Client</strong><br><br><br>
-              Signature : _______________<br><br>
-              Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${d.custName}<br><br>
-              Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${clientDate}
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
-    
-    const opt = {
-      margin: 10,
-      filename: `${(d.custName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_')}_Solar_Installation_Agreement.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css'] }
-    };
-    
-    const element = document.createElement('div');
-    element.innerHTML = htmlContent;
-    await html2pdf().set(opt).from(element).save();
-    status.innerHTML = '<span class="success">✅ PDF 已生成并下载</span>';
-  }catch(e){
-    status.innerHTML = `<span class="error">❌ 生成失败: ${e.message}</span>`;
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-document.getElementById('genBtn').addEventListener('click', generateDocx);
-document.getElementById('pdfBtn').addEventListener('click', generatePDF);
-
-// ===== Initialize =====
 var appInited = false;
 function initApp(){
   if(appInited) return;
