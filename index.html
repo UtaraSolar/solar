@@ -174,9 +174,9 @@
     <div class="row">
       <div class="field full">
         <textarea id="pasteArea" style="min-height:140px;" placeholder="把 Checklist 或 Invoice 的整段文字贴在这里，例如：
-Name : LEE YEN TENG
-NRIC : 710127-02-5405
-Address : 68, Taman Seri Impian...
+Name : AHMAD BIN ALI
+NRIC : 880101-01-1234
+Address : 123, Jalan Contoh...
 Longi Solar 620Wp 9.92kWp 16pcs
 AP System Micro Inverter（5k）
 Model：2 Unit DS3-H & 3 Unit DS3D-H
@@ -224,17 +224,17 @@ RM36,000"></textarea>
     <div class="row">
       <div class="field">
         <label>Customer Name</label>
-        <input id="custName" placeholder="LEE YEN TENG">
+        <input id="custName" placeholder="AHMAD BIN ALI">
       </div>
       <div class="field">
         <label>IC Number</label>
-        <input id="icNo" placeholder="710127-02-5405">
+        <input id="icNo" placeholder="880101-01-1234">
       </div>
     </div>
     <div class="row">
       <div class="field full">
         <label>Installation Address</label>
-        <textarea id="address" placeholder="68, Taman Seri Impian, Jalan Lencong Barat, 05050 Alor Setar, Kedah"></textarea>
+        <textarea id="address" placeholder="123, Jalan Contoh, 05050 Alor Setar, Kedah"></textarea>
       </div>
     </div>
   </div>
@@ -332,8 +332,8 @@ RM36,000"></textarea>
   <div class="card">
     <h2 data-i18n="cccInfoTitle">基础信息</h2>
     <div class="row">
-      <div class="field"><label data-i18n="cccApplicantL">Applicant Name</label><input id="cccApplicant" placeholder="LEE YEN TENG"></div>
-      <div class="field"><label data-i18n="cccMeterL">Meter / Feeder ID</label><input id="cccMeterId" placeholder="M03 00110504"></div>
+      <div class="field"><label data-i18n="cccApplicantL">Applicant Name</label><input id="cccApplicant" placeholder="AHMAD BIN ALI"></div>
+      <div class="field"><label data-i18n="cccMeterL">Meter / Feeder ID</label><input id="cccMeterId" placeholder="M01 00000000"></div>
     </div>
     <div class="row"><div class="field full"><label data-i18n="cccAddrL">Installation Address</label><textarea id="cccAddress" style="min-height:60px;"></textarea></div></div>
     <div class="row">
@@ -359,7 +359,7 @@ RM36,000"></textarea>
 
   <div class="card">
     <h2 data-i18n="cccPrevTitle">预览</h2>
-    <div id="cccPreviewContainer" style="background:#f9f7f3;padding:12px;border-radius:8px;margin-bottom:12px;max-height:320px;overflow:auto;">
+    <div id="cccPreviewContainer" style="background:rgba(255,255,255,.05);border:1px solid var(--line);padding:12px;border-radius:8px;margin-bottom:12px;max-height:320px;overflow:auto;">
       <span class="hint" data-i18n="cccPrevHint">点「生成预览」查看负载表</span>
     </div>
     <button id="cccPreviewBtn" class="genbtn" style="background:linear-gradient(135deg,#5a6acf,#4a5ab8);" data-i18n="cccPrevBtn">👁️ 生成预览</button>
@@ -843,7 +843,7 @@ function pdfHeader(){
   </div>`;
 }
 function pdfPage(inner, pageNo){
-  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:40px 52px 30px;background:#fff;position:relative;overflow:hidden;page-break-after:always;">
+  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:40px 52px 30px;background:#fff;position:relative;overflow:hidden;">
     ${pdfHeader()}
     ${inner}
     <div style="position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11px;">${pageNo}</div>
