@@ -1146,6 +1146,11 @@ document.getElementById('tabBtn3').addEventListener('click', ()=>{
 });
 
 // ===== AI助手 =====
+let AI_KEY = localStorage.getItem('spower_ai_key') || '';
+function askAiKey(){
+  const k = prompt('输入 Anthropic API Key (只存在你这台设备,不会上传):', AI_KEY);
+  if(k !== null){ AI_KEY = k.trim(); localStorage.setItem('spower_ai_key', AI_KEY); }
+}
 const AI_SYS = 'You are the internal AI assistant for Spower Solar (Sun Power Industries Sdn Bhd), a Malaysian residential/commercial solar installer covering Kedah/Perlis. Answer in the same language the user writes (Chinese/English/Malay). Be concise and practical. Company facts: payment 5%/45%/50% stages; SEDA approval 3-6 weeks; installation 1-3 days; TNB meter change 2-4 weeks; warranties: panel 15y product/30y performance, inverter 10y, PCS 10y, Dyness battery 10y or 8000 cycles, workmanship 3y, leak 1y; AC cable 15m included; products: Longi/Trina panels, Sungrow/DEYE/APsystems inverters, Dyness batteries; ATAP export scheme, SuRIA RM3000 post-installation rebate. For pricing specifics or policy exceptions, tell the user to confirm with management.';
 let aiHistory = [];
 function aiMsg(role, text){
