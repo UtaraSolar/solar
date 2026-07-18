@@ -460,6 +460,29 @@ RM36,000"></textarea>
     <div class="hint" style="margin-top:6px;">固定按公司标准 5% / 45% / 50% 三阶段拆分,金额跟着总价自动算,不用心算。</div>
   </div>
 
+  <div class="card">
+    <h2>💳 信用卡分期 Credit Card Instalment</h2>
+    <div class="row">
+      <div class="field">
+        <label>要分期的金额 (RM)</label>
+        <div style="display:flex;gap:8px;">
+          <input id="ccAmount" type="number" step="0.01" placeholder="32965">
+          <button type="button" id="ccSyncBtn" class="smallbtn" style="flex:0 0 auto;white-space:nowrap;">↺ 用45%+50%</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>银行 Bank</label><select id="ccBank"></select></div>
+      <div class="field"><label>分期月数 Tenure</label><select id="ccMonths"></select></div>
+    </div>
+    <div id="ccResult" style="margin-top:12px;font-size:.9rem;line-height:1.9;"></div>
+    <div class="btnrow" style="margin-top:10px;">
+      <button type="button" id="ccCopyBtn" class="genbtn gold">📋 复制文字(发WhatsApp)</button>
+    </div>
+    <div class="status" id="ccStatus"></div>
+    <div class="hint" style="margin-top:6px;">银行会收一次性 processing fee(手续费),实际要分期的金额会先除以(100%-手续费率)垫高,再平均分月。费率表按银行公开利率,如有更新记得跟我说一声改。</div>
+  </div>
+
   <button class="genbtn" id="qtGenBtn">🧾 生成报价单 PDF</button>
   <div class="status" id="qtStatus"></div>
   <div class="hint" style="text-align:center;margin-top:8px;" data-i18n="hintQtNote">这份是给顾客看的报价单,不影响安装协议正式合同。生成前检查一遍产品名字和价格。</div>
@@ -1482,6 +1505,93 @@ Status: Upon completion and handover`;
     box.appendChild(pre);
   }
 });
+
+// ===== 信用卡分期 Credit Card Instalment (12家银行费率表, 数据来源: 公司提供的费率图) =====
+// 结构: 月数 -> 一次性手续费率(%). 缺的月数代表该银行没开放那个期数选项.
+const CC_BANK_RATES = {
+  'Hong Leong Bank': {3:null,6:3.5,12:3.8,18:null,24:4.5,30:null,36:5.2,48:6.2,60:7.2,68:null},
+  'Public Bank':     {3:null,6:null,12:3,18:null,24:4.5,30:null,36:6.2,48:8,60:9.5,68:null},
+  'UOB':             {3:null,6:2,12:3,18:4,24:5,30:null,36:6.5,48:8.5,60:null,68:11.5},
+  'Standard Chartered': {3:null,6:3,12:4,18:5,24:6,30:null,36:7.5,48:9,60:10.5,68:null},
+  'AmBank':          {3:2,6:3,12:4,18:5,24:6,30:7,36:8,48:null,60:null,68:null},
+  'Affin Bank':      {3:null,6:3.5,12:4.5,18:null,24:5.5,30:null,36:7,48:null,60:9.5,68:null},
+  'CIMB Bank':       {3:null,6:2,12:3,18:null,24:5.5,30:null,36:null,48:null,60:null,68:null},
+  'Maybank':         {3:null,6:3,12:4,18:null,24:5.5,30:null,36:6.5,48:null,60:null,68:null},
+  'Alliance Bank':   {3:null,6:2.5,12:3,18:null,24:4,30:null,36:5,48:null,60:12.88,68:null},
+  'RHB Bank':        {3:null,6:3.6,12:4.8,18:7,24:null,30:null,36:null,48:null,60:null,68:null},
+  'BSN':             {3:null,6:3.6,12:4.8,18:7,24:null,30:null,36:null,48:null,60:null,68:null},
+  'HSBC':            {3:null,6:3,12:4,18:5,24:6,30:null,36:8.5,48:11,60:13.5,68:null},
+};
+function ccPopulateBanks(){
+  const sel = document.getElementById('ccBank');
+  sel.innerHTML = Object.keys(CC_BANK_RATES).map(b => `<option value="${b}">${b}</option>`).join('');
+}
+function ccPopulateMonths(){
+  const bank = document.getElementById('ccBank').value;
+  const rates = CC_BANK_RATES[bank] || {};
+  const sel = document.getElementById('ccMonths');
+  const avail = Object.entries(rates).filter(([m,r]) => r !== null);
+  sel.innerHTML = avail.map(([m,r]) => `<option value="${m}">${m} 个月 (手续费 ${r}%)</option>`).join('');
+}
+document.getElementById('ccBank').addEventListener('change', () => { ccPopulateMonths(); ccRender(); });
+document.getElementById('ccMonths').addEventListener('change', ccRender);
+document.getElementById('ccAmount').addEventListener('input', ccRender);
+ccPopulateBanks();
+ccPopulateMonths();
+
+function ccCalc(){
+  const amount = parseFloat(document.getElementById('ccAmount').value) || 0;
+  const bank = document.getElementById('ccBank').value;
+  const months = parseInt(document.getElementById('ccMonths').value) || 0;
+  if(amount <= 0 || !months) return null;
+  const rate = CC_BANK_RATES[bank][months];
+  if(rate === null || rate === undefined) return null;
+  const factor = 1 - rate/100;              // 100% - 手续费率
+  const financed = amount / factor;          // 垫高后要还的总额
+  const monthly = financed / months;
+  return {amount, bank, months, rate, financed, monthly};
+}
+function ccRender(){
+  const r = ccCalc();
+  const box = document.getElementById('ccResult');
+  if(!r){ box.innerHTML = '<span style="color:var(--muted);">填金额并选银行/期数后自动显示</span>'; return; }
+  box.innerHTML = `
+    <div><b>${r.bank} Credit Card Instalment (${r.months} months, ${r.rate}%)</b></div>
+    <div style="margin-top:6px;">Amount: <b>RM ${fmtRM(r.amount)}</b></div>
+    <div>100% - ${r.rate}% = ${(100-r.rate).toFixed(1)}%</div>
+    <div>RM ${fmtRM(r.amount)} ÷ ${(100-r.rate).toFixed(1)}% = <b>RM ${fmtRM(r.financed)}</b></div>
+    <div>÷ ${r.months} 个月 = <b style="color:var(--gold2);font-size:1.05rem;">RM ${fmtRM(r.monthly)} /月</b></div>
+  `;
+}
+document.getElementById('ccSyncBtn').addEventListener('click', () => {
+  const total = parseFloat(document.getElementById('payTotal').value) || 0;
+  if(total <= 0){ document.getElementById('ccStatus').textContent = '❌ 先在上面付款分期填 Total Project Amount'; return; }
+  const p1 = total*0.05;
+  const remain = total - p1;   // 45%+50% = 剩余的全部
+  document.getElementById('ccAmount').value = remain.toFixed(2);
+  ccRender();
+});
+document.getElementById('ccCopyBtn').addEventListener('click', async () => {
+  const r = ccCalc();
+  const status = document.getElementById('ccStatus');
+  if(!r){ status.textContent = '❌ 先填金额并选银行/期数'; return; }
+  const text = `${r.bank} credit card installment (${r.months} months ${r.rate}%)
+RM ${fmtRM(r.amount)}
+100% - ${r.rate}%: ${(100-r.rate).toFixed(1)}%
+RM ${fmtRM(r.amount)} ÷ ${(100-r.rate).toFixed(1)}%: RM ${fmtRM(r.financed)} ÷ ${r.months}个月: RM ${fmtRM(r.monthly)}`;
+  try{
+    await navigator.clipboard.writeText(text);
+    status.textContent = '✅ 已复制,可以直接贴到WhatsApp';
+  }catch(e){
+    status.textContent = '❌ 复制失败,长按下面文字自己选取复制';
+    const box = document.getElementById('ccResult');
+    const pre = document.createElement('pre');
+    pre.style.cssText = 'white-space:pre-wrap;font-size:.8rem;background:rgba(255,255,255,.05);padding:10px;border-radius:8px;margin-top:8px;';
+    pre.textContent = text;
+    box.appendChild(pre);
+  }
+});
+ccRender();
 
 // 界面logo
 (function(){
