@@ -2952,7 +2952,15 @@ function cardHtml(c){
       data-act="mnote" data-id="${c.id}">${esc(c.missingNote||'')}</textarea>`;
   }
   const waDigits = phoneDigits(c.phone);
-  return `<div class="kb-card ${c.stage===5?'missing':''}" data-id="${c.id}">
+  const glob = window.__v5Role && ['vice','admin'].includes(window.__v5Role()) || IS_ADMIN;
+  const stale7 = !c.archiveType && (Date.now()-(c.updatedAt||0))>7*86400000 && c.stage<8;
+  let seen={}; try{ seen=JSON.parse(localStorage.getItem('spower_seen_cards')||'{}'); }catch(e){}
+  const fresh = glob && (Date.now()-(c.updatedAt||0))<86400000 && (seen[c.id]||0)<(c.updatedAt||0);
+  const brc = (function(b){ const P=['#f0b93c','#4dd08a','#7ab8ff','#ff9c5a','#9a8cff','#66d9e8','#ff7a7a','#ffd873'];
+    if(!b) return 'rgba(255,255,255,.14)'; let h=0; for(let i=0;i<b.length;i++) h=(h*31+b.charCodeAt(i))>>>0; return P[h%P.length]; })(c.branch);
+  return `<div class="kb-card ${c.stage===5?'missing':''} ${stale7?'v9-glow':''}" data-id="${c.id}" style="border-left:3px solid ${brc};">
+    ${fresh?'<span class="v9-dot" title="24小时内有更新"></span>':''}
+    ${glob?`<span class="v9-owner">👤 ${esc(ownerLabel(c)||'?')}</span>`:''}
     ${stale?'<span class="kb-stale"></span>':''}
     <div class="nm" data-act="open" data-id="${c.id}">${c.placeholderName?('<span class="kb-badge-new">🆕 '+(curLang==='en'?'NEW':'新客户')+'</span>'):''}${esc(c.name||c.phone||(curLang==='en'?'(unnamed)':'(未命名)'))}</div>
     <div class="meta">📞 ${esc(c.phone||'—')}${c.branch?' · '+esc(c.branch):''}${IS_ADMIN&&ownerLabel(c)?' · 👤'+esc(ownerLabel(c)):''}
@@ -2991,10 +2999,12 @@ function archCardHtml(c){
 function renderBoard(){
   if(!$('kbBoard')) return;
   if(boardHasFocus()){ pendingRender = true; return; }
+  if(window.__v9Alt && window.__v9Alt()) return;
   const kw = ($('kbSearch').value||'').trim().toLowerCase();
   const match = c => !kw || (c.name||'').toLowerCase().includes(kw) || (c.phone||'').replace(/\D/g,'').includes(kw.replace(/\D/g,''))
 ;
-  const main = CARDS.filter(c=>!c.archiveType && match(c));
+  const xf = window.__v9Filter || (c=>true);
+  const main = CARDS.filter(c=>!c.archiveType && match(c) && xf(c));
   let html='';
   for(let i=0;i<STAGES.length;i++){
     const list = main.filter(c=>(c.stage||0)===i).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -3003,8 +3013,8 @@ function renderBoard(){
       <div class="kb-col-body">${list.map(cardHtml).join('')||'<p class="kb-note" style="text-align:center;padding:14px 0;">—</p>'}</div></div>`;
   }
   $('kbBoard').innerHTML = html;
-  const nur = CARDS.filter(c=>c.archiveType==='nurture' && match(c)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const aft = CARDS.filter(c=>c.archiveType==='aftercare' && match(c)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const nur = CARDS.filter(c=>c.archiveType==='nurture' && match(c) && xf(c)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const aft = CARDS.filter(c=>c.archiveType==='aftercare' && match(c) && xf(c)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('kbNurBody').innerHTML = nur.map(archCardHtml).join('')||'<p class="kb-note" style="padding:8px;">空 Empty</p>';
   $('kbAftBody').innerHTML = aft.map(archCardHtml).join('')||'<p class="kb-note" style="padding:8px;">空 Empty</p>';
   $('kbNurCnt').textContent = nur.length?` · ${nur.length}`:'';
@@ -3036,7 +3046,7 @@ function onBoardClick(e){
       else updCard(id, {stage:ns});
     }
   }
-  else if(act==='open') openCardModal(c);
+  else if(act==='open'){ try{ const s=JSON.parse(localStorage.getItem('spower_seen_cards')||'{}'); s[c.id]=Date.now(); localStorage.setItem('spower_seen_cards',JSON.stringify(s)); }catch(e){} openCardModal(c); }
   else if(act==='copy') openCopyModal(c);
   else if(act==='contract') startContract(c);
   else if(act==='unarch') updCard(id, {archiveType:null});
@@ -3797,7 +3807,7 @@ window.__v2Relang = ()=>{ try{ renderBoard(); }catch(e){} };
 window.__v2 = {
   get db(){return db;}, get ME(){return ME;}, get MEDOC(){return MEDOC;}, get IS_ADMIN(){return IS_ADMIN;},
   get CARDS(){return CARDS;}, get USERS(){return USERS;},
-  updCard, openModal, closeModal, esc, STAGES, fbErr, renderBoard, resubscribeCards, normalizeBranch
+  updCard, openModal, closeModal, esc, STAGES, fbErr, renderBoard, resubscribeCards, normalizeBranch, cardHtml, ownerLabel
 };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootV2);
 else bootV2();
@@ -4493,15 +4503,17 @@ function hasTag(t){ return myTags().includes(t); }
 function effRole(){
   if(isSuper()) return 'super';
   const t=myTags();
-  if(t.includes('rm')) return 'rm';        // rm 优先于 admin（防跨区漏洞）
+  if(t.includes('rm')) return 'rm';        // rm 优先于 admin/vice（防跨区漏洞）
+  if(t.includes('vice')) return 'vice';
   if(t.includes('admin')) return 'admin';
   if(t.includes('scheduler')) return 'scheduler';
   if(t.includes('hr')) return 'hr';
   return 'sales';
 }
 function isReadOnly(){ return effRole()==='admin'; }
-function isPrivileged(){ return isSuper()||effRole()==='admin'||effRole()==='hr'; }
+function isPrivileged(){ return isSuper()||['admin','vice','hr'].includes(effRole()); }
 window.__v5ReadOnly = isReadOnly;
+window.__v5Role = effRole;
 window.__v5EditFilter = function(patch){
   if(effRole()!=='scheduler') return true;
   return Object.keys(patch).every(k=>['installDate','updatedAt','lastContactAt'].includes(k));
@@ -4511,6 +4523,7 @@ window.__v5Query = function(col){
   const v2=V2(); if(!v2.ME) return null;
   const r=effRole();
   if(r==='admin') return col;                                    // 全局只读
+  if(r==='vice') return col;                                     // 副超管全马
   if(r==='scheduler') return col;                                // 全马排期
   if(r==='rm'){ const br=(v2.MEDOC&&v2.MEDOC.branch)||'__none__'; return col.where('branch','==',br); }
   if(r==='hr') return col.where('ownerUid','==','__hr_no_access__'); // HR 完全不可见客户
@@ -4541,7 +4554,7 @@ function applyRoleUI(){
   } else if(hrp) hrp.remove();
   // HR / RM 也可生成邀请码
   let ib=$('v5InvBtn');
-  if(!isSuper() && (hasTag('hr')||hasTag('rm'))){
+  if(!isSuper() && (hasTag('hr')||hasTag('rm')||hasTag('vice'))){
     if(!ib){ ib=document.createElement('button'); ib.id='v5InvBtn'; ib.className='kb-btn';
       ib.textContent='🎟 邀请码'; $('kbLogoutBtn').before(ib);
       ib.addEventListener('click', async ()=>{
@@ -4600,7 +4613,7 @@ function openTagManager(){
     const chk=(tag,label)=>`<label style="font-size:.68rem;display:inline-flex;gap:3px;align-items:center;margin-right:8px;">
       <input type="checkbox" data-tag="${tag}" data-uid="${u.uid}" ${t.includes(tag)?'checked':''} ${locked?'disabled':''}>${label}</label>`;
     return `<div class="kb-userrow"><b style="min-width:110px;">${v2.esc(u.displayName||u.email)}</b>
-      ${chk('admin','Admin(只读)')}${chk('hr','HR')}${chk('rm','区域经理')}${chk('scheduler','排期')}
+      ${chk('vice','副超管')}${chk('admin','Admin(只读)')}${chk('hr','HR')}${chk('rm','区域经理')}${chk('scheduler','排期')}
     </div>`;
   }).join('');
   v2.openModal(`<h3>🏷 身份标签管理</h3>
@@ -4623,6 +4636,7 @@ const GUIDES={
   admin:{t:'👁 Admin（全局只读）',c:'<li>可查看全国所有分行的客户与进度</li><li><b>全局锁定只读</b>：任何修改操作都会被系统拦截</li><li>风云榜对你全程显示全名</li>'},
   hr:{t:'👥 HR',c:'<li>只管理全区 Sales 用户列表与账号（改分行 / 停用 / 启用）</li><li><b>客户隐私数据对你完全不可见</b></li><li>调整他人身份权限后，对方下次登录会收到提示</li>'},
   rm:{t:'🗺 区域经理 Region Manager',c:'<li>可查看并管理<b>本分行</b>全部销售的客户进度</li><li>看不到其他分行的客户细节</li><li>⚠️ 即使叠加了 Admin 身份，仍按区域隔离执行</li>'},
+  vice:{t:'👑 副超管 Vice Admin',c:'<li>全马客户可见可管、可转派、可生成邀请码</li><li>⛔ 无权动两个创始正超管的任何信息与标签</li><li>无权进入「🏷身份」提拔他人——提拔权仅创始正超管持有</li>'},
   scheduler:{t:'📅 排期人员 Scheduler',c:'<li>可查看<b>全马所有</b>客户卡片的安装排期</li><li>只能修改「安装日期」字段，其它一律锁定</li><li>改完日期，倒计时和催款提醒会自动更新到对应销售</li>'},
   sales:{t:'💼 销售 Sales',c:'<li>客户推到「确认订单」时必须填 <b>总价 + 来源渠道</b>，业绩才计入当月 KPI 与全国风云榜</li><li>每月 1 号榜单清零重赛，最后 5 天揭榜公开全名</li><li>极速导入、WhatsApp 一键跟进、缺件备注等超级指令都在看板上</li>'}
 };
@@ -5047,6 +5061,7 @@ function roleName(){
   if(v2.IS_ADMIN) return l==='en'?'👑 Super Admin':'👑 超级管理员';
   const t=(v2.MEDOC&&v2.MEDOC.tags)||[];
   if(t.includes('rm')) return l==='en'?'🗺 Region Manager':'🗺 区域经理';
+  if(t.includes('vice')) return l==='en'?'👑 Vice Admin':'👑 副超管';
   if(t.includes('admin')) return l==='en'?'👁 Admin (read-only)':'👁 Admin（只读）';
   if(t.includes('scheduler')) return l==='en'?'📅 Scheduler':'📅 排期人员';
   if(t.includes('hr')) return '👥 HR';
@@ -5162,5 +5177,101 @@ html,body{overflow-x:hidden;max-width:100vw;}
 #v5Report{overflow:hidden;}
 #v5Report .box{max-width:min(440px,90vw);max-height:85vh;overflow-y:auto;position:relative;z-index:1;}
 </style>
+
+<!-- ===== SPOWER V9 — 超管过滤条/分组视图/副超管/移动加固 ===== -->
+<style id="v9css">
+#appWrap,.wrap{max-width:100vw;overflow-x:hidden;box-sizing:border-box;}
+*,*::before,*::after{box-sizing:border-box;}
+.kb-chips{max-width:100%;} .kb-chip{font-size:clamp(.62rem,2vw,.72rem);}
+.v9-owner{position:absolute;top:6px;right:8px;font-size:.58rem;font-weight:800;color:var(--gold2);
+  background:rgba(240,185,60,.16);border:1px solid rgba(240,185,60,.4);border-radius:999px;padding:2px 7px;max-width:46%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.v9-dot{position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd873,#f0b93c);box-shadow:0 0 10px rgba(255,216,115,.95);animation:kbPulse 1.6s infinite;}
+.v9-glow{animation:v9glow 2.4s ease-in-out infinite;}
+@keyframes v9glow{0%,100%{box-shadow:0 0 0 0 rgba(232,53,63,0);}50%{box-shadow:0 0 14px 1px rgba(232,53,63,.55);}}
+#v9Bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:11px 13px;
+  border:1px solid rgba(240,185,60,.35);border-radius:16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+#v9Bar select{flex:1;min-width:120px;max-width:200px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(20,16,30,.9);color:var(--ink);font-size:clamp(.7rem,2vw,.8rem);}
+.v9-sw{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:clamp(.66rem,2vw,.76rem);font-weight:800;color:var(--gold2);}
+.v9-sw .tr{width:38px;height:20px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:.2s;border:1px solid var(--line);}
+.v9-sw .tr::after{content:'';position:absolute;top:1.5px;left:2px;width:15px;height:15px;border-radius:50%;background:#9a917f;transition:.2s;}
+.v9-sw.on .tr{background:rgba(240,185,60,.4);box-shadow:0 0 12px rgba(240,185,60,.6);animation:v9breath 2s infinite;}
+.v9-sw.on .tr::after{left:19px;background:#ffd873;}
+@keyframes v9breath{50%{box-shadow:0 0 18px rgba(240,185,60,.9);}}
+.v9-grp{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:rgba(255,255,255,.035);}
+.v9-grp summary{cursor:pointer;padding:11px 14px;font-size:clamp(.76rem,2.2vw,.86rem);font-weight:800;color:var(--gold2);list-style:none;}
+.v9-grp summary::-webkit-details-marker{display:none;}
+.v9-grp .bd{display:flex;gap:10px;overflow-x:auto;padding:4px 12px 12px;-webkit-overflow-scrolling:touch;}
+.v9-grp .bd .kb-card{flex:0 0 240px;}
+</style>
+<script id="v9js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+function isGlobal(){ const v2=V2(); return v2.IS_ADMIN || (window.__v5Role && ['vice','admin'].includes(window.__v5Role())); }
+let fBranch='', fSales='', fMine=false, grpMode=false;
+
+window.__v9Filter=function(c){
+  const v2=V2();
+  if(fMine && v2.ME && c.ownerUid!==v2.ME.uid) return false;
+  if(fBranch && (c.branch||'')!==fBranch) return false;
+  if(fSales && c.ownerUid!==fSales) return false;
+  return true;
+};
+window.__v9Alt=function(){
+  if(!grpMode||!isGlobal()) return false;
+  const v2=V2(); const board=$('kbBoard'); if(!board) return false;
+  const kw=($('kbSearch').value||'').trim().toLowerCase();
+  const cards=(v2.CARDS||[]).filter(c=>!c.archiveType && window.__v9Filter(c)
+    && (!kw||(c.name||'').toLowerCase().includes(kw)||(c.phone||'').replace(/\D/g,'').includes(kw.replace(/\D/g,''))));
+  const by={};
+  cards.forEach(c=>{ const k=c.ownerUid||'?'; (by[k]=by[k]||[]).push(c); });
+  const l=lang();
+  board.innerHTML=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([uid,list],i)=>{
+    const u=(v2.USERS||[]).find(x=>x.uid===uid)||{};
+    return `<details class="v9-grp" ${i===0?'open':''}><summary>📁 ${l==='en'?'Sales':'销售'}: ${v2.esc(u.displayName||list[0].ownerName||'?')} ${u.branch?'('+v2.esc(u.branch)+')':''} — ${list.length} ${l==='en'?'customers':'个客户'} 🔽</summary>
+      <div class="bd">${list.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(c=>v2.cardHtml(c)).join('')}</div></details>`;
+  }).join('')||'<p class="kb-note" style="padding:14px;">—</p>';
+  return true;
+};
+function mountBar(){
+  const v2=V2();
+  if(!v2.ME||!isGlobal()){ const b=$('v9Bar'); if(b) b.remove(); return; }
+  let bar=$('v9Bar');
+  const anchor=$('kbStats');
+  if(!bar && anchor){
+    bar=document.createElement('div'); bar.id='v9Bar';
+    anchor.parentNode.insertBefore(bar, anchor);
+  }
+  if(!bar) return;
+  const l=lang();
+  const brs=[...new Set((v2.USERS||[]).map(u=>u.branch).filter(Boolean))].sort();
+  const sls=(v2.USERS||[]).filter(u=>u.active!==false).sort((a,b)=>(a.displayName||'').localeCompare(b.displayName||''));
+  bar.innerHTML=`<select id="v9Br"><option value="">${l==='en'?'🏢 All branches':'🏢 全部分行'}</option>${brs.map(b=>`<option ${fBranch===b?'selected':''}>${v2.esc(b)}</option>`).join('')}</select>
+    <select id="v9Sl"><option value="">${l==='en'?'👤 All sales':'👤 全部销售'}</option>${sls.map(u=>`<option value="${u.uid}" ${fSales===u.uid?'selected':''}>${v2.esc(u.displayName||u.email)}</option>`).join('')}</select>
+    <span class="v9-sw ${fMine?'on':''}" id="v9My"><span class="tr"></span>✨ ${l==='en'?'Only mine':'只看我的客户'}</span>
+    <span style="flex:1;"></span>
+    <button id="v9Grp" class="kb-btn ${grpMode?'gold':''}">${grpMode?(l==='en'?'📊 Stage view':'📊 阶段视图'):(l==='en'?'📁 Group by sales':'📁 按销售分组')}</button>`;
+  $('v9Br').onchange=e=>{ fBranch=e.target.value; v2.renderBoard(); };
+  $('v9Sl').onchange=e=>{ fSales=e.target.value; v2.renderBoard(); };
+  $('v9My').onclick=()=>{ fMine=!fMine; mountBar(); v2.renderBoard(); };
+  $('v9Grp').onclick=()=>{ grpMode=!grpMode; mountBar(); v2.renderBoard(); };
+}
+let last=null;
+setInterval(()=>{
+  const v2=V2(); const uid=v2.ME?v2.ME.uid:null;
+  const sig=uid+':'+(window.__v5Role?window.__v5Role():'');
+  if(sig!==last){ last=sig; setTimeout(mountBar,1200); }
+}, 2000);
+setInterval(()=>{ if(isGlobal()&&!$('v9Bar')) mountBar(); }, 5000);
+})();
+</script>
+
 </body>
 </html>
