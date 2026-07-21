@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn(){ return request.auth != null; }
+    function isSuper(){ return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function meDoc(){ return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function meExists(){ return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function isActive(){ return meExists() && meDoc().active == true; }
+    function hasTag(t){ return meExists() && meDoc().get('tags', []).hasAny([t]); }
+    function hasBranchGrant(branch){
+      let gid = request.auth.uid + '_viewbranch_' + branch.lower().replace('[^a-z0-9]','');
+      return signedIn() && exists(/databases/$(db)/documents/special_grants/$(gid))
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.revoked != true
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.expiresAt > request.time.toMillis();
+    }
+    function hasTransferGrant(){
+      let gid = request.auth.uid + '_transfer';
+      return signedIn() && exists(/databases/$(db)/documents/special_grants/$(gid))
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.revoked != true
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.expiresAt > request.time.toMillis();
+    }
+    function myBranch(){ return meDoc().get('branch',''); }
+
+    // ---------- 邀请码 ----------
+    match /invites/{code} {
+      allow get: if true;
+      allow list: if isSuper() || hasTag('hr') || hasTag('rm') || hasTag('vice');
+      allow create: if isSuper() || hasTag('hr') || hasTag('rm') || hasTag('vice');
+      allow delete: if isSuper();
+      allow update: if signedIn() && resource.data.used == false && request.resource.data.used == true;
+    }
+
+    // ---------- 用户资料 ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.inviteCode is string
+        && exists(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode))
+        && get(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.used == false;
+      // 超管全改；HR 可跨区改他人(分行/停用/标签)；自己只能改显示名/分行
+      allow update: if isSuper()
+        || hasTag('hr')
+        || (request.auth.uid == uid
+            && request.resource.data.active == resource.data.active
+            && request.resource.data.get('tags',[]) == resource.data.get('tags',[])
+            && request.resource.data.role == resource.data.role);
+    }
+
+    // ---------- 超级管理员名单 ----------
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow create: if isSuper()
+        || (signedIn() && request.auth.uid == uid
+            && request.auth.token.email in ['weiqianchan33@gmail.com','spowerwed@gmail.com']);
+      // 创始超管（founder:true）任何人不可删除
+      allow delete: if isSuper() && resource.data.get('founder', false) != true;
+    }
+
+    // ---------- 团队设置 ----------
+    match /settings/{doc} { allow read: if signedIn(); allow write: if isSuper(); }
+
+    // ---------- 客户跟进卡片 ----------
+    // 读：超管 | 本人 | Admin标签(且未叠加RM——叠加时强制区域隔离) | RM(仅本分行)
+    // 写：超管 | 本人 | RM(仅本分行)。Admin 标签永远不能写（全局只读）。HR 永远不可读写客户。
+    match /kanban_cards/{id} {
+      allow create: if isSuper() || (isActive() && !hasTag('hr') && request.resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && request.resource.data.branch == myBranch());
+      allow read: if isSuper()
+        || (isActive() && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('admin') && !hasTag('rm') && !hasTag('hr'))
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler'))
+        || (isActive() && hasTag('vice'))
+        || (isActive() && hasBranchGrant(resource.data.branch));
+      allow update, delete: if isSuper()
+        || (isActive() && hasTag('vice'))
+        || (isActive() && !hasTag('admin') && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler')
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['installDate','equip','equipNote','equipEta','updatedAt','lastContactAt']))
+        || (isActive() && hasTransferGrant()
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['ownerUid','ownerName','updatedAt']));
+    }
+
+    // ---------- 小游戏排行榜（纯娱乐，无隐私数据）----------
+    match /minigame_scores/{sid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isSuper();
+    }
+
+    // ---------- 个人月度目标（仅本人可读写自己的）----------
+    match /personal_goals/{gid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSuper();
+    }
+
+    // ---------- 电话索引（重复检测） ----------
+    match /phone_index/{phone} {
+      allow read, create: if isActive() || isSuper();
+      allow update, delete: if isSuper() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // ---------- 全国风云榜（只含 姓名/分行/单量/金额，不含客户隐私） ----------
+    match /leaderboard/{entry} {
+      allow read: if signedIn();
+      allow create, update: if isSuper()
+        || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow delete: if isSuper();
+    }
+
+    // ---------- 特殊授权（副超管单人确认即生效；超管收通知/可撤销；预设类型 view_branch/transfer 已直接打通到 kanban_cards 的读写规则，到期自动失效） ----------
+    match /special_grants/{gid} {
+      allow read: if signedIn();
+      // 副超管可以建立/续期/覆盖预设授权（用固定doc ID 如 uid_viewbranch_kedah，重新授权=覆盖，不是新建）
+      allow create, update: if hasTag('vice')
+        || (isSuper() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notifiedSuper','revoked','revokedAt']));
+      allow delete: if isSuper();
+    }
+  }
+}

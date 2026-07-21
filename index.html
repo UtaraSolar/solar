@@ -2786,16 +2786,51 @@ async function onAuthChange(user){
   updateFabVisibility();
   showCoachOnce();
 }
+let unsubGrantMeta=null, unsubGrantBranches={}; // {branch: unsubFn}
+let _mainCards=[], _grantCards={}; // {branch: [cards]}
+function _mergeAndRenderCards(){
+  const seen={}; const all=[];
+  _mainCards.forEach(c=>{ if(!seen[c.id]){ seen[c.id]=1; all.push(c); } });
+  Object.values(_grantCards).forEach(list=>list.forEach(c=>{ if(!seen[c.id]){ seen[c.id]=1; all.push(c); } }));
+  CARDS = all;
+  renderBoard();
+}
 function resubscribeCards(){
   if(unsubCards){ unsubCards(); unsubCards=null; }
+  if(unsubGrantMeta){ unsubGrantMeta(); unsubGrantMeta=null; }
+  Object.values(unsubGrantBranches).forEach(fn=>fn&&fn()); unsubGrantBranches={}; _grantCards={};
   if(!ME) return;
   const col = db.collection('kanban_cards');
   let q = IS_ADMIN ? col : col.where('ownerUid','==',ME.uid);
   if(window.__v5Query){ try{ const q2=window.__v5Query(col); if(q2) q=q2; }catch(e){} }
   unsubCards = q.onSnapshot(s=>{
-    CARDS = s.docs.map(d=>Object.assign({id:d.id}, d.data()));
-    renderBoard();
+    _mainCards = s.docs.map(d=>Object.assign({id:d.id}, d.data()));
+    _mergeAndRenderCards();
   }, e=>{ console.warn('cards sub', e); });
+  // ✨ 特殊授权「临时查看指定分行」：实时监听自己生效中的授权，动态追加订阅对应分行的客户
+  if(!IS_ADMIN){
+    unsubGrantMeta = db.collection('special_grants')
+      .where('uid','==', ME.uid).where('type','==','view_branch').where('status','==','active')
+      .onSnapshot(gs=>{
+        const now=Date.now();
+        const activeBranches = gs.docs.map(d=>d.data())
+          .filter(g=>!g.revoked && (!g.expiresAt || g.expiresAt>now))
+          .map(g=>g.branch).filter(Boolean);
+        // 取消不再生效的分行订阅
+        Object.keys(unsubGrantBranches).forEach(b=>{
+          if(!activeBranches.includes(b)){ unsubGrantBranches[b]&&unsubGrantBranches[b](); delete unsubGrantBranches[b]; delete _grantCards[b]; }
+        });
+        // 新增生效的分行订阅
+        activeBranches.forEach(b=>{
+          if(unsubGrantBranches[b]) return;
+          unsubGrantBranches[b] = col.where('branch','==',b).onSnapshot(s2=>{
+            _grantCards[b] = s2.docs.map(d=>Object.assign({id:d.id}, d.data()));
+            _mergeAndRenderCards();
+          }, ()=>{});
+        });
+        _mergeAndRenderCards();
+      }, ()=>{});
+  }
 }
 function renderWho(){
   if(!ME) return;
@@ -4566,6 +4601,23 @@ window.__v5EditFilter = function(patch){
   return Object.keys(patch).every(k=>['installDate','equip','equipNote','equipEta','updatedAt','lastContactAt'].includes(k));
 };
 /* 看板订阅范围（由 V2 resubscribeCards 调用） */
+let myViewBranches=[];  // 我当前有效的"临时查看分行"授权（可同时有多个）
+let myOtherGrants={};   // {transfer:{...}, export:{...}}
+function activeGrantOk(g){ return g && !g.revoked && (!g.expiresAt || g.expiresAt>Date.now()); }
+function hasGrant(type){ return activeGrantOk(myOtherGrants[type]); }
+function subscribeMyGrants(){
+  const v2=V2(); if(!v2.ME||!v2.db) return;
+  v2.db.collection('special_grants').where('uid','==',v2.ME.uid).where('type','==','view_branch')
+    .onSnapshot(snap=>{
+      myViewBranches = snap.docs.map(d=>d.data()).filter(activeGrantOk).map(g=>g.branch).filter(Boolean);
+      if(v2.resubscribeCards){ try{ v2.resubscribeCards(); }catch(e){} }
+    }, ()=>{});
+  ['transfer','export'].forEach(type=>{
+    v2.db.collection('special_grants').doc(v2.ME.uid+'_'+type).onSnapshot(s=>{
+      myOtherGrants[type] = s.exists ? s.data() : null;
+    }, ()=>{});
+  });
+}
 window.__v5Query = function(col){
   const v2=V2(); if(!v2.ME) return null;
   const r=effRole();
@@ -4574,6 +4626,8 @@ window.__v5Query = function(col){
   if(r==='scheduler') return col;                                // 全马排期
   if(r==='rm'){ const br=(v2.MEDOC&&v2.MEDOC.branch)||'__none__'; return col.where('branch','==',br); }
   if(r==='hr') return col.where('ownerUid','==','__hr_no_access__'); // HR 完全不可见客户
+  if(myViewBranches.length===1) return col.where('branch','==',myViewBranches[0]);   // 临时查看分行 = 临时分行经理
+  if(myViewBranches.length>1) return col.where('branch','in',myViewBranches.slice(0,30));
   return null;                                                   // super/sales 用默认逻辑
 };
 /* 角色 UI 调整 */
@@ -4908,7 +4962,7 @@ function v5Boot(){
     const uid=me?me.uid:null;
     if(uid && uid!==lastUid){
       lastUid=uid;
-      setTimeout(()=>{ applyRoleUI(); maybeGuide(); maybeMonthReport(); recomputeMyLB();
+      setTimeout(()=>{ applyRoleUI(); maybeGuide(); maybeMonthReport(); recomputeMyLB(); subscribeMyGrants();
         try{ V2().renderBoard&&V2().renderBoard(); }catch(e){} }, 1200);
       // 角色文档变动（被 HR/超管改权限）→ 实时提示
       try{
@@ -6264,19 +6318,34 @@ function mountDensityBtn(){
 }
 
 /* ================= 4) 特殊授权：副超管+超管双确认 + 握持小游戏 ================= */
+const SG_BRANCHES=['Kedah','Penang','Kuala Lumpur','Johor','Negeri Sembilan','Sarawak','Sabah','Perlis','Perak','Selangor','Melaka','Pahang','Terengganu','Kelantan','Putrajaya','Labuan'];
+function sgSlug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,''); }
 async function openSpecialGrantPanel(){
   const v2=V2(); if(!v2.openModal||!v2.db) return;
   const l=lang();
   const users=(v2.USERS||[]).filter(u=>u.active!==false);
   const opts=users.map(u=>`<option value="${u.uid}">${v2.esc(u.displayName||u.email)}</option>`).join('');
+  const branchOpts=SG_BRANCHES.map(b=>`<option value="${b}">${v2.esc(b)}</option>`).join('');
   const canCreate = window.__v5Role && window.__v5Role()==='vice';   // 只有副超管能发起+确认生效
   v2.openModal(`
     <h3>✨ ${l==='en'?'Special Permission Grant':'特殊授权'}</h3>
-    <p class="kb-note">${l==='en'?'Vice Admin alone can grant & activate instantly. The founder super admin is notified and can revoke anytime.':'副超管一人确认即可立即生效。超管会收到通知，随时可以撤销。'}</p>
+    <p class="kb-note">${l==='en'?'Vice Admin alone can grant & activate instantly — enforced at database level, auto-expires. The founder super admin is notified and can revoke anytime.':'副超管一人确认即可立即生效——直接落地到数据库权限层，到期自动失效。超管会收到通知，随时可以撤销。'}</p>
     ${canCreate?`
     <div class="frow"><label class="kb-lbl">${l==='en'?'Person':'对象'}</label><select id="sgUser" class="kb-select">${opts}</select></div>
-    <div class="frow"><label class="kb-lbl">${l==='en'?'Permission description':'授权内容说明'}</label>
-      <input id="sgLabel" class="kb-input" placeholder="${l==='en'?'e.g. Can view Johor branch for 1 week':'例：可查看柔佛分行客户 1 周'}"></div>
+    <div class="frow"><label class="kb-lbl">${l==='en'?'Grant type':'授权类型'}</label>
+      <select id="sgType" class="kb-select">
+        <option value="view_branch">${l==='en'?'Temp view a branch (like a Region Manager)':'临时查看指定分行（相当于该分行经理）'}</option>
+        <option value="transfer">${l==='en'?'Temp transfer permission (own customers)':'临时转派权限（自己名下客户）'}</option>
+        <option value="export">${l==='en'?'Temp Excel export permission':'临时导出Excel权限'}</option>
+      </select></div>
+    <div class="frow" id="sgBranchRow"><label class="kb-lbl">${l==='en'?'Which branch':'哪个分行'}</label><select id="sgBranch" class="kb-select">${branchOpts}</select></div>
+    <div class="frow"><label class="kb-lbl">${l==='en'?'Duration':'有效期'}</label>
+      <select id="sgDur" class="kb-select">
+        <option value="1">${l==='en'?'1 day':'1 天'}</option>
+        <option value="3" selected>${l==='en'?'3 days':'3 天'}</option>
+        <option value="7">${l==='en'?'7 days':'7 天'}</option>
+        <option value="14">${l==='en'?'14 days':'14 天'}</option>
+      </select></div>
     <div class="sg-hold-wrap"><button type="button" class="sg-hold-btn" id="sgCreateHold"><div class="sg-hold-fill"></div><span>${l==='en'?'Hold 2s to grant & activate':'长按 2 秒授权并立即生效'}</span></button>
       <div class="sg-hold-note">${l==='en'?'Hold-to-confirm prevents accidental taps':'长按确认，避免误触'}</div></div>
     <p id="sgMsg" class="kb-note" style="color:#ff9a9a;margin-top:6px;"></p>`
@@ -6286,15 +6355,22 @@ async function openSpecialGrantPanel(){
     <div id="sgList"><p class="kb-note">Loading…</p></div>
   `);
   if(canCreate){
+    const typeSel=$('sgType');
+    const syncBranchRow=()=>{ $('sgBranchRow').style.display = typeSel.value==='view_branch' ? '' : 'none'; };
+    typeSel.addEventListener('change', syncBranchRow); syncBranchRow();
     bindHold($('sgCreateHold'), async ()=>{
-      const uid=$('sgUser').value, label=$('sgLabel').value.trim();
-      if(!label){ $('sgMsg').textContent=l==='en'?'Please describe the permission':'请填写授权内容'; return; }
+      const uid=$('sgUser').value, type=$('sgType').value, branch=$('sgBranch').value, days=Number($('sgDur').value);
       const u=users.find(x=>x.uid===uid);
+      const expiresAt=Date.now()+days*86400000;
+      let gid, label;
+      if(type==='view_branch'){ gid=uid+'_viewbranch_'+sgSlug(branch); label=(l==='en'?`View ${branch} branch for ${days}d`:`临时查看 ${branch} 分行 ${days} 天`); }
+      else if(type==='transfer'){ gid=uid+'_transfer'; label=(l==='en'?`Transfer permission for ${days}d`:`临时转派权限 ${days} 天`); }
+      else { gid=uid+'_export'; label=(l==='en'?`Excel export permission for ${days}d`:`临时导出Excel权限 ${days} 天`); }
       try{
-        await v2.db.collection('special_grants').add({
-          uid, userName:u.displayName||u.email, label, status:'active',
-          grantedBy:v2.ME.uid, grantedByName:(v2.MEDOC&&v2.MEDOC.displayName)||v2.ME.email,
-          at:Date.now(), notifiedSuper:false, revoked:false
+        await v2.db.collection('special_grants').doc(gid).set({
+          uid, userName:u.displayName||u.email, type, branch: type==='view_branch'?branch:null,
+          label, status:'active', grantedBy:v2.ME.uid, grantedByName:(v2.MEDOC&&v2.MEDOC.displayName)||v2.ME.email,
+          at:Date.now(), expiresAt, notifiedSuper:false, revoked:false
         });
         $('sgMsg').style.color='#4dd08a'; $('sgMsg').textContent='✅ '+(l==='en'?'Active — founder notified':'已生效，超管已收到通知');
         loadSgList();
@@ -6323,14 +6399,17 @@ async function loadSgList(){
     box.innerHTML='';
     snap.docs.forEach(d=>{
       const g=d.data(); const id=d.id;
-      const active = g.status==='active' && !g.revoked;
+      const expired = g.expiresAt && Date.now()>g.expiresAt;
+      const active = g.status==='active' && !g.revoked && !expired;
+      const daysLeft = g.expiresAt ? Math.max(0,Math.ceil((g.expiresAt-Date.now())/86400000)) : null;
       const row=document.createElement('div');
       row.className='sg-row '+(active?'active':'pending');
       row.innerHTML=`<b>${v2.esc(g.userName)}</b> — ${v2.esc(g.label)}
         <div class="meta">${l==='en'?'Granted by':'授权人'}: ${v2.esc(g.grantedByName||'')} · ${new Date(g.at||0).toLocaleString()}</div>
         <div class="sg-approve-row">
           <span class="done">👑 Vice ✅</span>
-          ${active?`<span class="done">${l==='en'?'ACTIVE':'已生效'}</span>`:`<span>${l==='en'?'REVOKED':'已撤销'}</span>`}
+          ${active?`<span class="done">${l==='en'?'ACTIVE':'已生效'}${daysLeft!=null?(' · '+daysLeft+(l==='en'?'d left':'天后到期')):''}</span>`
+            :`<span>${expired?(l==='en'?'EXPIRED':'已过期'):(l==='en'?'REVOKED':'已撤销')}</span>`}
         </div>
         ${(active && v2.IS_ADMIN) ? `<button class="kb-mini red" data-sgrevoke="${id}" style="margin-top:8px;">⛔ ${l==='en'?'Revoke':'撤销此授权'}</button>` : ''}`;
       box.appendChild(row);
@@ -6392,8 +6471,21 @@ let tries=0;
 <style id="v17css">
 #sgGameOv{position:fixed;inset:0;z-index:1400;background:rgba(6,4,12,.85);backdrop-filter:blur(8px);
   display:flex;align-items:center;justify-content:center;padding:14px;animation:v2fade .25s ease;}
-#sgGameBox{width:100%;max-width:360px;border-radius:22px;border:1px solid rgba(240,185,60,.5);
+#sgGameBox{width:100%;max-width:400px;border-radius:22px;border:1px solid rgba(240,185,60,.5);
   background:linear-gradient(165deg,#1c1730,#100d1a);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;}
+#sgTabs{display:flex;gap:6px;padding:10px 14px 0;}
+#sgTabs button{flex:1;padding:8px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;
+  background:rgba(255,255,255,.03);color:var(--muted);font-weight:800;font-size:.78rem;cursor:pointer;}
+#sgTabs button.on{background:rgba(240,185,60,.14);color:var(--gold2);border-color:rgba(240,185,60,.4);}
+#sgBubbleField{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;padding:16px;height:380px;
+  align-content:start;overflow:hidden;background:linear-gradient(180deg,#0d0b14,#171226);}
+.sg-bubble{aspect-ratio:1;border-radius:50%;cursor:pointer;border:none;position:relative;
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.25), inset 0 4px 8px rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.3);
+  transition:transform .12s ease;}
+.sg-bubble:hover{transform:scale(1.06);}
+.sg-bubble.popped{animation:sgBubblePop .32s ease forwards;pointer-events:none;}
+@keyframes sgBubblePop{0%{transform:scale(1);opacity:1;}60%{transform:scale(1.35);opacity:.5;}100%{transform:scale(0);opacity:0;}}
+#sgBubbleFoot{padding:10px 14px;text-align:center;font-size:.72rem;color:var(--muted);}
 #sgGameHd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);}
 #sgGameHd b{color:var(--gold2);font-size:.92rem;}
 #sgGameHd .x{margin-left:auto;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;}
@@ -6425,30 +6517,76 @@ const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
 function mountLaunchBtn(){
   const quick=$('aiPanelQuick'); if(!quick||$('sgLaunchBtn')) return;
   const b=document.createElement('button'); b.id='sgLaunchBtn'; b.className='sg-launch';
-  b.textContent = lang()==='en' ? '🎮 Mini Game' : '🎮 小游戏解压';
+  b.textContent = lang()==='en' ? '🎮 Mini Games' : '🎮 小游戏解压';
   b.addEventListener('click', openGame);
   quick.appendChild(b);
 }
 
 let running=false, score=0, timeLeft=15, spawnTimer=null, tickTimer=null;
+const isDesktop = matchMedia('(pointer:fine)').matches;   // 鼠标设备 → 目标更大、节奏更从容
+let sgTab='catch';
 function openGame(){
   if($('sgGameOv')) return;
   const l=lang();
   const ov=document.createElement('div'); ov.id='sgGameOv';
   ov.innerHTML=`<div id="sgGameBox">
-    <div id="sgGameHd"><span>☀️</span><b>${l==='en'?'Sun Catcher':'阳光捕手'}</b><button class="x" id="sgClose">✕</button></div>
-    <div id="sgGameStats"><span>${l==='en'?'Score':'分数'}: <b id="sgScore">0</b></span><span>${l==='en'?'Time':'时间'}: <b id="sgTime">15</b>s</span></div>
-    <div id="sgGameField"></div>
-    <div id="sgGameFoot"><button id="sgGameStart">☀️ ${l==='en'?'Start (15s)':'开始（15秒）'}</button></div>
+    <div id="sgGameHd"><span>🎮</span><b>${l==='en'?'Mini Games':'解压小游戏'}</b><button class="x" id="sgClose">✕</button></div>
+    <div id="sgTabs">
+      <button id="sgTabCatch" class="on">☀️ ${l==='en'?'Sun Catcher':'阳光捕手'}</button>
+      <button id="sgTabBubble">🫧 ${l==='en'?'Bubble Pop':'泡泡解压'}</button>
+    </div>
+    <div id="sgTabBody"></div>
   </div>`;
   document.body.appendChild(ov);
   $('sgClose').addEventListener('click', closeGame);
   ov.addEventListener('click', e=>{ if(e.target===ov) closeGame(); });
-  $('sgGameStart').addEventListener('click', startGame);
+  $('sgTabCatch').addEventListener('click', ()=>switchSgTab('catch'));
+  $('sgTabBubble').addEventListener('click', ()=>switchSgTab('bubble'));
+  switchSgTab('catch');
 }
-function closeGame(){
+function switchSgTab(tab){
+  sgTab=tab; closeGame(true);
+  $('sgTabCatch').classList.toggle('on', tab==='catch');
+  $('sgTabBubble').classList.toggle('on', tab==='bubble');
+  const l=lang();
+  if(tab==='catch'){
+    $('sgTabBody').innerHTML=`
+      <div id="sgGameStats"><span>${l==='en'?'Score':'分数'}: <b id="sgScore">0</b></span><span>${l==='en'?'Time':'时间'}: <b id="sgTime">15</b>s</span></div>
+      <div id="sgGameField"></div>
+      <div id="sgGameFoot"><button id="sgGameStart">☀️ ${l==='en'?'Start (15s)':'开始（15秒）'}</button></div>`;
+    $('sgGameStart').addEventListener('click', startGame);
+  } else {
+    mountBubbleGame();
+  }
+}
+function closeGame(keepOverlay){
   running=false; clearInterval(spawnTimer); clearInterval(tickTimer);
-  const ov=$('sgGameOv'); if(ov) ov.remove();
+  if(!keepOverlay){ const ov=$('sgGameOv'); if(ov) ov.remove(); }
+}
+
+/* ---------- 🫧 泡泡解压：纯点击消除，无计时无压力，鼠标点起来最舒服 ---------- */
+const BUBBLE_COLORS=['#f0b93c','#e8353f','#4dd08a','#7ab8ff','#ff9c5a','#9a8cff','#66d9e8','#ffd873'];
+function mountBubbleGame(){
+  const l=lang();
+  $('sgTabBody').innerHTML=`<div id="sgBubbleField"></div>
+    <div id="sgBubbleFoot">${l==='en'?'Just click to pop — no timer, no pressure 😌':'随便点，随便爆——不计时不计分，纯解压 😌'}</div>`;
+  const field=$('sgBubbleField');
+  const N=30;
+  for(let i=0;i<N;i++) field.appendChild(makeBubble());
+}
+function makeBubble(){
+  const b=document.createElement('button'); b.className='sg-bubble';
+  const c1=BUBBLE_COLORS[Math.floor(Math.random()*BUBBLE_COLORS.length)];
+  b.style.background=`radial-gradient(circle at 32% 28%, ${c1}dd, ${c1}55 70%)`;
+  b.addEventListener('click', ()=>{
+    if(b.classList.contains('popped')) return;
+    b.classList.add('popped');
+    setTimeout(()=>{
+      const fresh=makeBubble();
+      b.replaceWith(fresh);
+    }, 380 + Math.random()*400);   // 随机延迟重新长出来，像真的泡泡纸
+  });
+  return b;
 }
 function startGame(){
   running=true; score=0; timeLeft=15; combo=0;
@@ -6473,11 +6611,15 @@ function spawnTarget(){
   const isBad = !isBonus && roll<0.23;    // 15% 概率出现乌云（扣分/断连击）
   t.textContent = isBonus?'⭐':isBad?BAD_EMOJIS[Math.floor(Math.random()*BAD_EMOJIS.length)]:EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
   if(isBonus) t.style.filter='drop-shadow(0 0 10px gold)';
-  const x=8+Math.random()*(field.clientWidth-40);
+  if(isDesktop) t.style.fontSize='2.5rem';   // 鼠标点击目标做大一点，命中更轻松
+  const tw = isDesktop?52:40;
+  const x=8+Math.random()*(field.clientWidth-tw);
   t.style.left=x+'px'; t.style.top='-30px';
   field.appendChild(t);
   const elapsed=15-timeLeft;
-  const dur=Math.max(1000, 1900-elapsed*45)+Math.random()*500;  // 越到后面掉落越快，难度递增
+  const baseDur = isDesktop ? 2500 : 1900;   // 电脑上节奏放慢，不用手忙脚乱追着点
+  const speedUp = isDesktop ? 35 : 45;
+  const dur=Math.max(isDesktop?1500:1000, baseDur-elapsed*speedUp)+Math.random()*500;
   const anim=t.animate([{top:'-30px'},{top:(field.clientHeight-30)+'px'}], {duration:dur, easing:'linear'});
   anim.onfinish=()=>{ if(t.parentNode) t.remove(); if(!isBad) combo=0; };
   t.addEventListener('click', ()=>{
@@ -6869,7 +7011,7 @@ function relabelAll(){
   const tb=$('v5TagBtn'); if(tb) tb.textContent = l==='en'?'🏷 Roles':'🏷 身份';
   if(window.__v10RelabelWa) window.__v10RelabelWa();
   const sg=$('v16SgBtn'); if(sg) sg.textContent = '✨ '+(l==='en'?'Special Grant':'特殊授权');
-  const sgl=$('sgLaunchBtn'); if(sgl) sgl.textContent = l==='en'?'🎮 Mini Game':'🎮 小游戏解压';
+  const sgl=$('sgLaunchBtn'); if(sgl) sgl.textContent = l==='en'?'🎮 Mini Games':'🎮 小游戏解压';
   const dens=$('kbDensityBtn'); if(dens){
     const c=document.body.classList.contains('v16-compact');
     dens.textContent = c ? (l==='en'?'⤢ Comfortable':'⤢ 宽松视图') : (l==='en'?'⤡ Compact':'⤡ 紧凑视图');
@@ -6930,9 +7072,25 @@ function exportKbExcel(){
   const stamp=new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb, `Spower_Customers_${stamp}.xlsx`);
 }
+let __exportGrantCheckedUid=null, __exportGrantOk=false;
+async function checkExportGrant(){
+  const v2=V2(); if(!v2.db||!v2.ME||__exportGrantCheckedUid===v2.ME.uid) return;
+  __exportGrantCheckedUid=v2.ME.uid;
+  const role=window.__v5Role?window.__v5Role():'sales';
+  if(v2.IS_ADMIN || ['vice','admin','rm'].includes(role)){ __exportGrantOk=true; return; }
+  try{
+    const doc=await v2.db.collection('special_grants').doc(v2.ME.uid+'_export').get();
+    if(doc.exists){
+      const g=doc.data();
+      __exportGrantOk = !g.revoked && (!g.expiresAt || g.expiresAt>Date.now());
+    }
+  }catch(e){}
+}
 function mountExportBtn(){
-  const b=$('kbExportXlsBtn'); if(!b||b.__bound) return;
-  b.__bound=true; b.addEventListener('click', exportKbExcel);
+  const b=$('kbExportXlsBtn'); if(!b) return;
+  checkExportGrant();
+  b.classList.toggle('v2-hide', !__exportGrantOk);
+  if(!b.__bound){ b.__bound=true; b.addEventListener('click', exportKbExcel); }
 }
 
 /* ================= 2) AI 自然语言指令：只解析+展示，绝不静默执行 ================= */
@@ -7046,6 +7204,107 @@ let tries=0;
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   setInterval(mountExportBtn, 4000);
   setInterval(hookSendBtn, 4000);
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V22 — 🎯 个人月度目标追踪器（设定目标 · 进度条 · 达成庆祝动效）
+     ============================================================================ -->
+<style id="v22css">
+#v22Goal{margin:0 0 16px;border:1px solid rgba(240,185,60,.4);border-radius:18px;padding:14px 16px;
+  background:linear-gradient(150deg,rgba(240,185,60,.09),rgba(255,255,255,.02));position:relative;overflow:hidden;}
+#v22Goal .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+#v22Goal .hd b{color:var(--gold2);font-size:.86rem;}
+#v22Goal .hd button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);
+  border-radius:8px;padding:4px 9px;font-size:.68rem;cursor:pointer;}
+#v22Bar{height:16px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;position:relative;}
+#v22Fill{height:100%;border-radius:999px;width:0%;background:linear-gradient(90deg,#f0b93c,#ff9c5a);
+  box-shadow:0 0 12px rgba(240,185,60,.5);transition:width 1s cubic-bezier(.2,.9,.3,1);}
+#v22Fill.done{background:linear-gradient(90deg,#4dd08a,#2fbf71);box-shadow:0 0 14px rgba(77,208,138,.6);}
+#v22Txt{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:6px;}
+#v22Txt b{color:var(--gold2);}
+@keyframes v22confetti{to{transform:translateY(120px) rotate(400deg);opacity:0;}}
+.v22-confetti{position:absolute;top:-10px;width:6px;height:6px;border-radius:2px;animation:v22confetti 1.4s ease-in forwards;}
+</style>
+<script id="v22js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+
+function ymNow(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+async function getMyGoal(){
+  const v2=V2(); if(!v2.db||!v2.ME) return null;
+  try{
+    const doc=await v2.db.collection('personal_goals').doc(v2.ME.uid+'_'+ymNow()).get();
+    return doc.exists ? doc.data() : null;
+  }catch(e){ return null; }
+}
+async function setMyGoal(amount){
+  const v2=V2(); if(!v2.db||!v2.ME) return;
+  await v2.db.collection('personal_goals').doc(v2.ME.uid+'_'+ymNow()).set({
+    uid:v2.ME.uid, ym:ymNow(), target:amount, celebrated:false, at:Date.now()
+  });
+}
+function myMonthRevenue(){
+  const v2=V2(); const cards=v2.CARDS||[];
+  return cards.filter(c=>c.ownerUid===v2.ME.uid && c.totalPrice>0 && c.sourceChannel && (c.stage||0)>=2 && c.countedMonth===ymNow())
+    .reduce((s,c)=>s+Number(c.totalPrice||0),0);
+}
+function fmtRM(n){ return 'RM'+Math.round(n||0).toLocaleString('en-MY'); }
+
+async function renderGoal(){
+  const v2=V2(); const l=lang();
+  const anchor=$('kbStats'); if(!anchor||!v2.ME) { const e=$('v22Goal'); if(e) e.remove(); return; }
+  let box=$('v22Goal');
+  const goal=await getMyGoal();
+  if(!goal){
+    if(!box){ box=document.createElement('div'); box.id='v22Goal'; anchor.parentNode.insertBefore(box,anchor); }
+    box.innerHTML=`<div class="hd"><span>🎯</span><b>${l==='en'?'Set your monthly goal':'设定本月目标'}</b></div>
+      <button class="kb-btn gold" id="v22SetBtn" style="width:100%;padding:9px;">${l==='en'?'Set a target →':'设定目标 →'}</button>`;
+    $('v22SetBtn').addEventListener('click', promptSetGoal);
+    return;
+  }
+  if(!box){ box=document.createElement('div'); box.id='v22Goal'; anchor.parentNode.insertBefore(box,anchor); }
+  const rev=myMonthRevenue();
+  const pct=Math.min(100, Math.round(rev/goal.target*100));
+  const done=pct>=100;
+  box.innerHTML=`<div class="hd"><span>🎯</span><b>${l==='en'?"This month's goal":'本月目标'}</b><button id="v22EditBtn">${l==='en'?'Edit':'修改'}</button></div>
+    <div id="v22Bar"><div id="v22Fill" class="${done?'done':''}" style="width:${pct}%"></div></div>
+    <div id="v22Txt"><span>${fmtRM(rev)} / <b>${fmtRM(goal.target)}</b></span><span>${pct}%${done?' 🎉':''}</span></div>`;
+  $('v22EditBtn').addEventListener('click', promptSetGoal);
+  if(done && !goal.celebrated){
+    celebrate();
+    v2.db.collection('personal_goals').doc(v2.ME.uid+'_'+ymNow()).set({celebrated:true},{merge:true}).catch(()=>{});
+  }
+}
+function promptSetGoal(){
+  const l=lang();
+  const v=prompt(l==='en'?'Set your monthly revenue target (RM):':'设定本月流水目标（RM）：', '20000');
+  if(v==null) return;
+  const n=Number(String(v).replace(/[^\d.]/g,''));
+  if(!n||n<=0){ alert(l==='en'?'Enter a valid number':'请输入有效数字'); return; }
+  setMyGoal(n).then(renderGoal);
+}
+function celebrate(){
+  const colors=['#f0b93c','#e8353f','#4dd08a','#7ab8ff','#ff9c5a','#9a8cff'];
+  const box=$('v22Goal'); if(!box) return;
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div'); c.className='v22-confetti';
+    c.style.left=(Math.random()*100)+'%';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay=(Math.random()*0.4)+'s';
+    box.appendChild(c);
+    setTimeout(()=>c.remove(), 1900);
+  }
+}
+
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  setInterval(renderGoal, 6000); setTimeout(renderGoal, 2000);
 })();
 })();
 </script>
