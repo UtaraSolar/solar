@@ -648,7 +648,7 @@ function initApp(){
   loadCompanyInfo();
   refreshDraftList();
   // 日期默认今天(可改)
-  const today = new Date().toISOString().slice(0,10);
+  const today = localISODate(new Date());
   const ad = document.getElementById('agreeDate');
   if(ad && !ad.value) ad.value = today;
   const cd = document.getElementById('clientDate');
@@ -1450,12 +1450,12 @@ async function qtNextNumber(){
   const el = document.getElementById('qtNo');
   if(el && !el.value) el.value = await qtNextNumber();
   const d = document.getElementById('qtDate');
-  if(d && !d.value) d.value = new Date().toISOString().slice(0,10);
+  if(d && !d.value) d.value = localISODate(new Date());
 })();
 
 function qtBuildHtml(){
   const no = document.getElementById('qtNo').value || 'Q1';
-  const date = document.getElementById('qtDate').value || new Date().toISOString().slice(0,10);
+  const date = document.getElementById('qtDate').value || localISODate(new Date());
   const parts = date.split('-'); const dateFmt = `${parts[2]}.${parts[1]}.${parts[0]}`;
   const cust = (document.getElementById('qtCustName').value || '').toUpperCase();
   const phone = document.getElementById('qtPhone').value || '';
@@ -1754,6 +1754,10 @@ const I18N = {
 };
 let curLang = 'cn';
 function BI(cn,en){ return curLang==='en' ? en : cn; }   // 全局双语小工具：BI('中文','English')
+function localISODate(d){   // 本地时区安全的 YYYY-MM-DD（绝不用 toISOString，避免UTC时区回退一天的bug）
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+day;
+}
 function applyLang(lang){
   curLang = lang;
   const dict = I18N[lang];
@@ -1947,7 +1951,7 @@ document.getElementById('cccDateStart').addEventListener('change', (e) => {
   if(!e.target.value) return;
   const dt = new Date(e.target.value + 'T00:00:00');
   dt.setDate(dt.getDate()+3);
-  document.getElementById('cccDateEnd').value = dt.toISOString().slice(0,10);
+  document.getElementById('cccDateEnd').value = localISODate(dt);
 });
 document.getElementById('cccPreviewBtn').addEventListener('click', () => {
   const {rows, ds} = generateCCCRows();
@@ -1960,7 +1964,7 @@ document.getElementById('cccPreviewBtn').addEventListener('click', () => {
 function cccBuildHtmlDoc(){
   const info = cccGetInfo();
   const {rows} = generateCCCRows();
-  const ds0 = document.getElementById('cccDateStart').value || new Date().toISOString().slice(0,10);
+  const ds0 = document.getElementById('cccDateStart').value || localISODate(new Date());
   const dsEnd = document.getElementById('cccDateEnd').value || ds0;
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CCC Load Profile - ${info.applicant}</title>
@@ -2040,7 +2044,7 @@ document.getElementById('cccExportXlsxBtn').addEventListener('click', () => {
   const status = document.getElementById('cccStatus');
   if(typeof XLSX === 'undefined'){ status.textContent = '❌ Excel引擎没加载，刷新重试'; return; }
   const ds = generateCCCDataset();
-  const ds0 = document.getElementById('cccDateStart').value || new Date().toISOString().slice(0,10);
+  const ds0 = document.getElementById('cccDateStart').value || localISODate(new Date());
   const dsEnd = document.getElementById('cccDateEnd').value || ds0;
 
   // 构建 AOA + kW用公式 =V*A/1000
@@ -4226,7 +4230,7 @@ function cccPdfA4(){
     status.textContent = l==='en'?'📄 Building A4 pages…':'📄 正在排版 A4 页面…';
     try{
       const {rows} = generateCCCRows();
-      const ds0 = $('cccDateStart').value || new Date().toISOString().slice(0,10);
+      const ds0 = $('cccDateStart').value || localISODate(new Date());
       const dsEnd = $('cccDateEnd').value || ds0;
       const trs = rows.match(/<tr>[\s\S]*?<\/tr>/g) || [];
       const headTr = trs.slice(0,2).join('');       // 两行表头
@@ -5701,8 +5705,8 @@ let tries=0;
      ============================================================================ -->
 <style id="v13css">
 /* ---------- 背景：漂浮光斑 + 极细网格 + 顶部光带 ---------- */
-#v2Home{position:relative;isolation:isolate;padding-top:8px;}
-#v13Bg{position:absolute;inset:-20px -16px auto -16px;height:520px;z-index:-1;overflow:hidden;pointer-events:none;
+#v2Home{position:relative;z-index:1;padding-top:8px;}
+#v13Bg{position:fixed;left:0;top:0;width:100vw;height:520px;z-index:0;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%);}
 #v13Bg .grid{position:absolute;inset:0;opacity:.35;
   background-image:
@@ -5764,7 +5768,7 @@ let tries=0;
   animation:v13sheen 4.5s ease-in-out infinite;}
 @keyframes v13sheen{0%{left:-40%;}55%,100%{left:120%;}}
 
-@media(max-width:640px){ #v13Bg{height:400px;} #v13Bg .o1,#v13Bg .o2{width:200px;height:200px;} }
+@media(max-width:640px){ #v13Bg{height:340px;} #v13Bg .o1,#v13Bg .o2{width:200px;height:200px;} }
 </style>
 <script id="v13js">
 (function(){
@@ -6493,6 +6497,257 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   setInterval(mountLaunchBtn, 2500);
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V18 — 📊 商业提案 QT（测试中 Beta）+ 手机端拥挤修复 + 语言按钮永久可见
+     ============================================================================ -->
+<style id="v18css">
+/* ---------- 顶栏移动端加固：logo/品牌收缩，首页+语言按钮永不消失 ---------- */
+.topbar{flex-wrap:nowrap;}
+.topbar .brand{min-width:0;overflow:hidden;}
+#v2HomeBtn{flex:none;order:2;}
+.langbtn{flex:none !important;order:3;margin-left:6px;}
+@media(max-width:520px){
+  .topbar .brand small{display:none;}
+  .topbar .brand{font-size:.78rem;white-space:nowrap;}
+  .topbar .logo{width:26px;height:26px;}
+  #v2HomeBtn{padding:6px 9px;font-size:.72rem;}
+  .langbtn{padding:6px 10px;font-size:.72rem;}
+}
+
+/* ---------- 客户跟进顶栏：移动端收进"更多"抽屉，减少拥挤 ---------- */
+@media(max-width:720px){
+  .kb-topbar{gap:7px;}
+  .kb-topbar > .kb-btn, .kb-topbar > button:not(#kbAddBtn):not(#kbMoreBtn){display:none !important;}
+  #kbMoreBtn{display:inline-flex !important;}
+  #v9Bar{padding:9px 10px;}
+  #v9Bar select{min-width:100px;max-width:130px;font-size:.7rem;padding:6px 8px;}
+  #v9Bar .v9-sw{font-size:.66rem;}
+  #v9Bar #v9Grp{font-size:.68rem;padding:6px 10px;}
+}
+#kbMoreBtn{display:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+  border-radius:10px;padding:8px 13px;font-size:.8rem;font-weight:700;cursor:pointer;}
+#kbMoreSheet{position:fixed;inset:0;z-index:1300;background:rgba(6,4,12,.75);display:flex;align-items:flex-end;justify-content:center;}
+#kbMoreSheet .sheet{width:100%;max-width:480px;background:linear-gradient(165deg,#1c1730,#100d1a);
+  border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.6);animation:v13cardIn .3s ease;max-height:80vh;overflow-y:auto;}
+#kbMoreSheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
+#kbMoreSheet button{width:100%;}
+
+/* ---------- 商业提案 QT ---------- */
+#qtcTab header p .beta{display:inline-block;margin-left:8px;font-size:.62rem;font-weight:900;color:#221a05;
+  background:linear-gradient(135deg,#ffd873,#f0b93c);border-radius:999px;padding:2px 9px;vertical-align:middle;}
+.qtc-warn{border:1px solid rgba(240,185,60,.4);background:rgba(240,185,60,.08);border-radius:14px;
+  padding:11px 14px;font-size:.78rem;margin-bottom:14px;line-height:1.6;}
+.qtc-sec{margin-bottom:6px;font-size:.85rem;color:var(--gold2);font-weight:800;}
+</style>
+
+<div id="v18dom" style="display:none">
+<div id="qtcTab" class="tab-content">
+  <header>
+    <h1>📊 商业提案 QT <span class="beta">测试中 BETA</span></h1>
+    <p style="font-size:.75rem;color:var(--muted);margin:4px 0 0;">根据真实项目样本核对生成 · Commercial proposal deck</p>
+  </header>
+  <div class="qtc-warn">⚠️ <b>测试功能</b>：模板来自真实成交样本逐字段核对，但请务必生成后打开检查每一页数字，确认无误再发给客户。发现任何错位请截图告诉开发者。<br>
+    <span style="opacity:.8">⚠️ Beta feature — verified against a real closed-deal sample, but please open and check every page before sending to a client.</span></div>
+
+  <div class="kb-card-ui">
+    <div class="qtc-sec">📇 客户 & 建筑资料</div>
+    <div class="qg-grid">
+      <div class="full"><label class="kb-lbl">客户名称 Customer Name</label><input id="qtcCust" class="kb-input" placeholder="Engtat Trading (North) Sdn. Bhd."></div>
+      <div><label class="kb-lbl">TNB Meter Type</label><input id="qtcMeter" class="kb-input" placeholder="3 Phase (100A)"></div>
+      <div><label class="kb-lbl">Roof Type</label><input id="qtcRoof" class="kb-input" placeholder="Metal Deck"></div>
+      <div><label class="kb-lbl">Prepared By 销售姓名</label><input id="qtcSales" class="kb-input" placeholder="Quillan Wei"></div>
+      <div><label class="kb-lbl">System Size (kWp)</label><input id="qtcSize" class="kb-input" placeholder="10.08"></div>
+    </div>
+  </div>
+
+  <div class="kb-card-ui">
+    <div class="qtc-sec">☀️ 系统配置</div>
+    <div class="qg-grid">
+      <div><label class="kb-lbl">Panel Qty (Pcs)</label><input id="qtcPanelQty" class="kb-input" placeholder="14"></div>
+      <div><label class="kb-lbl">Panel Wattage (W)</label><input id="qtcPanelW" class="kb-input" placeholder="720"></div>
+      <div class="full"><label class="kb-lbl">Inverter Model</label><input id="qtcInv" class="kb-input" placeholder="Sungrow (SG10T-CN)"></div>
+      <div><label class="kb-lbl">Inverter/String Qty</label><input id="qtcInvQty" class="kb-input" placeholder="1"></div>
+      <div><label class="kb-lbl">Battery Capacity (kWh，无则填0)</label><input id="qtcBatCap" class="kb-input" placeholder="0"></div>
+      <div class="full"><label class="kb-lbl">Battery Model（无则填 -）</label><input id="qtcBatModel" class="kb-input" placeholder="Dyness PowerBrick 14.336 kWh 或 -"></div>
+    </div>
+  </div>
+
+  <div class="kb-card-ui">
+    <div class="qtc-sec">💰 财务分析（Slide 5 Financial Analysis）</div>
+    <div class="qg-grid">
+      <div><label class="kb-lbl">Current TNB Bill (RM)</label><input id="qtcTnb" class="kb-input" placeholder="500+-"></div>
+      <div><label class="kb-lbl">Monthly Savings (RM)</label><input id="qtcSaveM" class="kb-input" placeholder="487+-"></div>
+      <div><label class="kb-lbl">Bill After Solar (RM)</label><input id="qtcBillAfter" class="kb-input" placeholder="13"></div>
+      <div><label class="kb-lbl">Monthly Energy Production</label><input id="qtcYield" class="kb-input" placeholder="1,119 kWh +-"></div>
+      <div><label class="kb-lbl">ROI (years)</label><input id="qtcRoi" class="kb-input" placeholder="4.9"></div>
+      <div><label class="kb-lbl">Day % / Night %</label><div style="display:flex;gap:6px;"><input id="qtcDay" class="kb-input" placeholder="98"><input id="qtcNight" class="kb-input" placeholder="2"></div></div>
+    </div>
+  </div>
+
+  <div class="kb-card-ui">
+    <div class="qtc-sec">📈 Executive Summary（Slide 6）</div>
+    <div class="qg-grid">
+      <div><label class="kb-lbl">Avg TNB Bill (RM)</label><input id="qtcAvgTnb" class="kb-input" placeholder="500"></div>
+      <div><label class="kb-lbl">Avg Demand (kWh)</label><input id="qtcAvgDemand" class="kb-input" placeholder="980"></div>
+      <div><label class="kb-lbl">Est Monthly Yield (kWh)</label><input id="qtcEsYield" class="kb-input" placeholder="1,119"></div>
+      <div><label class="kb-lbl">1-to-1 Savings % / RM</label><div style="display:flex;gap:6px;"><input id="qtcPct1" class="kb-input" placeholder="89"><input id="qtcAmt1" class="kb-input" placeholder="434"></div></div>
+      <div><label class="kb-lbl">SMP(ATAP) Savings % / RM</label><div style="display:flex;gap:6px;"><input id="qtcPctSmp" class="kb-input" placeholder="11"><input id="qtcAmtSmp" class="kb-input" placeholder="54"></div></div>
+      <div><label class="kb-lbl">Total Monthly Savings (RM)</label><input id="qtcTotalM" class="kb-input" placeholder="487"></div>
+      <div><label class="kb-lbl">Yearly Savings (RM)</label><input id="qtcYearly" class="kb-input" placeholder="5,849"></div>
+      <div><label class="kb-lbl">Max Demand Saving（无填 -）</label><input id="qtcMaxDemand" class="kb-input" placeholder="-"></div>
+      <div><label class="kb-lbl">Capital Allowance Tax Savings</label><input id="qtcCapAllow" class="kb-input" placeholder="6,769.92"></div>
+      <div><label class="kb-lbl">Green Investment Tax Allowance</label><input id="qtcGreenTax" class="kb-input" placeholder="4,061.95"></div>
+      <div><label class="kb-lbl">Total Investment (RM)</label><input id="qtcTotalInv" class="kb-input" placeholder="28,292.60"></div>
+      <div><label class="kb-lbl">Net Investment (RM)</label><input id="qtcNetInv" class="kb-input" placeholder="17,460.73"></div>
+    </div>
+  </div>
+
+  <div class="kb-card-ui">
+    <div class="qtc-sec">🧾 Quotation（Slide 7）</div>
+    <div class="qg-grid">
+      <div><label class="kb-lbl">Line 1 Amount (RM)</label><input id="qtcAmount" class="kb-input" placeholder="30,089.00"></div>
+      <div><label class="kb-lbl">After Discount / Cash (RM)</label><input id="qtcDiscount" class="kb-input" placeholder="28,208.00"></div>
+      <div><label class="kb-lbl">SST 6% (RM)</label><input id="qtcSst" class="kb-input" placeholder="84.60"></div>
+      <div><label class="kb-lbl">Total Price incl SST (RM)</label><input id="qtcTotal" class="kb-input" placeholder="28,292.60"></div>
+    </div>
+  </div>
+
+  <button id="qtcGen" class="kb-btn gold" style="width:100%;padding:13px;font-size:.95rem;">📊 生成商业提案 PPTX Generate</button>
+  <p id="qtcMsg" class="kb-note" style="margin-top:8px;"></p>
+</div>
+</div>
+
+<script id="v18js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+
+/* ================= A. 客户跟进「更多」抽屉（手机拥挤修复） ================= */
+function mountMoreBtn(){
+  const bar=document.querySelector('#kbMain .kb-topbar'); if(!bar||$('kbMoreBtn')) return;
+  const b=document.createElement('button'); b.id='kbMoreBtn'; b.className='kb-btn';
+  b.textContent='⋯ '+((typeof curLang!=='undefined'&&curLang==='en')?'More':'更多操作');
+  bar.appendChild(b);
+  b.addEventListener('click', openMoreSheet);
+}
+function openMoreSheet(){
+  if($('kbMoreSheet')) return;
+  const l=(typeof curLang!=='undefined'&&curLang==='en');
+  const ids=['kbAdminBtn','v5TagBtn','v16SgBtn','kbBackupBtn','kbRestoreBtn','v10Wa','kbDensityBtn','kbLogoutBtn'];
+  const ov=document.createElement('div'); ov.id='kbMoreSheet';
+  ov.innerHTML=`<div class="sheet"><div style="display:flex;align-items:center;">
+      <b style="color:var(--gold2);">${l?'More actions':'更多操作'}</b>
+      <button id="kbMoreX" style="margin-left:auto;background:none;border:none;color:var(--muted);font-size:1.1rem;">✕</button></div>
+    <div class="grid" id="kbMoreGrid"></div></div>`;
+  document.body.appendChild(ov);
+  const grid=$('kbMoreGrid');
+  ids.forEach(id=>{
+    const src=$(id); if(!src) return;
+    const clone=document.createElement('button');
+    clone.className='kb-btn'; clone.textContent=src.textContent;
+    clone.addEventListener('click', ()=>{ src.click(); closeMoreSheet(); });
+    grid.appendChild(clone);
+  });
+  $('kbMoreX').addEventListener('click', closeMoreSheet);
+  ov.addEventListener('click', e=>{ if(e.target===ov) closeMoreSheet(); });
+}
+function closeMoreSheet(){ const ov=$('kbMoreSheet'); if(ov) ov.remove(); }
+setInterval(mountMoreBtn, 2000);
+
+/* ================= B. 商业提案 QT Tab 挂载 ================= */
+function mountQtcEntry(){
+  const wrap=document.querySelector('.wrap'); const dom=$('v18dom');
+  if(dom){ wrap.appendChild($('qtcTab')); dom.remove(); }
+  const grid=document.querySelector('#v2Home .v2h-grid');
+  if(grid && !grid.querySelector('[data-go="qtc"]')){
+    const c=document.createElement('div');
+    c.className='v2h-card'; c.dataset.go='qtc';
+    c.innerHTML='<span class="ic">📊</span><div class="nm">商业提案 QT <span style="font-size:.55em;color:var(--gold2);">BETA</span></div><div class="ds">专业 PPTX 提案一键生成<br>Commercial proposal deck</div>';
+    grid.appendChild(c);
+    c.addEventListener('click', ()=>window.v2go&&window.v2go('qtc'));
+  }
+  if(window.v2go && !window.__v18Wrapped){
+    window.__v18Wrapped=true;
+    const _go=window.v2go;
+    window.v2go=function(k){
+      if(k==='qtc'){
+        document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+        const el=$('qtcTab'); el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+        window.scrollTo({top:0,behavior:'smooth'}); return;
+      }
+      return _go(k);
+    };
+  }
+}
+
+/* ================= C. 生成逻辑（fetch 独立模板文件 + JSZip 替换 + 下载） ================= */
+const TPL_URL='./spower_qt_commercial_template.pptx';
+function collectVals(){
+  const v=id=>($(id)?$(id).value.trim():'');
+  const size=v('qtcSize'), panelQty=v('qtcPanelQty'), invQty=v('qtcInvQty'), billAfter=v('qtcBillAfter'), roi=v('qtcRoi');
+  return {
+    CUSTNAME:v('qtcCust'), METERTYPE:v('qtcMeter'), ROOFTYPE:v('qtcRoof'), PREPAREDBY:v('qtcSales'), SYSSIZE:size,
+    PANELQTY:panelQty, STRINGQTY:invQty,
+    TNBBILL:v('qtcTnb'), MONTHLYSAVE:v('qtcSaveM'), BILLAFTER:billAfter, MONTHLYYIELD:v('qtcYield'),
+    ROIYEARS:roi, DAYPCT:v('qtcDay'), NIGHTPCT:v('qtcNight'),
+    AVGTNB:v('qtcAvgTnb'), AVGDEMAND:v('qtcAvgDemand'), ES_CAP:size, ES_YIELD:v('qtcEsYield'),
+    PCT1TO1:v('qtcPct1'), AMT1TO1:v('qtcAmt1'), PCTSMP:v('qtcPctSmp'), AMTSMP:v('qtcAmtSmp'),
+    TOTALMONTHLYSAVE:v('qtcTotalM'), YEARLYSAVE:v('qtcYearly'), MAXDEMANDSAVE:v('qtcMaxDemand'), BILLAFTER2:billAfter,
+    CAPALLOW:v('qtcCapAllow'), GREENTAX:v('qtcGreenTax'), TOTALINVEST:v('qtcTotalInv'), NETINVEST:v('qtcNetInv'), ROIYEARS2:roi,
+    QTKWP:size, BATCAP:v('qtcBatCap'), PANELQTY2:panelQty, PANELW:v('qtcPanelW'), INVMODEL:v('qtcInv'),
+    QTAMOUNT:v('qtcAmount'), INVQTY:invQty, HYBRIDMODEL:'-', BATMODEL:v('qtcBatModel'),
+    HYBRIDQTY:'-', BATQTY:(Number(v('qtcBatCap'))>0? '1':'-'), PCSMODEL:'-',
+    DISCOUNTCASH:v('qtcDiscount'), SST:v('qtcSst'), TOTALPRICE:v('qtcTotal')
+  };
+}
+function escXml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function genQtc(){
+  const msg=$('qtcMsg');
+  const vals=collectVals();
+  if(!vals.CUSTNAME||!vals.SYSSIZE){ msg.textContent='至少填客户名称和 System Size / Fill customer name & system size'; msg.style.color='#ff9a9a'; return; }
+  if(typeof JSZip==='undefined'){ msg.textContent='❌ JSZip 没加载成功，刷新页面重试'; return; }
+  msg.style.color='var(--muted)'; msg.textContent='⏳ 下载模板中…（第一次较慢，之后会缓存）';
+  try{
+    const resp=await fetch(TPL_URL);
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const buf=await resp.arrayBuffer();
+    msg.textContent='⏳ 填充内容中…';
+    const zip=await JSZip.loadAsync(buf);
+    const files=Object.keys(zip.files).filter(f=>/^ppt\/slides\/slide\d+\.xml$/.test(f));
+    for(const f of files){
+      let x=await zip.file(f).async('string');
+      let changed=false;
+      for(const [k,val] of Object.entries(vals)){
+        const tag='{{'+k+'}}';
+        if(x.includes(tag)){ x=x.split(tag).join(escXml(val)); changed=true; }
+      }
+      if(changed) zip.file(f,x);
+    }
+    msg.textContent='⏳ 打包生成中…';
+    const blob=await zip.generateAsync({type:'blob', compression:'DEFLATE',
+      mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+    const nm=(vals.CUSTNAME||'Proposal').replace(/[^A-Za-z0-9]+/g,'_');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=nm+'_Commercial_Proposal.pptx'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    msg.style.color='#4dd08a';
+    msg.textContent='✅ 已生成（'+Math.round(blob.size/1024/1024*10)/10+' MB）— 请打开逐页检查再发给客户';
+  }catch(e){
+    msg.style.color='#ff9a9a';
+    msg.textContent='❌ 失败：'+(e.message||'')+'（检查 spower_qt_commercial_template.pptx 是否和 index.html 传在同一目录）';
+  }
+}
+
+let tries=0;
+(function boot(){
+  if(!V2().STAGES && tries++<60) return setTimeout(boot,300);
+  mountQtcEntry();
+  const btn=$('qtcGen'); if(btn) btn.addEventListener('click', genQtc);
 })();
 })();
 </script>
