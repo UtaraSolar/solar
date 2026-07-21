@@ -1,9 +1,13 @@
 /* Spower PWA Service Worker — 应用壳缓存，弱网/离线也能打开 */
 const CACHE = 'spower-shell-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const HEAVY = ['./spower_qt_commercial_template.pptx'];  // 大文件：装好后台缓存，不拖慢首次安装
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => {
+    caches.open(CACHE).then(c => HEAVY.forEach(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(()=>{})));
+    return self.skipWaiting();
+  }));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
