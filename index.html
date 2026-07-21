@@ -2939,6 +2939,23 @@ function daysTo(iso){
   return Math.ceil((d - new Date(new Date().toDateString()))/86400000);
 }
 
+function eqChecklistHtml(c){
+  const eq=c.equip||{}; const eqAllOk=eq.inv&&eq.pnl&&eq.bat;
+  const eqLbl={inv:curLang==='en'?'Inverter':'逆变器', pnl:curLang==='en'?'Panel':'面板', bat:curLang==='en'?'Battery':'电池'};
+  const missing=['inv','pnl','bat'].filter(k=>!eq[k]);
+  let h = `<div class="kb-eq-row">` + ['inv','pnl','bat'].map(k=>
+    `<button type="button" class="kb-eq-chip ${eq[k]?'ok':'no'}" data-act="eq" data-k="${k}" data-id="${c.id}">${eq[k]?'✅':'⛔'} ${eqLbl[k]}</button>`
+  ).join('') + `</div>`;
+  if(!eqAllOk){
+    h += `<p class="kb-eq-summary">⚠️ ${curLang==='en'?'Missing':'缺'}: ${missing.map(k=>eqLbl[k]).join(', ')}</p>`;
+    h += `<input class="kb-input kb-eq-note" placeholder="${curLang==='en'?'What\'s the issue / missing? (visible to scheduler)':'缺什么/什么情况？写这里（排期人员可见）'}"
+      data-act="eqnote" data-id="${c.id}" value="${esc(c.equipNote||'')}">`;
+    h += `<input class="kb-input kb-eq-eta" placeholder="${curLang==='en'?'When will it arrive & why? confirm with technician':'什么时候到齐？为什么？需跟技术人员确认'}"
+      data-act="eqeta" data-id="${c.id}" value="${esc(c.equipEta||'')}">`;
+    h += `<p class="kb-eq-hint">${curLang==='en'?'💡 Installers still go on the scheduled day — missing parts get retrofitted once they arrive. Good to explain this to the customer.':'💡 安装当天技术人员仍会照常上门，缺的部件等货到后再补装。可以先跟客户说明这个流程。'}</p>`;
+  }
+  return h;
+}
 function cardHtml(c){
   const stale = isStale(c);
   const days = c.stage===4 ? daysTo(c.installDate) : null;
@@ -2951,21 +2968,11 @@ function cardHtml(c){
         ? (curLang==='en'?`${days} day(s) to install — collect the 45% stage payment`:`距离安装还有 ${days} 天，请提前催收 45% 阶段款`)
         : (curLang==='en'?`Install date passed ${-days} day(s) — move to next stage`:`安装日已过 ${-days} 天，记得移到下一步`)}</span>`;
     }
-    const eq=c.equip||{}; const eqAllOk=eq.inv&&eq.pnl&&eq.bat;
-    const eqLbl={inv:curLang==='en'?'Inverter':'逆变器', pnl:curLang==='en'?'Panel':'面板', bat:curLang==='en'?'Battery':'电池'};
-    extra += `<div class="kb-eq-row">` + ['inv','pnl','bat'].map(k=>
-      `<button type="button" class="kb-eq-chip ${eq[k]?'ok':'no'}" data-act="eq" data-k="${k}" data-id="${c.id}">${eq[k]?'✅':'⛔'} ${eqLbl[k]}</button>`
-    ).join('') + `</div>`;
-    if(!eqAllOk){
-      extra += `<input class="kb-input kb-eq-note" placeholder="${curLang==='en'?'What equipment is missing? (visible to scheduler)':'缺什么设备？写这里（排期人员可见）'}"
-        data-act="eqnote" data-id="${c.id}" value="${esc(c.equipNote||'')}">`;
-      extra += `<input class="kb-input kb-eq-eta" placeholder="${curLang==='en'?'ETA to arrive/finish? confirm with technician (e.g. 5 days)':'预计还要多久到齐/补装？需跟技术人员确认（如 5 天）'}"
-        data-act="eqeta" data-id="${c.id}" value="${esc(c.equipEta||'')}">`;
-      extra += `<p class="kb-eq-hint">${curLang==='en'?'💡 Installers still go on the scheduled day — missing parts get retrofitted once they arrive. Good to explain this to the customer.':'💡 安装当天技术人员仍会照常上门，缺的部件等货到后再补装。可以先跟客户说明这个流程。'}</p>`;
-    }
+    extra += eqChecklistHtml(c);
   }
   if(c.stage===5){
-    extra += `<textarea class="kb-miss-ta" placeholder="${curLang==='en'?'What is missing? Note it here…':'缺什么？写在这里… Missing parts note'}"
+    extra += eqChecklistHtml(c);
+    extra += `<textarea class="kb-miss-ta" placeholder="${curLang==='en'?'Any other site notes? (not equipment-related)':'其它现场备注？（非设备相关的问题写这里）'}"
       data-act="mnote" data-id="${c.id}">${esc(c.missingNote||'')}</textarea>`;
   }
   const waDigits = phoneDigits(c.phone);
@@ -4607,7 +4614,7 @@ function applyRoleUI(){
   let tb=$('v5TagBtn');
   if(isSuper()){
     if(!tb){ tb=document.createElement('button'); tb.id='v5TagBtn'; tb.className='kb-btn';
-      tb.textContent='🏷 身份'; $('kbAdminBtn').after(tb);
+      tb.textContent=lang()==='en'?'🏷 Roles':'🏷 身份'; $('kbAdminBtn').after(tb);
       tb.addEventListener('click', openTagManager); }
   } else if(tb) tb.remove();
 }
@@ -5321,6 +5328,7 @@ function mountBar(){
   $('v9My').onclick=()=>{ fMine=!fMine; mountBar(); v2.renderBoard(); };
   $('v9Grp').onclick=()=>{ grpMode=!grpMode; mountBar(); v2.renderBoard(); };
 }
+window.__v9ForceRemount = mountBar;
 let last=null;
 setInterval(()=>{
   const v2=V2(); const uid=v2.ME?v2.ME.uid:null;
@@ -5358,10 +5366,13 @@ function mount(){
   if(!anchor||document.getElementById('v10Wa')) return;
   const b=document.createElement('button');
   b.id='v10Wa'; b.className='kb-btn';
-  const lbl=()=>{ b.textContent=mode()==='biz'?'💬 WA:商业版':'💬 WA:普通版'; b.title='点击切换 WhatsApp 打开方式'; };
+  const l2=()=>(typeof curLang!=='undefined'&&curLang==='en');
+  const lbl=()=>{ b.textContent = mode()==='biz' ? (l2()?'💬 WA: Business':'💬 WA:商业版') : (l2()?'💬 WA: Personal':'💬 WA:普通版');
+    b.title = l2()?'Tap to switch WhatsApp mode':'点击切换 WhatsApp 打开方式'; };
   lbl();
   b.addEventListener('click',()=>{ localStorage.setItem(K, mode()==='biz'?'normal':'biz'); lbl(); });
   anchor.before(b);
+  window.__v10RelabelWa = lbl;
 }
 setInterval(mount, 3000); setTimeout(mount, 1500);
 })();
@@ -6089,7 +6100,7 @@ function extendDashboardAlerts(){
   const v2=V2(); if(!v2.CARDS) return;
   const l=lang();
   const cards=v2.CARDS;
-  const eqMissing=cards.filter(c=>c.stage===4 && c.installDate && c.equip && !(c.equip.inv&&c.equip.pnl&&c.equip.bat));
+  const eqMissing=cards.filter(c=>(c.stage===4||c.stage===5) && c.equip && !(c.equip.inv&&c.equip.pnl&&c.equip.bat));
   const asrUrgent=[];
   cards.forEach(c=>{ (c.afterSalesReports||[]).forEach(r=>{ if(r.urgent&&!r.resolved) asrUrgent.push({c,r}); }); });
   if(!eqMissing.length && !asrUrgent.length) return; // 交给原逻辑显示"一切正常"
@@ -6098,9 +6109,10 @@ function extendDashboardAlerts(){
     ...asrUrgent.slice(0,4).map(({c,r})=>({hi:true,
       t:'🚨 '+(l==='en'?'Urgent after-sales: ':'紧急售后: ')+(c.name||c.phone||'?'), s:r.text})),
     ...eqMissing.slice(0,4).map(c=>{
-      const d=days(c.installDate);
-      return {hi:d!=null&&d<=2, t:(l==='en'?'Equipment not ready: ':'设备未就绪: ')+(c.name||c.phone||'?'),
-        s:(l==='en'?'Install in ':'距安装 ')+d+(l==='en'?' day(s)':' 天')+(c.equipNote?(' · '+c.equipNote):'')};
+      const d=c.installDate?days(c.installDate):null;
+      const when = d!=null ? ((l==='en'?'Install in ':'距安装 ')+d+(l==='en'?' day(s)':' 天')) : (l==='en'?'No install date yet':'尚未排期');
+      return {hi:(d!=null&&d<=2)||d==null, t:(l==='en'?'Equipment not ready: ':'设备未就绪: ')+(c.name||c.phone||'?'),
+        s: when + (c.equipEta?(' · ETA '+c.equipEta):'') + (c.equipNote?(' · '+c.equipNote):'')};
     })
   ];
   if(!extra.length) return;
@@ -6657,7 +6669,8 @@ function openMoreSheet(){
   ov.addEventListener('click', e=>{ if(e.target===ov) closeMoreSheet(); });
 }
 function closeMoreSheet(){ const ov=$('kbMoreSheet'); if(ov) ov.remove(); }
-setInterval(mountMoreBtn, 2000);
+// V19 用统一的「⚙️ 工具」悬浮菜单取代了这个手机专用按钮，故不再定时挂载
+// setInterval(mountMoreBtn, 2000);
 
 /* ================= B. 商业提案 QT Tab 挂载 ================= */
 function mountQtcEntry(){
@@ -6749,6 +6762,96 @@ let tries=0;
   mountQtcEntry();
   const btn=$('qtcGen'); if(btn) btn.addEventListener('click', genQtc);
 })();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V19 — 语言切换动态按钮全量刷新 · 客户跟进工具收纳成悬浮菜单(桌面+手机)
+     ============================================================================ -->
+<style id="v19css">
+.kb-eq-summary{margin:5px 0 0;font-size:.68rem;color:#ff9a9a;font-weight:700;}
+/* 客户跟进顶栏：统一收纳成悬浮工具菜单，桌面与手机都生效，减少拥挤 */
+.kb-topbar > .kb-btn, .kb-topbar > button{ }
+.kb-topbar #kbAdminBtn, .kb-topbar #v5TagBtn, .kb-topbar #v16SgBtn,
+.kb-topbar #kbBackupBtn, .kb-topbar #kbRestoreBtn, .kb-topbar #v10Wa, .kb-topbar #kbDensityBtn{
+  display:none !important;
+}
+#kbToolsBtn{border:1px solid rgba(240,185,60,.4);background:rgba(240,185,60,.1);color:var(--gold2);
+  border-radius:10px;padding:8px 13px;font-size:.8rem;font-weight:800;cursor:pointer;}
+#kbToolsPanel{position:absolute;z-index:200;margin-top:6px;min-width:220px;border-radius:16px;
+  border:1px solid rgba(240,185,60,.4);background:linear-gradient(165deg,#1c1730,#100d1a);
+  box-shadow:0 16px 40px rgba(0,0,0,.55);padding:8px;display:flex;flex-direction:column;gap:6px;animation:v2pop .2s ease;}
+#kbToolsPanel button{width:100%;text-align:left;}
+@media(max-width:720px){
+  #kbToolsPanel{position:fixed;left:50%;top:auto;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;
+    margin-top:0;border-radius:20px 20px 0 0;padding:14px;}
+}
+</style>
+<script id="v19js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+
+/* ================= 1) 客户跟进工具收纳成一个悬浮菜单（桌面+手机通用） ================= */
+function mountToolsBtn(){
+  const bar=document.querySelector('#kbMain .kb-topbar'); if(!bar||$('kbToolsBtn')) return;
+  const ref=$('kbMoreBtn'); if(ref) ref.remove();   // 用统一的工具菜单取代 V18 的手机专用"更多"按钮
+  const b=document.createElement('button'); b.id='kbToolsBtn';
+  b.textContent = (lang()==='en'?'⚙️ Tools':'⚙️ 工具');
+  bar.appendChild(b);
+  b.addEventListener('click', toggleToolsPanel);
+}
+function toggleToolsPanel(){
+  const ex=$('kbToolsPanel'); if(ex){ ex.remove(); return; }
+  const l=lang();
+  const ids=[
+    ['kbAdminBtn', null], ['v5TagBtn', null], ['v16SgBtn', null],
+    ['kbBackupBtn', null], ['kbRestoreBtn', null], ['v10Wa', null], ['kbDensityBtn', null]
+  ];
+  const panel=document.createElement('div'); panel.id='kbToolsPanel';
+  const btn=$('kbToolsBtn'); btn.style.position='relative';
+  ids.forEach(([id])=>{
+    const src=$(id); if(!src) return;
+    const clone=document.createElement('button'); clone.className='kb-btn';
+    clone.textContent=src.textContent;
+    clone.addEventListener('click', ()=>{ src.click(); panel.remove(); });
+    panel.appendChild(clone);
+  });
+  if(!panel.children.length){
+    const p=document.createElement('p'); p.className='kb-note'; p.style.padding='8px';
+    p.textContent = l==='en' ? 'No extra tools for your role' : '你的身份暂无额外工具';
+    panel.appendChild(p);
+  }
+  btn.after(panel);
+  setTimeout(()=>{
+    document.addEventListener('click', function closeOnce(e){
+      if(!panel.contains(e.target) && e.target!==btn){ panel.remove(); document.removeEventListener('click', closeOnce); }
+    });
+  },50);
+}
+setInterval(mountToolsBtn, 2000);
+
+/* ================= 2) 语言切换：强制刷新所有"挂载一次就不再更新文字"的动态按钮 ================= */
+function relabelAll(){
+  const l=lang();
+  const tb=$('v5TagBtn'); if(tb) tb.textContent = l==='en'?'🏷 Roles':'🏷 身份';
+  if(window.__v10RelabelWa) window.__v10RelabelWa();
+  const sg=$('v16SgBtn'); if(sg) sg.textContent = '✨ '+(l==='en'?'Special Grant':'特殊授权');
+  const sgl=$('sgLaunchBtn'); if(sgl) sgl.textContent = l==='en'?'🎮 Mini Game':'🎮 小游戏解压';
+  const dens=$('kbDensityBtn'); if(dens){
+    const c=document.body.classList.contains('v16-compact');
+    dens.textContent = c ? (l==='en'?'⤢ Comfortable':'⤢ 宽松视图') : (l==='en'?'⤡ Compact':'⤡ 紧凑视图');
+  }
+  const tools=$('kbToolsBtn'); if(tools) tools.textContent = l==='en'?'⚙️ Tools':'⚙️ 工具';
+  // v9 筛选条：强制立即重绘（原本只在角色变化时才刷新）
+  if(window.__v9ForceRemount) window.__v9ForceRemount();
+  const p=$('kbToolsPanel'); if(p) p.remove();
+}
+const _prevApply = window.applyLang;
+if(typeof _prevApply === 'function'){
+  window.applyLang = function(l){ _prevApply(l); try{ relabelAll(); }catch(e){} };
+}
 })();
 </script>
 
