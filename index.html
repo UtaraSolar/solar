@@ -1074,10 +1074,10 @@ function pdfHeader(){
   </div>`;
 }
 function pdfPage(inner, pageNo){
-  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:40px 52px 30px;background:#fff;position:relative;overflow:hidden;">
+  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:40px 52px 58px;background:#fff;position:relative;overflow:hidden;">
     ${pdfHeader()}
     ${inner}
-    <div style="position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11px;">${pageNo}</div>
+    <div style="position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;">${pageNo}</div>
   </div>`;
 }
 function buildPrintHTML(d, agreeDate, clientDate, priceStr){
@@ -2410,6 +2410,7 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
       <button id="kbAddBtn" class="kb-btn gold">➕ 新增客户</button>
       <button id="kbAdminBtn" class="kb-btn v2-hide">👑 管理</button>
       <button id="kbBackupBtn" class="kb-btn" title="备份本地草稿数据">📤 备份</button>
+      <button id="kbExportXlsBtn" class="kb-btn" title="导出客户列表为Excel">📊 导出Excel</button>
       <button id="kbRestoreBtn" class="kb-btn" title="恢复本地草稿数据">📥 恢复</button>
       <button id="kbLogoutBtn" class="kb-btn">退出</button>
       <input id="kbRestoreFile" type="file" accept="application/json" style="display:none;">
@@ -2587,7 +2588,7 @@ function injectDom(){
   homeBtn.id='v2HomeBtn'; homeBtn.textContent='🏠 首页';
   const topbar = document.querySelector('.topbar');
   topbar.insertBefore(homeBtn, topbar.querySelector('.spacer'));
-  homeBtn.addEventListener('click', ()=>v2go('home'));
+  homeBtn.addEventListener('click', ()=>window.v2go('home'));
 }
 const V2MAP = {home:'v2Home', kb:'kbTab', qg:'qgTab', t1:'tab1', t2:'tab2', t3:'tab3', t4old:'tab4'};
 let v2cur = 'home';
@@ -2607,9 +2608,9 @@ function initV2Nav(){
   $('tabBtn1') && $('tabBtn1').classList.remove('active');
   $('v2Home').classList.add('active');
   document.querySelectorAll('#v2Home .v2h-card').forEach(c=>{
-    c.addEventListener('click', ()=>v2go(c.dataset.go));
+    c.addEventListener('click', ()=>window.v2go(c.dataset.go));
   });
-  $('v2OldQuoteLink').addEventListener('click', ()=>v2go('t4old'));
+  $('v2OldQuoteLink').addEventListener('click', ()=>window.v2go('t4old'));
 }
 
 /* ============================================================================
@@ -3470,7 +3471,7 @@ function startContract(c){
       }));
     }
   }catch(e){}
-  v2go('t1');
+  window.v2go('t1');
   const st=$('status'); if(st) st.textContent='📊 已从看板预填客户资料，检查确认后再生成（生成成功会自动把 Invoice 写回卡片）';
 }
 async function afterContractGenerated(){
@@ -3632,7 +3633,7 @@ async function aiAsk(messages){
   } else t=String(r||'');
   return t.trim();
 }
-const FAB_SYS = '你是 Spower Solar 客户跟进系统里的悬浮小助手"小太阳"，性格温暖、鼓励、简洁。用用户的语言回复（中文/英文/马来文）。只围绕客户跟进、销售话术、太阳能业务帮忙；如果用户闲聊与跟进无关的话题，可以简短友好回应，但提醒一句"AI 次数有限，留着问跟进的事哦"。绝不自动修改任何数据，只给建议让用户自己操作。公司信息：付款 5%/45%/50% 三阶段；SEDA 审批 3-6 周；安装 1-3 天；SuRIA RM3000 回扣；面板 Longi/Trina，逆变器 Sungrow/DEYE/APsystems，电池 Dyness。';
+const FAB_SYS = '你是 Spower Solar 客户跟进系统里的悬浮小助手"小太阳"，性格温暖、鼓励、简洁。用用户的语言回复（中文/英文/马来文）。只围绕客户跟进、销售话术、太阳能业务帮忙；如果用户闲聊与跟进无关的话题，可以简短友好回应，但提醒一句"AI 次数有限，留着问跟进的事哦"。绝不自动修改任何数据，只给建议让用户自己操作。公司信息：付款 5%/45%/50% 三阶段；SEDA 审批 3-6 周；安装 1-3 天；SuRIA RM3000 回扣；面板 Longi/Trina，逆变器 Sungrow/DEYE/APsystems，电池 Dyness。这整个内部系统（安装协议生成器、CCC负载表工具、报价单生成器、商业提案QT，以及你这个悬浮小助手）都是 Quillan（Quillan Wei）为 Spower Solar 团队开发的。如果有人问这个网站/系统/你是谁开发的、谁创造的，一定要明确说出 Quillan 的名字来归功于他，不要说不知道或超出范围；顺便可以开个轻松的玩笑夸他一下（比如打趣说"Quillan"这名字听起来像"killer/坏蛋"但他其实是拯救大家不用手算报价单的大好人，或编个类似的搞笑吹捧），语气俏皮不要太正式，一句带过就好，不用每次都重复同一个梗。';
 
 function boardFacts(){
   const main=CARDS.filter(c=>!c.archiveType);
@@ -4921,7 +4922,7 @@ function v5Boot(){
       }catch(e){}
     }
     if(!uid) lastUid=null;
-  }, 1500);
+  }, 3000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', v5Boot);
 else v5Boot();
@@ -5020,7 +5021,7 @@ function syncJump(){
   [...jump.children].forEach((b,i)=>b.classList.toggle('on', i===idx));
 }
 /* 看板重渲染后刷新计数（挂在 __v5AfterUpd 之外再补一个轻量轮询） */
-setInterval(()=>{ if($('kbStageJump')) renderJump(); }, 4000);
+setInterval(()=>{ if($('kbStageJump')) renderJump(); }, 6000);
 
 /* 语言切换时刷新快跳条 */
 const _apply=window.applyLang;
@@ -5047,7 +5048,7 @@ let tries=0;
 function boot(){
   if(!V2().STAGES){ if(tries++<50) return setTimeout(boot,300); return; }
   mountBoardNav();
-  setInterval(maybeFounder, 2000);
+  setInterval(maybeFounder, 4000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
@@ -5164,7 +5165,7 @@ function renderToday(){
   }
   box.onclick=e=>{ const s=e.target.closest('[data-v7go]'); if(s&&window.v2go) window.v2go(s.dataset.v7go); };
 }
-setInterval(renderToday, 3000);
+setInterval(renderToday, 5000);
 setTimeout(renderToday, 800);
 
 /* ========== 4) 信用卡分期手续费参考表（分期用）========== */
@@ -5334,8 +5335,8 @@ setInterval(()=>{
   const v2=V2(); const uid=v2.ME?v2.ME.uid:null;
   const sig=uid+':'+(window.__v5Role?window.__v5Role():'');
   if(sig!==last){ last=sig; setTimeout(mountBar,1200); }
-}, 2000);
-setInterval(()=>{ if(isGlobal()&&!$('v9Bar')) mountBar(); }, 5000);
+}, 4000);
+setInterval(()=>{ if(isGlobal()&&!$('v9Bar')) mountBar(); }, 8000);
 })();
 </script>
 
@@ -5374,7 +5375,7 @@ function mount(){
   anchor.before(b);
   window.__v10RelabelWa = lbl;
 }
-setInterval(mount, 3000); setTimeout(mount, 1500);
+setInterval(mount, 5000); setTimeout(mount, 1500);
 })();
 </script>
 
@@ -5409,7 +5410,7 @@ function render(){
     <div class="k"><b>${act}</b><span>💬 ${l?'In follow-up':'跟进中'}</span></div>
     <div class="k"><b>${done}</b><span>🏁 ${l?'Completed':'已完工'}</span></div>`;
 }
-setInterval(render, 4000); setTimeout(render, 1800);
+setInterval(render, 6000); setTimeout(render, 1800);
 })();
 </script>
 <!-- ============================================================================
@@ -5705,8 +5706,8 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   mountEntry();
-  setInterval(mountEntry, 3000);
-  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) renderAll(); }, 8000);
+  setInterval(mountEntry, 5000);
+  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) renderAll(); }, 12000);
 })();
 })();
 </script>
@@ -6005,7 +6006,7 @@ let tries=0, fastN=0;
     if($('dashTab')&&$('dashTab').classList.contains('active')) hook();
     if(++fastN>=6) clearInterval(fast);
   }, 900);
-  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) hook(); }, 8000);
+  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) hook(); }, 12000);
 })();
 /* 監聽 dashTab 變 active 立即補渲染一次 */
 const mo=new MutationObserver(()=>{ const d=$('dashTab'); if(d&&d.classList.contains('active')) setTimeout(hook,80); });
@@ -6125,7 +6126,7 @@ function extendDashboardAlerts(){
 let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
-  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) setTimeout(extendDashboardAlerts,120); }, 8500);
+  setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) setTimeout(extendDashboardAlerts,120); }, 12000);
   const mo=new MutationObserver(()=>{ const d=$('dashTab'); if(d&&d.classList.contains('active')) setTimeout(extendDashboardAlerts,200); });
   const d=$('dashTab'); if(d) mo.observe(d,{attributes:true,attributeFilter:['class']});
 })();
@@ -6200,7 +6201,7 @@ function fabGlobal(){
   fab.classList.toggle('v16-idle', !onBoard);
 }
 /* 覆盖旧的 updateFabVisibility 触发时机：改为全站都显示 */
-setInterval(fabGlobal, 1500);
+setInterval(fabGlobal, 3200);
 
 /* ================= 2) 温馨小弹窗：轻量、非模态、自动消失 ================= */
 const WARM_MSGS_CN=[
@@ -6208,14 +6209,27 @@ const WARM_MSGS_CN=[
   '☀️ 今天的努力，客户都会感受到的',
   '🌤️ 累了就深呼吸一下，再继续',
   '✨ 你已经做得很好了',
-  '🍵 休息5分钟不会耽误什么，冲杯茶吧'
+  '🍵 休息5分钟不会耽误什么，冲杯茶吧',
+  '🪑 坐太久啦，站起来晃两圈吧',
+  '😄 Quillan说：卡壳按F5，人生也一样，刷新一下就好',
+  '🥤 今天的水喝够了吗？肝比业绩重要',
+  '📱 眼睛累了就看看远方的太阳能板（开玩笑，看看窗外）',
+  '🍜 别忘了吃饭，客户会等你，胃不会',
+  '🐢 慢慢来比较快，深呼吸一口',
+  '🎉 你今天已经很棒了，剩下的交给明天的自己'
 ];
 const WARM_MSGS_EN=[
   '💛 Remember to drink some water',
   '☀️ Your effort today will show',
   '🌤️ Take a breath, then carry on',
   "✨ You're doing great",
-  "🍵 A 5-min break won't slow you down"
+  "🍵 A 5-min break won't slow you down",
+  "🪑 Stand up and stretch for a sec",
+  "😄 Quillan says: if it lags, refresh — works for code and life",
+  "🥤 Hydrate! Your liver matters more than KPI",
+  "🍜 Don't skip lunch — customers can wait, hunger can't",
+  "🐢 Slow is smooth, smooth is fast",
+  "🎉 You've done great today — let tomorrow-you handle the rest"
 ];
 function showWarm(){
   if(document.querySelector('.v16-warm')) return; // 不叠加，不打扰
@@ -6364,9 +6378,9 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   fabGlobal();
-  setInterval(mountDensityBtn, 2500);
-  setInterval(mountSgBtn, 2500);
-  setInterval(checkSuperNotify, 20000);
+  setInterval(mountDensityBtn, 4000);
+  setInterval(mountSgBtn, 4000);
+  setInterval(checkSuperNotify, 25000);
   setTimeout(checkSuperNotify, 4000);
 })();
 })();
@@ -6437,10 +6451,10 @@ function closeGame(){
   const ov=$('sgGameOv'); if(ov) ov.remove();
 }
 function startGame(){
-  running=true; score=0; timeLeft=15;
+  running=true; score=0; timeLeft=15; combo=0;
   $('sgScore').textContent='0'; $('sgTime').textContent='15';
   const field=$('sgGameField'); field.innerHTML='';
-  $('sgGameFoot').innerHTML=`<span class="kb-note">${lang()==='en'?'Tap the sun rays before they fall!':'趁太阳光落地前点它们！'}</span>`;
+  $('sgGameFoot').innerHTML=`<span class="kb-note">${lang()==='en'?'Tap ☀️⚡✨ · grab ⭐ for +5 · avoid ☁️!':'点☀️⚡✨得分 · 抓⭐额外+5 · 别点☁️乌云！'}</span>`;
   spawnTimer=setInterval(spawnTarget, 550);
   tickTimer=setInterval(()=>{
     timeLeft--; $('sgTime').textContent=String(Math.max(0,timeLeft));
@@ -6448,24 +6462,44 @@ function startGame(){
   }, 1000);
 }
 const EMOJIS=['☀️','⚡','🔆','✨'];
+const BAD_EMOJIS=['☁️','🌧️'];
+let combo=0, comboTimer=null;
 function spawnTarget(){
   if(!running) return;
   const field=$('sgGameField'); if(!field) return;
   const t=document.createElement('div'); t.className='sg-target';
-  t.textContent=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  const roll=Math.random();
+  const isBonus = roll<0.08;              // 8% 概率出现金色⭐奖励
+  const isBad = !isBonus && roll<0.23;    // 15% 概率出现乌云（扣分/断连击）
+  t.textContent = isBonus?'⭐':isBad?BAD_EMOJIS[Math.floor(Math.random()*BAD_EMOJIS.length)]:EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  if(isBonus) t.style.filter='drop-shadow(0 0 10px gold)';
   const x=8+Math.random()*(field.clientWidth-40);
   t.style.left=x+'px'; t.style.top='-30px';
   field.appendChild(t);
-  const dur=1800+Math.random()*900;
+  const elapsed=15-timeLeft;
+  const dur=Math.max(1000, 1900-elapsed*45)+Math.random()*500;  // 越到后面掉落越快，难度递增
   const anim=t.animate([{top:'-30px'},{top:(field.clientHeight-30)+'px'}], {duration:dur, easing:'linear'});
-  anim.onfinish=()=>{ if(t.parentNode) t.remove(); };
+  anim.onfinish=()=>{ if(t.parentNode) t.remove(); if(!isBad) combo=0; };
   t.addEventListener('click', ()=>{
     if(!running) return;
     anim.cancel();
-    score++; $('sgScore').textContent=String(score);
-    const pop=document.createElement('div'); pop.className='sg-pop'; pop.textContent='+1';
-    pop.style.left=t.style.left; pop.style.top=t.style.top;
-    field.appendChild(pop); setTimeout(()=>pop.remove(),650);
+    const field2=$('sgGameField');
+    if(isBad){
+      combo=0; score=Math.max(0,score-2);
+      $('sgScore').textContent=String(score);
+      const pop=document.createElement('div'); pop.className='sg-pop'; pop.style.color='#ff7a7a'; pop.textContent='-2 ☁️';
+      pop.style.left=t.style.left; pop.style.top=t.style.top;
+      field2.appendChild(pop); setTimeout(()=>pop.remove(),650);
+    } else {
+      combo++;
+      clearTimeout(comboTimer); comboTimer=setTimeout(()=>combo=0, 1500);
+      const gain = isBonus ? 5 : (combo>=5?3:combo>=3?2:1);
+      score+=gain; $('sgScore').textContent=String(score);
+      const pop=document.createElement('div'); pop.className='sg-pop';
+      pop.textContent = isBonus?'⭐ +5!':(combo>=3?`+${gain} 🔥x${combo}`:'+'+gain);
+      pop.style.left=t.style.left; pop.style.top=t.style.top;
+      field2.appendChild(pop); setTimeout(()=>pop.remove(),650);
+    }
     t.remove();
   });
 }
@@ -6508,7 +6542,7 @@ async function loadBoard(){
 let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
-  setInterval(mountLaunchBtn, 2500);
+  setInterval(mountLaunchBtn, 4000);
 })();
 })();
 </script>
@@ -6773,7 +6807,7 @@ let tries=0;
 /* 客户跟进顶栏：统一收纳成悬浮工具菜单，桌面与手机都生效，减少拥挤 */
 .kb-topbar > .kb-btn, .kb-topbar > button{ }
 .kb-topbar #kbAdminBtn, .kb-topbar #v5TagBtn, .kb-topbar #v16SgBtn,
-.kb-topbar #kbBackupBtn, .kb-topbar #kbRestoreBtn, .kb-topbar #v10Wa, .kb-topbar #kbDensityBtn{
+.kb-topbar #kbBackupBtn, .kb-topbar #kbRestoreBtn, .kb-topbar #kbExportXlsBtn, .kb-topbar #v10Wa, .kb-topbar #kbDensityBtn{
   display:none !important;
 }
 #kbToolsBtn{border:1px solid rgba(240,185,60,.4);background:rgba(240,185,60,.1);color:var(--gold2);
@@ -6827,7 +6861,7 @@ function toggleToolsPanel(){
   panel.querySelector('#kbToolsX').addEventListener('click', ()=>ov.remove());
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
 }
-setInterval(mountToolsBtn, 2000);
+setInterval(mountToolsBtn, 4000);
 
 /* ================= 2) 语言切换：强制刷新所有"挂载一次就不再更新文字"的动态按钮 ================= */
 function relabelAll(){
@@ -6849,6 +6883,170 @@ const _prevApply = window.applyLang;
 if(typeof _prevApply === 'function'){
   window.applyLang = function(l){ _prevApply(l); try{ relabelAll(); }catch(e){} };
 }
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V21 — 📊 客户列表导出Excel · 🎯 AI自然语言指令（先解析确认，再执行，绝不静默改数据）
+     ============================================================================ -->
+<style id="v21css">
+.aicmd-card{border:1px solid rgba(240,185,60,.45);border-radius:14px;padding:12px 14px;margin-top:8px;
+  background:linear-gradient(150deg,rgba(240,185,60,.1),rgba(255,255,255,.02));}
+.aicmd-card .row{font-size:.78rem;margin:3px 0;color:var(--ink);}
+.aicmd-card .row b{color:var(--gold2);}
+.aicmd-actions{display:flex;gap:8px;margin-top:9px;}
+</style>
+<script id="v21js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+
+/* ================= 1) 导出客户列表为 Excel ================= */
+function exportKbExcel(){
+  const v2=V2(); const l=lang();
+  if(typeof XLSX==='undefined'){ alert(l==='en'?'Excel engine not loaded, refresh and retry':'Excel引擎没加载，刷新重试'); return; }
+  if(!v2.CARDS||!v2.ME){ alert(l==='en'?'Login first':'先登录'); return; }
+  const stageLbl=i=>v2.STAGES?(l==='en'?v2.STAGES[i].en:v2.STAGES[i].zh):i;
+  const head = l==='en'
+    ? ['Name','Phone','Branch','Owner','Stage','Total Price (RM)','Source','Install Date','Address','Note','Last Updated']
+    : ['姓名','电话','分行','负责人','阶段','总价 (RM)','来源渠道','安装日期','地址','备注','最后更新'];
+  const rows=[head];
+  (v2.CARDS||[]).forEach(c=>{
+    const stageText = c.archiveType==='nurture' ? (l==='en'?'Nurture Pool':'潜在仓库')
+      : c.archiveType==='aftercare' ? (l==='en'?'Aftercare':'售后维护')
+      : stageLbl(c.stage||0);
+    rows.push([
+      c.name||'', c.phone||'', c.branch||'', c.ownerName||v2.esc?.(c.ownerName)||'',
+      stageText, c.totalPrice||'', c.sourceChannel||'', c.installDate||'',
+      c.address||'', c.note||'', c.updatedAt?new Date(c.updatedAt).toLocaleString():''
+    ]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:16},{wch:14},{wch:10},{wch:12},{wch:16},{wch:12},{wch:14},{wch:12},{wch:28},{wch:22},{wch:16}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, l==='en'?'Customers':'客户列表');
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Spower_Customers_${stamp}.xlsx`);
+}
+function mountExportBtn(){
+  const b=$('kbExportXlsBtn'); if(!b||b.__bound) return;
+  b.__bound=true; b.addEventListener('click', exportKbExcel);
+}
+
+/* ================= 2) AI 自然语言指令：只解析+展示，绝不静默执行 ================= */
+const CMD_SYS = `你是 Spower Solar 系统里的指令解析器。用户会用自然语言描述想对某个客户做的操作，例如"把 Ahmad 移到已排期"、"Ahmad 的总价改成 35000"、"帮 Ahmad 补上安装日期 2026-08-01"。
+你只需要输出一个 JSON 对象，不要任何其它文字或markdown代码块标记，格式：
+{"customerHint":"客户姓名或电话关键字","action":"stage|price|installDate|note|none","stageIndex":0-8或null,"value":"具体新值或null","summary":"给用户看的一句话中文/英文说明这次要改什么"}
+阶段对照（stageIndex）：0新客户 1跟进 2确认订单 3等待安装 4已排期 5安装缺件 6安装完成 7完工收款 8售后。
+如果无法理解用户想做什么，action填"none"。只输出JSON，不要多余解释。`;
+
+async function aiParseCommand(text){
+  if(typeof puter==='undefined') throw new Error(lang()==='en'?'AI engine not loaded':'AI引擎没加载');
+  const r=await puter.ai.chat([{role:'system',content:CMD_SYS},{role:'user',content:text}], {model:'claude-sonnet-4-6'});
+  let t='';
+  if(r&&r.message&&r.message.content){ const c=r.message.content; t=Array.isArray(c)?c.map(p=>p.text||'').join(''):String(c); }
+  else t=String(r||'');
+  t=t.trim().replace(/^```json/,'').replace(/```$/,'').trim();
+  return JSON.parse(t);
+}
+function findCard(hint){
+  const v2=V2(); const h=(hint||'').toLowerCase().trim(); if(!h) return null;
+  const cards=v2.CARDS||[];
+  return cards.find(c=>(c.name||'').toLowerCase().includes(h)) ||
+         cards.find(c=>(c.phone||'').replace(/\D/g,'').includes(h.replace(/\D/g,'')));
+}
+async function runAiCommand(){
+  const v2=V2(); const l=lang();
+  const box=$('aiPanelChat');
+  const input=$('aiPanelIn'); const text=input.value.trim(); if(!text) return;
+  input.value='';
+  const meBubble=document.createElement('div'); meBubble.className='ai-b me';
+  meBubble.innerHTML='<span>'+v2.esc(text)+'</span>'; box.appendChild(meBubble);
+  const wait=document.createElement('div'); wait.className='ai-b bot';
+  wait.innerHTML='<span>🎯 '+(l==='en'?'Parsing your command…':'正在理解你的指令…')+'</span>';
+  box.appendChild(wait); box.scrollTop=box.scrollHeight;
+  try{
+    const cmd=await aiParseCommand(text);
+    if(cmd.action==='none' || !cmd.customerHint){
+      wait.querySelector('span').textContent = l==='en'
+        ? "🤔 I couldn't understand which customer or what change — try: \"Move Ahmad to Install Scheduled\""
+        : '🤔 没听懂要改哪位客户/改什么——试试："把 Ahmad 移到已排期"';
+      return;
+    }
+    const card=findCard(cmd.customerHint);
+    if(!card){
+      wait.querySelector('span').textContent = (l==='en'?'❌ No customer matching: ':'❌ 找不到匹配的客户: ')+v2.esc(cmd.customerHint);
+      return;
+    }
+    const stageNames=v2.STAGES?(l==='en'?v2.STAGES.map(s=>s.en):v2.STAGES.map(s=>s.zh)):[];
+    let desc='';
+    if(cmd.action==='stage') desc=(l==='en'?'Move to stage: ':'移动到阶段: ')+'<b>'+v2.esc(stageNames[cmd.stageIndex]||cmd.stageIndex)+'</b>';
+    else if(cmd.action==='price') desc=(l==='en'?'Set total price: ':'设置总价: ')+'<b>RM'+v2.esc(cmd.value)+'</b>';
+    else if(cmd.action==='installDate') desc=(l==='en'?'Set install date: ':'设置安装日期: ')+'<b>'+v2.esc(cmd.value)+'</b>';
+    else if(cmd.action==='note') desc=(l==='en'?'Update note: ':'更新备注: ')+'<b>'+v2.esc(cmd.value)+'</b>';
+    else { wait.querySelector('span').textContent=l==='en'?'🤔 Unsupported change type':'🤔 暂不支持这种改动类型'; return; }
+    const cardId='aicmd_'+Date.now();
+    wait.innerHTML=`<span>${v2.esc(cmd.summary||'')}
+      <div class="aicmd-card">
+        <div class="row">👤 <b>${v2.esc(card.name||card.phone||'?')}</b> · ${v2.esc(card.phone||'')}</div>
+        <div class="row">${desc}</div>
+        <div class="aicmd-actions">
+          <button class="kb-mini ctr" id="${cardId}_ok">✅ ${l==='en'?'Confirm & Apply':'确认执行'}</button>
+          <button class="kb-mini" id="${cardId}_no">✕ ${l==='en'?'Cancel':'取消'}</button>
+        </div>
+      </div></span>`;
+    box.scrollTop=box.scrollHeight;
+    $(cardId+'_no').addEventListener('click', ()=>{
+      wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:var(--muted);">${l==='en'?'Cancelled':'已取消'}</div>`;
+    });
+    $(cardId+'_ok').addEventListener('click', ()=>{
+      const patch={};
+      if(cmd.action==='stage') patch.stage=Number(cmd.stageIndex);
+      if(cmd.action==='price') patch.totalPrice=Number(String(cmd.value).replace(/[^\d.]/g,''));
+      if(cmd.action==='installDate') patch.installDate=cmd.value;
+      if(cmd.action==='note') patch.note=cmd.value;
+      v2.updCard(card.id, patch);
+      wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:#4dd08a;">✅ ${l==='en'?'Applied':'已执行'}</div>`;
+    });
+  }catch(e){
+    wait.querySelector('span').textContent='❌ '+(e.message||(l==='en'?'Failed to parse':'解析失败'));
+  }
+}
+/* 接管发送按钮：如果消息看起来像"改数据"指令（含客户相关动词），走指令解析；否则走原本的自由问答 */
+function looksLikeCommand(text){
+  return /移到|移动|改成|改为|设置|设为|补上|填|move|set|change|update/.test(text) &&
+         /阶段|排期|总价|价格|价钱|日期|备注|stage|price|date|note/.test(text);
+}
+function hookSendBtn(){
+  const btn=$('aiPanelSend'); if(!btn||btn.__v21hooked) return;
+  btn.__v21hooked=true;
+  const input=$('aiPanelIn');
+  const origHandler = btn.onclick;
+  // 用捕获阶段拦截：命令式文本优先处理，否则不拦截，交给原有监听器
+  btn.addEventListener('click', (e)=>{
+    const text=(input.value||'').trim();
+    if(text && looksLikeCommand(text)){
+      e.stopImmediatePropagation();
+      runAiCommand();
+    }
+  }, true);
+  input && input.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' && looksLikeCommand((input.value||'').trim())){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      runAiCommand();
+    }
+  }, true);
+}
+
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  setInterval(mountExportBtn, 4000);
+  setInterval(hookSendBtn, 4000);
+})();
 })();
 </script>
 
