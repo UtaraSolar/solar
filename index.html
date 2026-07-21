@@ -6778,14 +6778,15 @@ let tries=0;
 }
 #kbToolsBtn{border:1px solid rgba(240,185,60,.4);background:rgba(240,185,60,.1);color:var(--gold2);
   border-radius:10px;padding:8px 13px;font-size:.8rem;font-weight:800;cursor:pointer;}
-#kbToolsPanel{position:absolute;z-index:200;margin-top:6px;min-width:220px;border-radius:16px;
+#kbToolsOv{position:fixed;inset:0;z-index:1250;background:rgba(6,4,12,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:16px;animation:v2fade .2s ease;}
+#kbToolsPanel{position:relative;width:100%;max-width:340px;max-height:80vh;overflow-y:auto;border-radius:18px;
   border:1px solid rgba(240,185,60,.4);background:linear-gradient(165deg,#1c1730,#100d1a);
-  box-shadow:0 16px 40px rgba(0,0,0,.55);padding:8px;display:flex;flex-direction:column;gap:6px;animation:v2pop .2s ease;}
-#kbToolsPanel button{width:100%;text-align:left;}
-@media(max-width:720px){
-  #kbToolsPanel{position:fixed;left:50%;top:auto;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;
-    margin-top:0;border-radius:20px 20px 0 0;padding:14px;}
-}
+  box-shadow:0 20px 50px rgba(0,0,0,.6);padding:16px;display:flex;flex-direction:column;gap:8px;animation:v2pop .25s ease;}
+#kbToolsPanel .hd{display:flex;align-items:center;margin-bottom:4px;}
+#kbToolsPanel .hd b{color:var(--gold2);font-size:.9rem;}
+#kbToolsPanel .hd button{margin-left:auto;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0;width:auto;}
+#kbToolsPanel button.kb-btn{width:100%;text-align:left;}
 </style>
 <script id="v19js">
 (function(){
@@ -6803,32 +6804,28 @@ function mountToolsBtn(){
   b.addEventListener('click', toggleToolsPanel);
 }
 function toggleToolsPanel(){
-  const ex=$('kbToolsPanel'); if(ex){ ex.remove(); return; }
+  const ex=$('kbToolsOv'); if(ex){ ex.remove(); return; }
   const l=lang();
-  const ids=[
-    ['kbAdminBtn', null], ['v5TagBtn', null], ['v16SgBtn', null],
-    ['kbBackupBtn', null], ['kbRestoreBtn', null], ['v10Wa', null], ['kbDensityBtn', null]
-  ];
+  const ids=['kbAdminBtn','v5TagBtn','v16SgBtn','kbBackupBtn','kbRestoreBtn','v10Wa','kbDensityBtn'];
+  const ov=document.createElement('div'); ov.id='kbToolsOv';
   const panel=document.createElement('div'); panel.id='kbToolsPanel';
-  const btn=$('kbToolsBtn'); btn.style.position='relative';
-  ids.forEach(([id])=>{
-    const src=$(id); if(!src) return;
+  panel.innerHTML=`<div class="hd"><b>⚙️ ${l==='en'?'Tools':'工具'}</b><button id="kbToolsX">✕</button></div>`;
+  ids.forEach(id=>{
+    const srcBtn=$(id); if(!srcBtn) return;
     const clone=document.createElement('button'); clone.className='kb-btn';
-    clone.textContent=src.textContent;
-    clone.addEventListener('click', ()=>{ src.click(); panel.remove(); });
+    clone.textContent=srcBtn.textContent;
+    clone.addEventListener('click', ()=>{ srcBtn.click(); ov.remove(); });
     panel.appendChild(clone);
   });
-  if(!panel.children.length){
-    const p=document.createElement('p'); p.className='kb-note'; p.style.padding='8px';
+  if(panel.children.length<=1){
+    const p=document.createElement('p'); p.className='kb-note'; p.style.padding='6px 2px';
     p.textContent = l==='en' ? 'No extra tools for your role' : '你的身份暂无额外工具';
     panel.appendChild(p);
   }
-  btn.after(panel);
-  setTimeout(()=>{
-    document.addEventListener('click', function closeOnce(e){
-      if(!panel.contains(e.target) && e.target!==btn){ panel.remove(); document.removeEventListener('click', closeOnce); }
-    });
-  },50);
+  ov.appendChild(panel);
+  document.body.appendChild(ov);
+  panel.querySelector('#kbToolsX').addEventListener('click', ()=>ov.remove());
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
 }
 setInterval(mountToolsBtn, 2000);
 
@@ -6846,7 +6843,7 @@ function relabelAll(){
   const tools=$('kbToolsBtn'); if(tools) tools.textContent = l==='en'?'⚙️ Tools':'⚙️ 工具';
   // v9 筛选条：强制立即重绘（原本只在角色变化时才刷新）
   if(window.__v9ForceRemount) window.__v9ForceRemount();
-  const p=$('kbToolsPanel'); if(p) p.remove();
+  const p=$('kbToolsOv'); if(p) p.remove();
 }
 const _prevApply = window.applyLang;
 if(typeof _prevApply === 'function'){
