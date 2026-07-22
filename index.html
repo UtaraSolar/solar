@@ -1553,20 +1553,20 @@ document.getElementById('qtGenBtn').addEventListener('click', async () => {
 function fmtRM(n){
   return n.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
 }
+function payRatioNow(){ return (window.payRatio) || {deposit:5, progress:45, final:50}; }
 function payRender(){
   const total = parseFloat(document.getElementById('payTotal').value) || 0;
   const box = document.getElementById('payBreakdown');
   if(total <= 0){ box.innerHTML = '<span style="color:var(--muted);">填总价后自动显示明细</span>'; return; }
-  // 阶梯式拆分: 先扣5%订金, 剩余95%再拿45%做进度款, 最后剩下的全部作为尾款(沿用"50%"这个阶段名字,不是真的乘0.5)
-  const p1 = total*0.05;
-  const remain = total - p1;
-  const p2 = remain*0.45;
-  const p3 = remain - p2;
+  const pr=payRatioNow();
+  const p1 = total*(pr.deposit/100);
+  const p2 = total*(pr.progress/100);
+  const p3 = total - p1 - p2;   // 尾款吃掉尾数，保证三个金额加起来精确等于总价
   box.innerHTML = `
     <div><b>Total Project Amount:</b> RM ${fmtRM(total)}</div>
-    <div style="margin-top:6px;">• <b>5% Down Payment (Booking Fee)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p1)} &nbsp;|&nbsp; Status: Upon confirmation of booking</div>
-    <div>• <b>45% Progress Payment (Material Delivery)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p2)} &nbsp;|&nbsp; Status: Before material delivery &amp; installation</div>
-    <div>• <b>50% Balance Payment (Completion / Handover)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p3)} &nbsp;|&nbsp; Status: Upon completion and handover</div>
+    <div style="margin-top:6px;">• <b>${pr.deposit}% Down Payment (Booking Fee)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p1)} &nbsp;|&nbsp; Status: Upon confirmation of booking</div>
+    <div>• <b>${pr.progress}% Progress Payment (Material Delivery)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p2)} &nbsp;|&nbsp; Status: Before material delivery &amp; installation</div>
+    <div>• <b>${pr.final}% Balance Payment (Completion / Handover)</b><br>&nbsp;&nbsp;Amount: RM ${fmtRM(p3)} &nbsp;|&nbsp; Status: Upon completion and handover</div>
   `;
 }
 document.getElementById('payTotal').addEventListener('input', payRender);
@@ -1579,23 +1579,22 @@ document.getElementById('payCopyBtn').addEventListener('click', async () => {
   const total = parseFloat(document.getElementById('payTotal').value) || 0;
   const status = document.getElementById('payStatus');
   if(total <= 0){ status.textContent = BI('❌ 先填 Total Project Amount','❌ Fill in Total Project Amount first'); return; }
-  // 阶梯式拆分: 先扣5%订金, 剩余95%再拿45%做进度款, 最后剩下的全部作为尾款(沿用"50%"这个阶段名字,不是真的乘0.5)
-  const p1 = total*0.05;
-  const remain = total - p1;
-  const p2 = remain*0.45;
-  const p3 = remain - p2;
+  const pr2=payRatioNow();
+  const p1 = total*(pr2.deposit/100);
+  const p2b = total*(pr2.progress/100);
+  const p3 = total - p1 - p2b;
   const text = `💰 Payment Schedule & Breakdown
 Total Project Amount: RM ${fmtRM(total)}
 
-• 5% Down Payment (Booking Fee)
+• ${pr2.deposit}% Down Payment (Booking Fee)
 Amount: RM ${fmtRM(p1)}
 Status: Upon confirmation of booking
 
-• 45% Progress Payment (Material Delivery)
-Amount: RM ${fmtRM(p2)}
+• ${pr2.progress}% Progress Payment (Material Delivery)
+Amount: RM ${fmtRM(p2b)}
 Status: Before material delivery & installation
 
-• 50% Balance Payment (Completion / Handover)
+• ${pr2.final}% Balance Payment (Completion / Handover)
 Amount: RM ${fmtRM(p3)}
 Status: Upon completion and handover`;
   try{
@@ -6326,7 +6325,7 @@ async function openSpecialGrantPanel(){
   const users=(v2.USERS||[]).filter(u=>u.active!==false);
   const opts=users.map(u=>`<option value="${u.uid}">${v2.esc(u.displayName||u.email)}</option>`).join('');
   const branchOpts=SG_BRANCHES.map(b=>`<option value="${b}">${v2.esc(b)}</option>`).join('');
-  const canCreate = window.__v5Role && window.__v5Role()==='vice';   // 只有副超管能发起+确认生效
+  const canCreate = v2.IS_ADMIN || (window.__v5Role && window.__v5Role()==='vice');   // 副超管 或 正超管 都能发起+确认生效（方便超管自测）
   v2.openModal(`
     <h3>✨ ${l==='en'?'Special Permission Grant':'特殊授权'}</h3>
     <p class="kb-note">${l==='en'?'Vice Admin alone can grant & activate instantly — enforced at database level, auto-expires. The founder super admin is notified and can revoke anytime.':'副超管一人确认即可立即生效——直接落地到数据库权限层，到期自动失效。超管会收到通知，随时可以撤销。'}</p>
@@ -6538,7 +6537,7 @@ function openGame(){
     <div id="sgTabBody"></div>
   </div>`;
   document.body.appendChild(ov);
-  $('sgClose').addEventListener('click', closeGame);
+  $('sgClose').addEventListener('click', ()=>closeGame());
   ov.addEventListener('click', e=>{ if(e.target===ov) closeGame(); });
   $('sgTabCatch').addEventListener('click', ()=>switchSgTab('catch'));
   $('sgTabBubble').addEventListener('click', ()=>switchSgTab('bubble'));
@@ -7305,6 +7304,154 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   setInterval(renderGoal, 6000); setTimeout(renderGoal, 2000);
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V23 — 浏览器返回/滑动返回导航 · 特殊授权正超管也可发起 · 手续费/付款比例可自定义
+     ============================================================================ -->
+<style id="v23css">
+.v23-edit-note{font-size:.68rem;color:var(--muted);margin-top:6px;}
+#v23FeeModal textarea{min-height:220px;font-family:monospace;font-size:.74rem;}
+</style>
+<script id="v23js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+
+/* ================= 1) 浏览器返回 / 手机滑动返回 导航支持 ================= */
+let __navSuppress=false;
+function pushNavState(key){
+  if(__navSuppress) return;
+  try{ if(location.hash.slice(1)!==key) history.pushState({tab:key}, '', '#'+key); }catch(e){}
+}
+window.addEventListener('popstate', (e)=>{
+  const key=(e.state&&e.state.tab) || (location.hash||'#home').slice(1) || 'home';
+  __navSuppress=true;
+  try{ window.v2go && window.v2go(key); } finally { setTimeout(()=>{__navSuppress=false;},60); }
+});
+function wrapNavOnce(){
+  if(!window.v2go || window.__v23NavWrapped) return;
+  window.__v23NavWrapped=true;
+  const prev=window.v2go;
+  window.v2go=function(key){
+    const r=prev(key);
+    pushNavState(key);
+    return r;
+  };
+  try{ history.replaceState({tab:'home'}, '', '#home'); }catch(e){}
+}
+let tries0=0;
+(function boot0(){ if(!V2().STAGES){ if(tries0++<60) return setTimeout(boot0,300); return; } wrapNavOnce(); })();
+
+/* ================= 2) 特殊授权正超管也可发起：已直接在 V16 源码里放开（canCreate 判断加了 v2.IS_ADMIN） ================= */
+
+/* ================= 3) 手续费表 / 付款比例 可自定义（直接接到真实计算器用的 CC_BANK_RATES，存 Firestore settings 持久化） ================= */
+let DEFAULT_FEES_SNAPSHOT=null;   // 首次加载时备份原始默认值，供"恢复默认"使用
+function isGlobalRole(){ return window.__v5Role && ['vice','admin'].includes(window.__v5Role()); }
+function applyFeesToCalculator(obj){
+  if(typeof CC_BANK_RATES==='undefined') return;
+  Object.keys(CC_BANK_RATES).forEach(k=>delete CC_BANK_RATES[k]);
+  Object.assign(CC_BANK_RATES, obj);
+  try{ ccPopulateBanks(); ccPopulateMonths(); ccRender(); }catch(e){}
+}
+async function loadFeeOverride(){
+  const v2=V2(); if(!v2.db||typeof CC_BANK_RATES==='undefined') return;
+  DEFAULT_FEES_SNAPSHOT = JSON.parse(JSON.stringify(CC_BANK_RATES));
+  try{
+    const s=await v2.db.collection('settings').doc('finance').get();
+    if(s.exists && s.data().fees) applyFeesToCalculator(s.data().fees);
+  }catch(e){}
+}
+async function saveFeeOverride(obj){
+  const v2=V2(); if(!v2.db) return;
+  await v2.db.collection('settings').doc('finance').set({fees:obj, updatedAt:Date.now()}, {merge:true});
+  applyFeesToCalculator(obj);
+}
+function openFeeEditor(){
+  const v2=V2(); const l=lang();
+  const canEdit = v2.IS_ADMIN || isGlobalRole();
+  const json=JSON.stringify(typeof CC_BANK_RATES!=='undefined'?CC_BANK_RATES:{}, null, 2);
+  const html=`<h3>💳 ${l==='en'?'Instalment Fee Table':'分期手续费表'}</h3>
+    <p class="kb-note">${l==='en'?'Edit as JSON: {"Bank Name": {months: feePercent or null}}. Saves apply to everyone immediately — only admins can save.':'以 JSON 格式编辑：{"银行名": {月数: 费率百分比 或 null}}。保存后全员立即生效——只有管理员能保存。'}</p>
+    <textarea id="v23FeeTa" class="kb-ta" ${canEdit?'':'disabled'}>${json.replace(/</g,'&lt;')}</textarea>
+    <p id="v23FeeMsg" class="v23-edit-note" style="color:#ff9a9a;"></p>
+    ${canEdit?`<div style="display:flex;gap:8px;margin-top:8px;">
+      <button id="v23FeeSave" class="kb-btn gold" style="flex:1;">💾 ${l==='en'?'Save':'保存'}</button>
+      <button id="v23FeeReset" class="kb-btn" style="flex:1;">↺ ${l==='en'?'Reset to default':'恢复默认'}</button>
+    </div>` : `<p class="kb-note">${l==='en'?'View only — ask an admin to update fees when banks change rates.':'只读——银行费率有变动时请找管理员更新。'}</p>`}`;
+  if(v2.openModal) v2.openModal(`<div id="v23FeeModal">${html}</div>`);
+  else alert(l==='en'?'Login first':'先登录');
+  if(canEdit){
+    $('v23FeeSave')&&$('v23FeeSave').addEventListener('click', async ()=>{
+      try{
+        const obj=JSON.parse($('v23FeeTa').value);
+        await saveFeeOverride(obj);
+        $('v23FeeMsg').style.color='#4dd08a'; $('v23FeeMsg').textContent=l==='en'?'✅ Saved — applies immediately':'✅ 已保存，立即生效';
+      }catch(e){ $('v23FeeMsg').textContent = l==='en'?'❌ Invalid JSON':'❌ JSON 格式错误'; }
+    });
+    $('v23FeeReset')&&$('v23FeeReset').addEventListener('click', ()=>{
+      $('v23FeeTa').value=JSON.stringify(DEFAULT_FEES_SNAPSHOT||{},null,2);
+    });
+  }
+}
+/* 付款阶段比例（5/45/50）可自定义：直接挂到 window.payRatio，供核心 payRender()/复制按钮读取 */
+window.payRatio={deposit:5, progress:45, final:50};
+async function loadPayRatio(){
+  const v2=V2(); if(!v2.db) return;
+  try{
+    const s=await v2.db.collection('settings').doc('finance').get();
+    if(s.exists && s.data().payRatio){ window.payRatio=s.data().payRatio; try{ payRender(); }catch(e){} }
+  }catch(e){}
+}
+function openPayRatioEditor(){
+  const v2=V2(); const l=lang();
+  const canEdit = v2.IS_ADMIN || isGlobalRole();
+  v2.openModal(`<h3>📊 ${l==='en'?'Payment Stage %':'付款阶段比例'}</h3>
+    <p class="kb-note">${l==='en'?'Must add up to 100%. Applies to new quotations/contracts going forward.':'三个数字加起来要等于100%。改完只影响之后新生成的报价/合同。'}</p>
+    <div class="frow"><label class="kb-lbl">${l==='en'?'Deposit %':'订金 %'}</label><input id="v23R1" class="kb-input" type="number" value="${window.payRatio.deposit}" ${canEdit?'':'disabled'}></div>
+    <div class="frow"><label class="kb-lbl">${l==='en'?'Progress %':'进度款 %'}</label><input id="v23R2" class="kb-input" type="number" value="${window.payRatio.progress}" ${canEdit?'':'disabled'}></div>
+    <div class="frow"><label class="kb-lbl">${l==='en'?'Final %':'尾款 %'}</label><input id="v23R3" class="kb-input" type="number" value="${window.payRatio.final}" ${canEdit?'':'disabled'}></div>
+    <p id="v23RMsg" class="v23-edit-note" style="color:#ff9a9a;"></p>
+    ${canEdit?`<button id="v23RSave" class="kb-btn gold" style="width:100%;padding:10px;">💾 ${l==='en'?'Save':'保存'}</button>`:''}
+  `);
+  if(canEdit){
+    $('v23RSave').addEventListener('click', async ()=>{
+      const d=Number($('v23R1').value), p=Number($('v23R2').value), f=Number($('v23R3').value);
+      if(Math.round(d+p+f)!==100){ $('v23RMsg').textContent=l==='en'?'Must total 100%':'三个数字加起来要等于100%'; return; }
+      window.payRatio={deposit:d, progress:p, final:f};
+      try{
+        await v2.db.collection('settings').doc('finance').set({payRatio:window.payRatio}, {merge:true});
+        $('v23RMsg').style.color='#4dd08a'; $('v23RMsg').textContent=l==='en'?'✅ Saved':'✅ 已保存';
+        try{ payRender(); }catch(e){}
+      }catch(e){ $('v23RMsg').textContent=v2.fbErr?v2.fbErr(e):e.message; }
+    });
+  }
+}
+function mountFeeButtons(){
+  const anchor1=document.getElementById('ccBank');
+  if(anchor1 && !document.getElementById('v23FeeBtn')){
+    const b=document.createElement('button'); b.id='v23FeeBtn'; b.type='button'; b.className='smallbtn';
+    b.style.cssText='margin-top:8px;'; b.textContent=lang()==='en'?'⚙️ Edit fee table':'⚙️ 编辑费率表';
+    anchor1.closest('.card').appendChild(b);
+    b.addEventListener('click', openFeeEditor);
+  }
+  const anchor2=document.getElementById('payTotal');
+  if(anchor2 && !document.getElementById('v23RatioBtn')){
+    const b=document.createElement('button'); b.id='v23RatioBtn'; b.type='button'; b.className='smallbtn';
+    b.style.cssText='margin-top:8px;'; b.textContent=lang()==='en'?'⚙️ Edit split %':'⚙️ 编辑付款比例';
+    anchor2.closest('.card').appendChild(b);
+    b.addEventListener('click', openPayRatioEditor);
+  }
+}
+let tries2=0;
+(function boot2(){
+  if(!V2().STAGES){ if(tries2++<60) return setTimeout(boot2,300); return; }
+  loadFeeOverride(); loadPayRatio();
+  setInterval(mountFeeButtons, 4000);
 })();
 })();
 </script>
