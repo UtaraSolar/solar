@@ -4283,14 +4283,17 @@ function cccPdfA4(){
       chunks.push(bodyTr.slice(0, PER_FIRST)); i=PER_FIRST;
       while(i<bodyTr.length){ chunks.push(bodyTr.slice(i,i+PER_NEXT)); i+=PER_NEXT; }
       const css = `font-family:Arial,sans-serif;color:#111;`;
+      const lblCss='padding:3px 4px 3px 0;font-weight:bold;white-space:nowrap;text-align:right;';
+      const colonCss='padding:3px 6px 3px 0;font-weight:bold;';
+      const valCss='padding:3px 0;';
       const infoHtml = `<table style="border-collapse:collapse;font-size:12.5px;">
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;white-space:nowrap;">Applicant :</td><td style="padding:3px 0;">${info.applicant}</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;vertical-align:top;">Location :</td><td style="padding:3px 0;">${(info.address||'').replace(/\n/g,'<br>')}</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;">Meter / Feeder ID :</td><td style="padding:3px 0;">${info.meterId}</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;">Rated Supply :</td><td style="padding:3px 0;">${info.voltage}</td></tr>
-        ${info.kwp?`<tr><td style="padding:3px 10px 3px 0;font-weight:bold;">System Size :</td><td style="padding:3px 0;">${info.kwp} kWp</td></tr>`:''}
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;">Prepared by :</td><td style="padding:3px 0;">${info.preparedBy}</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;font-weight:bold;">Date :</td><td style="padding:3px 0;">${ds0} - ${dsEnd}</td></tr>
+        <tr><td style="${lblCss}">Applicant</td><td style="${colonCss}">:</td><td style="${valCss}">${info.applicant}</td></tr>
+        <tr><td style="${lblCss}vertical-align:top;">Location</td><td style="${colonCss}vertical-align:top;">:</td><td style="${valCss}">${(info.address||'').replace(/\n/g,'<br>')}</td></tr>
+        <tr><td style="${lblCss}">Meter / Feeder ID</td><td style="${colonCss}">:</td><td style="${valCss}">${info.meterId}</td></tr>
+        <tr><td style="${lblCss}">Rated Supply</td><td style="${colonCss}">:</td><td style="${valCss}">${info.voltage}</td></tr>
+        ${info.kwp?`<tr><td style="${lblCss}">System Size</td><td style="${colonCss}">:</td><td style="${valCss}">${info.kwp} kWp</td></tr>`:''}
+        <tr><td style="${lblCss}">Prepared by</td><td style="${colonCss}">:</td><td style="${valCss}">${info.preparedBy}</td></tr>
+        <tr><td style="${lblCss}">Date</td><td style="${colonCss}">:</td><td style="${valCss}">${ds0} - ${dsEnd}</td></tr>
       </table>`;
       const tblCss = `border-collapse:collapse;width:100%;`;
       const cellCss = `border:1px solid #777;padding:4px 3px;text-align:center;font-size:10.5px;`;
