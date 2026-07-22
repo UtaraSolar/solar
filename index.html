@@ -7217,11 +7217,20 @@ let tries=0;
 #v22Goal .hd b{color:var(--gold2);font-size:.86rem;}
 #v22Goal .hd button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);
   border-radius:8px;padding:4px 9px;font-size:.68rem;cursor:pointer;}
-#v22Bar{height:16px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;position:relative;}
-#v22Fill{height:100%;border-radius:999px;width:0%;background:linear-gradient(90deg,#f0b93c,#ff9c5a);
-  box-shadow:0 0 12px rgba(240,185,60,.5);transition:width 1s cubic-bezier(.2,.9,.3,1);}
-#v22Fill.done{background:linear-gradient(90deg,#4dd08a,#2fbf71);box-shadow:0 0 14px rgba(77,208,138,.6);}
+#v22Bar{height:16px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;position:relative;
+  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 2px 5px rgba(0,0,0,.4);}
+#v22Fill{height:100%;border-radius:999px;width:0%;background:linear-gradient(90deg,#c8102e,#f0b93c 55%,#ffd873);
+  box-shadow:0 0 14px rgba(240,185,60,.55);transition:width 1.1s cubic-bezier(.2,.9,.3,1);position:relative;overflow:hidden;}
+#v22Fill::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  transform:translateX(-100%);animation:v22shimmer 2.2s infinite linear;}
+@keyframes v22shimmer{100%{transform:translateX(100%);}}
+#v22Fill.done{background:linear-gradient(90deg,#2fbf71,#4dd08a 55%,#8ff0c0);
+  box-shadow:0 0 10px rgba(77,208,138,.6), 0 0 26px rgba(77,208,138,.35);animation:v22glow 2.4s ease-in-out infinite;}
+@keyframes v22glow{0%,100%{box-shadow:0 0 10px rgba(77,208,138,.6), 0 0 22px rgba(77,208,138,.3);}
+  50%{box-shadow:0 0 16px rgba(77,208,138,.85), 0 0 36px rgba(77,208,138,.55);}}
 #v22Txt{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:6px;}
+#v22Txt b{color:#fff;font-weight:800;}
 #v22Txt b{color:var(--gold2);}
 @keyframes v22confetti{to{transform:translateY(120px) rotate(400deg);opacity:0;}}
 .v22-confetti{position:absolute;top:-10px;width:6px;height:6px;border-radius:2px;animation:v22confetti 1.4s ease-in forwards;}
@@ -7452,6 +7461,181 @@ let tries2=0;
   if(!V2().STAGES){ if(tries2++<60) return setTimeout(boot2,300); return; }
   loadFeeOverride(); loadPayRatio();
   setInterval(mountFeeButtons, 4000);
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V24 — 特殊授权首页入口（解决"找不到"） · ⌘K/Ctrl+K 全局指令面板（毛玻璃现代风）
+     ============================================================================ -->
+<style id="v24css">
+/* ---------- 首页特殊授权卡片 ---------- */
+.v2h-card[data-go="sg"]{cursor:pointer;}
+
+/* ---------- Ctrl+K 指令面板：毛玻璃现代风 ---------- */
+#cmdkOv{position:fixed;inset:0;z-index:1500;background:rgba(6,4,12,.6);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;animation:v2fade .18s ease;}
+#cmdkBox{width:100%;max-width:560px;border-radius:18px;overflow:hidden;
+  background:rgba(24,20,36,.72);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+  animation:v2pop .2s cubic-bezier(.2,.9,.3,1.1);}
+#cmdkInputRow{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);}
+#cmdkInputRow span{font-size:1.05rem;opacity:.7;}
+#cmdkIn{flex:1;background:none;border:none;outline:none;color:#fff;font-size:1rem;}
+#cmdkIn::placeholder{color:rgba(255,255,255,.35);}
+#cmdkEsc{font-size:.62rem;color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:2px 6px;}
+#cmdkList{max-height:52vh;overflow-y:auto;padding:8px;}
+.cmdk-sec{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);
+  padding:8px 10px 4px;}
+.cmdk-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;cursor:pointer;color:#e8e4f0;}
+.cmdk-item .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);font-size:.9rem;flex:none;}
+.cmdk-item .tx{flex:1;min-width:0;}
+.cmdk-item .tx b{display:block;font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cmdk-item .tx small{font-size:.68rem;color:rgba(255,255,255,.4);}
+.cmdk-item.sel{background:rgba(240,185,60,.16);}
+.cmdk-item.sel .ic{background:rgba(240,185,60,.25);}
+#cmdkEmpty{padding:26px;text-align:center;color:rgba(255,255,255,.4);font-size:.82rem;}
+#cmdkHint{position:fixed;right:16px;bottom:18px;z-index:900;font-size:.66rem;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(20,16,30,.7);
+  pointer-events:none;opacity:0;transition:opacity .3s;}
+#cmdkHint.show{opacity:1;}
+@media(max-width:640px){ #cmdkHint{display:none;} }
+</style>
+<script id="v24js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+function isGlobalRole(){ const v2=V2(); return v2.IS_ADMIN || (window.__v5Role && ['vice','admin'].includes(window.__v5Role())); }
+
+/* ================= 1) 特殊授权首页入口卡（解决"找不到"）================= */
+function mountSgHomeCard(){
+  const v2=V2(); const grid=document.querySelector('#v2Home .v2h-grid');
+  if(!grid) return;
+  const show = v2.ME && (v2.IS_ADMIN || (window.__v5Role && window.__v5Role()==='vice'));
+  const exist=grid.querySelector('[data-go="sg"]');
+  if(!show){ if(exist) exist.remove(); return; }
+  if(exist) return;
+  const l=lang();
+  const c=document.createElement('div');
+  c.className='v2h-card'; c.dataset.go='sg';
+  c.innerHTML=`<span class="ic">✨</span><div class="nm">${l==='en'?'Special Grant':'特殊授权'}</div>
+    <div class="ds">${l==='en'?'Temp branch view · transfer rights':'临时查看分行 · 转派权限'}<br>${l==='en'?'Vice/Super Admin only':'仅副超管/超管可见'}</div>`;
+  grid.appendChild(c);
+  c.addEventListener('click', ()=>{ if(typeof openSpecialGrantPanel==='function') openSpecialGrantPanel(); });
+}
+
+/* ================= 2) Ctrl+K / Cmd+K 全局指令面板 ================= */
+let cmdkSel=0, cmdkItems=[];
+function buildCommands(query){
+  const v2=V2(); const l=lang();
+  const cmds=[];
+  // 页面跳转类
+  const nav=[
+    {key:'home', ic:'🏠', nm:l==='en'?'Home':'首页'},
+    {key:'kb', ic:'📊', nm:l==='en'?'Customer Follow-up':'客户跟进'},
+    {key:'t1', ic:'📄', nm:l==='en'?'Installation Agreement':'安装协议'},
+    {key:'t2', ic:'⚡', nm:'CCC'},
+    {key:'qg', ic:'💰', nm:l==='en'?'Quotation Text':'报价单文本'},
+    {key:'t3', ic:'🤖', nm:l==='en'?'AI Assistant':'AI 助手'},
+    {key:'lb', ic:'🏆', nm:l==='en'?'Leaderboard':'风云榜'},
+  ];
+  if(isGlobalRole()) nav.push({key:'dash', ic:'📈', nm:l==='en'?'Dashboard':'数据总览'});
+  if(v2.ME) nav.push({key:'qtc', ic:'📊', nm:l==='en'?'Commercial Proposal QT':'商业提案 QT'});
+  nav.forEach(n=>cmds.push({type:'nav', ic:n.ic, title:n.nm, sub:(l==='en'?'Go to page':'跳转页面')+' · '+n.key, action:()=>window.v2go&&window.v2go(n.key)}));
+  // 快捷动作类
+  cmds.push({type:'action', ic:'🌐', title:l==='en'?'Switch language 中/EN':'切换语言 中/EN', sub:'/lang', action:()=>{ const b=$('langBtn'); b&&b.click(); }});
+  if(v2.ME && $('kbAddBtn')) cmds.push({type:'action', ic:'➕', title:l==='en'?'New Customer':'新增客户', sub:'kb', action:()=>{ window.v2go&&window.v2go('kb'); setTimeout(()=>{ $('kbAddBtn')&&$('kbAddBtn').click(); },300); }});
+  if(isGlobalRole()) cmds.push({type:'action', ic:'✨', title:l==='en'?'Special Grant':'特殊授权', sub:'sg', action:()=>{ if(typeof openSpecialGrantPanel==='function') openSpecialGrantPanel(); }});
+  if(v2.ME) cmds.push({type:'action', ic:'📊', title:l==='en'?'Export customers to Excel':'导出客户Excel', sub:'xlsx', action:()=>{ $('kbExportXlsBtn')&&$('kbExportXlsBtn').click(); }});
+  // 客户搜索类
+  const q=(query||'').trim().toLowerCase();
+  if(q.length>=1 && v2.CARDS){
+    const hits=v2.CARDS.filter(c=>(c.name||'').toLowerCase().includes(q) || (c.phone||'').replace(/\D/g,'').includes(q.replace(/\D/g,''))).slice(0,6);
+    hits.forEach(c=>cmds.push({type:'customer', ic:'👤', title:c.name||c.phone||'?', sub:(c.phone||'')+(c.branch?(' · '+c.branch):''),
+      action:()=>{ window.v2go&&window.v2go('kb'); setTimeout(()=>{ if(typeof openCardModal==='function') openCardModal(c); },350); }}));
+  }
+  if(!q) return cmds.filter(c=>c.type!=='customer');
+  return cmds.filter(c=> (c.title||'').toLowerCase().includes(q) || (c.sub||'').toLowerCase().includes(q) || c.type==='customer');
+}
+function renderCmdk(query){
+  cmdkItems=buildCommands(query); cmdkSel=0;
+  const list=$('cmdkList'); const l=lang();
+  if(!cmdkItems.length){ list.innerHTML=`<div id="cmdkEmpty">${l==='en'?'No results':'没有找到相关结果'}</div>`; return; }
+  let lastType=null, html='';
+  cmdkItems.forEach((it,i)=>{
+    if(it.type!==lastType){
+      const secLabel = it.type==='nav'?(l==='en'?'Navigate':'跳转') : it.type==='customer'?(l==='en'?'Customers':'客户') : (l==='en'?'Actions':'快捷操作');
+      html+=`<div class="cmdk-sec">${secLabel}</div>`; lastType=it.type;
+    }
+    html+=`<div class="cmdk-item ${i===cmdkSel?'sel':''}" data-i="${i}"><span class="ic">${it.ic}</span>
+      <span class="tx"><b>${(V2().esc?V2().esc(it.title):it.title)}</b><small>${(V2().esc?V2().esc(it.sub||''):it.sub||'')}</small></span></div>`;
+  });
+  list.innerHTML=html;
+  list.querySelectorAll('.cmdk-item').forEach(el=>{
+    el.addEventListener('click', ()=>runCmdk(Number(el.dataset.i)));
+    el.addEventListener('mousemove', ()=>{ if(cmdkSel!==Number(el.dataset.i)){ cmdkSel=Number(el.dataset.i); syncCmdkSel(); } });
+  });
+}
+function syncCmdkSel(){
+  $('cmdkList').querySelectorAll('.cmdk-item').forEach(el=>el.classList.toggle('sel', Number(el.dataset.i)===cmdkSel));
+  const selEl=$('cmdkList').querySelector('.cmdk-item.sel'); if(selEl) selEl.scrollIntoView({block:'nearest'});
+}
+function runCmdk(i){
+  const it=cmdkItems[i]; if(!it) return;
+  closeCmdk();
+  setTimeout(()=>{ try{ it.action(); }catch(e){} }, 30);
+}
+function openCmdk(){
+  if($('cmdkOv')) return;
+  const l=lang();
+  const ov=document.createElement('div'); ov.id='cmdkOv';
+  ov.innerHTML=`<div id="cmdkBox">
+    <div id="cmdkInputRow"><span>🔍</span><input id="cmdkIn" placeholder="${l==='en'?'Search pages, actions, customers…':'搜索页面 / 快捷操作 / 客户…'}" autocomplete="off">
+      <span id="cmdkEsc">ESC</span></div>
+    <div id="cmdkList"></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e=>{ if(e.target===ov) closeCmdk(); });
+  const input=$('cmdkIn');
+  input.addEventListener('input', ()=>renderCmdk(input.value));
+  input.addEventListener('keydown', e=>{
+    if(e.key==='ArrowDown'){ e.preventDefault(); cmdkSel=Math.min(cmdkItems.length-1, cmdkSel+1); syncCmdkSel(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); cmdkSel=Math.max(0, cmdkSel-1); syncCmdkSel(); }
+    else if(e.key==='Enter'){ e.preventDefault(); runCmdk(cmdkSel); }
+    else if(e.key==='Escape'){ e.preventDefault(); closeCmdk(); }
+  });
+  renderCmdk('');
+  setTimeout(()=>input.focus(), 30);
+}
+function closeCmdk(){ const ov=$('cmdkOv'); if(ov) ov.remove(); }
+document.addEventListener('keydown', (e)=>{
+  const mod = e.metaKey || e.ctrlKey;
+  if(mod && (e.key==='k' || e.key==='K')){
+    if(!V2().STAGES) return;
+    e.preventDefault();
+    if($('cmdkOv')) closeCmdk(); else openCmdk();
+  }
+});
+/* 首次登录轻提示，告知有这个功能，只显示一次 */
+function maybeHintCmdk(){
+  const v2=V2(); if(!v2.ME || localStorage.getItem('spower_cmdk_hint')) return;
+  localStorage.setItem('spower_cmdk_hint','1');
+  const l=lang(); const isMac=/Mac|iPhone|iPod|iPad/.test(navigator.platform||navigator.userAgent);
+  const el=document.createElement('div'); el.id='cmdkHint';
+  el.textContent = (isMac?'⌘K':'Ctrl+K')+' '+(l==='en'?'for quick search':'快速搜索');
+  document.body.appendChild(el);
+  setTimeout(()=>el.classList.add('show'), 400);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); }, 5000);
+}
+
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  setInterval(mountSgHomeCard, 4000);
+  setTimeout(maybeHintCmdk, 3000);
 })();
 })();
 </script>
