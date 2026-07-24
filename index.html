@@ -195,6 +195,13 @@
   <button id="tabBtn3">🤖 AI 助手</button>
   <button id="tabBtn4">💰 报价单</button>
 </div>
+<nav id="botNav" class="spower-botnav" aria-label="Bottom navigation">
+  <button type="button" data-go="home" class="active"><span class="ic">🏠</span><span class="lbl">首页</span></button>
+  <button type="button" data-go="kb"><span class="ic">📊</span><span class="lbl">跟进</span></button>
+  <button type="button" data-go="t1"><span class="ic">📄</span><span class="lbl">协议</span></button>
+  <button type="button" data-go="qg"><span class="ic">💰</span><span class="lbl">报价</span></button>
+  <button type="button" data-go="t3"><span class="ic">🤖</span><span class="lbl">AI</span></button>
+</nav>
 <div class="wrap">
 <div id="tab1" class="tab-content active">
   <header>
@@ -202,7 +209,16 @@
     <p data-i18n="mainSub">填资料 → 一键生成 Spower 官方格式合同</p>
   </header>
 
-  <div class="card" style="border-color:var(--accent);">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+    <button type="button" id="livePreviewToggle" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;font-size:.82rem;cursor:pointer;">
+      <span id="livePreviewToggleIc">🖥️</span><span id="livePreviewToggleTxt">开启左右分屏实时预览</span>
+    </button>
+    <button type="button" id="wizardToggle" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent2,#b8842a);background:#fff;color:var(--accent2,#b8842a);font-weight:700;font-size:.82rem;cursor:pointer;">
+      <span>🧭</span><span id="wizardToggleTxt">开启分步引导填写</span>
+    </button>
+  </div>
+
+  <div class="card" id="pasteCard" style="border-color:var(--accent);">
     <h2 data-i18n="pasteTitle">📋 粘贴 Checklist / Invoice 自动读取</h2>
     <div class="row">
       <div class="field full">
@@ -239,10 +255,13 @@ RM36,000"></textarea>
         </div>
       </div>
     </div>
+    <div style="display:flex;align-items:center;justify-content:flex-end;min-height:1.1em;margin:-6px 0 6px;">
+      <span id="autoSaveInd" style="font-size:.72rem;color:var(--muted,#9a917f);font-weight:600;transition:opacity .2s;"></span>
+    </div>
     <div class="hint" data-i18n="hintDraft">草稿只存在你自己这台设备上，别人看不到。改客户资料时先载入草稿，改完记得再保存一次。</div>
   </div>
 
-  <div class="card">
+  <div class="card" id="custCard">
     <h2 data-i18n="custTitle">客户资料</h2>
     <div class="row">
       <div class="field">
@@ -272,7 +291,7 @@ RM36,000"></textarea>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="sysCard">
     <h2 data-i18n="sysTitle">系统配置</h2>
     <div class="row">
       <div class="field">
@@ -325,7 +344,7 @@ RM36,000"></textarea>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="signCard">
     <h2 data-i18n="signTitle">签署资料</h2>
     <div class="row">
       <div class="field">
@@ -339,7 +358,7 @@ RM36,000"></textarea>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="companyCard">
     <details id="companyInfoDetails">
       <summary style="cursor:pointer;font-weight:700;color:var(--accent2);">🏢 公司抬头信息（Letterhead）— 一般无需修改，仅在信息更新时调整</summary>
       <div class="row" style="margin-top:12px;">
@@ -383,13 +402,15 @@ RM36,000"></textarea>
     </details>
   </div>
 
-  <div style="display:flex;gap:10px;">
-    <button class="genbtn" id="genBtn" style="flex:1;" data-i18n="genWord">📄 生成 Word (.docx)</button>
-    <button class="genbtn" id="pdfBtn" style="flex:1;background:linear-gradient(135deg,#b8842a,var(--accent));" data-i18n="genPdf">🧾 生成 PDF</button>
+  <div id="tab1GenRow">
+    <div style="display:flex;gap:10px;">
+      <button class="genbtn" id="genBtn" style="flex:1;" data-i18n="genWord">📄 生成 Word (.docx)</button>
+      <button class="genbtn" id="pdfBtn" style="flex:1;background:linear-gradient(135deg,#b8842a,var(--accent));" data-i18n="genPdf">🧾 生成 PDF</button>
+    </div>
+    <div class="hint" style="text-align:center;margin-top:8px;" data-i18n="hintPdfWord">💡 签约正式文件建议用 Word 版(100%原版格式)；PDF如有排版偏差,请用Word打开另存为PDF。</div>
+    <div class="status" id="status"></div>
+    <p class="note">Word/PDF 都是即时在你的设备上生成，客户资料不会上传到任何服务器。草稿只存在你自己这台设备/浏览器里（同事之间互相看不到），换设备或清浏览器数据草稿会不见，重要的合同记得生成文件保存。</p>
   </div>
-  <div class="hint" style="text-align:center;margin-top:8px;" data-i18n="hintPdfWord">💡 签约正式文件建议用 Word 版(100%原版格式)；PDF如有排版偏差,请用Word打开另存为PDF。</div>
-  <div class="status" id="status"></div>
-  <p class="note">Word/PDF 都是即时在你的设备上生成，客户资料不会上传到任何服务器。草稿只存在你自己这台设备/浏览器里（同事之间互相看不到），换设备或清浏览器数据草稿会不见，重要的合同记得生成文件保存。</p>
 </div><!-- /tab1 -->
 
 <div id="tab2" class="tab-content">
@@ -1021,15 +1042,66 @@ async function refreshDraftList(){
     }
   }catch(e){ /* no drafts yet */ }
 }
-document.getElementById('saveDraftBtn').addEventListener('click', async () => {
+// 保存草稿的共用逻辑：auto=true 时为静默自动保存（不打扰 #status，只更新右上角小指示器）
+async function performSaveDraft(auto){
   const d = getFormData();
-  if(!d.custName){ document.getElementById('status').textContent = BI('先填 Customer Name 才能存草稿','Fill in Customer Name to save a draft'); return; }
+  const status = document.getElementById('status');
+  if(!d.custName){
+    if(auto){ setAutoInd('idle'); return false; }
+    status.textContent = BI('先填 Customer Name 才能存草稿','Fill in Customer Name to save a draft');
+    return false;
+  }
   const key = 'draft:' + (d.invoiceNo || d.custName) + '_' + d.custName;
   try{
     await store.set(key, JSON.stringify(d));
-    document.getElementById('status').textContent = BI('✅ 草稿已保存：','✅ Draft saved: ') + d.custName;
+    if(auto){ setAutoInd('saved'); }
+    else{ status.textContent = BI('✅ 草稿已保存：','✅ Draft saved: ') + d.custName; }
     await refreshDraftList();
-  }catch(e){ document.getElementById('status').textContent = BI('草稿保存失败','Failed to save draft'); }
+    return true;
+  }catch(e){
+    if(auto){ setAutoInd('error'); }
+    else{ status.textContent = BI('草稿保存失败','Failed to save draft'); }
+    return false;
+  }
+}
+document.getElementById('saveDraftBtn').addEventListener('click', () => performSaveDraft(false));
+
+// ---- 自动保存状态指示器（Saving.../Saved☁️）----
+function setAutoInd(state){
+  const el = document.getElementById('autoSaveInd');
+  if(!el) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
+  const map = {
+    idle:    '',
+    typing:  BI('● 编辑中…','● Editing…'),
+    saving:  BI('⏳ 保存中…','⏳ Saving…'),
+    saved:   BI('☁️ 已自动保存 ','☁️ Auto-saved ') + hh + ':' + mm,
+    error:   BI('⚠️ 自动保存失败','⚠️ Auto-save failed')
+  };
+  const colorMap = { idle:'', typing:'var(--accent2,#9a917f)', saving:'var(--accent2,#9a917f)', saved:'#4a9a5c', error:'#b0432e' };
+  el.textContent = map[state] !== undefined ? map[state] : '';
+  el.style.color = colorMap[state] || 'var(--muted,#9a917f)';
+}
+const AUTOSAVE_FIELD_IDS = ['invoiceNo','agreeDate','custName','icNo','address','sysSize','sysPrice',
+  'panelModel','panelQty','inverterModel','pcsModel','batteryModel','batteryQty','salesName','clientDate'];
+let autoSaveTimer = null;
+function scheduleAutoSave(){
+  setAutoInd('typing');
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(async () => {
+    setAutoInd('saving');
+    await performSaveDraft(true);
+  }, 1500);
+}
+AUTOSAVE_FIELD_IDS.forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', scheduleAutoSave);
+});
+// 切换 Hybrid/Micro 系统类型按钮时也触发自动保存
+['btnHybrid','btnMicro'].forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('click', scheduleAutoSave);
 });
 document.getElementById('draftSelect').addEventListener('change', async (e) => {
   const key = e.target.value;
@@ -2448,7 +2520,14 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
     </div>
 
     <!-- 看板 -->
-    <div id="kbBoard"></div>
+    <div id="kbBoard">
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card" style="height:44px;"></div></div>
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card" style="height:80px;"></div><div class="sk sk-card"></div></div>
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card"></div><div class="sk sk-card" style="height:52px;"></div><div class="sk sk-card"></div></div>
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card" style="height:66px;"></div></div>
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card"></div><div class="sk sk-card" style="height:80px;"></div></div>
+      <div class="sk-col"><div class="sk sk-col-h"></div><div class="sk sk-card" style="height:52px;"></div><div class="sk sk-card"></div></div>
+    </div>
 
     <!-- 归档分区 -->
     <details class="kb-archive-zone">
@@ -4508,7 +4587,7 @@ async function renderLB(){
   const target = lbMode==='cur' ? ym() : prevYm();
   const showFull = revealed || lbMode==='prev' || isPrivileged();
   $('lbNote').textContent = (lbView==='p'&&!showFull) ? (l==='en'?'Names masked — catch up before the reveal!':'名字打码中——趁揭榜前冲上去！') : '';
-  box.innerHTML='<p class="kb-note" style="padding:12px;">Loading…</p>';
+  box.innerHTML='<div class="sk sk-line" style="width:70%;"></div><div class="sk sk-line" style="width:92%;"></div><div class="sk sk-line" style="width:60%;"></div>';
   try{
     const snap=await v2.db.collection('leaderboard').where('ym','==',target).get();
     let rows=snap.docs.map(d=>d.data()).filter(r=>r.units>0 || r.revenue>0);
@@ -5310,8 +5389,10 @@ html,body{overflow-x:hidden;max-width:100vw;}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .v9-dot{position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#ffd873,#f0b93c);box-shadow:0 0 10px rgba(255,216,115,.95);animation:kbPulse 1.6s infinite;}
-.v9-glow{animation:v9glow 2.4s ease-in-out infinite;}
-@keyframes v9glow{0%,100%{box-shadow:0 0 0 0 rgba(232,53,63,0);}50%{box-shadow:0 0 14px 1px rgba(232,53,63,.55);}}
+.v9-glow{}
+@keyframes v9glowFade{0%,100%{opacity:0;}50%{opacity:1;}}
+.v9-glow::after{content:'';position:absolute;inset:-3px;border-radius:15px;pointer-events:none;z-index:-1;
+  box-shadow:0 0 14px 2px rgba(232,53,63,.55);opacity:0;animation:v9glowFade 2.4s ease-in-out infinite;}
 #v9Bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:11px 13px;
   border:1px solid rgba(240,185,60,.35);border-radius:16px;
   background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
@@ -5431,7 +5512,7 @@ function mount(){
   anchor.before(b);
   window.__v10RelabelWa = lbl;
 }
-setInterval(mount, 5000); setTimeout(mount, 1500);
+(function(){ const t=setInterval(()=>{ mount(); if(document.getElementById('v10Wa')) clearInterval(t); }, 5000); setTimeout(mount, 1500); })();
 })();
 </script>
 
@@ -5528,11 +5609,11 @@ setInterval(render, 6000); setTimeout(render, 1800);
   <div id="dhKpis" class="dh-grid"></div>
 
   <div class="dh-row">
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardTrend">
       <h3 id="dhTrendT">📊 近14天签单趋势 <small id="dhTrendS"></small></h3>
       <div class="dh-svg-wrap"><svg id="dhTrendSvg" viewBox="0 0 560 200" width="100%"></svg></div>
     </div>
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardSrc">
       <h3 id="dhSrcT">🎯 渠道来源占比</h3>
       <div class="dh-svg-wrap" style="display:flex;justify-content:center;"><svg id="dhSrcSvg" viewBox="0 0 220 220" width="220" height="220"></svg></div>
       <div id="dhSrcLegend" class="dh-legend"></div>
@@ -5540,11 +5621,11 @@ setInterval(render, 6000); setTimeout(render, 1800);
   </div>
 
   <div class="dh-row">
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardBranch">
       <h3 id="dhBrT">🏢 分行流水排名 <small>Top branches</small></h3>
       <div id="dhBrBars"></div>
     </div>
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardFunnel">
       <h3 id="dhFnT">🔻 阶段漏斗</h3>
       <div id="dhFunnel" class="dh-funnel"></div>
     </div>
@@ -5762,7 +5843,7 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   mountEntry();
-  setInterval(mountEntry, 5000);
+  (function(){ const t=setInterval(()=>{ mountEntry(); }, 5000); })();  // 需保留：登录/角色变化会改变是否显示
   setInterval(()=>{ if($('dashTab')&&$('dashTab').classList.contains('active')) renderAll(); }, 12000);
 })();
 })();
@@ -5931,15 +6012,15 @@ function ensureDom(){
   const row3=document.createElement('div');
   row3.className='dh-row3'; row3.id='dhRow3';
   row3.innerHTML=`
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardAlerts">
       <h3 id="dhAlT">🔔 实时告警</h3>
       <div id="dhAlertList"></div>
     </div>
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardTeam">
       <h3 id="dhTmT">👥 团队状态</h3>
       <div id="dhTeamList"></div>
     </div>
-    <div class="dh-card">
+    <div class="dh-card" id="dhCardGauge">
       <h3 id="dhHlT">🩺 业务健康度</h3>
       <div class="dh-gauge-wrap">
         <svg id="dhGaugeSvg" viewBox="0 0 200 110" width="180"></svg>
@@ -5952,7 +6033,7 @@ function ensureDom(){
   if(anchorRow) anchorRow.after(row3);
 
   const flowCard=document.createElement('div');
-  flowCard.className='dh-card'; flowCard.style.marginBottom='14px';
+  flowCard.className='dh-card'; flowCard.id='dhCardFlow'; flowCard.style.marginBottom='14px';
   flowCard.innerHTML=`<h3 id="dhFlT">🔗 客户旅程走查</h3><div class="dh-flow" id="dhFlow"></div>`;
   row3.after(flowCard);
 }
@@ -6080,8 +6161,10 @@ setTimeout(()=>{ const d=$('dashTab'); if(d) mo.observe(d,{attributes:true,attri
 .kb-eq-chip.ok{color:#4dd08a;border-color:rgba(77,208,138,.45);background:rgba(77,208,138,.1);}
 .kb-eq-chip.no{color:#ff8a8a;border-color:rgba(232,53,63,.4);background:rgba(232,53,63,.08);}
 .kb-eq-note{margin-top:7px;padding:7px 9px;font-size:.74rem;}
-.v14-urgent{animation:v15urgent 1.8s ease-in-out infinite;}
-@keyframes v15urgent{0%,100%{box-shadow:0 0 0 0 rgba(232,53,63,0);}50%{box-shadow:0 0 16px 2px rgba(232,53,63,.7);}}
+.v14-urgent{}
+@keyframes v15urgentFade{0%,100%{opacity:0;}50%{opacity:1;}}
+.v14-urgent::after{content:'';position:absolute;inset:-3px;border-radius:15px;pointer-events:none;z-index:-1;
+  box-shadow:0 0 16px 2px rgba(232,53,63,.7);opacity:0;animation:v15urgentFade 1.8s ease-in-out infinite;}
 .kb-asr-badge{display:inline-block;margin-top:7px;font-size:.66rem;font-weight:800;border-radius:999px;padding:3px 9px;
   background:rgba(240,185,60,.14);border:1px solid rgba(240,185,60,.4);color:var(--gold2);}
 .kb-asr-badge.hi{background:rgba(232,53,63,.16);border-color:rgba(232,53,63,.5);color:#ff9a9a;}
@@ -6354,7 +6437,7 @@ async function openSpecialGrantPanel(){
     : `<p class="kb-note">${l==='en'?'Only Vice Admin can create grants. You\'ll see notifications below and can revoke any active grant.':'只有副超管能发起授权。你会在下面看到通知，随时可以撤销已生效的授权。'}</p>`}
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <label class="kb-lbl">${l==='en'?'Active / Revoked Grants':'生效中 / 已撤销的授权'}</label>
-    <div id="sgList"><p class="kb-note">Loading…</p></div>
+    <div id="sgList"><div class="sk sk-line" style="width:85%;"></div><div class="sk sk-line" style="width:64%;"></div></div>
   `);
   if(canCreate){
     const typeSel=$('sgType');
@@ -6459,7 +6542,7 @@ let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
   fabGlobal();
-  setInterval(mountDensityBtn, 4000);
+  (function(){ const t=setInterval(()=>{ mountDensityBtn(); if($('kbDensityBtn')) clearInterval(t); }, 4000); })();
   setInterval(mountSgBtn, 4000);
   setInterval(checkSuperNotify, 25000);
   setTimeout(checkSuperNotify, 4000);
@@ -6656,7 +6739,7 @@ async function endGame(){
       <div>${l==='en'?"Time's up!":"时间到！"}</div>
       <b>${score}</b>
       <div class="kb-note">${l==='en'?'Best on this device: ':'本机最佳: '}${best}</div>
-      <div id="sgBoard"><p class="kb-note">Loading leaderboard…</p></div>
+      <div id="sgBoard"><div class="sk sk-line" style="width:80%;"></div><div class="sk sk-line" style="width:55%;"></div></div>
     </div>`;
   $('sgGameFoot').innerHTML=`<button id="sgGameStart">🔄 ${l==='en'?'Play Again':'再玩一次'}</button>`;
   $('sgGameStart').addEventListener('click', startGame);
@@ -6686,7 +6769,7 @@ async function loadBoard(){
 let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
-  setInterval(mountLaunchBtn, 4000);
+  (function(){ const t=setInterval(()=>{ mountLaunchBtn(); if($('sgLaunchBtn')) clearInterval(t); }, 4000); })();
 })();
 })();
 </script>
@@ -7005,7 +7088,7 @@ function toggleToolsPanel(){
   panel.querySelector('#kbToolsX').addEventListener('click', ()=>ov.remove());
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
 }
-setInterval(mountToolsBtn, 4000);
+(function(){ const t=setInterval(()=>{ mountToolsBtn(); if($('kbToolsBtn')) clearInterval(t); }, 4000); })();
 
 /* ================= 2) 语言切换：强制刷新所有"挂载一次就不再更新文字"的动态按钮 ================= */
 function relabelAll(){
@@ -7204,8 +7287,8 @@ function hookSendBtn(){
 let tries=0;
 (function boot(){
   if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
-  setInterval(mountExportBtn, 4000);
-  setInterval(hookSendBtn, 4000);
+  (function(){ const t=setInterval(()=>{ mountExportBtn(); if($('kbExportXlsBtn')&&$('kbExportXlsBtn').__bound) clearInterval(t); }, 4000); })();
+  (function(){ const t=setInterval(()=>{ hookSendBtn(); if($('aiPanelSend')&&$('aiPanelSend').__v21hooked) clearInterval(t); }, 4000); })();
 })();
 })();
 </script>
@@ -7463,7 +7546,7 @@ let tries2=0;
 (function boot2(){
   if(!V2().STAGES){ if(tries2++<60) return setTimeout(boot2,300); return; }
   loadFeeOverride(); loadPayRatio();
-  setInterval(mountFeeButtons, 4000);
+  (function(){ const t=setInterval(()=>{ mountFeeButtons(); if($('v23FeeBtn')&&$('v23RatioBtn')) clearInterval(t); }, 4000); })();
 })();
 })();
 </script>
@@ -7640,6 +7723,1484 @@ let tries=0;
   setInterval(mountSgHomeCard, 4000);
   setTimeout(maybeHintCmdk, 3000);
 })();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V25 — 📊 数据总览 Bento Box 网格重构（同一张网格拼接大小不一的卡片）
+     实现方式：不改动任何既有 JS 渲染逻辑（v12~v15 全部原样保留，靠 id 选择器工作），
+     只是把原来"一行一行堆叠"的 .dh-grid / .dh-row / .dh-row3 用 display:contents
+     "拆掉外壳"，让里面的卡片直接变成 #dashTab 这一个大网格的格子，
+     然后逐张卡片指定 grid-column / grid-row 的跨度，拼成大小交错的 Bento 布局。
+     ============================================================================ -->
+<style id="v25css">
+/* ---- 把 #dashTab 变成统一的 Bento 网格容器 ---- */
+#dashTab{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-auto-rows:minmax(90px,auto);
+  gap:14px;
+  align-items:stretch;
+}
+/* 标题区 / 状态条：横跨整行，放在网格最上方 */
+#dashTab > header{ grid-column:1 / -1; margin:0; }
+#dhStatusRow{ grid-column:1 / -1; margin-bottom:0; }
+
+/* 拆掉外壳：让内部卡片"上浮"成为 #dashTab 的直接网格子项 */
+.dh-grid, .dh-row, .dh-row3{ display:contents; }
+
+/* 4 个 KPI 小方块：各占 1×1 格，天然排成一整行 */
+.dh-kpi{ grid-column:span 1; grid-row:span 1; margin:0; }
+
+/* 趋势折线图：大号主视觉卡，占 3列×2行 */
+#dhCardTrend{ grid-column:span 3; grid-row:span 2; }
+/* 渠道占比环形图：瘦高卡，占 1列×2行，跟趋势图拼成一整行 */
+#dhCardSrc{ grid-column:span 1; grid-row:span 2; }
+
+/* 分行流水排名 + 阶段漏斗：各占 2列×2行，左右拼一整行 */
+#dhCardBranch{ grid-column:span 2; grid-row:span 2; }
+#dhCardFunnel{ grid-column:span 2; grid-row:span 2; }
+
+/* 实时告警（较宽）+ 团队状态 + 健康度表盘：拼成一整行 */
+#dhCardAlerts{ grid-column:span 2; grid-row:span 2; }
+#dhCardTeam{ grid-column:span 1; grid-row:span 2; }
+#dhCardGauge{ grid-column:span 1; grid-row:span 2; }
+
+/* 客户旅程走查：横向长条，占满整行 */
+#dhCardFlow{ grid-column:span 4; grid-row:span 1; margin-bottom:0; }
+
+/* 让每张卡片撑满自己所在的格子（背景/边框贴合网格线，才有"便当盒"实感） */
+.dh-card{ height:100%; margin:0; display:flex; flex-direction:column; }
+.dh-card > div:last-child:not(.dh-legend){ flex:1; }
+
+/* ---- 平板：4列→2列，卡片跨度相应折半 ---- */
+@media(max-width:900px){
+  #dashTab{ grid-template-columns:repeat(2,1fr); }
+  .dh-kpi{ grid-column:span 1; }
+  #dhCardTrend{ grid-column:span 2; grid-row:span 2; }
+  #dhCardSrc{ grid-column:span 2; grid-row:span 1; }
+  #dhCardBranch{ grid-column:span 2; grid-row:span 2; }
+  #dhCardFunnel{ grid-column:span 2; grid-row:span 2; }
+  #dhCardAlerts{ grid-column:span 2; grid-row:span 2; }
+  #dhCardTeam{ grid-column:span 1; grid-row:span 2; }
+  #dhCardGauge{ grid-column:span 1; grid-row:span 2; }
+  #dhCardFlow{ grid-column:span 2; }
+}
+/* ---- 手机：全部单列纵向堆叠，跨度清零避免留白 ---- */
+@media(max-width:560px){
+  #dashTab{ grid-template-columns:1fr; }
+  #dashTab > header, #dhStatusRow, .dh-kpi, #dhCardTrend, #dhCardSrc,
+  #dhCardBranch, #dhCardFunnel, #dhCardAlerts, #dhCardTeam, #dhCardGauge, #dhCardFlow{
+    grid-column:1 / -1 !important; grid-row:auto !important;
+  }
+}
+</style>
+
+<!-- ============================================================================
+     SPOWER V26 — 📱 底部导航栏（手机/平板通栏固定 · 桌面端浮动 Dock）
+     不替换"首页大卡片枢纽"，是叠加在上面的常驻快捷导航层；不改动任何路由逻辑，
+     只是在 window.v2go 链条最外层再包一层，负责高亮当前 tab。
+     ============================================================================ -->
+<style id="v26css">
+:root{ --botnav-h:60px; }
+.spower-botnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:1000;display:none;
+  background:rgba(20,16,30,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;
+  box-shadow:0 -4px 20px rgba(0,0,0,.35);
+}
+.spower-botnav.show{ display:flex; }
+.spower-botnav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:none;background:none;color:var(--muted);padding:6px 2px;border-radius:12px;cursor:pointer;
+  min-height:48px;transition:color .2s,background .2s;
+}
+.spower-botnav button .ic{font-size:1.25rem;line-height:1;filter:grayscale(.5);transition:filter .2s,transform .2s;}
+.spower-botnav button .lbl{font-size:.62rem;font-weight:700;letter-spacing:.02em;}
+.spower-botnav button.active{color:var(--gold2);}
+.spower-botnav button.active .ic{filter:none;transform:translateY(-1px);text-shadow:0 0 10px rgba(240,185,60,.6);}
+.spower-botnav button:active{background:rgba(255,255,255,.07);}
+
+/* 桌面：宽屏改成居中浮动 Dock，而不是硬贴一条通栏 */
+@media(min-width:1025px){
+  .spower-botnav{
+    left:50%;right:auto;bottom:18px;transform:translateX(-50%);
+    width:auto;border-radius:999px;border:1px solid var(--line);padding:7px 10px;gap:4px;
+    box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .spower-botnav button{flex:none;min-width:74px;padding:8px 16px;}
+}
+
+/* 给底部导航腾出空间，避免遮住页面最后一块内容 */
+body{ padding-bottom:calc(70px + var(--botnav-h)); }
+/* 把原本贴底部的悬浮元素一起往上让，避免被新导航栏挡住/叠在一起 */
+#aiFab{ bottom:calc(18px + var(--botnav-h)) !important; }
+#aiFabTip{ bottom:calc(26px + var(--botnav-h)) !important; }
+#aiPanel{ bottom:calc(84px + var(--botnav-h)) !important; }
+.v16-warm{ bottom:calc(88px + var(--botnav-h)) !important; }
+#cmdkHint{ bottom:calc(18px + var(--botnav-h)) !important; }
+@media(min-width:1025px){
+  /* 桌面 Dock 本身较矮且悬空，稍微减少额外让位，避免留白过多 */
+  body{ padding-bottom:70px; }
+  #aiFab{ bottom:18px !important; }
+  #aiFabTip{ bottom:26px !important; }
+  #aiPanel{ bottom:84px !important; }
+  .v16-warm{ bottom:88px !important; }
+  #cmdkHint{ bottom:18px !important; }
+}
+</style>
+<script id="v26js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const lang=()=>(typeof curLang!=='undefined'&&curLang==='en')?'en':'cn';
+
+function applyLangBotNav(){
+  const l=lang();
+  const map={
+    home:l==='en'?'Home':'首页', kb:l==='en'?'Leads':'跟进',
+    t1:l==='en'?'Agreement':'协议', qg:l==='en'?'Quote':'报价', t3:l==='en'?'AI':'AI'
+  };
+  document.querySelectorAll('#botNav button[data-go]').forEach(b=>{
+    const lbl=b.querySelector('.lbl'); const k=b.dataset.go;
+    if(lbl && map[k]!=null) lbl.textContent=map[k];
+  });
+}
+function mountClicks(){
+  const bar=$('botNav'); if(!bar||bar.dataset.bound) return;
+  bar.dataset.bound='1';
+  bar.addEventListener('click', e=>{
+    const b=e.target.closest('button[data-go]'); if(!b) return;
+    window.v2go && window.v2go(b.dataset.go);
+  });
+}
+function setActive(key){
+  const bar=$('botNav'); if(!bar) return;
+  bar.querySelectorAll('button[data-go]').forEach(b=>b.classList.toggle('active', b.dataset.go===key));
+}
+function wrapGoOnce(){
+  if(!window.v2go || window.__v26NavWrapped) return;
+  window.__v26NavWrapped=true;
+  const _go=window.v2go;
+  window.v2go=function(key){
+    const r=_go(key);
+    setActive(key);
+    return r;
+  };
+}
+function gateVisibility(){
+  const bar=$('botNav'); if(!bar) return;
+  const v2=V2();
+  bar.classList.toggle('show', !!(v2.ME && v2.STAGES));
+}
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  mountClicks();
+  applyLangBotNav();
+  wrapGoOnce();
+  gateVisibility();
+  setActive('home');
+  setInterval(gateVisibility, 4000);
+})();
+const _applyL=window.applyLang;
+if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); applyLangBotNav(); }; }
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V27 — 💀 骨架屏 Loading（客户跟进看板 + 风云榜 + 特殊授权列表 + 小游戏排行榜）
+     纯 CSS + 静态占位标记，不改任何数据渲染逻辑：这些位置本来就是每次
+     用 innerHTML 整块替换真实内容，骨架屏只是把"空白/文字 Loading…"换成
+     跟真实卡片同形状的闪烁占位块，真实数据一到就被正常覆盖，零额外风险。
+     ============================================================================ -->
+<style id="v27css">
+@keyframes skShimmer{ 0%{background-position:-220% 0;} 100%{background-position:220% 0;} }
+.sk{
+  background:linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.13) 50%, rgba(255,255,255,.05) 70%);
+  background-size:220% 100%;
+  animation:skShimmer 1.5s ease-in-out infinite;
+  border-radius:8px;
+}
+/* 看板骨架列，跟真实 .kb-col / .kb-col-h / kb-col-body 的形状对齐 */
+#kbBoard .sk-col{
+  flex:0 0 262px;border:1px solid var(--line);border-radius:16px;padding:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+}
+#kbBoard .sk-col-h{ height:13px;width:64%;margin:2px 2px 14px; }
+#kbBoard .sk-card{ height:60px;margin:0 0 8px;border-radius:12px; }
+#kbBoard .sk-col:nth-child(even) .sk-col-h{ width:50%; }
+/* 通用一行骨架条：给「风云榜 / 特殊授权 / 小游戏排行榜」这类列表 Loading 用 */
+.sk-line{ height:13px;margin:8px 4px;border-radius:999px; }
+</style>
+
+<!-- ============================================================================
+     SPOWER V28 — 🖥️ 左右分屏实时预览 PDF（Tab1 安装协议）
+     没有用 html2canvas 做"实时"渲染——那样每敲一个字都要截一次图，
+     六页纸算下来太卡。改成直接复用 buildPrintHTML() 生成的真实 HTML/CSS，
+     用 CSS transform:scale() 缩小显示，跟真正导出的 PDF 像素级一致，
+     但更新是零成本的，输入即刷新。html2canvas 仍然只在真正点「生成PDF」时
+     跑一次，导出结果完全不受影响。
+     ============================================================================ -->
+<style id="v28css">
+#tab1.v28-split{ display:flex; align-items:flex-start; gap:24px; }
+#tab1.v28-split #tab1FormCol{ flex:1 1 600px; min-width:0; }
+#tab1PreviewCol{ display:none; flex:0 0 340px; width:340px; }
+#tab1.v28-split #tab1PreviewCol{ display:block; position:sticky; top:66px; }
+@media(min-width:1300px){ #tab1PreviewCol{ flex-basis:380px; width:380px; } }
+@media(min-width:1101px){ body.v28-split .wrap{ max-width:1360px; } }
+@media(max-width:1100px){
+  #tab1.v28-split{ flex-direction:column; }
+  #tab1PreviewCol{ width:100%; flex-basis:auto; position:static; }
+}
+.v28-pages{ display:flex; flex-direction:column; }
+.v28-page-frame{ background:#fff; overflow:hidden; border-radius:4px; margin-bottom:14px;
+  box-shadow:0 6px 22px rgba(0,0,0,.45); }
+#livePreviewToggle:active{ transform:scale(.97); }
+</style>
+<script id="v28js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const isEn=()=> typeof curLang!=='undefined' && curLang==='en';
+
+let splitActive=false;
+let previewTimer=null;
+let lastSig='';
+
+function ensureSplitDom(){
+  if($('tab1FormCol')) return;
+  const tab1=$('tab1'); if(!tab1) return;
+  const formCol=document.createElement('div'); formCol.id='tab1FormCol';
+  while(tab1.firstChild) formCol.appendChild(tab1.firstChild);
+  const previewCol=document.createElement('div'); previewCol.id='tab1PreviewCol';
+  previewCol.innerHTML =
+    '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">'+
+      '<b style="font-size:.8rem;color:var(--muted,#9a917f);">🖥️ '+(isEn()?'Live Preview':'实时预览')+'</b>'+
+    '</div>'+
+    '<div class="v28-pages" id="v28Pages"></div>';
+  tab1.appendChild(formCol);
+  tab1.appendChild(previewCol);
+}
+
+function getPreviewScale(){
+  const col=$('tab1PreviewCol');
+  const w = col ? col.clientWidth : 340;
+  return Math.max(0.30, Math.min(0.52, (w-4)/794));
+}
+
+function renderLivePreview(){
+  if(!splitActive) return;
+  const wrap=$('v28Pages'); if(!wrap) return;
+  let html;
+  try{
+    const d = getFormData();
+    const agreeDate = fmtDate(d.agreeDateIso);
+    const clientDate = fmtDate(d.clientDateIso || d.agreeDateIso);
+    const priceStr = d.sysPrice ? (d.sysPrice.startsWith('RM') ? d.sysPrice : `RM${d.sysPrice}`) : '';
+    html = buildPrintHTML(d, agreeDate, clientDate, priceStr);
+  }catch(e){ return; }
+  const scale = getPreviewScale();
+  const staging = document.createElement('div');
+  staging.innerHTML = html;
+  const pages = staging.querySelectorAll('.pdfPage');
+  const frag = document.createDocumentFragment();
+  pages.forEach(p=>{
+    const frame=document.createElement('div');
+    frame.className='v28-page-frame';
+    frame.style.width=(794*scale).toFixed(1)+'px';
+    frame.style.height=(1123*scale).toFixed(1)+'px';
+    p.style.transform='scale('+scale+')';
+    p.style.transformOrigin='top left';
+    frame.appendChild(p);
+    frag.appendChild(frame);
+  });
+  wrap.innerHTML='';
+  wrap.appendChild(frag);
+}
+
+function schedulePreview(){
+  if(!splitActive) return;
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(renderLivePreview, 350);
+}
+
+// 快速通道：直接在表单字段上监听 input，敲字就刷新（复用自动保存那批 id）
+function attachFastListeners(){
+  if(typeof AUTOSAVE_FIELD_IDS==='undefined') return;
+  AUTOSAVE_FIELD_IDS.forEach(id=>{
+    const el=$(id);
+    if(el && !el.dataset.v28Bound){ el.dataset.v28Bound='1'; el.addEventListener('input', schedulePreview); }
+  });
+  ['btnHybrid','btnMicro'].forEach(id=>{
+    const el=$(id);
+    if(el && !el.dataset.v28Bound){ el.dataset.v28Bound='1'; el.addEventListener('click', schedulePreview); }
+  });
+}
+
+// 慢速兜底：每 900ms 比对一次表单快照，兜住载入草稿/OCR识别/粘贴自动填等
+// 不触发 input 事件的程序化填表场景，避免用户以为"实时"结果没跟上
+function pollCheck(){
+  if(!splitActive) return;
+  try{
+    const sig = JSON.stringify(getFormData());
+    if(sig!==lastSig){ lastSig=sig; renderLivePreview(); }
+  }catch(e){}
+}
+setInterval(pollCheck, 900);
+window.addEventListener('resize', schedulePreview);
+
+function updateToggleLabel(){
+  const txt=$('livePreviewToggleTxt');
+  if(txt) txt.textContent = splitActive
+    ? (isEn()?'Turn off split preview':'关闭左右分屏预览')
+    : (isEn()?'Turn on split preview':'开启左右分屏实时预览');
+}
+
+function mount(){
+  const btn=$('livePreviewToggle');
+  if(!btn || btn.dataset.v28Bound) return;
+  btn.dataset.v28Bound='1';
+  btn.addEventListener('click', ()=>{
+    splitActive=!splitActive;
+    ensureSplitDom();
+    attachFastListeners();
+    const tab1=$('tab1');
+    document.body.classList.toggle('v28-split', splitActive);
+    if(tab1) tab1.classList.toggle('v28-split', splitActive);
+    updateToggleLabel();
+    if(splitActive){ lastSig=''; renderLivePreview(); }
+  });
+}
+const _applyL=window.applyLang;
+if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); updateToggleLabel(); if(splitActive) renderLivePreview(); }; }
+
+let tries=0;
+(function boot(){
+  if(!$('livePreviewToggle')){ if(tries++<40) return setTimeout(boot,300); return; }
+  mount();
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V29 — 🧭 分步式表单 Wizard（Tab1，纯可见性切换，不动数据层）
+     不改 getFormData/setFormData/草稿/OCR/自动保存 一行代码——那些函数
+     该找哪个 id 就还找哪个 id。Wizard 做的事只是把现有卡片按组
+     display:none/block 切换可见性，本质上是"一个长表单，套了层分步的壳"。
+     默认关闭（跟以前一样是完整长表单），用户自己点开关才会分步，
+     所以对现有使用习惯零冲击。
+     ============================================================================ -->
+<style id="v29css">
+.wiz-pill{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--muted,#9a917f);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.wiz-pill.active{background:var(--accent2,#b8842a);color:#fff;border-color:var(--accent2,#b8842a);}
+#wizardNav{display:none;padding:2px 0 12px;}
+#wizardNav.show{display:block;}
+#wizardNav .wiz-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+#wizardNav .wiz-nextprev{display:flex;gap:8px;}
+#wizPrev:disabled, #wizNext:disabled{opacity:.35;cursor:not-allowed;}
+</style>
+<script id="v29js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const isEn=()=> typeof curLang!=='undefined' && curLang==='en';
+
+const WIZARD_STEPS=[
+  { ids:['pasteCard','draftCard'], cn:'① 导入草稿', en:'① Import' },
+  { ids:['custCard'],              cn:'② 客户资料', en:'② Customer' },
+  { ids:['sysCard'],               cn:'③ 系统配置', en:'③ System' },
+  { ids:['signCard','companyCard','tab1GenRow'], cn:'④ 签署生成', en:'④ Sign & Generate' }
+];
+
+let wizardActive=false;
+let curStep=0;
+
+function allStepIds(){ return WIZARD_STEPS.reduce((a,s)=>a.concat(s.ids),[]); }
+
+function ensureNav(){
+  if($('wizardNav')) return;
+  const anchor=$('pasteCard'); if(!anchor || !anchor.parentNode) return;
+  const nav=document.createElement('div'); nav.id='wizardNav';
+  nav.innerHTML =
+    '<div class="wiz-row" id="wizPills"></div>'+
+    '<div class="wiz-nextprev">'+
+      '<button type="button" id="wizPrev" class="smallbtn">‹ '+(isEn()?'Back':'上一步')+'</button>'+
+      '<button type="button" id="wizNext" class="smallbtn" style="margin-left:auto;">'+(isEn()?'Next':'下一步')+' ›</button>'+
+    '</div>';
+  anchor.parentNode.insertBefore(nav, anchor);
+  WIZARD_STEPS.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='wiz-pill'; b.dataset.step=String(i);
+    b.textContent = isEn()? s.en : s.cn;
+    b.addEventListener('click', ()=>goStep(i));
+    $('wizPills').appendChild(b);
+  });
+  $('wizPrev').addEventListener('click', ()=>goStep(curStep-1));
+  $('wizNext').addEventListener('click', ()=>goStep(curStep+1));
+}
+
+function renderStep(){
+  WIZARD_STEPS.forEach((s,i)=>{
+    const on = i===curStep;
+    s.ids.forEach(id=>{ const el=$(id); if(el) el.style.display = on ? '' : 'none'; });
+  });
+  const pills=document.querySelectorAll('#wizPills .wiz-pill');
+  pills.forEach((b,i)=> b.classList.toggle('active', i===curStep));
+  const prev=$('wizPrev'), next=$('wizNext');
+  if(prev) prev.disabled = curStep===0;
+  if(next) next.textContent = (curStep===WIZARD_STEPS.length-1 ? (isEn()?'Done':'完成') : (isEn()?'Next':'下一步')+' ›');
+  const firstId = WIZARD_STEPS[curStep].ids[0];
+  const el = $(firstId);
+  if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function goStep(i){
+  if(i<0 || i>=WIZARD_STEPS.length) return;
+  curStep=i;
+  renderStep();
+}
+
+function showAll(){
+  allStepIds().forEach(id=>{ const el=$(id); if(el) el.style.display=''; });
+}
+
+function updateWizardToggleLabel(){
+  const txt=$('wizardToggleTxt');
+  if(txt) txt.textContent = wizardActive
+    ? (isEn()?'Turn off step-by-step guide':'关闭分步引导填写')
+    : (isEn()?'Turn on step-by-step guide':'开启分步引导填写');
+}
+
+function mount(){
+  const btn=$('wizardToggle');
+  if(!btn || btn.dataset.v29Bound) return;
+  btn.dataset.v29Bound='1';
+  btn.addEventListener('click', ()=>{
+    wizardActive=!wizardActive;
+    if(wizardActive){
+      ensureNav();
+      $('wizardNav') && $('wizardNav').classList.add('show');
+      curStep=0;
+      renderStep();
+    }else{
+      $('wizardNav') && $('wizardNav').classList.remove('show');
+      showAll();
+    }
+    updateWizardToggleLabel();
+  });
+}
+const _applyL29=window.applyLang;
+if(typeof _applyL29==='function'){
+  window.applyLang=function(l){
+    _applyL29(l);
+    updateWizardToggleLabel();
+    const pills=document.querySelectorAll('#wizPills .wiz-pill');
+    pills.forEach((b,i)=>{ b.textContent = isEn()? WIZARD_STEPS[i].en : WIZARD_STEPS[i].cn; });
+    if(wizardActive) renderStep();
+  };
+}
+let tries29=0;
+(function boot(){
+  if(!$('wizardToggle')){ if(tries29++<40) return setTimeout(boot,300); return; }
+  mount();
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V30 — 📐 屋顶速算 Roof Quick-Count（独立浅色羊皮纸风格，作用域隔离不影响系统主题）
+     ============================================================================ -->
+<style id="v30css">
+
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  #rqTab{
+    --rq-ink:#152238;
+    --rq-ink-soft:#3B4A66;
+    --rq-paper:#F5F1E7;
+    --rq-paper-line:#E4DCC8;
+    --rq-tile:#7C8B95;
+    --rq-terracotta:#B5583A;
+    --rq-terracotta-deep:#8C3F28;
+    --rq-panel:#1B2E4A;
+    --rq-sky:#5A8FA8;
+    --rq-good:#3D6E52;
+    --rq-warn:#B5583A;
+    --rq-radius:2px;
+  ;
+    background:var(--rq-paper);
+    color:var(--rq-ink);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    line-height:1.5;
+    background-image:
+      linear-gradient(var(--rq-paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rq-paper-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  #rqTab *{box-sizing:border-box;}
+  .rq-mono{font-family:'JetBrains Mono',monospace;}
+
+  #rqTab .rq-header{
+    padding:28px 20px 20px;
+    border-bottom:2px solid var(--rq-ink);
+    background:var(--rq-paper);
+  }
+  .rq-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--rq-terracotta-deep);
+    margin-bottom:6px;
+  }
+  #rqTab h1{
+    font-size:26px;
+    margin:0 0 4px;
+    letter-spacing:-.01em;
+    font-weight:700;
+  }
+  .rq-subtitle{
+    font-size:13.5px;
+    color:var(--rq-ink-soft);
+  }
+
+  #rqTab .rq-main{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+
+  .rq-step{
+    margin-top:28px;
+  }
+  .rq-step-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .rq-step-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--rq-terracotta);
+    border:1.5px solid var(--rq-terracotta);
+    width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .rq-step-title{
+    font-weight:700;
+    font-size:15px;
+  }
+  .rq-step-hint{
+    font-size:12.5px;
+    color:var(--rq-ink-soft);
+    margin-left:32px;
+    margin-top:-6px;
+    margin-bottom:10px;
+  }
+
+  .rq-dropzone{
+    border:1.5px dashed var(--rq-tile);
+    background:#fff;
+    padding:22px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s;
+  }
+  .rq-dropzone:hover, .rq-dropzone.rq-drag{
+    border-color:var(--rq-terracotta);
+  }
+  .rq-dropzone-label{
+    font-size:13px;
+    color:var(--rq-ink-soft);
+  }
+  .rq-dropzone-label b{color:var(--rq-ink);}
+
+  .rq-thumbs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .rq-thumb{
+    position:relative;
+    width:72px;height:72px;
+    border:1.5px solid var(--rq-ink);
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .rq-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .rq-thumb .rq-rm{
+    position:absolute;top:0;right:0;
+    background:var(--rq-ink);color:#fff;
+    width:18px;height:18px;
+    font-size:12px;line-height:18px;text-align:center;
+    cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .rq-thumb .rq-primary-tag{
+    position:absolute;bottom:0;left:0;right:0;
+    background:rgba(21,34,56,.85);color:#fff;
+    font-size:8px;text-align:center;padding:1px 0;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .rq-choice-row{
+    display:flex;
+    gap:10px;
+  }
+  .rq-choice{
+    flex:1;
+    border:1.5px solid var(--rq-ink);
+    background:#fff;
+    padding:14px 12px;
+    cursor:pointer;
+    text-align:left;
+  }
+  .rq-choice.rq-active{
+    background:var(--rq-ink);
+    color:#fff;
+  }
+  .rq-choice .rq-c-name{
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:2px;
+  }
+  .rq-choice .rq-c-sub{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    opacity:.8;
+  }
+
+  #rqTab select, #rqTab input[type=text], #rqTab input[type=number], #rqTab #rqTab textarea{
+    width:100%;
+    border:1.5px solid var(--rq-ink);
+    background:#fff;
+    padding:10px 12px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--rq-ink);
+  }
+  #rqTab textarea{resize:vertical;min-height:60px;}
+  .rq-field-row{display:flex;gap:10px;}
+  .rq-field-row > div{flex:1;}
+  #rqTab label.rq-small{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--rq-ink-soft);
+    margin-bottom:5px;
+  }
+
+  .rq-btn-analyze{
+    width:100%;
+    margin-top:28px;
+    padding:16px;
+    background:var(--rq-terracotta);
+    color:#fff;
+    border:none;
+    font-size:15px;
+    font-weight:700;
+    font-family:'Inter',sans-serif;
+    letter-spacing:.01em;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .rq-btn-analyze:hover:not(:disabled){background:var(--rq-terracotta-deep);}
+  .rq-btn-analyze:disabled{background:var(--rq-tile);cursor:not-allowed;}
+
+  .rq-loading{
+    margin-top:20px;
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--rq-ink-soft);
+  }
+  .rq-loading .rq-dots::after{
+    content:'';
+    animation: rq-dots 1.2s steps(4,end) infinite;
+  }
+  @keyframes rq-dots{
+    0%{content:'';} 25%{content:'.';} 50%{content:'..';} 75%{content:'...';} 100%{content:'';}
+  }
+
+  .rq-error-box{
+    margin-top:16px;
+    border:1.5px solid var(--rq-warn);
+    background:#fff;
+    color:var(--rq-terracotta-deep);
+    padding:12px 14px;
+    font-size:13px;
+  }
+
+  .rq-results{
+    margin-top:36px;
+    border-top:2px solid var(--rq-ink);
+    padding-top:20px;
+  }
+  .rq-results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:16px;
+  }
+  .rq-results-title{font-weight:700;font-size:16px;}
+  .rq-results-total{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--rq-ink-soft);
+  }
+
+  .rq-summary-card{
+    background:var(--rq-ink);
+    color:var(--rq-paper);
+    padding:20px 18px;
+    margin-bottom:20px;
+  }
+  .rq-summary-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:12px;
+  }
+  .rq-summary-item .rq-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:26px;
+    font-weight:700;
+    color:#fff;
+  }
+  .rq-summary-item .rq-lbl{
+    font-size:11px;
+    color:#B9C2D4;
+    margin-top:2px;
+  }
+
+  .rq-face-card{
+    border:1.5px solid var(--rq-ink);
+    background:#fff;
+    padding:14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    gap:12px;
+  }
+  .rq-face-card.rq-not-rec{
+    opacity:.62;
+    border-style:dashed;
+  }
+  .rq-face-id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    font-weight:700;
+    color:var(--rq-terracotta);
+    width:24px;
+    flex-shrink:0;
+    padding-top:1px;
+  }
+  .rq-face-body{flex:1;}
+  .rq-face-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+  }
+  .rq-face-label{font-weight:700;font-size:14px;}
+  .rq-face-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .rq-face-note{
+    font-size:12.5px;
+    color:var(--rq-ink-soft);
+    margin-top:3px;
+  }
+  .rq-face-badges{
+    margin-top:6px;
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .rq-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:.04em;
+    padding:2px 6px;
+    border:1px solid var(--rq-ink-soft);
+    color:var(--rq-ink-soft);
+    text-transform:uppercase;
+  }
+  .rq-badge.conf-高{border-color:var(--rq-good);color:var(--rq-good);}
+  .rq-badge.conf-中{border-color:var(--rq-terracotta);color:var(--rq-terracotta);}
+  .rq-badge.conf-低{border-color:var(--rq-warn);color:var(--rq-warn);}
+
+  .rq-calib-box{
+    border:1.5px solid var(--rq-ink);
+    background:#fff;
+    padding:14px;
+  }
+  .rq-calib-canvas-wrap{
+    position:relative;
+    width:100%;
+    overflow:hidden;
+    touch-action:none;
+    cursor:crosshair;
+    border:1px solid var(--rq-paper-line);
+  }
+  #rqCalibCanvas{
+    width:100%;
+    display:block;
+  }
+  .rq-calib-instructions{
+    font-size:12.5px;
+    color:var(--rq-ink-soft);
+    margin-bottom:10px;
+  }
+  .rq-calib-status{
+    margin-top:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--rq-sky);
+    min-height:16px;
+  }
+  .rq-calib-presets{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .rq-preset-btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:6px 10px;
+    border:1px solid var(--rq-ink-soft);
+    background:#fff;
+    color:var(--rq-ink);
+    cursor:pointer;
+  }
+  .rq-preset-btn:hover{border-color:var(--rq-terracotta);color:var(--rq-terracotta);}
+  .rq-calib-confirm-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+    align-items:stretch;
+  }
+  .rq-calib-confirm-row input{flex:1;}
+  .rq-calib-confirm-row button{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding:0 16px;
+    border:1.5px solid var(--rq-ink);
+    background:var(--rq-ink);
+    color:#fff;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .rq-calib-actions{
+    display:flex;
+    justify-content:space-between;
+    margin-top:12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+  }
+  .rq-calib-actions span{
+    cursor:pointer;
+    color:var(--rq-ink-soft);
+    text-decoration:underline;
+  }
+  .rq-calib-actions span:hover{color:var(--rq-terracotta);}
+  .rq-calib-done-tag{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--rq-good);
+    border:1px solid var(--rq-good);
+    padding:3px 8px;
+  }
+
+  .rq-mppt-section{margin-top:24px;}
+  .rq-mppt-title{
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .rq-mppt-title::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--rq-paper-line);
+  }
+  .rq-mppt-group{
+    border:1.5px solid var(--rq-sky);
+    background:#EFF4F6;
+    padding:12px 14px;
+    margin-bottom:8px;
+  }
+  .rq-mppt-group-head{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    font-weight:700;
+    color:var(--rq-sky);
+    margin-bottom:4px;
+  }
+  .rq-mppt-group-faces{
+    font-size:12.5px;
+    color:var(--rq-ink-soft);
+  }
+
+  #rqTab .rq-footer{
+    max-width:640px;
+    margin:40px auto 0;
+    padding:16px 20px 0;
+    border-top:1px solid var(--rq-paper-line);
+    font-size:11px;
+    color:var(--rq-ink-soft);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  #rqTab input[type=file]{display:none;}
+
+</style>
+
+<div id="v30dom" style="display:none">
+<div id="rqTab" class="tab-content">
+
+
+<div class="rq-header">
+  <div class="rq-eyebrow">Spower · 现场速算工具</div>
+  <h1>屋顶速算</h1>
+  <div class="rq-subtitle">上传无人机照片 → AI 识别屋面朝向 → 估算每个角度可下几片板</div>
+</div>
+
+<div class="rq-main">
+
+  <div class="rq-step">
+    <div class="rq-step-head"><div class="rq-step-num">1</div><div class="rq-step-title">上传屋顶照片</div></div>
+    <div class="rq-step-hint">可传多张不同角度/高度的照片，AI 会综合判断。若图中已有装好的板，会自动当比例尺用</div>
+    <div class="rq-dropzone" id="rqDropzone">
+      <div class="rq-dropzone-label"><b>点击上传</b> 或拖拽照片到这里</div>
+    </div>
+    <input type="file" id="rqFileInput" accept="image/*" multiple>
+    <div class="rq-thumbs" id="rqThumbs"></div>
+  </div>
+
+  <div class="rq-step" id="rqCalibStep" style="display:none;">
+    <div class="rq-step-head"><div class="rq-step-num">2</div><div class="rq-step-title">标定比例尺（推荐，更准）</div></div>
+    <div class="rq-calib-instructions">在下面第一张图上点两下，标出你确定实际长度的一段距离（比如车长、已装板边长、大门宽），然后填实际是多少米。不确定的话可以直接跳过，AI 会自动用屋瓦行距估算。</div>
+    <div class="rq-calib-box">
+      <div class="rq-calib-canvas-wrap">
+        <canvas id="rqCalibCanvas"></canvas>
+      </div>
+      <div class="rq-calib-status" id="rqCalibStatus">点击图上第一个点</div>
+      <div class="rq-calib-presets" id="rqCalibPresets" style="display:none;">
+        <div class="rq-preset-btn" data-m="4.5">🚗 车长 ≈4.5m</div>
+        <div class="rq-preset-btn" data-m="1.8">🚗 车宽 ≈1.8m</div>
+        <div class="rq-preset-btn" data-m="2.4">☀️ 已装板边长 2.4m</div>
+        <div class="rq-preset-btn" data-m="2.5">🅿️ 车位宽 ≈2.5m</div>
+      </div>
+      <div class="rq-calib-confirm-row" id="rqCalibConfirmRow" style="display:none;">
+        <input type="number" id="rqCalibMeters" placeholder="这段实际距离（米）" step="0.1">
+        <button id="rqCalibConfirmBtn">确认标定</button>
+      </div>
+      <div class="rq-calib-actions">
+        <span id="rqCalibResetBtn">重新标记两点</span>
+        <span id="rqCalibSkipBtn">跳过，用AI自动估算</span>
+      </div>
+      <div id="rqCalibDoneTag"></div>
+    </div>
+  </div>
+
+  <div class="rq-step">
+    <div class="rq-step-head"><div class="rq-step-num">3</div><div class="rq-step-title">Inverter 型号</div></div>
+    <div class="rq-step-hint">决定分几组角度 (MPPT)</div>
+    <div class="rq-choice-row">
+      <div class="rq-choice rq-active" data-inverter="deye" data-mppt="2">
+        <div class="rq-c-name">Deye</div>
+        <div class="rq-c-sub">2 MPPT · Two Angles</div>
+      </div>
+      <div class="rq-choice" data-inverter="sungrow" data-mppt="3">
+        <div class="rq-c-name">Sungrow</div>
+        <div class="rq-c-sub">3 MPPT · Three Angles</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rq-step">
+    <div class="rq-step-head"><div class="rq-step-num">4</div><div class="rq-step-title">板规格</div></div>
+    <div class="rq-field-row">
+      <div>
+        <label class="rq-small">尺寸</label>
+        <input type="text" value="1.2m × 2.4m" disabled style="background:#EFEBE0;">
+      </div>
+      <div>
+        <label class="rq-small">功率 Wp</label>
+        <select id="rqWattage">
+          <option value="620">620 Wp</option>
+          <option value="655">655 Wp</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="rq-step">
+    <div class="rq-step-head"><div class="rq-step-num">5</div><div class="rq-step-title">补充说明（可选）</div></div>
+    <div class="rq-step-hint">例如：屋脊大概长度、已知已装板数量、遮挡物位置等，越具体估算越准</div>
+    <textarea id="rqNotes" placeholder="不填也可以，AI 会尽量用图中已装板块自动校准比例"></textarea>
+  </div>
+
+  <button class="rq-btn-analyze" id="rqAnalyzeBtn">开始分析</button>
+  <div class="rq-loading" id="rqLoading" style="display:none;">分析中，AI 正在读图<span class="rq-dots"></span></div>
+  <div class="rq-error-box" id="rqErrorBox" style="display:none;"></div>
+
+  <div class="rq-results" id="rqResults" style="display:none;"></div>
+
+</div>
+
+<div class="rq-footer">ROOF-QUICK-COUNT · 估算仅供业务参考，正式报价前请以实际丈量为准</div>
+
+
+</div>
+</div>
+
+<script id="v30js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+
+function mountRqEntry(){
+  const wrap=document.querySelector('.wrap'); const dom=$('v30dom');
+  if(dom){ wrap.appendChild($('rqTab')); dom.remove(); }
+  const grid=document.querySelector('#v2Home .v2h-grid');
+  if(grid && !grid.querySelector('[data-go="rq"]')){
+    const c=document.createElement('div');
+    c.className='v2h-card'; c.dataset.go='rq';
+    c.innerHTML='<span class="ic">📐</span><div class="nm">屋顶速算 <span style="font-size:.55em;color:var(--gold2);">BETA</span></div><div class="ds">照片估算装机片数<br>Roof panel quick-count</div>';
+    grid.appendChild(c);
+    c.addEventListener('click', ()=>window.v2go&&window.v2go('rq'));
+  }
+  if(window.v2go && !window.__v30Wrapped){
+    window.__v30Wrapped=true;
+    const _go=window.v2go;
+    window.v2go=function(k){
+      if(k==='rq'){
+        document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+        const el=$('rqTab'); el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+        window.scrollTo({top:0,behavior:'smooth'});
+        ['aiFab','aiFabTip','aiPanel'].forEach(x=>{ const e=$(x); if(e) e.classList.add('v2-hide'); });
+        return;
+      }
+      return _go(k);
+    };
+  }
+}
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  mountRqEntry();
+})();
+
+
+let uploadedImages = []; // {dataUrl, base64, mediaType}
+let selectedInverter = 'deye';
+let selectedMppt = 2;
+
+const dropzone = document.getElementById('rqDropzone');
+const fileInput = document.getElementById('rqFileInput');
+const thumbs = document.getElementById('rqThumbs');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('rq-drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('rq-drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('rq-drag');
+  handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+function handleFiles(files){
+  [...files].forEach(file => {
+    if(!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      const base64 = dataUrl.split(',')[1];
+      uploadedImages.push({ dataUrl, base64, mediaType: file.type });
+      renderThumbs();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderThumbs(){
+  thumbs.innerHTML = '';
+  uploadedImages.forEach((img, i) => {
+    const div = document.createElement('div');
+    div.className = 'rq-thumb';
+    div.innerHTML = `<img src="${img.dataUrl}"><div class="rq-rm" data-i="${i}">✕</div>${i===0 ? '<div class="rq-primary-tag">主图</div>' : ''}`;
+    thumbs.appendChild(div);
+  });
+  thumbs.querySelectorAll('.rq-rm').forEach(rm => {
+    rm.addEventListener('click', e => {
+      const i = parseInt(e.target.dataset.i);
+      uploadedImages.splice(i, 1);
+      renderThumbs();
+    });
+  });
+  maybeInitCalib();
+}
+
+// ---- 比例尺标定 ----
+const calibState = { image:null, points:[], meters:null, done:false, skipped:false, annotatedDataUrl:null, lastInitDataUrl:null };
+const calibCanvas = document.getElementById('rqCalibCanvas');
+const calibCtx = calibCanvas.getContext('2d');
+const calibStep = document.getElementById('rqCalibStep');
+const calibStatus = document.getElementById('rqCalibStatus');
+const calibPresets = document.getElementById('rqCalibPresets');
+const calibConfirmRow = document.getElementById('rqCalibConfirmRow');
+const calibDoneTag = document.getElementById('rqCalibDoneTag');
+const calibMetersInput = document.getElementById('rqCalibMeters');
+
+function maybeInitCalib(){
+  if(uploadedImages.length === 0){
+    calibStep.style.display = 'none';
+    calibState.lastInitDataUrl = null;
+    return;
+  }
+  const primary = uploadedImages[0];
+  if(primary.dataUrl === calibState.lastInitDataUrl) return; // primary unchanged, keep existing calibration
+  calibState.lastInitDataUrl = primary.dataUrl;
+  const image = new Image();
+  image.onload = () => {
+    calibState.image = image;
+    calibState.points = [];
+    calibState.meters = null;
+    calibState.done = false;
+    calibState.skipped = false;
+    calibState.annotatedDataUrl = null;
+    calibCanvas.width = image.naturalWidth;
+    calibCanvas.height = image.naturalHeight;
+    drawCalibCanvas();
+    resetCalibUI();
+    calibStep.style.display = 'block';
+  };
+  image.src = primary.dataUrl;
+}
+
+function resetCalibUI(){
+  calibStatus.textContent = '点击图上第一个点';
+  calibPresets.style.display = 'none';
+  calibConfirmRow.style.display = 'none';
+  calibDoneTag.innerHTML = '';
+  calibMetersInput.value = '';
+}
+
+function drawCalibCanvas(){
+  if(!calibState.image) return;
+  calibCtx.clearRect(0,0,calibCanvas.width,calibCanvas.height);
+  calibCtx.drawImage(calibState.image, 0, 0);
+  const r = Math.max(calibCanvas.width, calibCanvas.height) * 0.006;
+  calibState.points.forEach(p => {
+    calibCtx.beginPath();
+    calibCtx.arc(p.x, p.y, r, 0, Math.PI*2);
+    calibCtx.fillStyle = '#B5583A';
+    calibCtx.fill();
+    calibCtx.lineWidth = r*0.4;
+    calibCtx.strokeStyle = '#fff';
+    calibCtx.stroke();
+  });
+  if(calibState.points.length === 2){
+    const [a,b] = calibState.points;
+    calibCtx.beginPath();
+    calibCtx.moveTo(a.x, a.y);
+    calibCtx.lineTo(b.x, b.y);
+    calibCtx.strokeStyle = '#B5583A';
+    calibCtx.lineWidth = r*0.5;
+    calibCtx.stroke();
+    if(calibState.done && calibState.meters){
+      const midX = (a.x+b.x)/2, midY = (a.y+b.y)/2;
+      const fontSize = Math.max(calibCanvas.width, calibCanvas.height) * 0.024;
+      calibCtx.font = `700 ${fontSize}px monospace`;
+      const label = `${calibState.meters}m`;
+      const tw = calibCtx.measureText(label).width;
+      calibCtx.fillStyle = 'rgba(21,34,56,.85)';
+      calibCtx.fillRect(midX - tw/2 - 8, midY - fontSize - 4, tw+16, fontSize+10);
+      calibCtx.fillStyle = '#fff';
+      calibCtx.textBaseline = 'top';
+      calibCtx.fillText(label, midX - tw/2, midY - fontSize + 2);
+    }
+  }
+}
+
+function canvasPointFromEvent(e){
+  const rect = calibCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const x = (clientX - rect.left) * (calibCanvas.width / rect.width);
+  const y = (clientY - rect.top) * (calibCanvas.height / rect.height);
+  return { x, y };
+}
+
+function handleCalibClick(e){
+  if(calibState.done) return;
+  if(calibState.points.length >= 2) return;
+  const p = canvasPointFromEvent(e);
+  calibState.points.push(p);
+  drawCalibCanvas();
+  if(calibState.points.length === 1){
+    calibStatus.textContent = '再点第二个点';
+  }else{
+    calibStatus.textContent = '已选两点，选一个参照或手动输入实际距离';
+    calibPresets.style.display = 'flex';
+    calibConfirmRow.style.display = 'flex';
+  }
+}
+document.querySelector('.rq-calib-canvas-wrap').addEventListener('click', handleCalibClick);
+
+document.getElementById('rqCalibPresets').addEventListener('click', e => {
+  const btn = e.target.closest('.rq-preset-btn');
+  if(!btn) return;
+  calibMetersInput.value = btn.dataset.m;
+  confirmCalibration();
+});
+
+document.getElementById('rqCalibConfirmBtn').addEventListener('click', confirmCalibration);
+
+function confirmCalibration(){
+  const m = parseFloat(calibMetersInput.value);
+  if(!m || m <= 0 || calibState.points.length !== 2){
+    calibStatus.textContent = '请输入有效的实际距离（米）';
+    return;
+  }
+  calibState.meters = m;
+  calibState.done = true;
+  const [a,b] = calibState.points;
+  calibState.pxDistance = Math.hypot(b.x-a.x, b.y-a.y);
+  drawCalibCanvas();
+  calibState.annotatedDataUrl = calibCanvas.toDataURL('image/jpeg', 0.92);
+  calibPresets.style.display = 'none';
+  calibConfirmRow.style.display = 'none';
+  calibStatus.textContent = '';
+  calibDoneTag.innerHTML = `<div class="rq-calib-done-tag">✓ 已标定：红线段 = ${m}m，AI 将以此为准</div>`;
+}
+
+document.getElementById('rqCalibResetBtn').addEventListener('click', () => {
+  calibState.points = [];
+  calibState.meters = null;
+  calibState.done = false;
+  calibState.skipped = false;
+  calibState.annotatedDataUrl = null;
+  drawCalibCanvas();
+  resetCalibUI();
+});
+
+document.getElementById('rqCalibSkipBtn').addEventListener('click', () => {
+  calibState.points = [];
+  calibState.meters = null;
+  calibState.done = false;
+  calibState.skipped = true;
+  calibState.annotatedDataUrl = null;
+  drawCalibCanvas();
+  calibPresets.style.display = 'none';
+  calibConfirmRow.style.display = 'none';
+  calibDoneTag.innerHTML = '';
+  calibStatus.textContent = '已跳过，AI 将自动用屋瓦行距估算比例（准确度较低）';
+});
+
+document.querySelectorAll('.rq-choice').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.rq-choice').forEach(c => c.classList.remove('rq-active'));
+    el.classList.add('rq-active');
+    selectedInverter = el.dataset.inverter;
+    selectedMppt = parseInt(el.dataset.mppt);
+  });
+});
+
+document.getElementById('rqAnalyzeBtn').addEventListener('click', analyze);
+
+async function analyze(){
+  const errorBox = document.getElementById('rqErrorBox');
+  const loading = document.getElementById('rqLoading');
+  const results = document.getElementById('rqResults');
+  const btn = document.getElementById('rqAnalyzeBtn');
+  errorBox.style.display = 'none';
+  results.style.display = 'none';
+
+  if(uploadedImages.length === 0){
+    errorBox.textContent = '请先上传至少一张屋顶照片';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  loading.style.display = 'block';
+
+  const wattage = document.getElementById('rqWattage').value;
+  const notes = document.getElementById('rqNotes').value.trim();
+
+  const hasCalibration = calibState.done && calibState.annotatedDataUrl;
+
+  const calibrationClause = hasCalibration
+    ? `\n重要：第一张图上有一条红色标定线，线中间标注了"${calibState.meters}m"，这是业务员现场亲自标定的真实比例尺，代表这条红线两端在现实中相距 ${calibState.meters} 米。请把这条线当作最高优先级的比例尺基准：先估算红线在图中的像素长度，换算出"米/像素"比例，再用这个比例去量算图中其他屋面区域的边长和面积，进而算出能摆多少片 1.2m×2.4m 的板。这比用已装板或瓦片估算准确得多，请优先使用。`
+    : `\n没有人工标定比例尺，请按以下优先级估算：① 如果照片中已经有装好的太阳能板，用这些已装板作为比例尺参考（每片已知 1.2m×2.4m）；② 如果没有已装板，用屋瓦的行列规律做比例尺——马来西亚常见的水泥/陶瓦单片外露长度大约 0.33-0.35m，数一下瓦片行数乘以这个数字就能估出屋面某段的真实长度；③ 都不行的话再退而用车辆（家用轿车车长约4.5m、车宽约1.8m）、大门、车位（约2.5m宽）等常见参照物估算。用不同方法时，confidence 要相应给低一些。`;
+
+  const systemPrompt = `你是马来西亚太阳能公司的屋顶评估助手。业务员会上传无人机拍摄的屋顶照片（可能多张，不同角度/高度），请你识别出屋顶上有几个独立的朝向斜面（roof faces），并估算每个斜面大概能装多少片太阳能板。
+
+板的规格：1.2m × 2.4m（长边贴屋脊方向铺设时按现场惯例排布）。
+${calibrationClause}
+
+其他规则：
+- 业务员可能会提供补充说明（比如已知已装数量、遮挡物位置），如果提供了，优先参考。
+- 屋顶上零碎的三角形小面、明显被水箱/老虎窗/管道遮挡的区域，判定为不建议安装（recommended: false），不用给出精确片数，estimated_panels 给 0 或很小的数字即可。
+- 这是给业务员现场快速估算用的，不需要精确到个位数，允许合理误差，但要给出你最有把握的判断。
+
+请把每个屋面斜面归类为整体的 ${selectedMppt} 个方向组（因为该客户用的逆变器只支持 ${selectedMppt} 路 MPPT），把朝向相近/同一坡面的几个 face 合并到同一组里。
+
+只返回 JSON，不要任何其他文字、不要 markdown 代码块标记。JSON 格式如下：
+{
+  "roof_faces": [
+    {
+      "id": 1,
+      "label": "屋面简短描述（如：主脊右侧/已装区域）",
+      "orientation_note": "朝向或位置说明，20字以内",
+      "estimated_panels": 12,
+      "recommended": true,
+      "confidence": "高",
+      "note": "简短理由，15字以内，比如已装XX片作为比例尺推算"
+    }
+  ],
+  "mppt_groups": [
+    { "group_id": 1, "face_ids": [1,2], "total_panels": 20 }
+  ],
+  "total_recommended_panels": 20,
+  "overall_note": "整体一句话总结，30字以内"
+}
+
+confidence 只能是 "高"/"中"/"低" 三个值之一。mppt_groups 数组长度必须正好等于 ${selectedMppt}。`;
+
+  const userContent = [];
+  uploadedImages.forEach((img, i) => {
+    if(i === 0 && hasCalibration){
+      const base64 = calibState.annotatedDataUrl.split(',')[1];
+      userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64 } });
+    }else{
+      userContent.push({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } });
+    }
+  });
+  let userText = `逆变器：${selectedInverter}（${selectedMppt} 路 MPPT）。板功率：${wattage}Wp。`;
+  if(hasCalibration){ userText += ` 第一张图已标定比例尺：红线段=${calibState.meters}米。`; }
+  if(notes){ userText += ` 补充说明：${notes}`; }
+  userText += ' 请分析屋顶照片并按要求返回JSON。';
+  userContent.push({ type: 'text', text: userText });
+
+  try{
+    if(typeof puter==='undefined') throw new Error('AI引擎没加载，检查网络后刷新页面');
+    const r = await puter.ai.chat(
+      [ { role:'system', content: systemPrompt }, { role:'user', content: userContent } ],
+      { model:'claude-sonnet-4-6' }
+    );
+    let text='';
+    if(r && r.message && r.message.content){
+      const c=r.message.content; text = Array.isArray(c) ? c.map(p=>p.text||'').join('') : String(c);
+    } else text = String(r||'');
+    text = text.trim().replace(/^```json\s*/i, '').replace(/```\s*$/,'').trim();
+    const parsed = JSON.parse(text);
+    renderResults(parsed, parseInt(wattage));
+  }catch(err){
+    console.error(err);
+    errorBox.textContent = '分析失败，请重试。如果反复失败，可能是照片太多/太大，试试减少张数，或稍后再试。';
+    errorBox.style.display = 'block';
+  }finally{
+    loading.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+function renderResults(data, wattage){
+  const results = document.getElementById('rqResults');
+  const totalPanels = data.total_recommended_panels || 0;
+  const totalKwp = ((totalPanels * wattage) / 1000).toFixed(2);
+
+  let html = `
+    <div class="rq-results-head">
+      <div class="rq-results-title">分析结果</div>
+      <div class="rq-results-total rq-mono">${data.roof_faces.length} 个屋面 · ${selectedMppt} 路 MPPT</div>
+    </div>
+
+    <div class="rq-summary-card">
+      <div class="rq-eyebrow" style="color:#B9C2D4;">建议方案</div>
+      <div style="font-size:13px;color:#DDE3EE;margin-top:6px;">${data.overall_note || ''}</div>
+      <div class="rq-summary-grid">
+        <div class="rq-summary-item">
+          <div class="rq-num">${totalPanels}</div>
+          <div class="rq-lbl">建议装机片数</div>
+        </div>
+        <div class="rq-summary-item">
+          <div class="rq-num">${totalKwp}</div>
+          <div class="rq-lbl">预估容量 kWp</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  html += `<div class="rq-mppt-title">MPPT 分组建议</div>`;
+  data.mppt_groups.forEach(g => {
+    const faceLabels = g.face_ids.map(fid => {
+      const f = data.roof_faces.find(x => x.id === fid);
+      return f ? f.label : ('#' + fid);
+    }).join(' + ');
+    html += `
+      <div class="rq-mppt-group">
+        <div class="rq-mppt-group-head">
+          <span>MPPT ${g.group_id}</span>
+          <span>${g.total_panels} 片</span>
+        </div>
+        <div class="rq-mppt-group-faces">${faceLabels}</div>
+      </div>
+    `;
+  });
+
+  html += `<div class="rq-mppt-title" style="margin-top:24px;">各屋面明细</div>`;
+  data.roof_faces.forEach(f => {
+    html += `
+      <div class="rq-face-card ${f.recommended ? '' : 'rq-not-rec'}">
+        <div class="rq-face-id rq-mono">${String(f.id).padStart(2,'0')}</div>
+        <div class="rq-face-body">
+          <div class="rq-face-top">
+            <div class="rq-face-label">${f.label}</div>
+            <div class="rq-face-count rq-mono">${f.recommended ? f.estimated_panels + ' 片' : '不建议'}</div>
+          </div>
+          <div class="rq-face-note">${f.orientation_note || ''}${f.note ? ' · ' + f.note : ''}</div>
+          <div class="rq-face-badges">
+            <div class="rq-badge rq-conf-${f.confidence}">置信度 ${f.confidence}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  results.innerHTML = html;
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 })();
 </script>
 
