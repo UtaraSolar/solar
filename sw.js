@@ -1,5 +1,5 @@
 /* Spower PWA Service Worker — 应用壳缓存，弱网/离线也能打开 */
-const CACHE = 'spower-shell-v3';   // ⚠️ 每次大更新记得改版本号，强制客户端丢弃旧缓存拉新版本
+const CACHE = 'spower-shell-v4';   // ⚠️ 每次大更新记得改版本号，强制客户端丢弃旧缓存拉新版本
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const HEAVY = ['./spower_qt_commercial_template.pptx'];  // 大文件：装好后台缓存，不拖慢首次安装
 
