@@ -10233,5 +10233,244 @@ let tries=0;
 })();
 </script>
 
+<!-- ============================================================================
+     SPOWER V34 — 🎓 首次使用引导（分步浏览）+ 📖 常驻使用指南入口
+     跟已有的「角色职责指南」不同：那个讲"你这个身份能做什么"，
+     这个讲"这个系统怎么用、每个工具干嘛的"，新人第一次打开会自动跑一遍。
+     ============================================================================ -->
+<style id="v34css">
+#tourOv{position:fixed;inset:0;z-index:1600;background:rgba(6,4,12,.82);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:18px;animation:v2fade .25s ease;}
+#tourBox{width:100%;max-width:440px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(170deg,#1e1834,#120f1e);border:1px solid rgba(240,185,60,.28);
+  box-shadow:0 24px 70px rgba(0,0,0,.65);animation:v13cardIn .3s cubic-bezier(.2,.9,.3,1.1);}
+#tourHero{padding:30px 26px 22px;text-align:center;
+  background:linear-gradient(150deg,rgba(200,16,46,.22),rgba(240,185,60,.08));}
+#tourHero .ic{font-size:2.6rem;line-height:1;margin-bottom:12px;}
+#tourHero h3{margin:0 0 8px;font-size:1.18rem;font-weight:800;color:var(--gold2);letter-spacing:-.01em;}
+#tourHero p{margin:0;font-size:.85rem;color:var(--ink);line-height:1.7;opacity:.9;}
+#tourBody{padding:18px 26px 8px;}
+.tour-li{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px;font-size:.82rem;line-height:1.6;color:var(--ink);}
+.tour-li .b{flex:0 0 24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:rgba(240,185,60,.16);color:var(--gold2);font-size:.8rem;font-weight:800;}
+.tour-li .t{flex:1;min-width:0;}
+.tour-li .t b{color:var(--gold2);font-weight:700;}
+#tourFoot{padding:14px 26px 22px;}
+#tourDots{display:flex;gap:6px;justify-content:center;margin-bottom:14px;}
+#tourDots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);transition:.2s;}
+#tourDots i.on{background:var(--gold);width:20px;border-radius:999px;}
+#tourBtns{display:flex;gap:9px;}
+#tourBtns button{flex:1;padding:11px;border-radius:12px;font-size:.85rem;font-weight:700;cursor:pointer;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--ink);transition:.15s;}
+#tourBtns button:hover{background:rgba(255,255,255,.09);}
+#tourBtns button.primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a05;border-color:transparent;}
+#tourSkip{display:block;width:100%;text-align:center;margin-top:11px;background:none;border:none;
+  color:var(--muted);font-size:.75rem;cursor:pointer;padding:4px;}
+#tourSkip:hover{color:var(--ink);}
+
+/* 常驻指南入口：放在首页标题旁 */
+#guideBtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;vertical-align:middle;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--muted);font-size:.72rem;font-weight:600;cursor:pointer;transition:.15s;}
+#guideBtn:hover{border-color:rgba(240,185,60,.45);color:var(--gold2);}
+
+/* 使用指南弹窗 */
+#manOv{position:fixed;inset:0;z-index:1550;background:rgba(6,4,12,.7);backdrop-filter:blur(5px);
+  display:flex;align-items:flex-end;justify-content:center;animation:v2fade .2s ease;}
+@media(min-width:700px){ #manOv{align-items:center;} }
+#manBox{width:100%;max-width:600px;max-height:84vh;display:flex;flex-direction:column;
+  background:linear-gradient(170deg,#1c1730,#120f1e);border:1px solid rgba(255,255,255,.1);
+  border-radius:22px 22px 0 0;box-shadow:0 -12px 50px rgba(0,0,0,.6);animation:v13cardIn .28s ease;}
+@media(min-width:700px){ #manBox{border-radius:22px;} }
+#manHd{display:flex;align-items:center;gap:10px;padding:16px 20px 13px;border-bottom:1px solid rgba(255,255,255,.07);}
+#manHd b{font-size:.98rem;color:var(--gold2);}
+#manHd .x{margin-left:auto;background:none;border:none;color:var(--muted);font-size:1.15rem;cursor:pointer;padding:0 4px;}
+#manBody{flex:1;overflow-y:auto;padding:6px 20px 22px;}
+.man-sec{border-bottom:1px solid rgba(255,255,255,.06);}
+.man-sec:last-child{border-bottom:none;}
+.man-q{width:100%;text-align:left;background:none;border:none;color:var(--ink);cursor:pointer;
+  padding:14px 26px 14px 0;font-size:.87rem;font-weight:600;position:relative;line-height:1.5;}
+.man-q::after{content:'+';position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  color:var(--gold);font-size:1.05rem;font-weight:400;}
+.man-sec.open .man-q::after{content:'−';}
+.man-a{display:none;padding:0 0 16px;font-size:.81rem;line-height:1.85;color:var(--muted);}
+.man-sec.open .man-a{display:block;animation:v13cardIn .22s ease;}
+.man-a b{color:var(--gold2);font-weight:600;}
+.man-a code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:.94em;color:var(--ink);}
+#manTourBtn{width:100%;margin-top:14px;padding:11px;border-radius:12px;cursor:pointer;font-weight:700;font-size:.84rem;
+  background:rgba(240,185,60,.12);border:1px solid rgba(240,185,60,.35);color:var(--gold2);}
+#manTourBtn:hover{background:rgba(240,185,60,.2);}
+</style>
+<script id="v34js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const en=()=>(typeof curLang!=='undefined'&&curLang==='en');
+
+/* ============ 首次使用引导内容 ============ */
+const TOUR = [
+  { ic:'☀️',
+    h:{cn:'欢迎使用 SPOWER 内部系统', en:'Welcome to the SPOWER Internal System'},
+    p:{cn:'这是公司自己的工具中心，合同、报价、负载表、客户跟进都在这里。花 30 秒看完，之后就顺手了。',
+       en:"This is the company's own tool hub — contracts, quotations, load profiles and customer follow-up all live here. 30 seconds now saves you a lot later."},
+    li:[] },
+  { ic:'🧰',
+    h:{cn:'首页就是工具入口', en:'The home page is your tool launcher'},
+    p:{cn:'点卡片就能进对应工具：', en:'Tap any card to open that tool:'},
+    li:[
+      {n:'📊', t:{cn:'<b>客户跟进</b>：云端看板，跟单全流程都在这，换手机资料不丢',
+                  en:'<b>Customer Follow-up</b>: cloud kanban — the full pipeline, synced across devices'}},
+      {n:'📄', t:{cn:'<b>安装协议</b>：填表自动生成正式合同 Word / PDF',
+                  en:'<b>Agreement</b>: fill the form, get an official contract in Word / PDF'}},
+      {n:'⚡', t:{cn:'<b>CCC 负载表</b>：生成 TNB 要的负载表',
+                  en:'<b>CCC Load Profile</b>: generates the load profile TNB asks for'}},
+      {n:'💰', t:{cn:'<b>报价单文本</b>：一键生成 BM / EN / 中文的 WhatsApp 报价',
+                  en:'<b>Quotation Text</b>: one-click WhatsApp quotes in BM / EN / Chinese'}},
+    ]},
+  { ic:'⌨️',
+    h:{cn:'两个省时间的小技巧', en:'Two shortcuts worth knowing'},
+    p:{cn:'', en:''},
+    li:[
+      {n:'⌘', t:{cn:'电脑上按 <code>Ctrl + K</code>（Mac 是 <code>⌘K</code>）随时打开搜索：搜页面、搜客户、直接执行操作，比翻菜单快很多',
+                  en:'Press <code>Ctrl + K</code> (<code>⌘K</code> on Mac) anywhere to search pages, find customers, or run actions — much faster than menus'}},
+      {n:'📋', t:{cn:'右下角 <b>📋 话术速取</b>：常用回复（审批时间/付款阶段/保修）一键复制或直接发 WhatsApp，不用再翻旧聊天记录',
+                  en:'The <b>📋 Snippets</b> button (bottom right): copy common replies (approval timeline / payment stages / warranty) or send straight to WhatsApp'}},
+    ]},
+  { ic:'📱',
+    h:{cn:'装到手机上更好用', en:'Install it on your phone'},
+    p:{cn:'用手机浏览器打开这个网址，选「加入主屏幕 / Add to Home Screen」，之后就跟正常 App 一样，还能离线查看。',
+       en:'Open this URL in your phone browser and choose "Add to Home Screen" — it then behaves like a normal app and works offline.'},
+    li:[
+      {n:'💡', t:{cn:'忘记怎么用？首页标题旁边有 <b>📖 使用指南</b>，随时点开看',
+                  en:'Forgot something? There is a <b>📖 Guide</b> button next to the home page title — open it anytime'}},
+    ]},
+];
+
+let tourStep = 0;
+function renderTour(){
+  const s = TOUR[tourStep]; const E = en();
+  const box = $('tourBox'); if(!box) return;
+  box.innerHTML = `
+    <div id="tourHero">
+      <div class="ic">${s.ic}</div>
+      <h3>${E?s.h.en:s.h.cn}</h3>
+      ${ (E?s.p.en:s.p.cn) ? `<p>${E?s.p.en:s.p.cn}</p>` : '' }
+    </div>
+    ${ s.li.length ? `<div id="tourBody">${s.li.map(x=>
+        `<div class="tour-li"><span class="b">${x.n}</span><span class="t">${E?x.t.en:x.t.cn}</span></div>`).join('')}</div>` : '' }
+    <div id="tourFoot">
+      <div id="tourDots">${TOUR.map((_,i)=>`<i class="${i===tourStep?'on':''}"></i>`).join('')}</div>
+      <div id="tourBtns">
+        ${tourStep>0?`<button id="tourPrev">${E?'← Back':'← 上一步'}</button>`:''}
+        <button id="tourNext" class="primary">${tourStep===TOUR.length-1 ? (E?'Got it, start ✓':'知道了，开始用 ✓') : (E?'Next →':'下一步 →')}</button>
+      </div>
+      ${tourStep<TOUR.length-1?`<button id="tourSkip">${E?'Skip for now':'先跳过'}</button>`:''}
+    </div>`;
+  $('tourNext').addEventListener('click', ()=>{
+    if(tourStep===TOUR.length-1) closeTour(true); else { tourStep++; renderTour(); }
+  });
+  const pv=$('tourPrev'); if(pv) pv.addEventListener('click', ()=>{ tourStep--; renderTour(); });
+  const sk=$('tourSkip'); if(sk) sk.addEventListener('click', ()=>closeTour(true));
+}
+function openTour(fromStart){
+  if($('tourOv')) return;
+  tourStep = fromStart ? 0 : tourStep;
+  const ov=document.createElement('div'); ov.id='tourOv';
+  ov.innerHTML='<div id="tourBox"></div>';
+  document.body.appendChild(ov);
+  renderTour();
+}
+function closeTour(markSeen){
+  if(markSeen){ try{ localStorage.setItem('spower_tour_done','1'); }catch(e){} }
+  const ov=$('tourOv'); if(ov) ov.remove();
+}
+function maybeFirstTour(){
+  let done=false;
+  try{ done = localStorage.getItem('spower_tour_done')==='1'; }catch(e){}
+  if(!done) setTimeout(()=>openTour(true), 1200);   // 等开屏动画过去再弹
+}
+
+/* ============ 常驻使用指南 ============ */
+const MANUAL = [
+  { q:{cn:'怎么生成一份安装协议？', en:'How do I generate an installation agreement?'},
+    a:{cn:'首页点 <b>安装协议</b> → 填客户资料和系统配置 → 点最下面的生成按钮，Word 和 PDF 都能出。<br><br>省时间的做法：把客服发来的客户信息整段贴进最上面的<b>粘贴识别</b>框，系统会自动填好大部分字段，你只要核对一下。也可以上传截图用 OCR 识别。<br><br>填一半要走开？点<b>保存草稿</b>，回来在草稿列表里挑回来继续。',
+       en:'Home → <b>Agreement</b> → fill in customer details and system config → hit the generate button at the bottom; both Word and PDF are produced.<br><br>Faster route: paste the whole customer message from CS into the <b>paste-to-parse</b> box at the top — most fields fill in automatically and you just verify. You can also upload a screenshot for OCR.<br><br>Need to step away mid-way? Hit <b>Save draft</b> and pick it back up from the draft list later.'} },
+  { q:{cn:'付款阶段不是 5/45/50 怎么办？', en:'What if the payment stages are not 5/45/50?'},
+    a:{cn:'在<b>报价单</b>页的付款分期区，点 <b>⚙️ 自定义付款阶段</b>，可以改阶段数（2~6 段）、每段的百分比、名称和付款说明。<br><br>合计不等于 100% 会有红字提醒。也有现成预设可以一键套用（两段 50/50、四段 10/40/40/10 等），随时能点「还原公司标准」退回 5/45/50。',
+       en:'On the <b>Quotation</b> page, in the payment schedule area, click <b>⚙️ Customise stages</b>. You can change the number of stages (2–6), each percentage, its name and its due-condition text.<br><br>If the total is not 100% you get a red warning. There are ready-made presets (50/50, 10/40/40/10 etc.), and "Restore standard" puts 5/45/50 back anytime.'} },
+  { q:{cn:'客户跟进看板怎么用？', en:'How does the customer follow-up board work?'},
+    a:{cn:'每个客户是一张卡片，按阶段从左往右推进。<br><br>• 卡片上的 <b>▶</b> 把客户推到下一阶段<br>• 推到<b>确认订单</b>时会要求填总价和来源渠道——这是算业绩用的，必须填<br>• <b>已排期</b>阶段可以选安装日期，会自动倒数并提醒催 45% 款<br>• 超过 2 天没动的卡片会亮红点提醒你跟进<br><br>手机上顶部按钮收在 <b>⚙️ 工具</b> 里，点开有管理、备份、紧凑视图等。',
+       en:'Each customer is a card that moves left-to-right through the stages.<br><br>• <b>▶</b> on a card pushes it to the next stage<br>• Moving to <b>Confirmed</b> requires the total price and source channel — this is what KPI is calculated from, so it is mandatory<br>• In <b>Scheduled</b> you can set the install date; it counts down and reminds you to collect the 45%<br>• Cards untouched for 2+ days get a red dot<br><br>On mobile the top buttons are tucked into <b>⚙️ Tools</b> — admin, backup, compact view and more.'} },
+  { q:{cn:'屋顶速算准不准？怎么用才准？', en:'How accurate is Roof Quick-Count, and how do I improve it?'},
+    a:{cn:'它是 AI 看照片估算，<b>只能当业务参考，不能当正式丈量</b>，报价前一定要实测。<br><br>让它更准的做法：<br>• 上传照片后，在图上点两下标出一段你<b>确定实际长度</b>的距离（比如已装板边长 2.4m、屋瓦外露 0.34m），填上米数<br>• 可以标多条——屋顶不同高度各标一条，AI 能校正透视误差<br>• 点歪了可以拖动两端小圆点微调，或点「撤销上一点」<br>• 如果有日出日落方位的 App 截图，一起传上去，AI 判断朝向会准很多',
+       en:'It is an AI estimate from photos — <b>treat it as a sales reference, not a real survey</b>. Always measure on site before quoting.<br><br>To make it more accurate:<br>• After uploading, tap twice on the image to mark a distance you <b>know for certain</b> (e.g. installed panel edge 2.4m, tile exposure 0.34m) and enter the metres<br>• Add several marks — one at each roof height helps AI correct perspective distortion<br>• Misplaced a point? Drag the endpoint dots, or hit "Undo last point"<br>• If you have a sun-path app screenshot, upload it too — orientation detection gets much better'} },
+  { q:{cn:'换手机/换电脑，资料会不会丢？', en:'Will I lose data when switching phone or computer?'},
+    a:{cn:'客户跟进的资料是<b>存在云端的</b>，换设备登录同一个账号就全都在。<br><br>但有些东西是<b>存在本机</b>的，换设备不会跟着走：合同草稿、置顶的常用工具、自定义付款阶段。合同草稿可以用<b>备份</b>功能导出一份带走。',
+       en:'Customer follow-up data lives <b>in the cloud</b> — log in with the same account on any device and it is all there.<br><br>Some things are stored <b>on the device</b> and do not follow you: contract drafts, pinned favourite tools, custom payment stages. For contract drafts, use the <b>Backup</b> function to export a copy.'} },
+  { q:{cn:'为什么有些功能我看不到？', en:'Why can I not see certain features?'},
+    a:{cn:'系统按身份分权限：销售只看自己的客户，区域经理看本分行，超管看全马。<br><br>「数据总览」「特殊授权」这类只有管理层身份才会出现。如果你觉得该有的功能没看到，找超管确认一下你的身份标签设对了没有。',
+       en:'Access depends on your role: sales see their own customers, region managers see their branch, super admins see everything nationwide.<br><br>Items like "Dashboard" and "Special Grant" only appear for management roles. If something you expect is missing, ask a super admin to check your role tags.'} },
+];
+
+function openManual(){
+  if($('manOv')) return;
+  const E=en();
+  const ov=document.createElement('div'); ov.id='manOv';
+  ov.innerHTML=`<div id="manBox">
+    <div id="manHd"><span>📖</span><b>${E?'How to use':'使用指南'}</b><button class="x" id="manX">✕</button></div>
+    <div id="manBody">
+      ${MANUAL.map((m,i)=>`<div class="man-sec" data-i="${i}">
+        <button class="man-q">${E?m.q.en:m.q.cn}</button>
+        <div class="man-a">${E?m.a.en:m.a.cn}</div>
+      </div>`).join('')}
+      <button id="manTourBtn">🎓 ${E?'Replay the intro tour':'重看新手引导'}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  $('manX').addEventListener('click', ()=>ov.remove());
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
+  ov.querySelectorAll('.man-q').forEach(b=>b.addEventListener('click', ()=>{
+    b.closest('.man-sec').classList.toggle('open');
+  }));
+  $('manTourBtn').addEventListener('click', ()=>{ ov.remove(); openTour(true); });
+}
+
+/* 常驻入口：首页标题旁 */
+function mountGuideBtn(){
+  const title=document.querySelector('#v2Home .v2h-title');
+  if(!title || $('guideBtn')) return;
+  const b=document.createElement('button');
+  b.id='guideBtn'; b.type='button';
+  b.innerHTML='📖 <span id="guideBtnTx">'+(en()?'Guide':'使用指南')+'</span>';
+  title.appendChild(b);
+  b.addEventListener('click', openManual);
+}
+
+/* 语言切换：重绘已打开的弹窗 + 更新按钮文字 */
+const _apply34=window.applyLang;
+if(typeof _apply34==='function'){
+  window.applyLang=function(l){
+    _apply34(l);
+    try{
+      // i18n 会重写首页标题的 innerHTML，按钮可能被一起清掉 —— 先补挂回来再改文字
+      mountGuideBtn();
+      const tx=$('guideBtnTx'); if(tx) tx.textContent = en()?'Guide':'使用指南';
+      if($('tourOv')) renderTour();
+      if($('manOv')){ $('manOv').remove(); openManual(); }
+    }catch(e){}
+  };
+}
+
+let tries=0;
+(function boot(){
+  if(!document.querySelector('#v2Home .v2h-title')){ if(tries++<60) return setTimeout(boot,300); return; }
+  mountGuideBtn();
+  setInterval(mountGuideBtn, 3000);   // 首页标题会被 i18n 重写，掉了就补回来
+  maybeFirstTour();
+})();
+})();
+</script>
+
 </body>
 </html>
