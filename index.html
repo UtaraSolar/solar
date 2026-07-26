@@ -508,10 +508,10 @@ RM36,000"></textarea>
 </div><!-- /tab3 -->
 
 <div id="tab4" class="tab-content">
-  <header class="pagehead"><h1>💰 报价单生成器</h1><p>填产品和价格 → 一键生成高级红金报价单PDF</p></header>
+  <header class="pagehead"><h1 data-q18n="title">💰 报价单生成器</h1><p data-q18n="sub">填产品和价格 → 一键生成高级红金报价单PDF</p></header>
 
   <div class="card">
-    <h2>客户资料</h2>
+    <h2 data-q18n="custInfo">客户资料</h2>
     <div class="row">
       <div class="field"><label>Quote No.</label><input id="qtNo" placeholder="Q1"></div>
       <div class="field"><label>Date</label><input id="qtDate" type="date"></div>
@@ -524,9 +524,9 @@ RM36,000"></textarea>
   </div>
 
   <div class="card">
-    <h2>产品与价格</h2>
+    <h2 data-q18n="products">产品与价格</h2>
     <div id="qtItemsWrap"></div>
-    <button type="button" id="qtAddRowBtn" class="smallbtn" style="width:100%;margin:8px 0;">➕ 加一行产品</button>
+    <button type="button" id="qtAddRowBtn" class="smallbtn" style="width:100%;margin:8px 0;" data-q18n="addRow">➕ 加一行产品</button>
     <div class="row" style="margin-top:6px;">
       <div class="field"><label><input type="checkbox" id="qtSuria" style="width:auto;display:inline-block;margin-right:6px;">含 SuRIA RM3,000 现金回赠(安装后发放,不预先扣除)</label></div>
     </div>
@@ -534,48 +534,48 @@ RM36,000"></textarea>
   </div>
 
   <div class="card">
-    <h2>💰 付款分期 Payment Schedule</h2>
+    <h2 data-q18n="paySched">💰 付款分期 Payment Schedule</h2>
     <div class="row">
       <div class="field">
         <label>Total Project Amount (RM)</label>
         <div style="display:flex;gap:8px;">
           <input id="payTotal" type="number" step="0.01" placeholder="41000">
-          <button type="button" id="paySyncBtn" class="smallbtn" style="flex:0 0 auto;white-space:nowrap;">↺ 用报价总额</button>
+          <button type="button" id="paySyncBtn" class="smallbtn" style="flex:0 0 auto;white-space:nowrap;" data-q18n="useTotal">↺ 用报价总额</button>
         </div>
       </div>
     </div>
     <div id="payBreakdown" style="margin-top:12px;font-size:.9rem;line-height:2;"></div>
     <div class="btnrow" style="margin-top:10px;">
-      <button type="button" id="payCopyBtn" class="genbtn gold">📋 复制文字(发WhatsApp)</button>
+      <button data-q18n="copyWa1" type="button" id="payCopyBtn" class="genbtn gold">📋 复制文字(发WhatsApp)</button>
     </div>
     <div class="status" id="payStatus"></div>
     <div class="hint" style="margin-top:6px;">默认公司标准 5% / 45% / 50%，金额跟着总价自动算。客户有特殊要求时，点下方「⚙️ 自定义付款阶段」可改阶段数、名称和百分比。</div>
   </div>
 
   <div class="card">
-    <h2>💳 信用卡分期 Credit Card Instalment</h2>
+    <h2 data-q18n="ccInst">💳 信用卡分期 Credit Card Instalment</h2>
     <div class="row">
       <div class="field">
-        <label>要分期的金额 (RM)</label>
+        <label data-q18n="ccAmt">要分期的金额 (RM)</label>
         <div style="display:flex;gap:8px;">
           <input id="ccAmount" type="number" step="0.01" placeholder="32965">
-          <button type="button" id="ccSyncBtn" class="smallbtn" style="flex:0 0 auto;white-space:nowrap;">↺ 用45%+50%</button>
+          <button type="button" id="ccSyncBtn" class="smallbtn" style="flex:0 0 auto;white-space:nowrap;" data-q18n="use4550">↺ 用45%+50%</button>
         </div>
       </div>
     </div>
     <div class="row">
-      <div class="field"><label>银行 Bank</label><select id="ccBank"></select></div>
-      <div class="field"><label>分期月数 Tenure</label><select id="ccMonths"></select></div>
+      <div class="field"><label data-q18n="ccBankL">银行 Bank</label><select id="ccBank"></select></div>
+      <div class="field"><label data-q18n="ccTenure">分期月数 Tenure</label><select id="ccMonths"></select></div>
     </div>
     <div id="ccResult" style="margin-top:12px;font-size:.9rem;line-height:1.9;"></div>
     <div class="btnrow" style="margin-top:10px;">
-      <button type="button" id="ccCopyBtn" class="genbtn gold">📋 复制文字(发WhatsApp)</button>
+      <button data-q18n="copyWa2" type="button" id="ccCopyBtn" class="genbtn gold">📋 复制文字(发WhatsApp)</button>
     </div>
     <div class="status" id="ccStatus"></div>
     <div class="hint" style="margin-top:6px;">银行会收一次性 processing fee(手续费),实际要分期的金额会先除以(100%-手续费率)垫高,再平均分月。费率表按银行公开利率,如有更新记得跟我说一声改。</div>
   </div>
 
-  <button class="genbtn" id="qtGenBtn">🧾 生成报价单 PDF</button>
+  <button class="genbtn" id="qtGenBtn" data-q18n="genPdf">🧾 生成报价单 PDF</button>
   <div class="status" id="qtStatus"></div>
   <div class="hint" style="text-align:center;margin-top:8px;" data-i18n="hintQtNote">这份是给顾客看的报价单,不影响安装协议正式合同。生成前检查一遍产品名字和价格。</div>
 </div><!-- /tab4 -->
@@ -1156,21 +1156,22 @@ document.getElementById('delDraftBtn').addEventListener('click', async () => {
 document.getElementById('draftSelect').addEventListener('focus', () => { pendingDelete = null; });
 
 function pdfHeader(){
-  // 尺寸与字号均按 Word 模板 header1.xml 的真实值换算（96dpi），力求与 docx 页眉一致
-  return `<div style="border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:16px;overflow:hidden;">
-    <img src="data:image/png;base64,${window.__LOGO_B64__}" style="height:105px;float:left;margin-right:14px;">
-    <div style="font-size:13.3px;line-height:1.35;padding-top:6px;font-family:'Times New Roman',Times,serif;">
+  // 尺寸与字号按 Word 模板 header1.xml 的真实值换算（96dpi）
+  // 用 flex 而不是 float：float 会让文字绕着 logo 排，宽度不够时整行掉到 logo 下方且贴左边（页眉会乱）
+  // flex 两列锁死后，文字永远在右侧列内，不会跑到 logo 底下
+  return `<div style="border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    <img src="data:image/png;base64,${window.__LOGO_B64__}" style="height:105px;flex:0 0 auto;">
+    <div style="flex:1;min-width:0;font-size:13.3px;line-height:1.35;font-family:'Times New Roman',Times,serif;white-space:nowrap;">
       <b style="font-size:15.3px;">SUN POWER INDUSTRIES SDN BHD</b><br>
       <b style="font-size:10.7px;">202301036661 (1530584-U)</b><br>
       NO.10, JALAN INDUSTRI SERI JURU, TAMAN INDUSTRI SERI JURU,<br>
       14100 SIMPANG AMPAT, PULAU PINANG.<br>
       Tel : 010-467 3040&nbsp;&nbsp;&nbsp;&nbsp;Email:sunpowerind123@gmail.com
     </div>
-    <div style="clear:both;"></div>
   </div>`;
 }
 function pdfPage(inner, pageNo){
-  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:34px 120px 58px;background:#fff;position:relative;overflow:hidden;">
+  return `<div class="pdfPage" style="width:794px;height:1123px;box-sizing:border-box;padding:34px 70px 58px;background:#fff;position:relative;overflow:hidden;">
     ${pdfHeader()}
     ${inner}
     <div style="position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;">${pageNo}</div>
@@ -1755,13 +1756,13 @@ function ccCalc(){
 function ccRender(){
   const r = ccCalc();
   const box = document.getElementById('ccResult');
-  if(!r){ box.innerHTML = '<span style="color:var(--muted);">填金额并选银行/期数后自动显示</span>'; return; }
+  if(!r){ box.innerHTML = '<span style="color:var(--muted);">'+BI('填金额并选银行/期数后自动显示','Enter the amount and pick a bank/term to see the result')+'</span>'; return; }
   box.innerHTML = `
     <div><b>${r.bank} Credit Card Instalment (${r.months} months, ${r.rate}%)</b></div>
-    <div style="margin-top:6px;">Amount: <b>RM ${fmtRM(r.amount)}</b></div>
+    <div style="margin-top:6px;">${BI('金额','Amount')}: <b>RM ${fmtRM(r.amount)}</b></div>
     <div>100% - ${r.rate}% = ${(100-r.rate).toFixed(1)}%</div>
     <div>RM ${fmtRM(r.amount)} ÷ ${(100-r.rate).toFixed(1)}% = <b>RM ${fmtRM(r.financed)}</b></div>
-    <div>÷ ${r.months} 个月 = <b style="color:var(--gold2);font-size:1.05rem;">RM ${fmtRM(r.monthly)} /月</b></div>
+    <div>÷ ${r.months} ${BI('个月','months')} = <b style="color:var(--gold2);font-size:1.05rem;">RM ${fmtRM(r.monthly)} ${BI('/月','/mo')}</b></div>
   `;
 }
 document.getElementById('ccSyncBtn').addEventListener('click', () => {
@@ -1779,7 +1780,7 @@ document.getElementById('ccCopyBtn').addEventListener('click', async () => {
   const text = `${r.bank} credit card installment (${r.months} months ${r.rate}%)
 RM ${fmtRM(r.amount)}
 100% - ${r.rate}%: ${(100-r.rate).toFixed(1)}%
-RM ${fmtRM(r.amount)} ÷ ${(100-r.rate).toFixed(1)}%: RM ${fmtRM(r.financed)} ÷ ${r.months}个月: RM ${fmtRM(r.monthly)}`;
+RM ${fmtRM(r.amount)} ÷ ${(100-r.rate).toFixed(1)}%: RM ${fmtRM(r.financed)} ÷ ${r.months} months: RM ${fmtRM(r.monthly)}/month`;
   try{
     await navigator.clipboard.writeText(text);
     status.textContent = BI('✅ 已复制,可以直接贴到WhatsApp','✅ Copied — paste it into WhatsApp');
@@ -1848,8 +1849,8 @@ const I18N = {
     cccExportBtn:'🌐 Export HTML', cccInvHint:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot ≥8.0 kW per day to support the application.', cccDateSL:'Date Start (pick a Friday)', cccDateEL:'Date End (auto +3 days)', hintParse1:'Reads: Name / NRIC / Address / kWp / panel model & qty / Inverter (Micro+PCS detection) / battery model & qty / price. You can also upload Checklist/Invoice screenshots for OCR auto-fill. Invoice Number and date still need manual entry. \u26a0\ufe0f Fields it cannot read should be filled/edited manually -- always double check before generating.', hintDraft:'Drafts are saved only on your own device -- others cannot see them. Load the draft before editing, and save again after.', hintPhaseType:'Hybrid: Sungrow / DEYE all-in-one; Microinverter + PCS: APsystems micro-inverter + separate PCS (warranty clause switches automatically)', hintPdfWord:'\ud83d\udca1 For official signed documents, use the Word version (100% original format); if the PDF layout looks off, open the Word file and re-save as PDF.', hintCccInv2:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot \u22658.0 kW per day to support the application.', hintPhaseWarn:'\u26a0\ufe0f Single-phase inverters above 10kW are rare in practice (limited by meter amperage) -- check if this should be Three Phase instead.', hintAiDisclaimer:'AI answers are for reference only; pricing/contract commitments follow the company latest policy.', hintQtNote:'This quotation is for the customer only and does not affect the official Agreement. Double-check product names and prices before generating.'
   }
 };
-let curLang = 'cn';
-function BI(cn,en){ return curLang==='en' ? en : cn; }   // 全局双语小工具：BI('中文','English')
+var curLang = 'cn';   // 用 var：文件里有早于此行执行的初始化代码（如 ccRender()）会读到它，let 会因暂时性死区直接报错
+function BI(cn,en){ return (typeof curLang!=='undefined' && curLang==='en') ? en : cn; }   // 全局双语小工具：BI('中文','English')
 function localISODate(d){   // 本地时区安全的 YYYY-MM-DD（绝不用 toISOString，避免UTC时区回退一天的bug）
   const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
   return y+'-'+m+'-'+day;
@@ -2429,6 +2430,7 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 .qg-plan h4 .del{margin-left:auto;border:none;background:none;color:#ff8a8a;cursor:pointer;font-size:.75rem;}
 .qg-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
 .qg-grid .full{grid-column:1 / -1;}
+.qg-grid .full{grid-column:1 / -1;}
 .qg-out{white-space:pre-wrap;font-size:.8rem;line-height:1.6;background:rgba(0,0,0,.3);border:1px solid var(--line);
   border-radius:12px;padding:13px;margin-top:10px;max-height:320px;overflow-y:auto;}
 .qg-langsw{display:flex;gap:8px;margin-top:14px;}
@@ -2629,6 +2631,74 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
     <span id="qgMsg" class="kb-note" style="align-self:center;"></span>
   </div>
   <div id="qgOut" class="qg-out v2-hide"></div>
+
+  <hr style="border:none;border-top:1px solid var(--line);margin:26px 0 18px;">
+  <button id="qpdfToggle" class="kb-btn gold" type="button">🖨 生成品牌报价单 PDF（一页式，仿实体报价单）</button>
+
+  <div id="qpdfForm" class="v2-hide" style="margin-top:14px;">
+    <div class="kb-card-ui">
+      <div class="qg-grid">
+        <div><label class="kb-lbl">TNB Bill 等级</label><input id="qpTnb" class="kb-input" placeholder="1400"></div>
+        <div><label class="kb-lbl">相位 Phase</label>
+          <select id="qpPhase" class="kb-input"><option>SINGLE PHASE</option><option selected>3 PHASE</option></select></div>
+        <div><label class="kb-lbl">面板数量 No of panels</label><input id="qpPanels" class="kb-input" placeholder="20+2"></div>
+        <div><label class="kb-lbl">系统大小 System (kWp)</label><input id="qpKwp" class="kb-input" placeholder="14.41"></div>
+        <div><label class="kb-lbl">电池总容量 Battery (kWh)</label><input id="qpBattKwh" class="kb-input" placeholder="32.152"></div>
+        <div><label class="kb-lbl">预估月发电 Gen (kWh)</label><input id="qpGen" class="kb-input" placeholder="1600"></div>
+        <div><label class="kb-lbl">预估月省电 Savings/mo (RM)</label><input id="qpSaveMo" class="kb-input" placeholder="883"></div>
+        <div><label class="kb-lbl">预估年省电 Savings/yr (RM)</label><input id="qpSaveYr" class="kb-input" placeholder="10607"></div>
+        <div><label class="kb-lbl">回本年数 ROI (Year)</label><input id="qpRoi" class="kb-input" placeholder="4.24"></div>
+      </div>
+    </div>
+
+    <div class="kb-card-ui" style="margin-top:12px;">
+      <div class="kb-lbl" style="margin-bottom:8px;">产品型号 Products &amp; Model</div>
+      <div class="qg-grid">
+        <div><label class="kb-lbl">太阳能板型号 Panel model</label><input id="qpPanelModel" class="kb-input" placeholder="Longi BC Solar Panel 655Wp"></div>
+        <div><label class="kb-lbl">逆变器型号 Inverter model</label><input id="qpInvModel" class="kb-input" placeholder="12kWac DEYE Hybrid String Inverter"></div>
+        <div class="full"><label class="kb-lbl">电池型号 Battery model</label><input id="qpBattModel" class="kb-input" placeholder="2 Unit Dyness 16.076 kWh"></div>
+      </div>
+    </div>
+
+    <div class="kb-card-ui" style="margin-top:12px;">
+      <div class="kb-lbl" style="margin-bottom:8px;">价格 Pricing</div>
+      <div class="qg-grid">
+        <div><label class="kb-lbl">现金价 Cash term (RM)</label><input id="qpCash" class="kb-input" placeholder="52468"></div>
+        <div><label class="kb-lbl">折扣后 After discount (RM)</label><input id="qpDiscount" class="kb-input" placeholder="48000"></div>
+        <div><label class="kb-lbl">推荐银行 Bank name</label><input id="qpBank" class="kb-input" placeholder="Hong Leong Bank"></div>
+        <div><label class="kb-lbl">分期月数 EPP months</label><input id="qpEppM" class="kb-input" placeholder="60"></div>
+        <div class="full"><label class="kb-lbl">分期总额 EPP total (RM)</label><input id="qpEppTotal" class="kb-input" placeholder="51724"></div>
+      </div>
+    </div>
+
+    <div class="kb-card-ui" style="margin-top:12px;">
+      <div class="kb-lbl" style="margin-bottom:8px;">质保年限 Warranty（已按公司标准预填，可改）</div>
+      <div class="qg-grid">
+        <div><label class="kb-lbl">面板产品质保 Panel product</label><input id="qpWPanelP" class="kb-input" value="15 year"></div>
+        <div><label class="kb-lbl">面板效能质保 Panel performance</label><input id="qpWPanelE" class="kb-input" value="30 year"></div>
+        <div><label class="kb-lbl">逆变器 Inverter</label><input id="qpWInv" class="kb-input" value="10 year"></div>
+        <div><label class="kb-lbl">电池 Battery</label><input id="qpWBatt" class="kb-input" value="10 year"></div>
+        <div><label class="kb-lbl">支架 Mounting</label><input id="qpWMount" class="kb-input" value="10 year"></div>
+        <div><label class="kb-lbl">施工 Workmanship</label><input id="qpWWork" class="kb-input" value="36 months"></div>
+        <div><label class="kb-lbl">防漏水 Water leakage</label><input id="qpWLeak" class="kb-input" value="12 months"></div>
+      </div>
+    </div>
+
+    <div class="kb-card-ui" style="margin-top:12px;">
+      <div class="kb-lbl" style="margin-bottom:8px;">报价单语言 PDF language</div>
+      <div class="qg-langsw" id="qpdfLangSw">
+        <button type="button" data-qpl="en" class="on">🇬🇧 English</button>
+        <button type="button" data-qpl="zh">🇨🇳 中文</button>
+        <button type="button" data-qpl="bi">🌏 中英对照</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button id="qpdfGen" class="kb-btn gold">🖨 生成 PDF</button>
+      <span id="qpdfMsg" class="kb-note" style="align-self:center;"></span>
+    </div>
+  </div>
+
 </div>
 
 </div><!-- /v2dom -->
@@ -10468,6 +10538,739 @@ let tries=0;
   mountGuideBtn();
   setInterval(mountGuideBtn, 3000);   // 首页标题会被 i18n 重写，掉了就补回来
   maybeFirstTour();
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V35 — 📋 ATAP 申请 Checklist（个人太阳能）
+     填表 → 自动生成整齐的 checklist 文字 → 一键复制 / 发 WhatsApp
+     ============================================================================ -->
+<style id="v35css">
+#atapTab .card{margin-bottom:14px;}
+.atap-grp{font-size:.82rem;font-weight:800;color:var(--gold2);margin:0 0 11px;padding-bottom:8px;
+  border-bottom:1px solid rgba(255,255,255,.08);}
+.atap-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){ .atap-row{grid-template-columns:1fr;} }
+.atap-f{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.atap-f label{font-size:.74rem;color:var(--muted);font-weight:600;}
+.atap-f input,.atap-f select,.atap-f textarea{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
+  border-radius:9px;padding:9px 11px;color:var(--ink);font-size:.85rem;font-family:inherit;width:100%;}
+.atap-f textarea{min-height:60px;resize:vertical;}
+.atap-f.full{grid-column:1 / -1;}
+#atapDocs{display:flex;flex-direction:column;gap:9px;}
+.atap-doc{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);cursor:pointer;transition:.15s;}
+.atap-doc:hover{border-color:rgba(240,185,60,.35);}
+.atap-doc.on{border-color:rgba(77,208,138,.45);background:rgba(77,208,138,.07);}
+.atap-doc .bx{flex:0 0 20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;margin-top:1px;transition:.15s;}
+.atap-doc.on .bx{background:#4dd08a;border-color:#4dd08a;color:#0d2b1a;}
+.atap-doc .tx{flex:1;font-size:.82rem;line-height:1.5;}
+.atap-doc .tx small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px;}
+#atapPreview{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.09);border-radius:12px;
+  padding:14px 16px;font-size:.79rem;line-height:1.85;white-space:pre-wrap;word-break:break-word;
+  max-height:340px;overflow-y:auto;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);}
+#atapMissing{font-size:.76rem;margin-top:9px;font-weight:600;}
+#atapMissing.ok{color:#4dd08a;}
+#atapMissing.warn{color:#ffc86b;}
+</style>
+
+<div id="v35dom" style="display:none">
+<div id="atapTab" class="tab-content">
+  <header>
+    <h1 id="atapTitle">📋 ATAP 申请 Checklist</h1>
+    <p id="atapSub" style="font-size:.75rem;color:var(--muted);margin:4px 0 0;">申请资料清单 · 发空白表给客户自己填</p>
+  </header>
+
+  <div class="card">
+    <div class="atap-grp" id="atapG1">⚠️ TNB 用户资料 TNB User Information</div>
+    <div class="atap-row">
+      <div class="atap-f"><label data-a18n="uName">Name 姓名</label><input id="atapName" placeholder="AHMAD BIN ALI"></div>
+      <div class="atap-f"><label data-a18n="uNric">NRIC 身份证号</label><input id="atapNric" placeholder="880101-01-1234"></div>
+      <div class="atap-f"><label data-a18n="uHp">HP No 手机号</label><input id="atapHp" placeholder="012-3456789"></div>
+      <div class="atap-f"><label data-a18n="uEmail">Email 邮箱</label><input id="atapEmail" type="email" placeholder="name@gmail.com"></div>
+      <div class="atap-f full"><label data-a18n="uAddr">Address 地址</label><textarea id="atapAddr" placeholder="No.1, Jalan ..., 14100 Simpang Ampat, Pulau Pinang"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="atap-grp" id="atapG2">⚠️ 紧急联络人 Emergency Contact</div>
+    <div class="atap-row">
+      <div class="atap-f"><label data-a18n="eName">Contact Person 联络人</label><input id="atapEName" placeholder="SITI BINTI ALI"></div>
+      <div class="atap-f"><label data-a18n="eRel">Relationship 关系</label><input id="atapERel" placeholder="Spouse / Son / Daughter"></div>
+      <div class="atap-f"><label data-a18n="eNric">NRIC 身份证号</label><input id="atapENric" placeholder="900202-02-5678"></div>
+      <div class="atap-f"><label data-a18n="eHp">HP No 手机号</label><input id="atapEHp" placeholder="013-2345678"></div>
+      <div class="atap-f full"><label data-a18n="eEmail">Email 邮箱</label><input id="atapEEmail" type="email" placeholder="（可留空 optional）"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="atap-grp" id="atapG3">📊 太阳能系统资料 Solar System Details</div>
+    <div class="atap-row">
+      <div class="atap-f"><label data-a18n="sSize">Solar System Size (kWp)</label><input id="atapSize" placeholder="9.17"></div>
+      <div class="atap-f"><label data-a18n="sPhase">Phase Type 相位</label>
+        <select id="atapPhase">
+          <option value="Single Phase">Single Phase</option>
+          <option value="Three Phase">Three Phase</option>
+        </select></div>
+      <div class="atap-f"><label data-a18n="sGen">Est. Monthly Generation (kWh)</label><input id="atapGen" placeholder="1,091"></div>
+      <div class="atap-f"><label data-a18n="sCons">Current Monthly Consumption (kWh)</label><input id="atapCons" placeholder="1,459"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="atap-grp" id="atapG4">📂 需要的文件 Required Documents</div>
+    <div id="atapDocs"></div>
+  </div>
+
+  <div class="card">
+    <div class="atap-grp" id="atapG5">📄 预览 Preview</div>
+    <div id="atapPreview"></div>
+    <div id="atapMissing"></div>
+    <div class="btnrow" style="margin-top:12px;">
+      <button type="button" id="atapBlankWaBtn" class="genbtn gold">💬 发空白表给客户填</button>
+    </div>
+    <div class="btnrow" style="margin-top:8px;">
+      <button type="button" id="atapCopyBtn" class="smallbtn">📋 复制当前内容</button>
+      <button type="button" id="atapWaBtn" class="smallbtn">💬 发当前内容</button>
+      <button type="button" id="atapClearBtn" class="smallbtn">🗑 清空</button>
+    </div>
+    <div class="status" id="atapStatus"></div>
+  </div>
+</div>
+</div>
+
+<script id="v35js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V2=()=>window.__v2||{};
+const en=()=>(typeof curLang!=='undefined'&&curLang==='en');
+
+const DOCS = [
+  {k:'nric', t:{cn:'身份证正反面影本', en:'Copy of NRIC (Front & Back)'},
+             s:{cn:'清晰照片或 PDF 都可以', en:'Clear photo or PDF'}},
+  {k:'bills', t:{cn:'最近 3 个月 TNB 账单', en:'Latest 3 Months of TNB Bills'},
+              s:{cn:'要看得到户名和 Account No', en:'Name and Account No must be readable'}},
+];
+const FIELDS = ['atapName','atapNric','atapHp','atapEmail','atapAddr',
+  'atapEName','atapERel','atapENric','atapEHp','atapEEmail',
+  'atapSize','atapPhase','atapGen','atapCons'];
+const REQUIRED = {
+  atapName:{cn:'姓名',en:'Name'}, atapNric:{cn:'身份证号',en:'NRIC'},
+  atapHp:{cn:'手机号',en:'HP No'}, atapAddr:{cn:'地址',en:'Address'},
+  atapEName:{cn:'紧急联络人',en:'Emergency contact'}, atapEHp:{cn:'紧急联络人手机',en:'Emergency HP'},
+  atapSize:{cn:'系统大小',en:'System size'},
+};
+let docState = {};
+
+function v(id){ const el=$(id); return el ? el.value.trim() : ''; }
+function line(label, val){ return `${label} : ${val || '—'}`; }
+
+function buildText(){
+  const E=en();
+  const phase = v('atapPhase') || 'Single Phase';
+  const size = v('atapSize');
+  const gen = v('atapGen');
+  const cons = v('atapCons');
+  return `Sun Power Industries SDN.BHD
+Checklist - ATAP Application (Individual Solar)
+
+⚠️ TNB User Information ⤵️
+${line('Name', v('atapName'))}
+${line('NRIC', v('atapNric'))}
+${line('HP No', v('atapHp'))}
+${line('Email', v('atapEmail'))}
+${line('Address', v('atapAddr').replace(/\n+/g,', '))}
+
+⚠️ Emergency Contact ⤵️
+${line('Contact Person', v('atapEName'))}
+${line('Relationship', v('atapERel'))}
+${line('NRIC', v('atapENric'))}
+${line('HP No', v('atapEHp'))}
+${line('Email', v('atapEEmail'))}
+
+📊 Solar System Details ⤵️
+${line('Solar System Size', size ? size+' kWp' : '')}
+${line('Phase Type', phase)}
+${line('Estimated Monthly Generation', gen ? gen+' kWh' : '')}
+${line('Current Monthly Consumption', cons ? cons+' kWh' : '')}
+
+📂 Required Documents (Clear Photos / PDF) ⤵️
+${DOCS.map((d,i)=>` ${i+1}. ${d.t.en}${docState[d.k]?' ✅':''}`).join('\n')}`;
+}
+
+// 空白模板：发给客户自己填的版本（不带我们这边填的内容）
+function buildBlank(){
+  return `Sun Power Industries SDN.BHD
+Checklist - ATAP Application (Individual Solar)
+
+⚠️ TNB User Information ⤵️
+Name :
+NRIC :
+HP No :
+Email :
+Address :
+
+⚠️ Emergency Contact ⤵️
+Contact Person :
+Relationship :
+NRIC :
+HP No :
+Email :
+
+📊 Solar System Details ⤵️
+Solar System Size : ${v('atapSize') ? v('atapSize')+' kWp' : ''}
+Phase Type : ${v('atapPhase')||'Single Phase'}
+Estimated Monthly Generation : ${v('atapGen') ? v('atapGen')+' kWh' : ''}
+Current Monthly Consumption : ${v('atapCons') ? v('atapCons')+' kWh' : ''}
+
+📂 Required Documents (Clear Photos / PDF) ⤵️
+ 1. Copy of NRIC (Front & Back)
+ 2. Latest 3 Months of TNB Bills`;
+}
+function refresh(){
+  const pv=$('atapPreview'); if(!pv) return;
+  pv.textContent = buildText();
+  // 缺什么提示
+  const E=en();
+  const missing = Object.keys(REQUIRED).filter(k=>!v(k));
+  const el=$('atapMissing');
+  if(!missing.length){
+    el.className='ok';
+    el.textContent = E ? '✓ All key fields filled' : '✓ 关键资料都填好了';
+  } else {
+    el.className='warn';
+    const names = missing.map(k=>E?REQUIRED[k].en:REQUIRED[k].cn).join('、');
+    el.textContent = (E?`⚠ Still missing: ${names}`:`⚠ 还差：${names}`);
+  }
+  save();
+}
+
+function renderDocs(){
+  const box=$('atapDocs'); if(!box) return;
+  const E=en();
+  box.innerHTML = DOCS.map((d,i)=>`
+    <div class="atap-doc ${docState[d.k]?'on':''}" data-k="${d.k}">
+      <div class="bx">${docState[d.k]?'✓':''}</div>
+      <div class="tx">${i+1}. ${E?d.t.en:d.t.cn}<small>${E?d.s.en:d.s.cn}</small></div>
+    </div>`).join('');
+  box.querySelectorAll('.atap-doc').forEach(el=>el.addEventListener('click',()=>{
+    const k=el.dataset.k; docState[k]=!docState[k]; renderDocs(); refresh();
+  }));
+}
+
+function save(){
+  try{
+    const d={docs:docState};
+    FIELDS.forEach(f=>d[f]=v(f));
+    localStorage.setItem('spower_atap', JSON.stringify(d));
+  }catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem('spower_atap')||'null');
+    if(!d) return;
+    FIELDS.forEach(f=>{ const el=$(f); if(el && d[f]!=null) el.value=d[f]; });
+    docState = d.docs || {};
+  }catch(e){}
+}
+
+function toast(msg, ok){
+  const st=$('atapStatus'); if(!st) return;
+  st.style.color = ok===false ? '#ff8a8a' : '#4dd08a';
+  st.textContent = msg;
+  setTimeout(()=>{ if(st.textContent===msg) st.textContent=''; }, 3200);
+}
+
+function applyLangAtap(){
+  const E=en();
+  const t=$('atapTitle'); if(t) t.textContent = E?'📋 ATAP Application Checklist':'📋 ATAP 申请 Checklist';
+  const s=$('atapSub'); if(s) s.textContent = E
+    ? 'Application document checklist · send the blank form for the customer to fill in'
+    : '申请资料清单 · 发空白表给客户自己填';
+  const g=(id,cn,eng)=>{ const el=$(id); if(el) el.textContent = E?eng:cn; };
+  g('atapG1','⚠️ TNB 用户资料 TNB User Information','⚠️ TNB User Information');
+  g('atapG2','⚠️ 紧急联络人 Emergency Contact','⚠️ Emergency Contact');
+  g('atapG3','📊 太阳能系统资料 Solar System Details','📊 Solar System Details');
+  g('atapG4','📂 需要的文件 Required Documents','📂 Required Documents');
+  g('atapG5','📄 预览 Preview','📄 Preview');
+  const bw=$('atapBlankWaBtn'); if(bw) bw.textContent = E?'💬 Send blank form to customer':'💬 发空白表给客户填';
+  const cb=$('atapCopyBtn'); if(cb) cb.textContent = E?'📋 Copy current':'📋 复制当前内容';
+  const wb=$('atapWaBtn'); if(wb) wb.textContent = E?'💬 Send current':'💬 发当前内容';
+  const clb=$('atapClearBtn'); if(clb) clb.textContent = E?'🗑 Clear':'🗑 清空';
+  // 字段标签
+  const L={uName:['Name 姓名','Name'],uNric:['NRIC 身份证号','NRIC'],uHp:['HP No 手机号','HP No'],
+    uEmail:['Email 邮箱','Email'],uAddr:['Address 地址','Address'],
+    eName:['Contact Person 联络人','Contact Person'],eRel:['Relationship 关系','Relationship'],
+    eNric:['NRIC 身份证号','NRIC'],eHp:['HP No 手机号','HP No'],eEmail:['Email 邮箱','Email'],
+    sSize:['Solar System Size (kWp)','Solar System Size (kWp)'],sPhase:['Phase Type 相位','Phase Type'],
+    sGen:['Est. Monthly Generation (kWh)','Est. Monthly Generation (kWh)'],
+    sCons:['Current Monthly Consumption (kWh)','Current Monthly Consumption (kWh)']};
+  document.querySelectorAll('#atapTab [data-a18n]').forEach(el=>{
+    const p=L[el.dataset.a18n]; if(p) el.textContent = E?p[1]:p[0];
+  });
+  renderDocs(); refresh();
+}
+
+function mountEntry(){
+  const wrap=document.querySelector('.wrap'); const dom=$('v35dom');
+  if(dom){ wrap.appendChild($('atapTab')); dom.remove(); }
+  const grid=document.querySelector('#v2Home .v2h-grid');
+  if(grid && !document.querySelector('#v2Home [data-go="atap"]')){
+    const c=document.createElement('div');
+    c.className='v2h-card'; c.dataset.go='atap';
+    const E=en();
+    c.innerHTML='<span class="ic">📋</span><div class="nm">'+(E?'ATAP Checklist':'ATAP 申请表')+'</div><div class="ds">'+(E?'Collect docs for solar application':'申请资料收集清单')+'</div>';
+    grid.appendChild(c);
+    c.addEventListener('click', ()=>window.v2go&&window.v2go('atap'));
+  }
+  if(window.v2go && !window.__v35Wrapped){
+    window.__v35Wrapped=true;
+    const _go=window.v2go;
+    window.v2go=function(k){
+      if(k==='atap'){
+        const r=_go(k);
+        document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+        const el=$('atapTab'); el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+        window.scrollTo({top:0,behavior:'smooth'});
+        return r;
+      }
+      return _go(k);
+    };
+  }
+}
+
+let tries=0;
+(function boot(){
+  if(!V2().STAGES){ if(tries++<60) return setTimeout(boot,300); return; }
+  mountEntry();
+  load();
+  renderDocs();
+  refresh();
+  applyLangAtap();
+  FIELDS.forEach(f=>{ const el=$(f); if(el) el.addEventListener('input', refresh); });
+  $('atapCopyBtn').addEventListener('click', async ()=>{
+    const txt=buildText();
+    try{ await navigator.clipboard.writeText(txt); toast(en()?'✅ Copied':'✅ 已复制'); }
+    catch(e){
+      const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast(en()?'✅ Copied':'✅ 已复制'); }
+      catch(e2){ toast(en()?'Copy failed — long-press the preview to select':'复制失败，长按上面预览自己选取', false); }
+      ta.remove();
+    }
+  });
+  $('atapWaBtn').addEventListener('click', ()=>{
+    window.open('https://wa.me/?text='+encodeURIComponent(buildText()), '_blank');
+  });
+  $('atapBlankWaBtn').addEventListener('click', ()=>{
+    window.open('https://wa.me/?text='+encodeURIComponent(buildBlank()), '_blank');
+  });
+  $('atapClearBtn').addEventListener('click', ()=>{
+    if(!confirm(en()?'Clear all fields?':'确定清空全部填写内容？')) return;
+    FIELDS.forEach(f=>{ const el=$(f); if(el) el.value = (f==='atapPhase') ? 'Single Phase' : ''; });
+    docState={}; renderDocs(); refresh();
+    toast(en()?'Cleared':'已清空');
+  });
+  setInterval(mountEntry, 4000);
+})();
+
+const _apply35=window.applyLang;
+if(typeof _apply35==='function'){
+  window.applyLang=function(l){ _apply35(l); try{ applyLangAtap(); }catch(e){} };
+}
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V36 — 旧版报价单页（tab4）双语补完
+     ============================================================================ -->
+<script id="v36js">
+(function(){
+'use strict';
+const en=()=>(typeof curLang!=='undefined'&&curLang==='en');
+const Q = {
+  title:{cn:'💰 报价单生成器', en:'💰 Quotation Generator'},
+  sub:{cn:'填产品和价格 → 一键生成高级红金报价单PDF', en:'Fill in items & prices → generate a premium red-gold quotation PDF'},
+  custInfo:{cn:'客户资料', en:'Customer Details'},
+  products:{cn:'产品与价格', en:'Items & Pricing'},
+  paySched:{cn:'💰 付款分期 Payment Schedule', en:'💰 Payment Schedule'},
+  ccInst:{cn:'💳 信用卡分期 Credit Card Instalment', en:'💳 Credit Card Instalment'},
+  ccAmt:{cn:'要分期的金额 (RM)', en:'Amount to finance (RM)'},
+  ccBankL:{cn:'银行 Bank', en:'Bank'},
+  ccTenure:{cn:'分期月数 Tenure', en:'Tenure (months)'},
+  addRow:{cn:'➕ 加一行产品', en:'➕ Add item'},
+  useTotal:{cn:'↺ 用报价总额', en:'↺ Use quote total'},
+  use4550:{cn:'↺ 用45%+50%', en:'↺ Use 45%+50%'},
+  genPdf:{cn:'🧾 生成报价单 PDF', en:'🧾 Generate quotation PDF'},
+  copyWa1:{cn:'📋 复制文字(发WhatsApp)', en:'📋 Copy text (for WhatsApp)'},
+  copyWa2:{cn:'📋 复制文字(发WhatsApp)', en:'📋 Copy text (for WhatsApp)'},
+};
+// 产品表格表头（动态生成的，另外处理）
+const TH = {
+  '产品/服务':'Item / Service', '数量':'Qty', '单价 (RM)':'Unit price (RM)',
+  '小计 (RM)':'Subtotal (RM)', '操作':'', '描述':'Description',
+};
+function applyQ(){
+  const E=en();
+  document.querySelectorAll('#tab4 [data-q18n]').forEach(el=>{
+    const t=Q[el.dataset.q18n]; if(t) el.textContent = E?t.en:t.cn;
+  });
+  // 产品表头
+  document.querySelectorAll('#tab4 th').forEach(th=>{
+    const orig = th.dataset.qOrig || th.textContent.trim();
+    if(!th.dataset.qOrig) th.dataset.qOrig = orig;
+    if(E && TH[orig]!=null) th.textContent = TH[orig];
+    else if(!E) th.textContent = orig;
+  });
+  // 付款分期底部说明
+  const hint = document.querySelector('#tab4 .hint');
+  if(hint && hint.textContent.includes('5%')){
+    hint.textContent = E
+      ? 'Defaults to the company standard 5% / 45% / 50%; amounts follow the total automatically. If the customer needs something different, tap "⚙️ Customise stages" below to change the number of stages, names and percentages.'
+      : '默认公司标准 5% / 45% / 50%，金额跟着总价自动算。客户有特殊要求时，点下方「⚙️ 自定义付款阶段」可改阶段数、名称和百分比。';
+  }
+}
+const _a36=window.applyLang;
+if(typeof _a36==='function'){
+  window.applyLang=function(l){
+    _a36(l);
+    try{ applyQ(); }catch(e){}
+    // 分期计算结果是 JS 生成的，必须重新渲染才会跟着换语言
+    try{ if(typeof ccRender==='function') ccRender(); }catch(e){}
+    try{ if(typeof payRender==='function') payRender(); }catch(e){}
+  };
+}
+let t=0;
+(function boot(){
+  if(!document.querySelector('#tab4 [data-q18n]')){ if(t++<60) return setTimeout(boot,300); return; }
+  applyQ();
+  // 产品行是动态增删的，表头也可能被重绘 —— 定期补一次
+  setInterval(applyQ, 4000);
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V37 — 🖨 品牌报价单 PDF（一页式，仿实体报价单排版）
+     无 logo（按要求），红金配色，中/英/中英对照三种语言
+     ============================================================================ -->
+<style id="v37css">
+#qpdfSheetWrap{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;}
+#qpdfToggle{width:100%;}
+.qpdf-anim{transition:opacity .25s ease, transform .25s ease;}
+.qpdf-anim.hide{opacity:0;transform:translateY(-6px);pointer-events:none;}
+</style>
+<div id="qpdfSheetWrap"><div id="qpdfSheet"></div></div>
+<script id="v37js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const V=id=>{ const el=$(id); return el ? el.value.trim() : ''; };
+let qpdfLang='en';
+
+/* ---- 三语文案 ---- */
+const L = {
+  quotation:{en:'QUOTATION', zh:'报 价 单', bi:'QUOTATION 报价单'},
+  tnbBill:{en:'TNB BILL', zh:'TNB 账单', bi:'TNB BILL 账单'},
+  rows:[
+    {k:'panels', en:'No of solar panels (Pcs)', zh:'太阳能板数量 (片)'},
+    {k:'kwp',    en:'Solar PV System (kWp)',    zh:'太阳能系统 (kWp)'},
+    {k:'batt',   en:'Battery Total Capacity (kWh)', zh:'电池总容量 (kWh)'},
+    {k:'gen',    en:'Est Monthly Generation (kWh)', zh:'预估月发电量 (kWh)'},
+    {k:'saveMo', en:'Est Monthly Savings (RM)', zh:'预估每月省电 (RM)'},
+    {k:'saveYr', en:'Est Annual Savings (RM)',  zh:'预估每年省电 (RM)'},
+    {k:'roi',    en:'Return On Investment (Year)', zh:'投资回本年数 (年)'},
+  ],
+  disclaimer:{
+    en:'The current power saving and power generation data are only projections; the data will differ if the battery is not used up every day.',
+    zh:'以上省电与发电数据均为预估值；若电池未每日用尽，实际数据会有差异。'},
+  thProducts:{en:'PRODUCTS', zh:'产品'},
+  thModel:{en:'MODEL', zh:'型号'},
+  thWarranty:{en:'WARRANTY', zh:'质保'},
+  pPanel:{en:'Solar PV Module', zh:'太阳能板'},
+  pInv:{en:'Solar PV Inverter', zh:'逆变器'},
+  pBatt:{en:'Battery Energy Storage System', zh:'储能电池系统'},
+  pMount:{en:'Mounting Structure', zh:'支架结构'},
+  pWork:{en:'Workmanship', zh:'施工工艺'},
+  pLeak:{en:'Water Leakage', zh:'防漏水'},
+  wProduct:{en:'product warranty', zh:'产品质保'},
+  wPerf:{en:'performance warranty', zh:'效能质保'},
+  wPlain:{en:'warranty', zh:'质保'},
+  cash:{en:'Cash term - RM', zh:'现金价 - RM'},
+  after:{en:'After discount - RM', zh:'折扣后 - RM'},
+  epp:{en:'Credit card EPP', zh:'信用卡分期'},
+  eppM:{en:'months installment - RM', zh:'个月分期 - RM'},
+  note1:{en:'Other banks also have it, but we recommend', zh:'其它银行也有分期，但推荐'},
+  note1b:{en:'because it has the lowest fee.', zh:'，因为手续费最低。'},
+  note2:{en:'The credit card must have sufficient balance.', zh:'信用卡需有足够额度。'},
+  footL:{en:'Any questions? Contact us anytime!', zh:'有任何疑问，随时联系我们！'},
+  footR:{en:'Thank you for considering our solar solution.', zh:'感谢您考虑我们的太阳能方案。'},
+};
+function T(key){
+  const o = L[key]; if(!o) return '';
+  if(qpdfLang==='bi'){
+    if(o.bi) return o.bi;
+    return o.zh && o.en && o.zh!==o.en ? `${o.en}<br><span class="cn2">${o.zh}</span>` : (o.en||o.zh);
+  }
+  return qpdfLang==='zh' ? (o.zh||o.en) : (o.en||o.zh);
+}
+function TRow(r){
+  if(qpdfLang==='bi') return `${r.en}<br><span class="cn2">${r.zh}</span>`;
+  return qpdfLang==='zh' ? r.zh : r.en;
+}
+
+/* ---- 产品示意图（矢量绘制，按实拍照片还原：Deye壁挂逆变器 + 两台Dyness落地一体机）---- */
+const SVG_PANEL = `<svg viewBox="0 0 104 72" class="pimg"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#2b2b33"/><stop offset=".5" stop-color="#16161c"/><stop offset="1" stop-color="#26262e"/></linearGradient></defs>
+<rect x="2.5" y="2.5" width="99" height="67" rx="3" fill="url(#pg)" stroke="#9aa0a8" stroke-width="3"/>
+<g stroke="#3d3d47" stroke-width="1">
+<line x1="27" y1="4" x2="27" y2="68"/><line x1="52" y1="4" x2="52" y2="68"/><line x1="77" y1="4" x2="77" y2="68"/>
+<line x1="4" y1="20" x2="100" y2="20"/><line x1="4" y1="36" x2="100" y2="36"/><line x1="4" y1="52" x2="100" y2="52"/></g>
+<rect x="2.5" y="2.5" width="99" height="67" rx="3" fill="none" stroke="#c3c8ce" stroke-width="1.2"/></svg>`;
+
+const SVG_INV = `<svg viewBox="0 0 82 104" class="pimg"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f4f1"/><stop offset="1" stop-color="#e2e2de"/></linearGradient></defs>
+<rect x="10" y="5" width="62" height="60" rx="6" fill="url(#ig)" stroke="#bfbfba" stroke-width="1.6"/>
+<rect x="19" y="15" width="44" height="30" rx="3" fill="#ececeb" stroke="#d2d2ce" stroke-width="1"/>
+<rect x="27" y="21" width="28" height="18" rx="2" fill="#41525c"/>
+<rect x="30" y="24" width="22" height="9" rx="1" fill="#5f7a86" opacity=".75"/>
+<circle cx="31" cy="36" r="1.4" fill="#8fd6a0"/><circle cx="37" cy="36" r="1.4" fill="#e8c66a"/>
+<rect x="10" y="65" width="62" height="19" rx="5" fill="#ededea" stroke="#bfbfba" stroke-width="1.4"/>
+<g fill="#b0b0ab"><rect x="19" y="84" width="7" height="12" rx="2.5"/><rect x="31" y="84" width="7" height="12" rx="2.5"/>
+<rect x="43" y="84" width="7" height="12" rx="2.5"/><rect x="55" y="84" width="7" height="12" rx="2.5"/></g>
+<g stroke="#9a9a95" stroke-width="1.6" stroke-linecap="round"><line x1="22.5" y1="96" x2="22.5" y2="101"/>
+<line x1="34.5" y1="96" x2="34.5" y2="101"/><line x1="46.5" y1="96" x2="46.5" y2="101"/><line x1="58.5" y1="96" x2="58.5" y2="101"/></g></svg>`;
+
+const SVG_BATT = `<svg viewBox="0 0 108 92" class="pimg"><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f5f5f2"/><stop offset="1" stop-color="#e4e4e0"/></linearGradient></defs>
+<g><rect x="6" y="8" width="42" height="76" rx="5" fill="url(#bg2)" stroke="#bfbfba" stroke-width="1.6"/>
+<rect x="14" y="19" width="26" height="11" rx="5.5" fill="#3c3c42"/><circle cx="35" cy="24.5" r="2.2" fill="#d94a4a"/>
+<g stroke="#dcdcd8" stroke-width="1.3"><line x1="13" y1="62" x2="41" y2="62"/><line x1="13" y1="67" x2="41" y2="67"/>
+<line x1="13" y1="72" x2="41" y2="72"/></g>
+<rect x="10" y="84" width="6" height="4" rx="1" fill="#c6c6c1"/><rect x="38" y="84" width="6" height="4" rx="1" fill="#c6c6c1"/></g>
+<g><rect x="60" y="8" width="42" height="76" rx="5" fill="url(#bg2)" stroke="#bfbfba" stroke-width="1.6"/>
+<rect x="68" y="19" width="26" height="11" rx="5.5" fill="#3c3c42"/><circle cx="89" cy="24.5" r="2.2" fill="#d94a4a"/>
+<g stroke="#dcdcd8" stroke-width="1.3"><line x1="67" y1="62" x2="95" y2="62"/><line x1="67" y1="67" x2="95" y2="67"/>
+<line x1="67" y1="72" x2="95" y2="72"/></g>
+<rect x="64" y="84" width="6" height="4" rx="1" fill="#c6c6c1"/><rect x="92" y="84" width="6" height="4" rx="1" fill="#c6c6c1"/></g></svg>`;
+
+function buildQpdfHTML(){
+  const g=(id,fb)=>V(id)||fb||'';
+  const vals={
+    panels:g('qpPanels'), kwp:g('qpKwp'), batt:g('qpBattKwh'), gen:g('qpGen'),
+    saveMo:g('qpSaveMo'), saveYr:g('qpSaveYr'), roi:g('qpRoi'),
+  };
+  const fmt=n=>{ const x=String(n||'').replace(/,/g,''); if(x===''||isNaN(Number(x))) return n||''; return Number(x).toLocaleString('en-MY'); };
+  const bank=g('qpBank','Hong Leong Bank');
+  const eppM=g('qpEppM','60');
+  const zh = qpdfLang==='zh', bi = qpdfLang==='bi';
+
+  const warrantyCell = (main, sub) =>
+    `<div class="wrow"><span class="chk">✔</span><div><b>${main}</b>${sub?`<br><span class="wsub">${sub}</span>`:''}</div></div>`;
+
+  return `
+<div class="qpdfPage${qpdfLang==='bi'?' bi':''}">
+  <div class="qhead">
+    <div class="qtitle">${T('quotation')}</div>
+    <div class="qsub">— ${T('tnbBill')} ${g('qpTnb')} —</div>
+    <div class="qphase">⚡ ${g('qpPhase','3 PHASE')}</div>
+  </div>
+
+  <table class="qspec">
+    ${L.rows.map(r=>`<tr><td class="lbl">${TRow(r)}</td><td class="val">${fmt(vals[r.k])}</td></tr>`).join('')}
+  </table>
+
+  <div class="qwarn"><span class="wi">⚠️</span><span>${T('disclaimer')}</span></div>
+
+  <table class="qprod">
+    <tr class="ph"><th>${T('thProducts')}</th><th>${T('thModel')}</th><th>${T('thWarranty')}</th></tr>
+    <tr>
+      <td class="pname"><div class="pcell">${SVG_PANEL}<span>${T('pPanel')}</span></div></td>
+      <td class="pmodel">${g('qpPanelModel')}</td>
+      <td>${warrantyCell(g('qpWPanelP','15 year'), T('wProduct'))}${warrantyCell(g('qpWPanelE','30 year'), T('wPerf'))}</td>
+    </tr>
+    <tr>
+      <td class="pname"><div class="pcell">${SVG_INV}<span>${T('pInv')}</span></div></td>
+      <td class="pmodel">${g('qpInvModel')}</td>
+      <td>${warrantyCell(g('qpWInv','10 year')+' '+T('wPlain'),'')}</td>
+    </tr>
+    <tr>
+      <td class="pname"><div class="pcell">${SVG_BATT}<span>${T('pBatt')}</span></div></td>
+      <td class="pmodel">${g('qpBattModel')}</td>
+      <td>${warrantyCell(g('qpWBatt','10 year')+' '+T('wPlain'),'')}</td>
+    </tr>
+    <tr><td class="pname sm">${T('pMount')}</td><td></td><td>${warrantyCell(g('qpWMount','10 year')+' '+T('wPlain'),'')}</td></tr>
+    <tr><td class="pname sm">${T('pWork')}</td><td></td><td>${warrantyCell(g('qpWWork','36 months')+' '+T('wPlain'),'')}</td></tr>
+    <tr><td class="pname sm">${T('pLeak')}</td><td></td><td>${warrantyCell(g('qpWLeak','12 months')+' '+T('wPlain'),'')}</td></tr>
+  </table>
+
+  <table class="qprice">
+    <tr class="gold"><td>${T('cash')}</td><td class="pv">${fmt(g('qpCash'))}</td></tr>
+    <tr class="red"><td>${T('after')}</td><td class="pv">${fmt(g('qpDiscount'))}</td></tr>
+    <tr class="cream"><td colspan="2">(${bank})</td></tr>
+    <tr class="gold"><td>${T('epp')}<br><span class="sm2">${eppM} ${T('eppM')}</span></td><td class="pv">${fmt(g('qpEppTotal'))}</td></tr>
+  </table>
+
+  <div class="qnotes">
+    <div><span class="chk">✔</span> ${T('note1')} <b>${bank}</b>${zh?T('note1b'):' '+L.note1b.en}</div>
+    <div><span class="chk">✔</span> ${T('note2')}</div>
+  </div>
+
+  <div class="qfoot">
+    <div class="fl"><span class="wa">✆</span> ${T('footL')}</div>
+    <div class="fr">${T('footR')} <span class="sun">☀</span></div>
+  </div>
+</div>`;
+}
+
+const QPDF_CSS = `
+.qpdfPage{width:794px;min-height:1123px;box-sizing:border-box;background:#fff;color:#1a1a1a;
+  font-family:'Segoe UI',Arial,'Microsoft YaHei',sans-serif;position:relative;padding:0 0 0 0;}
+.qpdfPage .qhead{background:linear-gradient(135deg,#a30d22,#c8102e 55%,#8f0a1c);color:#fff;
+  padding:20px 34px 17px;text-align:center;position:relative;}
+.qpdfPage .qtitle{font-size:38px;font-weight:900;letter-spacing:2px;line-height:1;}
+.qpdfPage .qsub{margin-top:8px;font-size:19px;font-weight:700;color:#ffd873;letter-spacing:1px;}
+.qpdfPage .qphase{position:absolute;right:34px;top:32px;background:linear-gradient(135deg,#e0a92a,#c98f18);
+  color:#fff;font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.2);}
+.qpdfPage table{border-collapse:collapse;width:calc(100% - 68px);margin:0 34px;}
+.qpdfPage .qspec{margin-top:15px;border:1.5px solid #e8c8c8;border-radius:8px;overflow:hidden;}
+.qpdfPage .qspec td{border-bottom:1px solid #f0dede;padding:8px 16px;font-size:14px;vertical-align:middle;}
+.qpdfPage .qspec tr:last-child td{border-bottom:none;}
+.qpdfPage .qspec .lbl{color:#222;}
+.qpdfPage .qspec .val{text-align:center;font-weight:900;font-size:17px;color:#c8102e;width:150px;
+  border-left:1px solid #f0dede;}
+.qpdfPage .cn2{font-size:12px;color:#777;}
+.qpdfPage .qwarn{margin:12px 34px 0;background:#fdf6e3;border:1px solid #f0d9a0;border-radius:8px;
+  padding:9px 14px;font-size:12.5px;line-height:1.55;color:#5a4a20;display:flex;gap:9px;align-items:flex-start;}
+.qpdfPage .qwarn .wi{font-size:16px;flex:0 0 auto;}
+.qpdfPage .qprod{margin-top:13px;border:1.5px solid #e8c8c8;border-radius:8px;overflow:hidden;}
+.qpdfPage .qprod .ph th{background:#c8102e;color:#fff;font-size:14px;font-weight:800;padding:8px;letter-spacing:.5px;}
+.qpdfPage .qprod td{border-bottom:1px solid #f0dede;padding:9px 13px;font-size:13.5px;vertical-align:middle;}
+.qpdfPage .qprod tr:last-child td{border-bottom:none;}
+.qpdfPage .qprod .pname{width:250px;font-weight:700;color:#222;}
+.qpdfPage .pcell{display:flex;align-items:center;gap:12px;}
+.qpdfPage .pcell span{flex:1;min-width:0;line-height:1.35;}
+.qpdfPage .pimg{width:56px;height:auto;flex:0 0 56px;display:block;}
+.qpdfPage.bi .pimg{width:46px;flex:0 0 46px;}
+.qpdfPage.bi .pcell{gap:9px;}
+.qpdfPage .qprod .pname.sm{font-weight:600;font-size:14px;}
+.qpdfPage .qprod .pmodel{text-align:center;font-weight:700;color:#333;line-height:1.45;}
+.qpdfPage .wrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;}
+.qpdfPage .wrow:last-child{margin-bottom:0;}
+.qpdfPage .wrow .chk{color:#c8102e;font-size:14px;flex:0 0 auto;line-height:1.4;}
+.qpdfPage .wrow b{font-weight:800;font-size:14.5px;}
+.qpdfPage .wsub{font-size:12.5px;color:#666;}
+.qpdfPage .qprice{margin-top:13px;border-radius:8px;overflow:hidden;}
+.qpdfPage .qprice td{padding:9px 18px;font-size:15.5px;font-weight:800;}
+.qpdfPage .qprice .pv{text-align:center;width:220px;font-size:19px;}
+.qpdfPage .qprice .gold td{background:#c9971b;color:#fff;}
+.qpdfPage .qprice .red td{background:#c8102e;color:#fff;}
+.qpdfPage .qprice .cream td{background:#f5ead6;color:#5a4a20;font-size:14.5px;font-weight:700;padding:8px 18px;}
+.qpdfPage .qprice .sm2{font-size:13.5px;font-weight:600;opacity:.95;}
+.qpdfPage .qnotes{margin:10px 34px 0;font-size:13px;line-height:1.75;color:#222;}
+.qpdfPage .qnotes .chk{color:#c8102e;font-weight:900;margin-right:6px;}
+.qpdfPage .qfoot{position:absolute;left:0;right:0;bottom:0;display:flex;
+  background:linear-gradient(135deg,#a30d22,#c8102e);color:#fff;font-size:14px;}
+.qpdfPage .qfoot .fl{flex:1;padding:13px 24px;display:flex;align-items:center;gap:10px;}
+.qpdfPage .qfoot .fl .wa{background:#25d366;color:#fff;width:26px;height:26px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto;}
+.qpdfPage .qfoot .fr{flex:1;padding:13px 24px;text-align:right;border-left:1px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;}
+.qpdfPage .qfoot .sun{color:#ffd873;font-size:17px;}
+/* 中英对照：每格是两行文字，整体再压一档才放得下一页 */
+.qpdfPage.bi .qtitle{font-size:31px;}
+.qpdfPage.bi .qhead{padding:16px 34px 14px;}
+.qpdfPage.bi .qspec td{padding:3.5px 14px;font-size:11.5px;line-height:1.25;}
+.qpdfPage.bi .qspec .val{font-size:16px;}
+.qpdfPage.bi .cn2{font-size:10.5px;}
+.qpdfPage.bi .qwarn{padding:6px 12px;font-size:10.5px;line-height:1.4;margin-top:7px;}
+.qpdfPage.bi .qprod td{padding:4px 11px;font-size:11px;line-height:1.25;}
+.qpdfPage.bi .qprod .ph th{padding:6px;font-size:12.5px;}
+.qpdfPage.bi .qprod{margin-top:10px;}
+.qpdfPage.bi .wrow b{font-size:12.5px;}
+.qpdfPage.bi .wsub{font-size:10.5px;}
+.qpdfPage.bi .qprice{margin-top:10px;}
+.qpdfPage.bi .qprice td{padding:5px 15px;font-size:12.5px;line-height:1.25;}
+.qpdfPage.bi .qprice .pv{font-size:17px;}
+.qpdfPage.bi .qprice .cream td{padding:5px 16px;font-size:12.5px;}
+.qpdfPage.bi .qnotes{margin-top:6px;font-size:10.5px;line-height:1.5;}
+.qpdfPage.bi .qfoot .fl,.qpdfPage.bi .qfoot .fr{padding:10px 22px;font-size:12.5px;}
+`;
+
+async function genQpdf(){
+  const msg=$('qpdfMsg'), btn=$('qpdfGen');
+  if(typeof html2canvas==='undefined' || !window.jspdf){
+    msg.style.color='#ff8a8a'; msg.textContent = BI('❌ PDF引擎没加载，刷新重试','❌ PDF engine not loaded, refresh and retry'); return;
+  }
+  if(!V('qpKwp') && !V('qpCash')){
+    msg.style.color='#ffc86b'; msg.textContent = BI('至少填系统大小或价格','Fill in at least system size or price'); return;
+  }
+  btn.disabled=true; msg.style.color='var(--muted)';
+  msg.textContent = BI('⏳ 生成中…','⏳ Generating…');
+
+  const sheet=$('qpdfSheet'), wrap=$('qpdfSheetWrap');
+  sheet.innerHTML = `<style>${QPDF_CSS}</style>` + buildQpdfHTML();
+  wrap.style.cssText='position:absolute;left:0;top:'+document.body.scrollHeight+'px;width:auto;height:auto;overflow:visible;';
+  try{
+    const page = sheet.querySelector('.qpdfPage');
+    const canvas = await html2canvas(page, {scale:2, backgroundColor:'#ffffff', logging:false,
+      width:794, height:Math.max(1123, page.scrollHeight)});
+    const { jsPDF } = window.jspdf;
+    const h = Math.max(1123, page.scrollHeight);
+    const pdf = new jsPDF({unit:'px', format:[794,h], orientation:'portrait', hotfixes:['px_scaling']});
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.94),'JPEG',0,0,794,h);
+    const tag = (V('qpTnb')||V('qpKwp')||'Quotation').replace(/[^A-Za-z0-9.]+/g,'_');
+    pdf.save(`Spower_Quotation_${tag}.pdf`);
+    msg.style.color='#4dd08a'; msg.textContent = BI('✅ 已生成','✅ Generated');
+  }catch(e){
+    msg.style.color='#ff8a8a'; msg.textContent = BI('❌ 失败: ','❌ Failed: ')+(e.message||'');
+  }
+  wrap.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;';
+  btn.disabled=false;
+}
+
+let t=0;
+(function boot(){
+  if(!$('qpdfToggle')){ if(t++<60) return setTimeout(boot,300); return; }
+  const form=$('qpdfForm');
+  form.classList.add('qpdf-anim');
+  $('qpdfToggle').addEventListener('click', ()=>{
+    const hidden = form.classList.contains('v2-hide');
+    if(hidden){
+      form.classList.remove('v2-hide'); form.classList.add('hide');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>form.classList.remove('hide')));
+      $('qpdfToggle').textContent = BI('▲ 收起品牌报价单 PDF','▲ Collapse branded PDF');
+      setTimeout(()=>form.scrollIntoView({behavior:'smooth',block:'nearest'}), 60);
+    }else{
+      form.classList.add('hide');
+      setTimeout(()=>form.classList.add('v2-hide'), 250);
+      $('qpdfToggle').textContent = BI('🖨 生成品牌报价单 PDF（一页式，仿实体报价单）','🖨 Branded quotation PDF (one page)');
+    }
+  });
+  $('qpdfLangSw').addEventListener('click', e=>{
+    const b=e.target.closest('[data-qpl]'); if(!b) return;
+    qpdfLang=b.dataset.qpl;
+    $('qpdfLangSw').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+  });
+  $('qpdfGen').addEventListener('click', genQpdf);
+
+  // 跟随系统语言切换按钮文字
+  const _a=window.applyLang;
+  if(typeof _a==='function'){
+    window.applyLang=function(l){
+      _a(l);
+      try{
+        const hidden=$('qpdfForm').classList.contains('v2-hide');
+        $('qpdfToggle').textContent = hidden
+          ? BI('🖨 生成品牌报价单 PDF（一页式，仿实体报价单）','🖨 Branded quotation PDF (one page)')
+          : BI('▲ 收起品牌报价单 PDF','▲ Collapse branded PDF');
+        $('qpdfGen').textContent = BI('🖨 生成 PDF','🖨 Generate PDF');
+      }catch(e){}
+    };
+  }
 })();
 })();
 </script>
