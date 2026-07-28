@@ -8686,6 +8686,18 @@ let tries29=0;
     font-weight:700;
     white-space:nowrap;
   }
+  .rq-edit-hint{margin-top:10px;font-size:11px;color:#8B98AC;line-height:1.5;}
+  .rq-face-count-edit{display:flex;align-items:center;gap:5px;flex:none;}
+  .rq-stepper{width:22px;height:22px;border-radius:6px;border:1.3px solid var(--rq-ink);background:var(--rq-paper);
+    font-weight:800;font-size:14px;line-height:1;cursor:pointer;color:var(--rq-ink);padding:0;}
+  .rq-stepper:active{background:var(--rq-terracotta);color:#fff;}
+  .rq-count-input{width:44px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;
+    border:1.3px solid var(--rq-ink);border-radius:6px;padding:3px 2px;background:#fff;color:var(--rq-ink);}
+  .rq-count-input:disabled{opacity:.4;}
+  .rq-rec-toggle{display:flex;align-items:center;gap:3px;font-size:10.5px;color:var(--rq-ink-soft);margin-left:2px;
+    white-space:nowrap;cursor:pointer;}
+  .rq-rec-toggle input{margin:0;cursor:pointer;}
+  .rq-face-top{flex-wrap:wrap;}
   .rq-face-note{
     font-size:12.5px;
     color:var(--rq-ink-soft);
@@ -8739,6 +8751,10 @@ let tries29=0;
     color:var(--rq-sky);
     min-height:16px;
   }
+  .rq-accuracy-tip{border:1px solid rgba(90,143,168,.35);background:rgba(90,143,168,.07);
+    border-radius:8px;padding:10px 12px;margin:10px 0 12px;font-size:11.5px;line-height:1.75;color:var(--rq-ink-soft);}
+  .rq-accuracy-tip b{color:var(--rq-ink);}
+  .rq-accuracy-tip .rq-acc-alt{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(90,143,168,.3);}
   .rq-calib-photo-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
   .rq-calib-photo-picker img{width:56px;height:56px;object-fit:cover;border-radius:2px;cursor:pointer;
     border:2px solid transparent;opacity:.55;transition:opacity .15s, border-color .15s;}
@@ -8885,6 +8901,13 @@ let tries29=0;
   <div class="rq-step" id="rqCalibStep" style="display:none;">
     <div class="rq-step-head"><div class="rq-step-num">2</div><div class="rq-step-title" data-rqi18n="s2title">标定比例尺（推荐，更准，可加多条）</div></div>
     <div class="rq-calib-instructions" data-rqi18n="s2hint">先选哪张图来标（清楚看到参照物的那张最好）；每次点两下标出一段你知道实际长度的距离（比如已装板边长、屋瓦外露长度），选个标签（量宽/量高/自定义）再填米数确认。可以加多条——比如屋顶不同高度各标一条，AI 估算会更准。</div>
+    <div class="rq-accuracy-tip" id="rqAccTip">
+      <b data-rqi18n="accT">📏 想更准？三种参照物的可靠度：</b>
+      <div data-rqi18n="accA">🥇 <b>已装太阳能板</b>（2.4m 长边 / 1.2m 短边）— 规格固定，最可靠</div>
+      <div data-rqi18n="accB">🥈 <b>屋瓦外露长度</b>（约 0.34m）— 同一批瓦很一致，数 10 行取平均更稳</div>
+      <div data-rqi18n="accC">🥉 <b>目测估的距离</b> — 误差最大，只在没别的参照物时用，且 AI 会自动降低置信度</div>
+      <div class="rq-acc-alt" data-rqi18n="accD">💡 现场没把握时：用 Google Maps 卫星图「测量距离」量一下屋脊长度，回填到这里当参照 —— 只多花 1 分钟，但比目测准得多。这不影响本工具"拍照就能估"的用法，只是给你一个想更准时的选择。</div>
+    </div>
     <div class="rq-calib-photo-picker" id="rqCalibPhotoPicker"></div>
     <div class="rq-calib-box">
       <div class="rq-calib-canvas-wrap">
@@ -9026,6 +9049,11 @@ const RQ_I18N = {
   mkH:{cn:'↕️ 量高', en:'↕️ Height'},
   mkC:{cn:'✏️ 自定义', en:'✏️ Custom'},
   addMark:{cn:'+ 加入这条标记', en:'+ Add this mark'},
+  accT:{cn:'📏 想更准？三种参照物的可靠度：', en:'📏 Want it more accurate? Reference reliability:'},
+  accA:{cn:'🥇 <b>已装太阳能板</b>（2.4m 长边 / 1.2m 短边）— 规格固定，最可靠', en:'🥇 <b>An installed panel</b> (2.4m long edge / 1.2m short edge) — fixed spec, most reliable'},
+  accB:{cn:'🥈 <b>屋瓦外露长度</b>（约 0.34m）— 同一批瓦很一致，数 10 行取平均更稳', en:'🥈 <b>Roof tile exposure</b> (~0.34m) — consistent within a batch; count 10 rows and average'},
+  accC:{cn:'🥉 <b>目测估的距离</b> — 误差最大，只在没别的参照物时用，且 AI 会自动降低置信度', en:'🥉 <b>An eyeballed distance</b> — least accurate; use only as a last resort, and AI will lower its confidence'},
+  accD:{cn:'💡 现场没把握时：用 Google Maps 卫星图「测量距离」量一下屋脊长度，回填到这里当参照 —— 只多花 1 分钟，但比目测准得多。这不影响本工具"拍照就能估"的用法，只是给你一个想更准时的选择。', en:'💡 Not confident on site? Use Google Maps satellite view → "Measure distance" on the roof ridge and enter that here. Takes an extra minute but beats eyeballing. The quick photo-only flow still works — this is just an option when you want more accuracy.'},
   undoPt:{cn:'↩ 撤销上一点', en:'↩ Undo last point'},
   resetPts:{cn:'重新点两点', en:'Re-pick two points'},
   skipCalib:{cn:'跳过，用AI自动估算', en:'Skip, let AI estimate'},
@@ -9450,6 +9478,18 @@ ${calibState.marks.map((mk,i)=>`  - 标记${i+1}（${mk.label}）：实际长度
   const systemPrompt = `你是马来西亚太阳能公司的屋顶评估助手。业务员会上传无人机拍摄的屋顶照片（可能多张，不同角度/高度），请你识别出屋顶上有几个独立的朝向斜面（roof faces），并估算每个斜面大概能装多少片太阳能板。
 
 板的规格：1.2m × 2.4m（长边贴屋脊方向铺设时按现场惯例排布）。
+
+【哪些地方不能铺板 — 估算时必须先扣掉，这是最常见的高估来源】
+逐个屋面检查下列情况，把这些位置的面积从可铺面积里减掉，并在 note 里说明扣了什么：
+1. 屋顶附属物本身及其周围：水塔/水箱、卫星天线、电视天线、烟囱、通风口/抽风机、天窗、冷气外机、太阳能热水器、避雷针。
+2. 遮挡投影：上述附属物、旁边更高的楼房/围墙、大树，在早上和下午会投下阴影 —— 被遮挡的区域即使空着也不该铺（发电会被拖累整串）。判断阴影时优先看照片里实际拍到的影子。
+3. 检修与安全通道：屋脊线、屋檐边缘通常要各留 30-40cm 不铺；屋面之间的天沟（谷线）两侧也要留空。
+4. 结构不适合：老旧/破损瓦片、明显下陷或起伏不平的区域、石棉瓦、采光板（透明/半透明那种）、面积太小放不下一整片板的边角。
+5. 朝北面（马来西亚）：发电量明显偏低，除非客户特别要求，否则标 recommended:false 并在 note 说明原因。
+如果照片看不清有没有遮挡物，confidence 要给"低"，并在 note 里写明"需现场确认遮挡"。
+
+【宁可保守，不要高估】
+估算片数时按"实际能整齐铺下的完整板数"来算，不要按"屋面总面积÷单片面积"这种理论最大值 —— 后者一定会偏高。排布时要考虑板与板之间的间隙和支架走向。
 ${calibrationClause}${sunClause}
 
 其他规则：
@@ -9553,7 +9593,21 @@ function enforceMpptCap(data, maxGroups){
   data.mppt_groups=kept;
   return data;
 }
+let lastQuoteData = null, lastQuoteWattage = 0;   // 保留一份可编辑的结果，供人工修正后重算
+function recalcFromFaces(data){
+  const recSum = data.roof_faces.filter(f=>f.recommended).reduce((s,f)=>s+(Number(f.estimated_panels)||0),0);
+  data.total_recommended_panels = recSum;
+  // MPPT组的片数也跟着重新汇总（组内face的片数变了，组总数要同步）
+  data.mppt_groups.forEach(g=>{
+    g.total_panels = g.face_ids.reduce((s,fid)=>{
+      const f=data.roof_faces.find(x=>x.id===fid);
+      return s + (f && f.recommended ? (Number(f.estimated_panels)||0) : 0);
+    }, 0);
+  });
+  return data;
+}
 function renderResults(data, wattage){
+  lastQuoteData = data; lastQuoteWattage = wattage;
   const results = document.getElementById('rqResults');
   const totalPanels = data.total_recommended_panels || 0;
   const totalKwp = ((totalPanels * wattage) / 1000).toFixed(2);
@@ -9570,14 +9624,15 @@ function renderResults(data, wattage){
       <div style="font-size:13px;color:#DDE3EE;margin-top:6px;">${data.overall_note || ''}</div>
       <div class="rq-summary-grid">
         <div class="rq-summary-item">
-          <div class="rq-num">${totalPanels}</div>
+          <div class="rq-num" id="rqTotalPanels">${totalPanels}</div>
           <div class="rq-lbl">建议装机片数</div>
         </div>
         <div class="rq-summary-item">
-          <div class="rq-num">${totalKwp}</div>
+          <div class="rq-num" id="rqTotalKwp">${totalKwp}</div>
           <div class="rq-lbl">预估容量 kWp</div>
         </div>
       </div>
+      <div class="rq-edit-hint">✏️ 觉得 AI 数错了？下面每片屋面的片数都能直接改，改完这里自动重算</div>
     </div>
   `;
 
@@ -9586,33 +9641,23 @@ function renderResults(data, wattage){
       <div class="rq-annotate-wrap"><img id="rqAnnotateImg" src="${uploadedImages[0].dataUrl}">
         <div id="rqAnnotateOverlay"></div></div>`;
   }
-  html += `<div class="rq-mppt-title">MPPT 分组建议</div>`;
-  data.mppt_groups.forEach(g => {
-    const faceLabels = g.face_ids.map(fid => {
-      const f = data.roof_faces.find(x => x.id === fid);
-      return f ? f.label : ('#' + fid);
-    }).join(' + ');
-    html += `
-      <div class="rq-mppt-group">
-        <div class="rq-mppt-group-head">
-          <span>MPPT ${g.group_id}</span>
-          <span>${g.total_panels} 片</span>
-        </div>
-        <div class="rq-mppt-group-faces">${faceLabels}</div>
-      </div>
-    `;
-  });
+  html += `<div class="rq-mppt-title">MPPT 分组建议</div><div id="rqMpptGroups"></div>`;
 
   html += `<div class="rq-mppt-title" style="margin-top:24px;">各屋面明细</div>`;
   data.roof_faces.forEach(f => {
     const clickable = hasRegions && f.region;
     html += `
-      <div class="rq-face-card ${f.recommended ? '' : 'rq-not-rec'}" ${clickable?`data-face-id="${f.id}" style="cursor:pointer;"`:''}>
+      <div class="rq-face-card ${f.recommended ? '' : 'rq-not-rec'}" ${clickable?`data-face-id="${f.id}"`:''} data-fcard="${f.id}">
         <div class="rq-face-id rq-mono">${String(f.id).padStart(2,'0')}</div>
         <div class="rq-face-body">
           <div class="rq-face-top">
-            <div class="rq-face-label">${f.label}</div>
-            <div class="rq-face-count rq-mono">${f.recommended ? f.estimated_panels + ' 片' : '不建议'}</div>
+            <div class="rq-face-label" ${clickable?'style="cursor:pointer;"':''}>${f.label}</div>
+            <div class="rq-face-count-edit">
+              <button class="rq-stepper" data-step="-1" data-fid="${f.id}">−</button>
+              <input type="number" class="rq-count-input" data-fid="${f.id}" value="${f.estimated_panels}" min="0" ${f.recommended?'':'disabled'}>
+              <button class="rq-stepper" data-step="1" data-fid="${f.id}">+</button>
+              <label class="rq-rec-toggle"><input type="checkbox" data-frec="${f.id}" ${f.recommended?'checked':''}> 采用</label>
+            </div>
           </div>
           <div class="rq-face-note">${f.orientation_note || ''}${f.note ? ' · ' + f.note : ''}</div>
           <div class="rq-face-badges">
@@ -9628,8 +9673,65 @@ function renderResults(data, wattage){
   results.style.display = 'block';
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+  renderMpptGroups(data);
+  bindEditableFaces();
+
   if(hasRegions && uploadedImages.length){
     renderAnnotations(data);
+  }
+}
+function renderMpptGroups(data){
+  const box=document.getElementById('rqMpptGroups'); if(!box) return;
+  box.innerHTML = data.mppt_groups.map(g=>{
+    const faceLabels = g.face_ids.map(fid=>{
+      const f = data.roof_faces.find(x=>x.id===fid);
+      return f ? f.label : ('#'+fid);
+    }).join(' + ');
+    return `<div class="rq-mppt-group">
+      <div class="rq-mppt-group-head"><span>MPPT ${g.group_id}</span><span>${g.total_panels} 片</span></div>
+      <div class="rq-mppt-group-faces">${faceLabels}</div>
+    </div>`;
+  }).join('');
+}
+function bindEditableFaces(){
+  const results = document.getElementById('rqResults');
+  results.querySelectorAll('.rq-count-input').forEach(inp=>{
+    inp.addEventListener('input', ()=>applyFaceEdit(Number(inp.dataset.fid), 'count', inp.value));
+    inp.addEventListener('click', e=>e.stopPropagation());
+  });
+  results.querySelectorAll('.rq-stepper').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const fid=Number(btn.dataset.fid), step=Number(btn.dataset.step);
+      const f=lastQuoteData.roof_faces.find(x=>x.id===fid);
+      const next=Math.max(0,(Number(f.estimated_panels)||0)+step);
+      applyFaceEdit(fid,'count',next);
+    });
+  });
+  results.querySelectorAll('[data-frec]').forEach(cb=>{
+    cb.addEventListener('click', e=>e.stopPropagation());
+    cb.addEventListener('change', ()=>applyFaceEdit(Number(cb.dataset.frec),'rec',cb.checked));
+  });
+}
+function applyFaceEdit(faceId, kind, value){
+  const f = lastQuoteData.roof_faces.find(x=>x.id===faceId); if(!f) return;
+  if(kind==='count'){ f.estimated_panels = Math.max(0, Number(value)||0); }
+  if(kind==='rec'){ f.recommended = !!value; }
+  recalcFromFaces(lastQuoteData);
+  // 局部刷新，不整页重绘（避免打断用户正在编辑的输入焦点）
+  const totalPanels = lastQuoteData.total_recommended_panels || 0;
+  const totalKwp = ((totalPanels * lastQuoteWattage) / 1000).toFixed(2);
+  const tp=document.getElementById('rqTotalPanels'); if(tp) tp.textContent = totalPanels;
+  const tk=document.getElementById('rqTotalKwp'); if(tk) tk.textContent = totalKwp;
+  renderMpptGroups(lastQuoteData);
+  const card = document.querySelector(`[data-fcard="${faceId}"]`);
+  if(card){
+    const countInput = card.querySelector('.rq-count-input');
+    if(kind==='rec'){
+      card.classList.toggle('rq-not-rec', !f.recommended);
+      countInput.disabled = !f.recommended;
+    }
+    if(document.activeElement !== countInput) countInput.value = f.estimated_panels;
   }
 }
 
@@ -9655,7 +9757,9 @@ function renderAnnotations(data){
   if(img.complete) draw(); else img.addEventListener('load', draw, {once:true});
 
   document.querySelectorAll('.rq-face-card[data-face-id]').forEach(card=>{
-    card.addEventListener('click', ()=>{
+    // 卡片里现在有输入框/步进器/checkbox可以点，标注联动改成只在点标签文字时触发，不然会跟编辑控件冲突
+    const label = card.querySelector('.rq-face-label') || card;
+    label.addEventListener('click', ()=>{
       const fid = card.dataset.faceId;
       document.querySelectorAll('.rq-annotate-box').forEach(b=>b.classList.toggle('rq-highlight', b.dataset.faceId===fid));
       document.querySelectorAll('.rq-face-card[data-face-id]').forEach(c=>c.classList.toggle('rq-face-selected', c===card));
@@ -11285,6 +11389,624 @@ let t=0;
     };
   }
 })();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V39 — 🧮 系统推荐计算器（完整复刻公司 Excel A_SOLAR_CALCULATOR V23.3 的计算链）
+     输入 TNB 账单 → 自动算出建议配置、发电量、省电、回本年数 → 一键填入品牌报价单
+     所有中间结果都显示出来，且每一项都可人工覆盖
+     ============================================================================ -->
+<style id="v39css">
+#calcToggle{width:100%;margin-top:12px;}
+#calcPanel{margin-top:14px;}
+#calcPanel.v2-hide{display:none;}
+.calc-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;
+  background:rgba(255,255,255,.03);}
+.calc-sec h4{margin:0 0 11px;font-size:.82rem;font-weight:800;color:var(--gold2);}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){ .calc-grid{grid-template-columns:1fr;} }
+.calc-f{display:flex;flex-direction:column;gap:4px;}
+.calc-f label{font-size:.72rem;color:var(--muted);font-weight:600;}
+.calc-f input,.calc-f select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
+  border-radius:9px;padding:9px 11px;color:var(--ink);font-size:.85rem;font-family:inherit;width:100%;}
+.calc-f .unit{font-size:.68rem;color:var(--muted);}
+#calcOut{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.calc-kpi{border:1px solid rgba(240,185,60,.25);border-radius:12px;padding:11px 13px;
+  background:rgba(240,185,60,.06);}
+.calc-kpi .k{font-size:.68rem;color:var(--muted);}
+.calc-kpi .v{font-size:1.15rem;font-weight:800;color:var(--gold2);margin-top:3px;line-height:1.2;}
+.calc-kpi .s{font-size:.64rem;color:var(--muted);margin-top:2px;}
+.calc-warn{font-size:.74rem;line-height:1.6;padding:10px 13px;border-radius:10px;margin-top:10px;}
+.calc-warn.ok{background:rgba(77,208,138,.08);border:1px solid rgba(77,208,138,.28);color:#8fe3b0;}
+.calc-warn.bad{background:rgba(232,53,63,.08);border:1px solid rgba(232,53,63,.3);color:#ff9a9a;}
+.calc-detail{font-size:.72rem;color:var(--muted);line-height:1.85;margin-top:10px;
+  border-top:1px dashed rgba(255,255,255,.12);padding-top:10px;}
+.calc-detail b{color:var(--ink);font-weight:600;}
+#calcApply{width:100%;padding:12px;border-radius:12px;border:none;font-weight:800;font-size:.88rem;
+  cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a05;margin-top:12px;}
+</style>
+<script id="v39js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const EN=()=>(typeof curLang!=='undefined'&&curLang==='en');
+
+/* ===== 常量：全部来自公司 Excel A_SOLAR_CALCULATOR V23.3 ===== */
+const AFA = 0.0359;                       // Time!AA3
+const TARIFF_LOW  = {energy:0.2703, cap:0.0455, net:0.1285};   // Time!Z6:Z8  (低用量档)
+const TARIFF_HIGH = {energy:0.3703, cap:0.0455, net:0.1285};   // Time!Z20:Z22 (高用量档)
+const ST_THRESHOLD = 600;    // 超过600kWh的部分加8%服务税
+const ST_RATE = 1.08;
+const EXPORT_RATE = 0.3703;  // Time!F38  ATAP 余电回卖单价
+const SURIA_REBATE = 3000;   // Time!X26  政府 SuRIA 补贴
+const BESS_USABLE_PER_UNIT = 14.4;   // Time!P14  每台电池可用容量(90%)
+const BESS_NOMINAL_PER_UNIT = 16.076;// Time!L5   每台电池标称容量
+// 各峰值日照小时数对应的逐时发电曲线(占装机容量%)，来自 Time!D6:D17 的 IF 链
+const CURVES = {
+  '3.0':[3,11,20,42,72,55,35,28,18,12,5,1],
+  '3.2':[3,13,23,47,75,57,37,30,19,13,6,1],
+  '3.3':[4,14,25,50,75,58,38,31,20,14,7,1],
+  '3.5':[5,16,28,54,77,59,39,32,21,15,8,1],
+  '3.7':[6,18,31,57,77,60,40,33,22,16,9,1],
+};
+function rateOf(t){ return ((t.energy + t.cap + t.net) * 1.016) + AFA; }
+
+/* TNB账单 → 月用电量。复刻 Time!AB6:AB30 的两档判定 */
+function billToKwh(bill){
+  function eff(base){
+    const k0 = bill/base;
+    const above = k0 - ST_THRESHOLD;
+    const cost = ST_THRESHOLD*base + (above*base*ST_RATE);
+    return cost/k0;
+  }
+  const rL=eff(rateOf(TARIFF_LOW)),  kL=bill/rL;
+  const rH=eff(rateOf(TARIFF_HIGH)), kH=bill/rH;
+  if(kL<=1500) return {kwh:kL, perKwh:rL, tier:'low'};
+  if(kH>=1500) return {kwh:kH, perKwh:rH, tier:'high'};
+  return {kwh:kH, perKwh:rH, tier:'high'};
+}
+
+function compute(o){
+  const {bill, peakH, panels, panelW, bessUnits, dayRatio} = o;
+  const b = billToKwh(bill);
+  const kwh = b.kwh, perKwh = b.perKwh;
+  const panelKw = panelW/1000;
+  const kwp = panels*panelKw;
+  const battUsable = BESS_USABLE_PER_UNIT*bessUnits;
+
+  const dayHourUse   = (kwh*dayRatio)/30/12;
+  const nightHourUse = (kwh*(1-dayRatio))/30/12;
+
+  const curve = CURVES[peakH] || CURVES['3.7'];
+  const F = curve.map(p=>p/100*kwp);
+  const Hday = F.map(f=>f-dayHourUse);
+  const Hnight = new Array(12).fill(-nightHourUse);
+
+  const dailyGen   = F.reduce((a,b)=>a+b,0);
+  const daySurplus = Hday.filter(h=>h>0).reduce((a,b)=>a+b,0);
+  const daySelfUse = dailyGen - daySurplus;
+  const bessNeed   = Math.abs([...Hday,...Hnight].filter(h=>h<0).reduce((a,b)=>a+b,0));
+
+  const atapDaily  = dailyGen - daySelfUse - battUsable;
+  const atapMonth  = Math.max(0, atapDaily)*EXPORT_RATE*30;
+  const offsetMonth= ((daySelfUse + battUsable)*30)*perKwh;
+  const saveMonth  = atapMonth + offsetMonth;
+  const saveYear   = saveMonth*12;
+  const genMonth   = dailyGen*30;
+  const billAfter  = bill - saveMonth;
+
+  // Excel O34 的合理性判定：电池太大或余电不够，结果不可信
+  const battTooBig = battUsable > daySurplus;
+  const battTooSmall = daySurplus > bessNeed;
+
+  // 推荐片数：Excel N14 = (月用电/30/峰值小时)/单片kW
+  const recPanels = Math.ceil((kwh/30/parseFloat(peakH))/panelKw);
+
+  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battNominal:BESS_NOMINAL_PER_UNIT*bessUnits,
+    dayHourUse, nightHourUse, dailyGen, daySurplus, daySelfUse, bessNeed,
+    atapDaily, atapMonth, offsetMonth, saveMonth, saveYear, genMonth, billAfter,
+    battTooBig, battTooSmall, recPanels};
+}
+
+function fmt(n,d){ return Number(n).toLocaleString('en-MY',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+
+let lastCalc=null;
+function run(){
+  const bill = parseFloat($('calcBill').value)||0;
+  if(bill<=0){ $('calcOut').innerHTML=''; $('calcMsg').innerHTML=''; $('calcDetail').innerHTML=''; return; }
+  const o = {
+    bill, peakH: $('calcPeakH').value,
+    panels: parseInt($('calcPanels').value)||0,
+    panelW: parseFloat($('calcPanelW').value)||655,
+    bessUnits: parseInt($('calcBess').value)||0,
+    dayRatio: (parseFloat($('calcDayPct').value)||30)/100,
+  };
+  const r = compute(o); lastCalc = {inp:o, res:r};
+  const E = EN();
+
+  $('calcOut').innerHTML = `
+    <div class="calc-kpi"><div class="k">${E?'Monthly usage':'月用电量'}</div><div class="v">${fmt(r.kwh,0)}</div><div class="s">kWh · ${E?'from bill':'由账单推算'}</div></div>
+    <div class="calc-kpi"><div class="k">${E?'System size':'系统容量'}</div><div class="v">${r.kwp.toFixed(2)}</div><div class="s">kWp · ${o.panels} ${E?'panels':'片'}</div></div>
+    <div class="calc-kpi"><div class="k">${E?'Battery':'储能容量'}</div><div class="v">${r.battNominal.toFixed(3)}</div><div class="s">kWh · ${E?'usable':'可用'} ${r.battUsable.toFixed(1)}</div></div>
+    <div class="calc-kpi"><div class="k">${E?'Monthly gen':'预估月发电'}</div><div class="v">${fmt(r.genMonth,0)}</div><div class="s">kWh</div></div>
+    <div class="calc-kpi"><div class="k">${E?'Monthly saving':'预估月省'}</div><div class="v">RM ${fmt(r.saveMonth,0)}</div><div class="s">${E?'bill after':'账单剩'} RM${fmt(Math.max(0,r.billAfter),0)}</div></div>
+    <div class="calc-kpi"><div class="k">${E?'Annual saving':'预估年省'}</div><div class="v">RM ${fmt(r.saveYear,0)}</div><div class="s">${E?'12 months':'12个月'}</div></div>`;
+
+  let msg='';
+  if(r.battTooBig){
+    msg = `<div class="calc-warn bad">⚠ ${E
+      ?`Battery (${r.battUsable.toFixed(1)} kWh usable) is larger than the daytime surplus (${r.daySurplus.toFixed(1)} kWh) — it will never charge full, so the savings figure is optimistic. Consider fewer battery units or more panels.`
+      :`电池可用容量 ${r.battUsable.toFixed(1)} kWh 比白天余电 ${r.daySurplus.toFixed(1)} kWh 还大 — 电池充不满，省电数字会偏乐观。建议减少电池或加板。`}</div>`;
+  } else if(r.battTooSmall){
+    msg = `<div class="calc-warn bad">⚠ ${E
+      ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds what the battery + night use can absorb (${r.bessNeed.toFixed(1)} kWh) — extra power is exported at the lower ATAP rate. Consider more battery.`
+      :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池+夜用能吸收的 ${r.bessNeed.toFixed(1)} kWh — 多出的电只能按较低的 ATAP 价卖回。建议加电池。`}</div>`;
+  } else {
+    msg = `<div class="calc-warn ok">✓ ${E?'Battery and panel sizing are well matched for this bill.':'这个账单下，板数和电池搭配合理。'}</div>`;
+  }
+  if(o.panels !== r.recPanels){
+    msg += `<div class="calc-warn ok" style="margin-top:8px;">💡 ${E
+      ?`Excel sizing rule suggests <b>${r.recPanels} panels</b> for this usage (you entered ${o.panels}).`
+      :`按 Excel 的选型公式，这个用电量建议 <b>${r.recPanels} 片</b>（你填的是 ${o.panels} 片）。`}</div>`;
+  }
+  $('calcMsg').innerHTML = msg;
+
+  $('calcDetail').innerHTML = E ? `
+    <b>How it was calculated</b> (same chain as the company Excel):<br>
+    · Bill RM${bill} ÷ effective tariff RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/month (${r.tier==='low'?'low':'high'}-usage tier, 8% service tax above 600 kWh)<br>
+    · Daily generation ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} peak-sun hours<br>
+    · Daytime self-use ${r.daySelfUse.toFixed(2)} kWh · surplus to battery ${r.daySurplus.toFixed(2)} kWh<br>
+    · 1-to-1 offset: (${r.daySelfUse.toFixed(2)} + ${r.battUsable.toFixed(1)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
+    · ATAP export: ${Math.max(0,r.atapDaily).toFixed(2)} kWh/day × RM${EXPORT_RATE} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>` : `
+    <b>算法说明</b>（跟公司 Excel 同一套链路）：<br>
+    · 账单 RM${bill} ÷ 实际单价 RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/月（走${r.tier==='low'?'低':'高'}用量档，超过 600kWh 部分加 8% 服务税）<br>
+    · 日发电 ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} 峰值日照小时<br>
+    · 白天自用 ${r.daySelfUse.toFixed(2)} kWh · 余电进电池 ${r.daySurplus.toFixed(2)} kWh<br>
+    · 1对1抵扣：(${r.daySelfUse.toFixed(2)} + ${r.battUsable.toFixed(1)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
+    · ATAP 卖回：${Math.max(0,r.atapDaily).toFixed(2)} kWh/天 × RM${EXPORT_RATE} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>`;
+}
+
+function applyToQuote(){
+  if(!lastCalc) return;
+  const {inp,res} = lastCalc;
+  const set=(id,v)=>{ const el=$(id); if(el){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); } };
+  set('qpTnb', inp.bill);
+  set('qpPanels', inp.panels);
+  set('qpKwp', res.kwp.toFixed(2));
+  set('qpBattKwh', res.battNominal.toFixed(3));
+  set('qpGen', Math.round(res.genMonth));
+  set('qpSaveMo', Math.round(res.saveMonth));
+  set('qpSaveYr', Math.round(res.saveYear));
+  // 回本年数需要报价金额，有填才算
+  const disc = parseFloat($('qpDiscount').value)||0;
+  if(disc>0 && res.saveYear>0) set('qpRoi', ((disc-SURIA_REBATE)/res.saveYear).toFixed(2));
+  const f=$('qpdfForm'); if(f && f.classList.contains('v2-hide')) $('qpdfToggle').click();
+  const m=$('calcApplyMsg');
+  if(m){ m.textContent = EN()?'✓ Filled into the quotation form below':'✓ 已填入下方报价单表单'; setTimeout(()=>m.textContent='',3500); }
+}
+
+function mount(){
+  const anchor=$('qpdfToggle'); if(!anchor || $('calcToggle')) return;
+  const btn=document.createElement('button');
+  btn.id='calcToggle'; btn.type='button'; btn.className='kb-btn';
+  btn.textContent='🧮 系统推荐计算器（输入 TNB 账单自动算配置）';
+  anchor.parentNode.insertBefore(btn, anchor);
+
+  const panel=document.createElement('div');
+  panel.id='calcPanel'; panel.className='v2-hide';
+  panel.innerHTML=`
+    <div class="calc-sec">
+      <h4 id="calcH1">① 客户资料</h4>
+      <div class="calc-grid">
+        <div class="calc-f"><label id="calcL1">TNB 月账单 (RM)</label><input id="calcBill" type="number" placeholder="1000" autocomplete="off"></div>
+        <div class="calc-f"><label id="calcL2">峰值日照小时数</label>
+          <select id="calcPeakH">
+            <option value="3.0">3.0 小时</option><option value="3.2">3.2 小时</option>
+            <option value="3.3">3.3 小时</option><option value="3.5">3.5 小时</option>
+            <option value="3.7" selected>3.7 小时（常用）</option>
+          </select></div>
+        <div class="calc-f"><label id="calcL3">白天用电占比 (%)</label><input id="calcDayPct" type="number" value="30" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="calc-sec">
+      <h4 id="calcH2">② 系统配置（可自己调）</h4>
+      <div class="calc-grid">
+        <div class="calc-f"><label id="calcL4">太阳能板数量 (片)</label><input id="calcPanels" type="number" value="22" autocomplete="off"></div>
+        <div class="calc-f"><label id="calcL5">单片功率 (Wp)</label><input id="calcPanelW" type="number" value="655" autocomplete="off"></div>
+        <div class="calc-f"><label id="calcL6">电池台数 (Dyness 16.076kWh)</label><input id="calcBess" type="number" value="2" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="calc-sec">
+      <h4 id="calcH3">③ 计算结果</h4>
+      <div id="calcOut"></div>
+      <div id="calcMsg"></div>
+      <div id="calcDetail" class="calc-detail"></div>
+      <button id="calcApply" type="button">⬇ 把结果填进报价单</button>
+      <div id="calcApplyMsg" class="kb-note" style="text-align:center;margin-top:6px;color:#4dd08a;"></div>
+    </div>`;
+  anchor.parentNode.insertBefore(panel, anchor);
+
+  btn.addEventListener('click', ()=>{
+    const hid=panel.classList.toggle('v2-hide');
+    btn.textContent = hid
+      ? (EN()?'🧮 System sizing calculator':'🧮 系统推荐计算器（输入 TNB 账单自动算配置）')
+      : (EN()?'▲ Collapse calculator':'▲ 收起计算器');
+    if(!hid){ run(); panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  });
+  ['calcBill','calcPeakH','calcDayPct','calcPanels','calcPanelW','calcBess'].forEach(id=>{
+    const el=$(id); if(el){ el.addEventListener('input', run); el.addEventListener('change', run); }
+  });
+  $('calcApply').addEventListener('click', applyToQuote);
+}
+
+function applyLangCalc(){
+  const E=EN();
+  const t=(id,cn,en)=>{ const el=$(id); if(el) el.textContent = E?en:cn; };
+  t('calcH1','① 客户资料','① Customer info');
+  t('calcH2','② 系统配置（可自己调）','② System config (adjustable)');
+  t('calcH3','③ 计算结果','③ Results');
+  t('calcL1','TNB 月账单 (RM)','Monthly TNB bill (RM)');
+  t('calcL2','峰值日照小时数','Peak sun hours');
+  t('calcL3','白天用电占比 (%)','Daytime usage share (%)');
+  t('calcL4','太阳能板数量 (片)','Number of panels');
+  t('calcL5','单片功率 (Wp)','Panel wattage (Wp)');
+  t('calcL6','电池台数 (Dyness 16.076kWh)','Battery units (Dyness 16.076kWh)');
+  t('calcApply','⬇ 把结果填进报价单','⬇ Fill into the quotation');
+  const b=$('calcToggle'), p=$('calcPanel');
+  if(b&&p) b.textContent = p.classList.contains('v2-hide')
+    ? (E?'🧮 System sizing calculator':'🧮 系统推荐计算器（输入 TNB 账单自动算配置）')
+    : (E?'▲ Collapse calculator':'▲ 收起计算器');
+  const sel=$('calcPeakH');
+  if(sel) [...sel.options].forEach(op=>{ op.textContent = E ? `${op.value} hours` + (op.value==='3.7'?' (typical)':'')
+    : `${op.value} 小时` + (op.value==='3.7'?'（常用）':''); });
+  try{ run(); }catch(e){}
+}
+const _a39=window.applyLang;
+if(typeof _a39==='function'){ window.applyLang=function(l){ _a39(l); try{ applyLangCalc(); }catch(e){} }; }
+
+let t=0;
+(function boot(){
+  if(!$('qpdfToggle')){ if(t++<80) return setTimeout(boot,300); return; }
+  mount();
+})();
+})();
+</script>
+
+<!-- ============================================================================
+     SPOWER V40 — 📊 客户版明细（仿 Excel 图一）· ⚙️ 常量可自定义 · 💰 价格表(655/620)
+     ============================================================================ -->
+<style id="v40css">
+#cvPanel,#cfgPanel,#prcPanel{margin-top:12px;}
+.v40-btn{width:100%;margin-top:10px;}
+.cv-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;}
+table.cv-tbl{border-collapse:collapse;width:100%;min-width:640px;font-size:.72rem;}
+table.cv-tbl th{background:rgba(240,185,60,.12);color:var(--gold2);font-weight:700;padding:7px 8px;
+  text-align:center;white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0;}
+table.cv-tbl td{padding:5px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);
+  font-family:ui-monospace,Menlo,monospace;color:var(--ink);white-space:nowrap;}
+table.cv-tbl tr.cv-peak td{background:rgba(240,185,60,.13);font-weight:700;}
+table.cv-tbl td.cv-t{font-family:inherit;color:var(--muted);text-align:left;}
+.cv-bar{display:inline-block;height:9px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+.cv-pos{background:linear-gradient(90deg,#e0a92a,#ffd873);}
+.cv-neg{background:linear-gradient(90deg,#c8102e,#e8353f);}
+.cv-gen{background:linear-gradient(90deg,#2f8f5b,#4dd08a);}
+.cv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0;}
+.cv-si{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.03);}
+.cv-si .k{font-size:.66rem;color:var(--muted);}
+.cv-si .v{font-size:.98rem;font-weight:800;color:var(--gold2);margin-top:2px;}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+@media(max-width:560px){ .cfg-grid{grid-template-columns:1fr;} }
+.cfg-f{display:flex;flex-direction:column;gap:3px;}
+.cfg-f label{font-size:.69rem;color:var(--muted);}
+.cfg-f input{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:8px;
+  padding:7px 9px;color:var(--ink);font-size:.8rem;width:100%;font-family:ui-monospace,monospace;}
+.cfg-note{font-size:.7rem;color:var(--muted);line-height:1.7;margin-top:9px;}
+.prc-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;
+  padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;
+  background:rgba(255,255,255,.03);cursor:pointer;transition:.15s;}
+.prc-row:hover{border-color:rgba(240,185,60,.4);background:rgba(240,185,60,.07);}
+.prc-sz{font-weight:800;font-size:.82rem;color:#4dd08a;background:rgba(77,208,138,.14);
+  padding:3px 9px;border-radius:6px;white-space:nowrap;}
+.prc-inv{font-size:.68rem;color:#7ab8ff;}
+.prc-list{font-size:.84rem;font-weight:700;color:#c9a6ff;text-align:right;white-space:nowrap;}
+.prc-floor{font-size:.84rem;font-weight:800;color:#ffab5e;text-align:right;white-space:nowrap;}
+.prc-hd{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;padding:0 11px 6px;
+  font-size:.64rem;color:var(--muted);}
+.prc-legend{font-size:.7rem;color:var(--muted);line-height:1.9;margin-top:10px;
+  border-top:1px dashed rgba(255,255,255,.12);padding-top:9px;}
+.prc-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+</style>
+<script id="v40js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const EN=()=>(typeof curLang!=='undefined'&&curLang==='en');
+const F=(n,d=0)=>Number(n).toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ============ 1) 可自定义常量（存本机，改了立刻生效） ============ */
+const DEF = {
+  afa:0.0359, eLow:0.2703, eHigh:0.3703, cap:0.0455, net:0.1285,
+  kwtbb:0.016, st:0.08, stThr:600, exportRate:0.3703, suria:3000,
+  bessUsable:14.4, bessNominal:16.076, discount:0.069, markup:0.85,
+};
+function cfg(){
+  try{ const s=JSON.parse(localStorage.getItem('spower_calc_cfg')||'null'); if(s) return {...DEF,...s}; }catch(e){}
+  return {...DEF};
+}
+function saveCfg(o){ try{ localStorage.setItem('spower_calc_cfg', JSON.stringify(o)); }catch(e){} }
+window.__spCfg = cfg;   // 供 V39 计算器读取
+
+/* ============ 2) 价格表（来自 Excel DEYE 655 / 620） ============ */
+const PRICE = {
+  '655':{ panelW:655, panelTier:[[10,1050],[20,1250],[999,1050]], bessTier:[[1,8000],[10,8000],[999,7700]],
+    inv:[
+      {ph:'Single LV', sz:'5K',  cost:4600,  list:23000},
+      {ph:'Single LV', sz:'8K',  cost:5600,  list:24000, note:'3MPPT'},
+      {ph:'Single LV', sz:'10K', cost:6600,  list:25000, note:'3MPPT'},
+      {ph:'Three LV',  sz:'8K',  cost:7500,  list:25000},
+      {ph:'Three LV',  sz:'12K', cost:7800,  list:26000},
+      {ph:'Three LV',  sz:'15K', cost:8600,  list:27000},
+      {ph:'Three LV',  sz:'20K', cost:12100, list:30000},
+    ]},
+  '620':{ panelW:620, panelTier:[[10,1050],[20,1250],[999,1050]], bessTier:[[1,8000],[10,8000],[999,7700]],
+    inv:[
+      {ph:'Single LV', sz:'8K',  cost:5600,  list:30723, raw:true},
+      {ph:'Three LV',  sz:'12K', cost:7800,  list:33516, raw:true},
+      {ph:'Three LV',  sz:'20K', cost:12100, list:34447, raw:true},
+      {ph:'Single LV', sz:'10K', cost:6600,  list:34000},
+      {ph:'Three LV',  sz:'15K', cost:8600,  list:38171},
+    ]},
+};
+function tierPrice(tiers,qty){ for(const [max,p] of tiers){ if(qty<=max) return p; } return tiers[tiers.length-1][1]; }
+
+/* ============ 3) 客户版明细（复刻 Excel 图一的逐时表） ============ */
+function buildDetail(){
+  const box=$('cvBody'); if(!box) return;
+  const c=cfg(), E=EN();
+  const bill=parseFloat(($('calcBill')||{}).value)||0;
+  if(bill<=0){ box.innerHTML=`<p class="kb-note">${E?'Enter a TNB bill in the calculator above first.':'先在上面的计算器填 TNB 账单'}</p>`; return; }
+  const peakH=($('calcPeakH')||{}).value||'3.7';
+  const panels=parseInt(($('calcPanels')||{}).value)||22;
+  const panelW=parseFloat(($('calcPanelW')||{}).value)||655;
+  const bess=parseInt(($('calcBess')||{}).value)||2;
+  const dayR=(parseFloat(($('calcDayPct')||{}).value)||30)/100;
+
+  const rate=t=>((t+c.cap+c.net)*(1+c.kwtbb))+c.afa;
+  const eff=b=>{const k=bill/b,a=k-c.stThr;return (c.stThr*b+(a*b*(1+c.st)))/k;};
+  const rL=eff(rate(c.eLow)), kL=bill/rL, rH=eff(rate(c.eHigh)), kH=bill/rH;
+  const kwh=(kL<=1500)?kL:kH, perKwh=(kL<=1500)?rL:rH;
+
+  const CUR={'3.0':[3,11,20,42,72,55,35,28,18,12,5,1],'3.2':[3,13,23,47,75,57,37,30,19,13,6,1],
+    '3.3':[4,14,25,50,75,58,38,31,20,14,7,1],'3.5':[5,16,28,54,77,59,39,32,21,15,8,1],
+    '3.7':[6,18,31,57,77,60,40,33,22,16,9,1]};
+  const curve=CUR[peakH]||CUR['3.7'];
+  const kwp=panels*panelW/1000, batt=c.bessUsable*bess;
+  const dU=(kwh*dayR)/30/12, nU=(kwh*(1-dayR))/30/12;
+
+  const rows=[]; let bal=0;
+  const H=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00',
+           '20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00'];
+  for(let i=0;i<24;i++){
+    const isDay=i<12;
+    const pct=isDay?curve[i]:0;
+    const gen=pct/100*kwp;
+    const use=isDay?dU:nU;
+    const extra=gen-use;
+    bal=Math.min(batt, Math.max(0, bal+extra));
+    rows.push({t:H[i]+'–'+H[(i+1)%24], pct, gen, use, extra, bal, isDay});
+  }
+  const maxGen=Math.max(...rows.map(r=>r.gen),0.001);
+  const maxAbs=Math.max(...rows.map(r=>Math.abs(r.extra)),0.001);
+  const peakIdx=rows.findIndex(r=>r.gen===maxGen);
+
+  const dailyGen=rows.reduce((s,r)=>s+r.gen,0);
+  const daySurplus=rows.filter(r=>r.isDay&&r.extra>0).reduce((s,r)=>s+r.extra,0);
+  const daySelf=dailyGen-daySurplus;
+  const atapD=Math.max(0,dailyGen-daySelf-batt);
+  const saveM=atapD*c.exportRate*30 + ((daySelf+batt)*30)*perKwh;
+
+  box.innerHTML=`
+    <div class="cv-sum">
+      <div class="cv-si"><div class="k">${E?'TNB bill':'TNB 账单'}</div><div class="v">RM ${F(bill)}</div></div>
+      <div class="cv-si"><div class="k">${E?'Monthly usage':'月用电'}</div><div class="v">${F(kwh)} kWh</div></div>
+      <div class="cv-si"><div class="k">${E?'System':'系统'}</div><div class="v">${kwp.toFixed(2)} kWp</div></div>
+      <div class="cv-si"><div class="k">${E?'Battery usable':'电池可用'}</div><div class="v">${batt.toFixed(1)} kWh</div></div>
+      <div class="cv-si"><div class="k">${E?'Daily gen':'日发电'}</div><div class="v">${dailyGen.toFixed(1)} kWh</div></div>
+      <div class="cv-si"><div class="k">${E?'Monthly saving':'月省'}</div><div class="v">RM ${F(saveM)}</div></div>
+    </div>
+    <div class="cv-wrap"><table class="cv-tbl">
+      <thead><tr>
+        <th>${E?'Time':'时段'}</th><th>%</th><th>${E?'Gen (kWh)':'发电 kWh'}</th>
+        <th>${E?'Use (kWh)':'用电 kWh'}</th><th>${E?'Surplus/Deficit':'余电/缺口'}</th>
+        <th>${E?'Battery':'电池余量'}</th></tr></thead>
+      <tbody>${rows.map((r,i)=>`
+        <tr class="${i===peakIdx?'cv-peak':''}">
+          <td class="cv-t">${r.t}</td>
+          <td>${r.isDay?r.pct+'%':'—'}</td>
+          <td><span class="cv-bar cv-gen" style="width:${(r.gen/maxGen*34).toFixed(0)}px"></span>${r.gen.toFixed(2)}</td>
+          <td>${r.use.toFixed(2)}</td>
+          <td><span class="cv-bar ${r.extra>=0?'cv-pos':'cv-neg'}" style="width:${(Math.abs(r.extra)/maxAbs*30).toFixed(0)}px"></span>${r.extra>=0?'+':''}${r.extra.toFixed(2)}</td>
+          <td>${r.bal.toFixed(2)}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>
+    <p class="kb-note" style="margin-top:9px;">${E
+      ?'Green = generation · Gold = surplus charging the battery · Red = drawing from battery. Highlighted row is peak generation.'
+      :'绿条=发电量 · 金条=余电给电池充电 · 红条=从电池取电。高亮那行是发电最高的时段。'}</p>`;
+}
+
+/* ============ UI 挂载 ============ */
+function mount(){
+  const anchor=$('calcToggle'); if(!anchor || $('cvToggle')) return;
+  const mk=(id,txt,cls)=>{ const b=document.createElement('button'); b.id=id; b.type='button';
+    b.className='kb-btn v40-btn'+(cls||''); b.textContent=txt; return b; };
+  const mkP=(id)=>{ const d=document.createElement('div'); d.id=id; d.className='v2-hide'; return d; };
+
+  // ① 客户版明细
+  const b1=mk('cvToggle','📊 客户版逐时明细（给客户看的发电/用电/电池曲线）');
+  const p1=mkP('cvPanel'); p1.innerHTML='<div id="cvBody"></div>';
+  // ② 常量设置
+  const b2=mk('cfgToggle','⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）');
+  const p2=mkP('cfgPanel');
+  // ③ 价格表
+  const b3=mk('prcToggle','💰 价格表（DEYE 655 / 620）');
+  const p3=mkP('prcPanel');
+
+  const par=anchor.parentNode;
+  par.insertBefore(b1,anchor); par.insertBefore(p1,anchor);
+  par.insertBefore(b2,anchor); par.insertBefore(p2,anchor);
+  par.insertBefore(b3,anchor); par.insertBefore(p3,anchor);
+
+  const tog=(btn,panel,onOpen,cn,en)=>{
+    btn.addEventListener('click',()=>{
+      const hid=panel.classList.toggle('v2-hide');
+      btn.textContent = hid ? (EN()?en:cn) : (EN()?'▲ Collapse':'▲ 收起');
+      if(!hid){ onOpen&&onOpen(); panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    });
+  };
+  tog(b1,p1,buildDetail,'📊 客户版逐时明细（给客户看的发电/用电/电池曲线）','📊 Hourly breakdown for customers');
+  tog(b2,p2,buildCfg,'⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）','⚙️ Tariff & parameter settings');
+  tog(b3,p3,buildPrice,'💰 价格表（DEYE 655 / 620）','💰 Price list (DEYE 655 / 620)');
+
+  ['calcBill','calcPeakH','calcPanels','calcPanelW','calcBess','calcDayPct'].forEach(id=>{
+    const el=$(id); if(el) el.addEventListener('input',()=>{ if(!p1.classList.contains('v2-hide')) buildDetail(); });
+  });
+}
+
+function buildCfg(){
+  const box=$('cfgPanel'); const c=cfg(), E=EN();
+  const f=(k,cn,en,step)=>`<div class="cfg-f"><label>${E?en:cn}</label>
+    <input type="number" step="${step||'0.0001'}" data-cfg="${k}" value="${c[k]}" autocomplete="off"></div>`;
+  box.innerHTML=`
+    <div class="calc-sec">
+      <h4>${E?'TNB tariff':'TNB 电价'}</h4>
+      <div class="cfg-grid">
+        ${f('afa','AFA 附加费','AFA surcharge')}
+        ${f('eLow','Energy 低用量档','Energy (low tier)')}
+        ${f('eHigh','Energy 高用量档','Energy (high tier)')}
+        ${f('cap','Capacity','Capacity')}
+        ${f('net','Network','Network')}
+        ${f('kwtbb','KWTBB','KWTBB')}
+        ${f('st','服务税 ST','Service tax')}
+        ${f('stThr','服务税起征点 (kWh)','ST threshold (kWh)','1')}
+      </div>
+    </div>
+    <div class="calc-sec">
+      <h4>${E?'System & pricing':'系统与价格'}</h4>
+      <div class="cfg-grid">
+        ${f('exportRate','ATAP 卖回单价','ATAP export rate')}
+        ${f('suria','SuRIA 补贴 (RM)','SuRIA rebate (RM)','100')}
+        ${f('bessUsable','单台电池可用 (kWh)','Battery usable/unit','0.1')}
+        ${f('bessNominal','单台电池标称 (kWh)','Battery nominal/unit','0.001')}
+        ${f('discount','Medaka 折扣','Medaka discount','0.001')}
+        ${f('markup','原价系数','List-price divisor','0.01')}
+      </div>
+      <div class="cfg-note">${E
+        ?'Changes are saved on this device and apply immediately to the calculator and price list. Tap "Restore defaults" to go back to the Excel V23.3 values.'
+        :'改动存在本机，立即对计算器和价格表生效。想还原成 Excel V23.3 的原始值，点下面的还原按钮。'}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="cfgReset" class="kb-btn" style="flex:1;">↺ ${E?'Restore defaults':'还原默认'}</button>
+        <label class="kb-btn" style="flex:1;text-align:center;cursor:pointer;margin:0;">
+          📂 ${E?'Import from Excel':'从 Excel 导入'}<input type="file" id="cfgXlsx" accept=".xlsx,.xls" style="display:none;"></label>
+      </div>
+      <div id="cfgMsg" class="kb-note" style="margin-top:8px;"></div>
+    </div>`;
+  box.querySelectorAll('[data-cfg]').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      const o=cfg(); o[inp.dataset.cfg]=parseFloat(inp.value)||0; saveCfg(o);
+      try{ if(!$('cvPanel').classList.contains('v2-hide')) buildDetail(); }catch(e){}
+      try{ if(!$('prcPanel').classList.contains('v2-hide')) buildPrice(); }catch(e){}
+      const m=$('cfgMsg'); if(m){ m.style.color='#4dd08a'; m.textContent=EN()?'✓ Saved':'✓ 已保存'; }
+    });
+  });
+  $('cfgReset').addEventListener('click',()=>{ saveCfg({...DEF}); buildCfg(); });
+  $('cfgXlsx').addEventListener('change',e=>importXlsx(e.target.files[0]));
+}
+
+/* 从新版 Excel 自动读取电价常量（认 Time 表的固定位置） */
+function importXlsx(file){
+  const m=$('cfgMsg'); if(!file||!m) return;
+  if(typeof XLSX==='undefined'){ m.style.color='#ff8a8a'; m.textContent=EN()?'Excel engine not loaded':'Excel 引擎没加载'; return; }
+  m.style.color='var(--muted)'; m.textContent=EN()?'Reading…':'读取中…';
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+      const ws=wb.Sheets['Time'];
+      if(!ws) throw new Error(EN()?'No "Time" sheet found':'找不到 Time 工作表');
+      const g=a=>{ const cl=ws[a]; return cl? (typeof cl.v==='number'?cl.v:parseFloat(cl.v)) : null; };
+      const o=cfg(); let n=0;
+      const map={afa:'AA3', eLow:'Z6', cap:'Z7', net:'Z8', kwtbb:'Z9', st:'Z10', eHigh:'Z20', exportRate:'F38'};
+      Object.entries(map).forEach(([k,addr])=>{ const v=g(addr); if(v!=null&&!isNaN(v)){ o[k]=v; n++; } });
+      const bess=g('P14'); if(bess!=null&&!isNaN(bess)) { o.bessUsable=bess; n++; }
+      saveCfg(o); buildCfg();
+      const mm=$('cfgMsg'); mm.style.color='#4dd08a';
+      mm.textContent=(EN()?`✓ Imported ${n} values from the Excel`:`✓ 已从 Excel 导入 ${n} 项数值`);
+    }catch(err){
+      m.style.color='#ff8a8a';
+      m.textContent=(EN()?'Import failed: ':'导入失败：')+(err.message||'');
+    }
+  };
+  rd.readAsArrayBuffer(file);
+}
+
+function buildPrice(){
+  const box=$('prcPanel'); const c=cfg(), E=EN();
+  const cur=box.dataset.model||'655';
+  const P=PRICE[cur];
+  const rowHtml=g=>{
+    const list=g.list, floor=Math.round(list*(1-c.discount)), orig=Math.round(list/c.markup);
+    return `<div class="prc-row" data-list="${list}" data-floor="${floor}" data-sz="${g.sz}">
+      <span class="prc-sz">${g.sz}</span>
+      <span><b style="font-size:.76rem;">${g.ph}</b>${g.note?` <span class="prc-inv">${g.note}</span>`:''}
+        <br><span class="prc-inv">${E?'Inverter cost':'逆变器'} RM${F(g.cost)}</span></span>
+      <span class="prc-list">RM ${F(list)}<br><span style="font-size:.62rem;color:var(--muted);">${E?'list':'原价'} ${F(orig)}</span></span>
+      <span class="prc-floor">RM ${F(floor)}<br><span style="font-size:.62rem;color:var(--muted);">${E?'floor':'底价'}</span></span>
+    </div>`;
+  };
+  box.innerHTML=`
+    <div class="calc-sec">
+      <div style="display:flex;gap:7px;margin-bottom:11px;">
+        ${Object.keys(PRICE).map(k=>`<button class="kb-btn ${k===cur?'gold':''}" data-model="${k}" style="flex:1;">DEYE ${k}</button>`).join('')}
+      </div>
+      <div class="prc-hd"><span>${E?'Size':'型号'}</span><span>${E?'Type':'类型'}</span>
+        <span style="text-align:right;">${E?'List':'报价'}</span><span style="text-align:right;">${E?'Floor':'底价'}</span></div>
+      ${P.inv.map(rowHtml).join('')}
+      <div class="prc-legend">
+        <div><i style="background:#c9a6ff"></i>${E?'<b>List</b> — the price you quote / negotiate with':'<b>报价</b> — 拿去跟客户谈的价钱'}</div>
+        <div><i style="background:#ffab5e"></i>${E?`<b>Floor</b> — list minus ${(c.discount*100).toFixed(1)}%; never go below this`:`<b>底价</b> — 报价扣 ${(c.discount*100).toFixed(1)}%，最低不能低过这个`}</div>
+        <div><i style="background:#7ab8ff"></i>${E?'<b>Inverter cost</b> — component cost only':'<b>逆变器</b> — 单逆变器成本'}</div>
+        <div><i style="background:#4dd08a"></i>${E?'<b>Size</b> — inverter capacity':'<b>型号</b> — 逆变器容量'}</div>
+        <div style="margin-top:6px;">${E?'Tap a row to fill it into the quotation below.':'点任意一行，价格会自动填进下方报价单。'}</div>
+      </div>
+    </div>`;
+  box.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>{ box.dataset.model=b.dataset.model; buildPrice(); }));
+  box.querySelectorAll('.prc-row').forEach(r=>r.addEventListener('click',()=>{
+    const set=(id,v)=>{ const el=$(id); if(el){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); } };
+    set('qpCash', r.dataset.list);
+    set('qpDiscount', r.dataset.floor);
+    const f=$('qpdfForm'); if(f&&f.classList.contains('v2-hide')) $('qpdfToggle').click();
+    r.style.borderColor='rgba(77,208,138,.6)';
+    setTimeout(()=>r.style.borderColor='',900);
+  }));
+}
+
+const _a40=window.applyLang;
+if(typeof _a40==='function'){ window.applyLang=function(l){ _a40(l);
+  try{
+    const pairs=[['cvToggle','cvPanel','📊 客户版逐时明细（给客户看的发电/用电/电池曲线）','📊 Hourly breakdown for customers'],
+                 ['cfgToggle','cfgPanel','⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）','⚙️ Tariff & parameter settings'],
+                 ['prcToggle','prcPanel','💰 价格表（DEYE 655 / 620）','💰 Price list (DEYE 655 / 620)']];
+    pairs.forEach(([bi,pi,cn,en])=>{ const b=$(bi),p=$(pi); if(b&&p)
+      b.textContent = p.classList.contains('v2-hide') ? (EN()?en:cn) : (EN()?'▲ Collapse':'▲ 收起'); });
+    if($('cvPanel')&&!$('cvPanel').classList.contains('v2-hide')) buildDetail();
+    if($('cfgPanel')&&!$('cfgPanel').classList.contains('v2-hide')) buildCfg();
+    if($('prcPanel')&&!$('prcPanel').classList.contains('v2-hide')) buildPrice();
+  }catch(e){}
+}; }
+
+let t=0;
+(function boot(){ if(!$('calcToggle')){ if(t++<80) return setTimeout(boot,300); return; } mount(); })();
 })();
 </script>
 
