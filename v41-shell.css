@@ -19,4 +19,4 @@ body{background:radial-gradient(900px 550px at 90% -10%,rgba(217,242,106,.13),tr
 /* Keep legacy mobile controls out of desktop and tablet layouts. */
 #v41CrmTools{display:none!important}.v41-columns{grid-template-columns:1fr}.v41-columns .v41-panel:last-child{display:none!important}
 @media(min-width:761px){#botNav{display:none!important}}
-@media(max-width:760px){body.v41-on-kb #v41CrmTools{display:block!important;position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1200;border:1px solid rgba(240,185,60,.45);border-radius:999px;background:#251f19;color:var(--gold2);padding:10px 13px;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.42)}}
+@media(max-width:760px){body.v41-on-kb #v41CrmTools{display:block!important;position:fixed;left:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1200;border:1px solid rgba(240,185,60,.45);border-radius:999px;background:#251f19;color:var(--gold2);padding:10px 13px;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.42)}}
