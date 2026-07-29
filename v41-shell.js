@@ -10,3 +10,12 @@
   const old=window.v2go; if(typeof old==='function'&&!old.__v41){const wrapped=function(k){const out=old.apply(this,arguments);setTimeout(()=>{addBrief();mark(k)},0);return out};wrapped.__v41=true;window.v2go=wrapped}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
+
+/* V41 follow-up: show every retained legacy tool in the new workspace. */
+(function(){
+  const tools=[['qg','💰','报价单','WhatsApp 报价'],['t4old','🧾','旧版报价单','原有报价功能'],['qtc','🧮','系统推荐计算器','TNB 账单测算'],['rq','📐','屋顶速算','照片估算与 MPPT'],['atap','📋','ATAP 申请表','资料清单'],['t1','📄','安装协议','Word / PDF'],['t2','⚡','CCC 负载表','TNB 格式'],['lb','🏆','风云榜','团队业绩']];
+  function mount(){const dash=document.getElementById('v41Dashboard');if(!dash||document.getElementById('v41AllTools'))return;const box=document.createElement('section');box.id='v41AllTools';box.className='v41-alltools';box.innerHTML='<h2>全部工具</h2><div class="v41-toolgrid">'+tools.map(t=>'<button data-go="'+t[0]+'">'+t[1]+'<strong>'+t[2]+'</strong><small>'+t[3]+'</small></button>').join('')+'</div>';box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>window.v2go&&window.v2go(b.dataset.go));dash.appendChild(box)}
+  function sync(){mount();const d=document.getElementById('v41Dashboard'),v=window.__v2||{};if(!d||!v.ME||!Array.isArray(v.CARDS))return;const a=v.CARDS.filter(c=>!c.archiveType),s=a.filter(c=>Date.now()-(c.updatedAt||0)>172800000&&c.stage<8).length,i=a.filter(c=>c.stage===4).length,nums=d.querySelectorAll('.v41-metric b');if(nums.length>2){nums[0].textContent=a.length;nums[1].textContent=s;nums[2].textContent=i;const note=d.querySelectorAll('.v41-metric em')[3];if(note)note.textContent=(typeof curLang!=='undefined'&&curLang==='en')?'Set target in Customer Centre':'到客户中心设定目标'}}
+  setInterval(sync,1000);
+  setTimeout(mount,600);
+})();
