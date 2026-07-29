@@ -5106,11 +5106,13 @@ function mountLB(){
     const _go=window.v2go;
     window.v2go=function(k){
       if(k==='lb'){
+        // Let every upstream route wrapper update navigation, history and UI state first.
+        const out=_go(k);
         document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
         const el=$('lbTab'); el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
         window.scrollTo({top:0,behavior:'smooth'});
         ['aiFab','aiFabTip','aiPanel'].forEach(x=>{ const e=$(x); if(e) e.classList.add('v2-hide'); });
-        renderLB(); return;
+        renderLB(); return out;
       }
       return _go(k);
     };
