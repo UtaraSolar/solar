@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn(){ return request.auth != null; }
+    // Founder accounts remain recoverable even if a staff profile is disabled.
+    function isSuper(){ return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function meDoc(){ return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function meExists(){ return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function isActive(){ return meExists() && meDoc().active == true; }
+    function hasTag(t){ return isActive() && meDoc().get('tags', []).hasAny([t]); }
+    function hasBranchGrant(branch){
+      let gid = request.auth.uid + '_viewbranch_' + branch.lower().replace('[^a-z0-9]','');
+      return isActive() && exists(/databases/$(db)/documents/special_grants/$(gid))
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.revoked != true
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.expiresAt > request.time.toMillis();
+    }
+    function hasTransferGrant(){
+      let gid = request.auth.uid + '_transfer';
+      return isActive() && exists(/databases/$(db)/documents/special_grants/$(gid))
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.revoked != true
+        && get(/databases/$(db)/documents/special_grants/$(gid)).data.expiresAt > request.time.toMillis();
+    }
+    function myBranch(){ return meDoc().get('branch',''); }
+
+    // Invitation codes remain usable before a user has a profile. Redemption must
+    // occur atomically with a fixed, least-privilege starter profile.
+    match /invites/{code} {
+      allow get: if true;
+      allow list, create: if isSuper() || hasTag('hr') || hasTag('rm') || hasTag('vice');
+      allow delete: if isSuper();
+      allow update: if signedIn()
+        && resource.data.used == false
+        && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used','usedBy','usedAt'])
+        && existsAfter(/databases/$(db)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.inviteCode == code;
+    }
+
+    match /users/{uid} {
+      allow read: if isSuper() || isActive();
+      // A redeemed invite can only create an active sales profile with no tags.
+      // Later role edits still use the existing internal management flow.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.inviteCode is string
+        && request.resource.data.role == 'sales'
+        && request.resource.data.active == true
+        && request.resource.data.get('tags',[]).size() == 0
+        && exists(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode))
+        && get(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.used == false
+        && getAfter(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.used == true
+        && getAfter(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.usedBy == request.auth.uid;
+      // Existing management policy: Super has full control; HR manages staff data;
+      // individuals cannot promote, tag or reactivate themselves.
+      allow update: if isSuper()
+        || hasTag('hr')
+        || (request.auth.uid == uid
+          && request.resource.data.active == resource.data.active
+          && request.resource.data.get('tags',[]) == resource.data.get('tags',[])
+          && request.resource.data.role == resource.data.role);
+    }
+
+    match /admins/{uid} {
+      allow read: if isSuper() || isActive();
+      allow create: if isSuper()
+        || (signedIn() && request.auth.uid == uid
+          && request.auth.token.email in ['weiqianchan33@gmail.com','spowerwed@gmail.com']);
+      allow delete: if isSuper() && resource.data.get('founder', false) != true;
+    }
+    match /settings/{doc} { allow read: if isSuper() || isActive(); allow write: if isSuper() || hasTag('vice'); }
+
+    match /kanban_cards/{id} {
+      allow create: if isSuper() || (isActive() && !hasTag('hr') && request.resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && request.resource.data.branch == myBranch());
+      allow read: if isSuper()
+        || (isActive() && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('admin') && !hasTag('rm') && !hasTag('hr'))
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler'))
+        || (isActive() && hasTag('vice'))
+        || (isActive() && hasBranchGrant(resource.data.branch));
+      allow update, delete: if isSuper()
+        || (isActive() && hasTag('vice'))
+        || (isActive() && !hasTag('admin') && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['installDate','equip','equipNote','equipEta','updatedAt','lastContactAt']))
+        || (isActive() && hasTransferGrant()
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['ownerUid','ownerName','updatedAt']));
+    }
+
+    match /user_notes/{uid} { allow read, write: if (isSuper() || isActive()) && request.auth.uid == uid; }
+    match /minigame_scores/{sid} {
+      allow read: if isSuper() || isActive();
+      allow create: if (isSuper() || isActive()) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isSuper();
+    }
+    match /personal_goals/{gid} {
+      allow read: if isSuper() || isActive();
+      allow create, update: if (isSuper() || isActive()) && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSuper();
+    }
+    match /phone_index/{phone} {
+      allow read, create: if isActive() || isSuper();
+      allow update, delete: if isSuper() || (isActive() && resource.data.ownerUid == request.auth.uid);
+    }
+    match /leaderboard/{entry} {
+      allow read: if isSuper() || isActive();
+      allow create, update: if isSuper() || (isActive() && request.resource.data.uid == request.auth.uid);
+      allow delete: if isSuper();
+    }
+    match /special_grants/{gid} {
+      allow read: if isSuper() || (isActive() && (hasTag('vice') || resource.data.uid == request.auth.uid));
+      allow create, update: if isSuper() || hasTag('vice');
+      allow delete: if isSuper();
+    }
+  }
+}
