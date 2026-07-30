@@ -63,3 +63,11 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(decorate,300));else setTimeout(decorate,300);
   setInterval(decorate,3000);
 })();
+
+/* Quote centre disclosure and shared asynchronous confirmation dialog. */
+(function(){
+  function isEN(){return typeof curLang!=='undefined'&&curLang==='en'}
+  function quoteDisclosure(){const out=document.querySelector('#v41QuoteHub .v41-qh-output');if(!out||out.querySelector('.v41-qh-reveal'))return;const grid=out.querySelector('.v41-qh-secondary');if(!grid)return;const b=document.createElement('button');b.type='button';b.className='v41-qh-reveal';const paint=()=>{const open=out.classList.contains('v41-qh-open'),en=isEN();b.innerHTML='<span>'+ (en?'Generate quotation when ready':'方案确认后，再生成报价') +'</span><small>'+ (open?(en?'Hide WhatsApp, PDF and legacy tools':'收起 WhatsApp、PDF 与旧工具'):(en?'Open WhatsApp, PDF and legacy tools':'展开 WhatsApp、PDF 与旧工具')) +'</small><i>'+ (open?'−':'+') +'</i>'};paint();b.onclick=()=>{out.classList.toggle('v41-qh-open');paint()};out.insertBefore(b,grid)}
+  window.v41Confirm=function(options){return new Promise(resolve=>{const old=document.getElementById('v41Confirm');if(old)old.remove();const o=options||{},en=isEN(),el=document.createElement('div');el.id='v41Confirm';el.innerHTML='<div class="v41-confirm-card" role="alertdialog" aria-modal="true"><div class="v41-confirm-media">'+(o.icon||'!')+'</div><div class="v41-confirm-copy"><h3></h3><p></p></div><div class="v41-confirm-actions"><button type="button" data-cancel>'+ (o.cancel||(en?'Cancel':'取消')) +'</button><button type="button" data-ok>'+ (o.action||(en?'Continue':'继续')) +'</button></div></div>';el.querySelector('h3').textContent=o.title||(en?'Are you sure?':'确定继续吗？');el.querySelector('p').textContent=o.description||'';const done=v=>{el.remove();document.removeEventListener('keydown',key);resolve(v)},key=e=>{if(e.key==='Escape')done(false)};el.addEventListener('click',e=>{if(e.target===el)done(false)});el.querySelector('[data-cancel]').onclick=()=>done(false);el.querySelector('[data-ok]').onclick=()=>done(true);document.addEventListener('keydown',key);document.body.appendChild(el);el.querySelector('[data-cancel]').focus()})};
+  setInterval(quoteDisclosure,800);setTimeout(quoteDisclosure,500);
+})();
