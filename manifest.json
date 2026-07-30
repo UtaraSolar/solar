@@ -1,7 +1,7 @@
 {
-  "name": "Spower OS · 内部工作台",
-  "short_name": "Spower",
-  "description": "Spower Solar internal tools: customer follow-up, agreements, CCC, quotations",
+  "name": "SPOWER SOLAR \u00B7 \u5185\u90E8\u5DE5\u4F5C\u53F0",
+  "short_name": "SPOWER",
+  "description": "SPOWER SOLAR internal workspace: customer follow-up, quotations, agreements and CCC tools",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
