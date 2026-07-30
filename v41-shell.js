@@ -1,7 +1,7 @@
 /* V41 interface layer. Does not replace V40 routes or business functions. */
 (function(){'use strict';
   // Labels describe what each retained tool actually does; they do not imply an automatic "recommendation".
-  const toolList=[['kb','◉',['客户跟进看板','Customer follow-up board']],['qg','💰',['报价中心','Quotation centre']],['t4old','🧾',['原版报价工具','Original quotation tool']],['qtc','🧮',['太阳能配置测算','Solar sizing calculator']],['rq','📐',['AI 屋顶估算','AI roof estimate']],['atap','📋',['ATAP 资料清单','ATAP document checklist']],['t1','📄',['安装协议生成','Installation agreement']],['t2','⚡',['CCC 负载表','CCC load profile']],['t3','✦',['AI 业务助手','AI business assistant']],['lb','🏆',['团队业绩榜','Team performance board']]];
+  const toolList=[['kb','◉',['客户跟进看板','Customer follow-up board']],['qg','💰',['报价中心','Quotation centre']],['t4old','🧾',['原版报价工具','Original quotation tool']],['qtc','📊',['商业提案生成','Commercial proposal generator']],['rq','📐',['AI 屋顶估算','AI roof estimate']],['atap','📋',['ATAP 资料清单','ATAP document checklist']],['t1','📄',['安装协议生成','Installation agreement']],['t2','⚡',['CCC 负载表','CCC load profile']],['t3','✦',['AI 业务助手','AI business assistant']],['lb','🏆',['团队业绩榜','Team performance board']]];
   const tx=(v)=>typeof curLang!=='undefined'&&curLang==='en'?v[1]:v[0];
   function openTools(){let s=document.getElementById('v41ToolSheet');if(s)return;const en=typeof curLang!=='undefined'&&curLang==='en';s=document.createElement('div');s.id='v41ToolSheet';s.innerHTML='<div class="v41-sheet"><div class="v41-sheet-head"><h2>'+ (en?'All tools':'全部工具') +'</h2><button>'+ (en?'Close':'关闭') +'</button></div><div class="v41-sheet-grid">'+toolList.map(t=>'<button data-go="'+t[0]+'"><span>'+t[1]+'</span><strong>'+tx(t[2])+'</strong></button>').join('')+'</div></div>';s.querySelector('.v41-sheet-head button').onclick=()=>s.remove();s.addEventListener('click',e=>{if(e.target===s)s.remove()});s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;s.remove();route(k)});document.body.appendChild(s)}
   const route=(key)=>{if(key!=='qg')try{window.__v2?.closeModal?.()}catch(e){} if(key==='tools'){openTools();return}if(typeof window.v2go==='function') window.v2go(key); };
@@ -19,9 +19,15 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* Brand mark behaves like the GitHub logo: one click always returns to the workspace home. */
+(function(){
+  function bindBrand(){const logo=document.getElementById('topLogo');if(!logo||logo.dataset.v41Home)return;logo.dataset.v41Home='1';logo.title='SPOWER SOLAR · 返回首页';logo.setAttribute('role','button');logo.tabIndex=0;const home=()=>{if(typeof window.v2go==='function')window.v2go('home')};logo.addEventListener('click',home);logo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindBrand);else bindBrand();
+})();
+
 /* V41 follow-up: show every retained legacy tool in the new workspace. */
 (function(){
-  const tools=[['qg','💰','报价中心','WhatsApp / PDF 报价'],['qtc','🧮','太阳能配置测算','TNB 账单、发电、省电与回本'],['t1','📄','安装协议生成','Word / PDF'],['atap','📋','ATAP 资料清单','申请所需文件']];
+  const tools=[['qg','💰','报价中心','WhatsApp / PDF 报价'],['qtc','📊','商业提案生成','客户 PPTX 提案'],['t1','📄','安装协议生成','Word / PDF'],['atap','📋','ATAP 资料清单','申请所需文件']];
   document.addEventListener('click',e=>{const b=e.target.closest('#v7InstBtn2');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.openSpowerInstalmentRates?.()},true);
   function mount(){const dash=document.getElementById('v41Dashboard');if(!dash||document.getElementById('v41AllTools'))return;const en=typeof curLang!=='undefined'&&curLang==='en',title=en?'Common tools':'常用工具',all=en?'View all tools':'查看全部工具';const box=document.createElement('section');box.id='v41AllTools';box.className='v41-alltools';box.innerHTML='<div class="v41-alltools-head"><h2>'+title+'</h2><button class="v41-all-open" type="button">▦ '+all+'</button></div><div class="v41-toolgrid">'+tools.map(t=>'<button data-go="'+t[0]+'">'+t[1]+'<strong>'+t[2]+'</strong><small>'+t[3]+'</small></button>').join('')+'</div>';box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>window.v2go&&window.v2go(b.dataset.go));box.querySelector('.v41-all-open').onclick=()=>window.v2go&&window.v2go('tools');dash.appendChild(box)}
   function sync(){mount();const d=document.getElementById('v41Dashboard'),v=window.__v2||{};if(!d||!v.ME||!Array.isArray(v.CARDS))return;const a=v.CARDS.filter(c=>!c.archiveType),s=a.filter(c=>Date.now()-(c.updatedAt||0)>172800000&&c.stage<8).length,i=a.filter(c=>c.stage===4).length,nums=d.querySelectorAll('.v41-metric b');if(nums.length>2){nums[0].textContent=a.length;nums[1].textContent=s;nums[2].textContent=i;const note=d.querySelectorAll('.v41-metric em')[3];if(note)note.textContent=(typeof curLang!=='undefined'&&curLang==='en')?'Set target in Customer Centre':'到客户中心设定目标'}}
