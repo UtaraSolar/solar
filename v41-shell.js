@@ -55,3 +55,11 @@
   setInterval(sync,1000);
   setTimeout(mount,600);
 })();
+
+/* Portfolio-inspired hierarchy for every retained internal tool. */
+(function(){
+  const meta={tab1:['01','文件与协议','Documents & agreement'],tab2:['02','负载与技术','Load & technical'],tab3:['03','AI 工作区','AI workspace'],tab4:['04','原版工具','Original tools'],kbTab:['05','客户工作区','Customer workspace'],qgTab:['06','销售方案','Sales proposal'],qtcTab:['07','商业提案','Commercial proposal'],rqTab:['08','屋顶评估','Roof assessment'],atapTab:['09','项目资料','Project documents'],lbTab:['10','团队业绩','Team performance'],dashTab:['11','经营总览','Business overview']};
+  function decorate(){const en=typeof curLang!=='undefined'&&curLang==='en';Object.entries(meta).forEach(([id,[n,cn,eg]])=>{const tab=document.getElementById(id);if(!tab||tab.querySelector('.v41-tool-intro'))return;const d=document.createElement('div');d.className='v41-tool-intro';d.innerHTML='<span>'+n+'</span><b>'+(en?eg:cn)+'</b><i>·</i><small>'+(en?'SPOWER WORKSPACE':'SPOWER 工作台')+'</small>';tab.classList.add('v41-portfolio-tool');tab.insertBefore(d,tab.firstChild);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(decorate,300));else setTimeout(decorate,300);
+  setInterval(decorate,3000);
+})();
