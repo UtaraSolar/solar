@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spower Solar Installation Agreement 生成器</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260730-10">
+<link rel="stylesheet" href="v41-shell.css?v=20260730-11">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -11355,8 +11355,8 @@ let t=0;
 </script>
 
 <!-- ============================================================================
-     SPOWER V39 — 🧮 系统推荐计算器（完整复刻公司 Excel A_SOLAR_CALCULATOR V23.3 的计算链）
-     输入 TNB 账单 → 自动算出建议配置、发电量、省电、回本年数 → 一键填入品牌报价单
+     SPOWER V39 — 🧮 太阳能配置测算（完整复刻公司 Excel A_SOLAR_CALCULATOR V23.3 的计算链）
+     输入 TNB 账单 → 测算配置、发电量、省电、回本年数 → 一键填入品牌报价单
      所有中间结果都显示出来，且每一项都可人工覆盖
      ============================================================================ -->
 <style id="v39css">
@@ -11562,7 +11562,7 @@ function mount(){
   const anchor=$('qpdfToggle'); if(!anchor || $('calcToggle')) return;
   const btn=document.createElement('button');
   btn.id='calcToggle'; btn.type='button'; btn.className='kb-btn';
-  btn.textContent='🧮 系统推荐计算器（输入 TNB 账单自动算配置）';
+  btn.textContent='🧮 太阳能配置测算（输入 TNB 账单测算配置与回本）';
   anchor.parentNode.insertBefore(btn, anchor);
 
   const panel=document.createElement('div');
@@ -11602,7 +11602,7 @@ function mount(){
   btn.addEventListener('click', ()=>{
     const hid=panel.classList.toggle('v2-hide');
     btn.textContent = hid
-      ? (EN()?'🧮 System sizing calculator':'🧮 系统推荐计算器（输入 TNB 账单自动算配置）')
+      ? (EN()?'🧮 Solar sizing calculator':'🧮 太阳能配置测算（输入 TNB 账单测算配置与回本）')
       : (EN()?'▲ Collapse calculator':'▲ 收起计算器');
     if(!hid){ run(); panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
   });
@@ -11627,7 +11627,7 @@ function applyLangCalc(){
   t('calcApply','⬇ 把结果填进报价单','⬇ Fill into the quotation');
   const b=$('calcToggle'), p=$('calcPanel');
   if(b&&p) b.textContent = p.classList.contains('v2-hide')
-    ? (E?'🧮 System sizing calculator':'🧮 系统推荐计算器（输入 TNB 账单自动算配置）')
+    ? (E?'🧮 Solar sizing calculator':'🧮 太阳能配置测算（输入 TNB 账单测算配置与回本）')
     : (E?'▲ Collapse calculator':'▲ 收起计算器');
   const sel=$('calcPeakH');
   if(sel) [...sel.options].forEach(op=>{ op.textContent = E ? `${op.value} hours` + (op.value==='3.7'?' (typical)':'')
@@ -11816,7 +11816,7 @@ function mount(){
   const grid=document.createElement('div'); grid.id='qToolsGrid';
   const hd=document.createElement('div'); hd.className='qt-hd'; hd.innerHTML=`<b id="qtHdTx">${EN()?'Quotation tools':'报价辅助工具'}</b><i></i>`; grid.appendChild(hd);
   anchor.classList.add('v2-hide');
-  const bCalc=mkCard('calcCard','🧮','系统推荐计算器','System calculator','输入账单自动算配置','Bill → suggested config');
+  const bCalc=mkCard('calcCard','🧮','太阳能配置测算','Solar sizing calculator','账单、发电、省电与回本','Bill, generation, savings & payback');
   bCalc.addEventListener('click',()=>anchor.click());
   const b1=mkCard('cvToggle','📊','客户版逐时明细','Hourly breakdown','给客户看的发电/用电曲线','Generation/usage chart for customers');
   const p1=mkP('cvPanel'); p1.innerHTML='<div id="cvBody"></div>';
@@ -11966,7 +11966,7 @@ const _a40=window.applyLang;
 if(typeof _a40==='function'){ window.applyLang=function(l){ _a40(l);
   try{
     const hdTx=$('qtHdTx'); if(hdTx) hdTx.textContent=EN()?'Quotation tools':'报价辅助工具';
-    const dict={calcCard:['系统推荐计算器','System calculator','输入账单自动算配置','Bill → suggested config'],cvToggle:['客户版逐时明细','Hourly breakdown','给客户看的发电/用电曲线','Generation/usage chart for customers'],prcToggle:['价格表','Price list','DEYE 655 / 620','DEYE 655 / 620'],cfgToggle:['电价与参数设置','Tariff settings','AFA / 电价 / 折扣，改了全站生效','AFA / tariff / discount — applies site-wide']};
+    const dict={calcCard:['太阳能配置测算','Solar sizing calculator','账单、发电、省电与回本','Bill, generation, savings & payback'],cvToggle:['客户版逐时明细','Hourly breakdown','给客户看的发电/用电曲线','Generation/usage chart for customers'],prcToggle:['价格表','Price list','DEYE 655 / 620','DEYE 655 / 620'],cfgToggle:['电价与参数设置','Tariff settings','AFA / 电价 / 折扣，改了全站生效','AFA / tariff / discount — applies site-wide']};
     Object.entries(dict).forEach(([id,[cn,en,cnS,enS]])=>{const card=$(id);if(!card)return;const title=card.querySelector('.qt-t'),sub=card.querySelector('.qt-s');if(title)title.textContent=EN()?en:cn;if(sub)sub.textContent=EN()?enS:cnS;});
     if($('cvPanel')&&!$('cvPanel').classList.contains('v2-hide')) buildDetail();
     if($('cfgPanel')&&!$('cfgPanel').classList.contains('v2-hide')) buildCfg();
@@ -11979,6 +11979,6 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260730-10"></script>
+<script src="v41-shell.js?v=20260730-11"></script>
 </body>
 </html>
