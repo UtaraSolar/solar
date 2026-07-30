@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spower Solar Installation Agreement 生成器</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260729-7">
+<link rel="stylesheet" href="v41-shell.css?v=20260730-8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -6873,7 +6873,7 @@ let tries=0;
 /* ---------- 客户跟进顶栏：移动端收进"更多"抽屉，减少拥挤 ---------- */
 @media(max-width:720px){
   .kb-topbar{gap:7px;}
-  .kb-topbar > .kb-btn, .kb-topbar > button:not(#kbAddBtn):not(#kbMoreBtn){display:none !important;}
+  .kb-topbar > .kb-btn, .kb-topbar > button:not(#kbAddBtn):not(#kbToolsBtn){display:none !important;}
   #kbMoreBtn{display:inline-flex !important;}
   #v9Bar{padding:9px 10px;}
   #v9Bar select{min-width:100px;max-width:130px;font-size:.7rem;padding:6px 8px;}
@@ -9737,13 +9737,15 @@ function renderAnnotations(data){
      两个都是"每天要用很多次、但目前只能靠手机记事本/翻聊天记录"的场景
      ============================================================================ -->
 <style id="v31css">
-#snipFab{position:fixed;right:18px;z-index:990;width:46px;height:46px;border-radius:15px;cursor:pointer;
-  display:none;align-items:center;justify-content:center;font-size:1.15rem;
-  background:rgba(28,23,48,.9);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);
-  box-shadow:0 6px 22px rgba(0,0,0,.45);transition:transform .18s, border-color .18s;
-  bottom:calc(76px + var(--botnav-h,60px));}
-#snipFab:hover{transform:translateY(-2px);border-color:rgba(240,185,60,.45);}
+#snipFab{position:fixed;right:8px;z-index:1101;width:30px;height:30px;border-radius:11px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;font-size:.85rem;
+  background:rgba(28,23,48,.95);border:1.5px solid rgba(240,185,60,.4);backdrop-filter:blur(14px);
+  box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .18s, border-color .18s, background .18s;
+  bottom:calc(61px + var(--botnav-h,60px));}
+/* 话术收进 AI 小太阳的右上角，仍是一键直达。 */
+#snipFab:hover{transform:scale(1.1);border-color:rgba(240,185,60,.7);background:rgba(240,185,60,.16);}
 #snipFab.show{display:flex;}
+@media(max-width:760px){#snipFab{right:8px;width:26px;height:26px;border-radius:9px;font-size:.74rem;bottom:calc(61px + var(--botnav-h,60px));}}
 #snipOv{position:fixed;inset:0;z-index:1400;background:rgba(6,4,12,.62);backdrop-filter:blur(5px);
   display:flex;align-items:flex-end;justify-content:center;animation:v2fade .2s ease;}
 #snipBox{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;
@@ -11359,6 +11361,16 @@ let t=0;
      ============================================================================ -->
 <style id="v39css">
 #calcToggle{width:100%;margin-top:12px;}
+#qToolsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px;}
+@media(max-width:520px){#qToolsGrid{grid-template-columns:1fr;}}
+#qToolsGrid .qt-hd{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:4px 0 2px;}
+#qToolsGrid .qt-hd b{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;}
+#qToolsGrid .qt-hd i{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.1),transparent);}
+.qt-card{display:flex;align-items:center;gap:11px;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.028);cursor:pointer;transition:transform .2s,border-color .2s,background .2s;width:100%;color:var(--ink);font:inherit;}
+.qt-card:hover{transform:translateY(-2px);border-color:rgba(240,185,60,.35);background:rgba(255,255,255,.05);}
+.qt-card .qt-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;background:rgba(240,185,60,.1);border:1px solid rgba(240,185,60,.2);}
+.qt-card .qt-tx{flex:1;min-width:0;}.qt-card .qt-tx b{display:block;font-size:.82rem;font-weight:700;}.qt-card .qt-tx small{display:block;font-size:.68rem;color:var(--muted);margin-top:2px;line-height:1.4;}
+.qt-card.qt-open{border-color:rgba(240,185,60,.5);background:rgba(240,185,60,.08);}.qt-card.qt-open .qt-ic{background:rgba(240,185,60,.22);}
 #calcPanel{margin-top:14px;}
 #calcPanel.v2-hide{display:none;}
 .calc-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;
@@ -11795,38 +11807,37 @@ function buildDetail(){
       :'绿条=发电量 · 金条=余电给电池充电 · 红条=从电池取电。高亮那行是发电最高的时段。'}</p>`;
 }
 
-/* ============ UI 挂载 ============ */
+/* ============ UI 挂载：报价辅助入口统一为卡片网格 ============ */
 function mount(){
   const anchor=$('calcToggle'); if(!anchor || $('cvToggle')) return;
-  const mk=(id,txt,cls)=>{ const b=document.createElement('button'); b.id=id; b.type='button';
-    b.className='kb-btn v40-btn'+(cls||''); b.textContent=txt; return b; };
+  const mkCard=(id,ic,cnT,enT,cnS,enS)=>{const b=document.createElement('button');b.id=id;b.type='button';b.className='qt-card';b.innerHTML=`<span class="qt-ic">${ic}</span><span class="qt-tx"><b class="qt-t">${EN()?enT:cnT}</b><small class="qt-s">${EN()?enS:cnS}</small></span>`;return b;};
   const mkP=(id)=>{ const d=document.createElement('div'); d.id=id; d.className='v2-hide'; return d; };
 
-  // ① 客户版明细
-  const b1=mk('cvToggle','📊 客户版逐时明细（给客户看的发电/用电/电池曲线）');
+  const grid=document.createElement('div'); grid.id='qToolsGrid';
+  const hd=document.createElement('div'); hd.className='qt-hd'; hd.innerHTML=`<b id="qtHdTx">${EN()?'Quotation tools':'报价辅助工具'}</b><i></i>`; grid.appendChild(hd);
+  anchor.classList.add('v2-hide');
+  const bCalc=mkCard('calcCard','🧮','系统推荐计算器','System calculator','输入账单自动算配置','Bill → suggested config');
+  bCalc.addEventListener('click',()=>anchor.click());
+  const b1=mkCard('cvToggle','📊','客户版逐时明细','Hourly breakdown','给客户看的发电/用电曲线','Generation/usage chart for customers');
   const p1=mkP('cvPanel'); p1.innerHTML='<div id="cvBody"></div>';
-  // ② 常量设置
-  const b2=mk('cfgToggle','⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）');
-  const p2=mkP('cfgPanel');
-  // ③ 价格表
-  const b3=mk('prcToggle','💰 价格表（DEYE 655 / 620）');
+  const b3=mkCard('prcToggle','💰','价格表','Price list','DEYE 655 / 620','DEYE 655 / 620');
   const p3=mkP('prcPanel');
+  const b2=mkCard('cfgToggle','⚙️','电价与参数设置','Tariff settings','AFA / 电价 / 折扣，改了全站生效','AFA / tariff / discount — applies site-wide');
+  const p2=mkP('cfgPanel');
 
-  const par=anchor.parentNode;
-  par.insertBefore(b1,anchor); par.insertBefore(p1,anchor);
-  par.insertBefore(b2,anchor); par.insertBefore(p2,anchor);
-  par.insertBefore(b3,anchor); par.insertBefore(p3,anchor);
+  [bCalc,b1,b3,b2].forEach(c=>grid.appendChild(c));
+  anchor.parentNode.insertBefore(grid,anchor); const par=grid;
+  par.appendChild(p1); par.appendChild(p3); par.appendChild(p2);
 
-  const tog=(btn,panel,onOpen,cn,en)=>{
+  const tog=(btn,panel,onOpen)=>{
     btn.addEventListener('click',()=>{
       const hid=panel.classList.toggle('v2-hide');
-      btn.textContent = hid ? (EN()?en:cn) : (EN()?'▲ Collapse':'▲ 收起');
+      btn.classList.toggle('qt-open',!hid);
       if(!hid){ onOpen&&onOpen(); panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
     });
   };
-  tog(b1,p1,buildDetail,'📊 客户版逐时明细（给客户看的发电/用电/电池曲线）','📊 Hourly breakdown for customers');
-  tog(b2,p2,buildCfg,'⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）','⚙️ Tariff & parameter settings');
-  tog(b3,p3,buildPrice,'💰 价格表（DEYE 655 / 620）','💰 Price list (DEYE 655 / 620)');
+  const calcPanelEl=$('calcPanel'); if(calcPanelEl){const calcObs=new MutationObserver(()=>bCalc.classList.toggle('qt-open',!calcPanelEl.classList.contains('v2-hide')));calcObs.observe(calcPanelEl,{attributes:true,attributeFilter:['class']});}
+  tog(b1,p1,buildDetail); tog(b2,p2,buildCfg); tog(b3,p3,buildPrice);
 
   ['calcBill','calcPeakH','calcPanels','calcPanelW','calcBess','calcDayPct'].forEach(id=>{
     const el=$(id); if(el) el.addEventListener('input',()=>{ if(!p1.classList.contains('v2-hide')) buildDetail(); });
@@ -11954,11 +11965,9 @@ function buildPrice(){
 const _a40=window.applyLang;
 if(typeof _a40==='function'){ window.applyLang=function(l){ _a40(l);
   try{
-    const pairs=[['cvToggle','cvPanel','📊 客户版逐时明细（给客户看的发电/用电/电池曲线）','📊 Hourly breakdown for customers'],
-                 ['cfgToggle','cfgPanel','⚙️ 电价与参数设置（AFA / 电价 / 折扣，改了全站生效）','⚙️ Tariff & parameter settings'],
-                 ['prcToggle','prcPanel','💰 价格表（DEYE 655 / 620）','💰 Price list (DEYE 655 / 620)']];
-    pairs.forEach(([bi,pi,cn,en])=>{ const b=$(bi),p=$(pi); if(b&&p)
-      b.textContent = p.classList.contains('v2-hide') ? (EN()?en:cn) : (EN()?'▲ Collapse':'▲ 收起'); });
+    const hdTx=$('qtHdTx'); if(hdTx) hdTx.textContent=EN()?'Quotation tools':'报价辅助工具';
+    const dict={calcCard:['系统推荐计算器','System calculator','输入账单自动算配置','Bill → suggested config'],cvToggle:['客户版逐时明细','Hourly breakdown','给客户看的发电/用电曲线','Generation/usage chart for customers'],prcToggle:['价格表','Price list','DEYE 655 / 620','DEYE 655 / 620'],cfgToggle:['电价与参数设置','Tariff settings','AFA / 电价 / 折扣，改了全站生效','AFA / tariff / discount — applies site-wide']};
+    Object.entries(dict).forEach(([id,[cn,en,cnS,enS]])=>{const card=$(id);if(!card)return;const title=card.querySelector('.qt-t'),sub=card.querySelector('.qt-s');if(title)title.textContent=EN()?en:cn;if(sub)sub.textContent=EN()?enS:cnS;});
     if($('cvPanel')&&!$('cvPanel').classList.contains('v2-hide')) buildDetail();
     if($('cfgPanel')&&!$('cfgPanel').classList.contains('v2-hide')) buildCfg();
     if($('prcPanel')&&!$('prcPanel').classList.contains('v2-hide')) buildPrice();
@@ -11970,6 +11979,6 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260729-7"></script>
+<script src="v41-shell.js?v=20260730-8"></script>
 </body>
 </html>
