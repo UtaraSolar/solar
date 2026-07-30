@@ -19,6 +19,27 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* V41 live priorities: an Eldora-style task feed powered by existing CRM data. */
+(function(){
+  let last='';
+  const go=k=>typeof window.v2go==='function'&&window.v2go(k);
+  function render(force){
+    const dash=document.getElementById('v41Dashboard'),v=window.__v2||{};
+    if(!dash||!Array.isArray(v.CARDS))return;
+    const en=typeof curLang!=='undefined'&&curLang==='en';
+    const cards=v.CARDS.filter(c=>!c.archiveType),stale=cards.filter(c=>Date.now()-(c.updatedAt||0)>172800000&&c.stage<8).length,install=cards.filter(c=>c.stage===4).length;
+    const key=[en,stale,install,cards.length].join('|');if(!force&&key===last)return;last=key;
+    const panel=dash.querySelector('.v41-columns .v41-panel:first-child');if(!panel)return;
+    const T=en?{title:'Today’s live priorities',sub:'Updated from your current workspace',stale:'Follow up customers',staleSub:'idle over 48 hours',install:'Projects to install',installSub:'check installation readiness',calc:'Start solar sizing',calcSub:'bill, savings and payback',team:'Team goals & performance',teamSub:'view the leaderboard'}:{title:'今日动态',sub:'根据当前工作区实时更新',stale:'跟进客户',staleSub:'超过 48 小时未更新',install:'待安装项目',installSub:'检查安装准备进度',calc:'开始方案测算',calcSub:'账单、省电与回本',team:'团队目标与业绩',teamSub:'查看团队业绩榜'};
+    const items=[['◉',T.stale,stale+' · '+T.staleSub,'kb','lime'],['⌁',T.install,install+' · '+T.installSub,'kb','mint'],['🧮',T.calc,T.calcSub,'qg','gold'],['◈',T.team,T.teamSub,'lb','violet']];
+    const make=x=>'<button class="v41-live-item v41-live-'+x[4]+'" data-live-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><em>›</em></button>';
+    panel.dataset.v41Priority='1';panel.innerHTML='<div class="v41-live-head"><div><h2>'+T.title+'</h2><small>'+T.sub+'</small></div><span class="v41-live-dot" aria-hidden="true"></span></div><div class="v41-live-window"><div class="v41-live-track">'+items.map(make).join('')+items.map(make).join('')+'</div></div>';
+    panel.querySelectorAll('[data-live-go]').forEach(b=>b.onclick=()=>go(b.dataset.liveGo));
+  }
+  function start(){render(true);setInterval(()=>render(false),15000);const prev=window.applyLang;if(typeof prev==='function'&&!prev.__v41Live){const next=function(l){const r=prev(l);setTimeout(()=>render(true),0);return r};next.__v41Live=true;window.applyLang=next;}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,400));else setTimeout(start,400);
+})();
+
 /* Brand mark behaves like the GitHub logo: one click always returns to the workspace home. */
 (function(){
   function bindBrand(){const logo=document.getElementById('topLogo');if(!logo||logo.dataset.v41Home)return;logo.dataset.v41Home='1';logo.title='SPOWER SOLAR · 返回首页';logo.setAttribute('role','button');logo.tabIndex=0;const home=()=>{if(typeof window.v2go==='function')window.v2go('home')};logo.addEventListener('click',home);logo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}})}
