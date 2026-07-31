@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260730-19">
+<link rel="stylesheet" href="v41-shell.css?v=20260731-21">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1666,21 +1666,21 @@ Amount: RM ${fmtRM(s.amt)}${s.note?'\nStatus: '+s.note:''}`).join('');
   }
 });
 
-// ===== 信用卡分期 Credit Card Instalment (12家银行费率表, 数据来源: 公司提供的费率图) =====
+// ===== 信用卡分期 Credit Card Instalment (12家银行费率表, 数据来源: ALL MERCHANT PROCESSING FEE 22.07.26) =====
 // 结构: 月数 -> 一次性手续费率(%). 缺的月数代表该银行没开放那个期数选项.
 const CC_BANK_RATES = {
   'Hong Leong Bank': {3:null,6:3.5,12:3.8,18:null,24:4.5,30:null,36:5.2,48:6.2,60:7.2,68:null},
   'Public Bank':     {3:null,6:null,12:3,18:null,24:4.5,30:null,36:6.2,48:8,60:9.5,68:null},
   'UOB':             {3:null,6:2,12:3,18:4,24:5,30:null,36:6.5,48:8.5,60:null,68:11.5},
-  'Standard Chartered': {3:null,6:3,12:4,18:5,24:6,30:null,36:7.5,48:9,60:10.5,68:null},
+  'Standard Chartered': {3:null,6:3.3,12:4.3,18:5.3,24:6.3,30:null,36:7.8,48:9.3,60:10.8,68:null},
   'AmBank':          {3:2,6:3,12:4,18:5,24:6,30:7,36:8,48:null,60:null,68:null},
   'Affin Bank':      {3:null,6:3.5,12:4.5,18:null,24:5.5,30:null,36:7,48:null,60:9.5,68:null},
   'CIMB Bank':       {3:null,6:2,12:3,18:null,24:5.5,30:null,36:null,48:null,60:null,68:null},
   'Maybank':         {3:null,6:3,12:4,18:null,24:5.5,30:null,36:6.5,48:null,60:null,68:null},
   'Alliance Bank':   {3:null,6:2.5,12:3,18:null,24:4,30:null,36:5,48:null,60:12.88,68:null},
-  'RHB Bank':        {3:null,6:3.6,12:4.8,18:7,24:null,30:null,36:null,48:null,60:null,68:null},
-  'BSN':             {3:null,6:3.6,12:4.8,18:7,24:null,30:null,36:null,48:null,60:null,68:null},
-  'HSBC':            {3:null,6:3,12:4,18:5,24:6,30:null,36:8.5,48:11,60:13.5,68:null},
+  'RHB Bank':        {3:null,6:3.6,12:4.8,18:null,24:7,30:null,36:null,48:null,60:null,68:null},
+  'BSN':             {3:null,6:3.6,12:4.8,18:null,24:7,30:null,36:null,48:null,60:null,68:null},
+  'HSBC':            {3:null,6:3.3,12:4.3,18:5.3,24:6.3,30:null,36:8.8,48:11.3,60:13.8,68:null},
 };
 function ccPopulateBanks(){
   const sel = document.getElementById('ccBank');
@@ -5403,7 +5403,7 @@ const INST={
     ['Hong Leong', {6:3.5,12:3.8,24:4.5,36:5.2,48:6.2,60:7.2}],
     ['Public Bank', {12:3,24:4.5,36:6.2,48:8,60:9.5}],
     ['UOB', {6:2,12:3,18:4,24:5,36:6.5,48:8.5,68:11.5}],
-    ['Standard Chartered', {6:3,12:4,18:5,24:6,36:7.5,48:9,60:10.5}],
+    ['Standard Chartered', {6:3.3,12:4.3,18:5.3,24:6.3,36:7.8,48:9.3,60:10.8}],
     ['AmBank', {3:2,6:3,12:4,18:5,24:6,30:7,36:8}],
     ['Affin Bank', {6:3.5,12:4.5,24:5.5,36:7,60:9.5}],
     ['CIMB', {6:2,12:3,24:5.5}],
@@ -5411,7 +5411,7 @@ const INST={
     ['Alliance', {6:2.5,12:3,24:4,36:5,60:12.88}],
     ['RHB', {6:3.6,12:4.8,24:7}],
     ['BSN', {6:3.6,12:4.8,24:7}],
-    ['HSBC', {6:3,12:4,18:5,24:6,36:8.5,48:11,60:13.5}]
+    ['HSBC', {6:3.3,12:4.3,18:5.3,24:6.3,36:8.8,48:11.3,60:13.8}]
   ]
 };
 function openInstModal(){
@@ -11976,6 +11976,6 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260730-19"></script>
+<script src="v41-shell.js?v=20260731-21"></script>
 </body>
 </html>
