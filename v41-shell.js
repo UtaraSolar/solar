@@ -79,3 +79,13 @@
   document.addEventListener('click',e=>{const b=e.target.closest('#v41QuoteHub [data-qh="text"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);
   setInterval(prepare,700);setTimeout(prepare,400);
 })();
+
+/* A self-contained fee reference dialog. It does not rely on the legacy modal chain. */
+(function(){
+  const fees=[['Public Bank',{6:'2%',12:'3%',18:'4%',24:'5%'}],['CIMB',{6:'2%',12:'3%',24:'5.5%'}],['Maybank',{6:'3%',12:'4%',24:'5.5%',36:'6.5%'}],['Alliance',{6:'2.5%',12:'3%',24:'4%',36:'5%',60:'12.88%'}],['RHB',{6:'3.6%',12:'4.8%',24:'7%'}],['BSN',{6:'3.6%',12:'4.8%',24:'7%'}],['HSBC',{6:'3%',12:'4%',18:'5%',24:'6%',36:'8.5%',48:'11%',60:'13.5%'}]],months=[6,12,18,24,36,48,60];
+  function english(){return typeof curLang!=='undefined'&&curLang==='en'}
+  function open(){const old=document.getElementById('v41InstDialog');if(old){old.querySelector('[data-v41-fee-close]')?.focus();return}const en=english(),el=document.createElement('div');el.id='v41InstDialog';el.innerHTML='<section class="v41-inst-card" role="dialog" aria-modal="true" aria-labelledby="v41InstTitle"><button type="button" class="v41-inst-close" data-v41-fee-close aria-label="'+(en?'Close':'关闭')+'">×</button><div class="v41-inst-kicker">SPOWER · FINANCE REFERENCE</div><h2 id="v41InstTitle">💳 '+(en?'Instalment fee reference':'分期费率参考')+'</h2><p>'+ (en?'Bank credit-card instalment fee rates for sales reference. Confirm the latest bank terms before issuing a quote.':'银行信用卡分期手续费率，供销售现场参考；正式报价前请以银行最新条款为准。') +'</p><div class="v41-inst-scroll"><table><thead><tr><th>'+ (en?'Bank':'银行') +'</th>'+months.map(m=>'<th>'+m+'m</th>').join('')+'</tr></thead><tbody>'+fees.map(([bank,row])=>'<tr><td>'+bank+'</td>'+months.map(m=>'<td>'+ (row[m]||'—') +'</td>').join('')+'</tr>').join('')+'</tbody></table></div><button type="button" class="v41-inst-done" data-v41-fee-close>'+ (en?'Done':'完成') +'</button></section>';
+    const close=()=>{el.remove();document.removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')close()};el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelectorAll('[data-v41-fee-close]').forEach(b=>b.addEventListener('click',close));document.addEventListener('keydown',key);document.body.appendChild(el);el.querySelector('[data-v41-fee-close]').focus()}
+  window.openSpowerInstalmentRates=open;
+  document.addEventListener('click',e=>{const b=e.target.closest('#v7InstBtn2,#v7InstBtn1,#v41QuoteHub [data-qh="inst"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);
+})();
