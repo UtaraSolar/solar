@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260731-21">
+<link rel="stylesheet" href="v41-shell.css?v=20260731-22">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1136,12 +1136,30 @@ function pdfPage(inner, pageNo){
   </div>`;
 }
 function buildPrintHTML(d, agreeDate, clientDate, priceStr){
-  const pcsLine = (d.systemType==='micro' && d.pcsModel)
-    ? `<p style="margin:5px 0;">Power Conversion System Model&nbsp;: ${d.pcsModel}</p>` : '';
-  const battLine = d.batteryModel
-    ? `<p style="margin:5px 0;">Battery Brand and Model&emsp;&emsp;&emsp;: ${d.batteryModel}</p>` : '';
-  const battQtyLine = d.batteryQty
-    ? `<p style="margin:5px 0;">Number of Batteries&emsp;&emsp;&emsp;&emsp;: ${d.batteryQty}</p>` : '';
+  const sysRows = [
+    ['System Size', d.sysSize],
+    ['System Price', priceStr],
+    ['Solar Panel Brand and Model', d.panelModel],
+    ['Number of Solar Panels', d.panelQty],
+    ['Inverter Brand and Model', d.inverterModel],
+    ...(d.systemType==='micro' && d.pcsModel ? [['Power Conversion System Model', d.pcsModel]] : []),
+    ...(d.batteryModel ? [['Battery Brand and Model', d.batteryModel]] : []),
+    ...(d.batteryQty ? [['Number of Batteries', d.batteryQty]] : []),
+    ['AC Cable (Wiring)', '15 meters (additional charges upon extra usage)']
+  ];
+  const sysTable = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.42;">
+    <colgroup><col style="width:250px;"><col style="width:20px;"><col></colgroup>
+    ${sysRows.map(([label,value])=>`<tr><td style="padding:4px 8px 4px 0;vertical-align:top;">${label}</td><td style="padding:4px 6px;vertical-align:top;">:</td><td style="padding:4px 0;vertical-align:top;word-break:break-word;">${value||''}</td></tr>`).join('')}
+  </table>`;
+  const inverterWarranty = d.systemType==='micro'
+    ? 'APsystems Microinverter (Manufacturer Warranty): 25 Years Warranty'
+    : 'Inverter (Manufacturer Warranty): 10 Years Warranty';
+  const pcsWarranty = d.systemType==='micro'
+    ? '<p style="margin:12px 0;"><b>iii. Power Control System (PCS) (Warranty): 10 Years Warranty</b></p>' : '';
+  const batteryNo = d.systemType==='micro' ? 'iv.' : 'iii.';
+  const workmanshipNo = d.systemType==='micro' ? 'v.' : 'iv.';
+  const leakNo = d.systemType==='micro' ? 'vi.' : 'v.';
+  const cableNo = d.systemType==='micro' ? 'vii.' : 'vi.';
 
   // ---- Page 1: 封面 ----
   const p1 = `
@@ -1158,13 +1176,7 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
   const p2 = `
   <h3 style="font-size:16px;margin:4px 0 10px;">1. SYSTEM DETAILS</h3>
   <div style="margin-left:26px;font-size:13px;">
-    <p style="margin:5px 0;">System Size&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;: ${d.sysSize}</p>
-    <p style="margin:5px 0;">System Price&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;: ${priceStr}</p>
-    <p style="margin:5px 0;">Solar Panel Brand and Model&emsp;&nbsp;: ${d.panelModel}</p>
-    <p style="margin:5px 0;">Number of Solar Panels&emsp;&emsp;&emsp;: ${d.panelQty}</p>
-    <p style="margin:5px 0;">Inverter Brand and Model&emsp;&emsp;&nbsp;: ${d.inverterModel}</p>
-    ${pcsLine}${battLine}${battQtyLine}
-    <p style="margin:5px 0;">AC Cable (Wiring)&emsp;&emsp;&emsp;&emsp;&nbsp;: 15 meters (additional charges upon extra usage)</p>
+    ${sysTable}
   </div>
   <h3 style="font-size:16px;margin:18px 0 10px;">2. PAYMENT TERMS</h3>
   <div style="margin-left:26px;font-size:13px;">
@@ -1212,15 +1224,15 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
     <p style="margin:4px 0 4px 16px;"><b>a) Product warranty: 15 Years</b></p>
     <p style="margin:4px 0 4px 30px;text-align:justify;">The warranty covers manufacturing defects but excludes damages caused by human negligence or natural disasters</p>
     <p style="margin:8px 0 4px 16px;"><b>b) Performance Warranty: 30 Years</b></p>
-    <p style="margin:12px 0;"><b>ii. Inverter (Manufacturer Warranty): 10 Years Warranty</b></p>
-    <p style="margin:12px 0;"><b>iii. Power Control System (PCS) (Warranty): 10 Years Warranty</b></p>
-    <p style="margin:12px 0;"><b>iv. Dyness Battery (Warranty): 10 Years Warranty or 8,000 cycles (whichever comes first)</b></p>
-    <p style="margin:12px 0 4px;"><b>v. Workmanship: 3 Years</b></p>
+    <p style="margin:12px 0;"><b>ii. ${inverterWarranty}</b></p>
+    ${pcsWarranty}
+    <p style="margin:12px 0;"><b>${batteryNo} Dyness Battery (Warranty): 10 Years Warranty or 8,000 cycles (whichever comes first)</b></p>
+    <p style="margin:12px 0 4px;"><b>${workmanshipNo} Workmanship: 3 Years</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>
     <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b></p>
-    <p style="margin:12px 0 4px;"><b>vi. Leak warranty: 1 Year</b></p>
+    <p style="margin:12px 0 4px;"><b>${leakNo} Leak warranty: 1 Year</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.</p>
-    <p style="margin:12px 0 4px;"><b>vii. Wiring AC cable</b></p>
+    <p style="margin:12px 0 4px;"><b>${cableNo} Wiring AC cable</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">Note : The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.</p>
   </div>`;
 
@@ -1319,6 +1331,20 @@ function removeParagraphContaining(xml, marker){
   const pEnd = xml.indexOf('</w:p>', idx) + '</w:p>'.length;
   return xml.slice(0, pStart) + xml.slice(pEnd);
 }
+function replaceParagraphText(xml, marker, replacement){
+  const idx = xml.indexOf(marker);
+  if(idx < 0) return xml;
+  const pStart = Math.max(xml.lastIndexOf('<w:p>', idx), xml.lastIndexOf('<w:p ', idx));
+  const pEnd = xml.indexOf('</w:p>', idx) + '</w:p>'.length;
+  if(pStart < 0 || pEnd < '</w:p>'.length) return xml;
+  let changed = false;
+  const paragraph = xml.slice(pStart, pEnd).replace(/(<w:t(?:\s[^>]*)?>)([\s\S]*?)(<\/w:t>)/g, (all, start, text, end) => {
+    if(changed) return start + end;
+    changed = true;
+    return start + xmlEscape(replacement) + end;
+  });
+  return xml.slice(0, pStart) + paragraph + xml.slice(pEnd);
+}
 
 async function generate(){
   const btn = document.getElementById('genBtn');
@@ -1362,6 +1388,11 @@ async function generate(){
     if(!map.PCS) xml = removeParagraphContaining(xml, '{{PCS}}');
     if(!map.BATTERY) xml = removeParagraphContaining(xml, '{{BATTERY}}');
     if(!map.BATTERYQTY) xml = removeParagraphContaining(xml, '{{BATTERYQTY}}');
+    if(d.systemType==='micro'){
+      xml = replaceParagraphText(xml, 'Inverter (Manufacturer Warranty): 10 Years Warranty', 'APsystems Microinverter (Manufacturer Warranty): 25 Years Warranty');
+    }else{
+      xml = removeParagraphContaining(xml, 'Power Control System (PCS)');
+    }
 
     for(const [k,v] of Object.entries(map)){
       xml = xml.split('{{'+k+'}}').join(xmlEscape(v));
@@ -11976,6 +12007,6 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260731-21"></script>
+<script src="v41-shell.js?v=20260731-22"></script>
 </body>
 </html>

@@ -2,6 +2,9 @@
   "appId": "com.spower.solar",
   "appName": "SPOWER SOLAR",
   "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  },
   "server": {
     "url": "https://spower-internal.pages.dev",
     "cleartext": false,
