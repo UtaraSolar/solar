@@ -1,0 +1,10 @@
+{
+  "appId": "com.spower.solar",
+  "appName": "SPOWER SOLAR",
+  "webDir": "www",
+  "server": {
+    "url": "https://spower-internal.pages.dev",
+    "cleartext": false,
+    "allowNavigation": ["spower-internal.pages.dev", "utarasolar.github.io"]
+  }
+}
