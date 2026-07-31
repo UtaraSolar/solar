@@ -19,4 +19,11 @@ $('state').onchange=R;$('day').oninput=R;$('bill').oninput=()=>{if(ready)R();els
 </script><script>
 /* Keep the live sun-profile badge in the visitor's chosen language. */
 const renderWithExcelProfile=R;R=function(){renderWithExcelProfile();const x=C(),profileLabel=L==='zh'?`${x.excelSun} 小时日照曲线`:L==='ms'?`profil cahaya matahari ${x.excelSun} jam`:`${x.excelSun}-hour sunshine profile`;$('sunh').textContent=`${N[$('state').value]} · ${profileLabel}`};$('state').onchange=R;$('day').oninput=R;$('bill').oninput=R;R();
+</script><style>
+/* Brand-led hero: the sun remains data-driven, but no longer dominates the page. */
+.brand{display:flex;align-items:center}.brand-logo{display:block;width:178px;height:auto;max-height:54px;filter:drop-shadow(0 6px 18px #0008)}.sun{position:relative;width:clamp(185px,24vw,245px);background:radial-gradient(circle at 33% 28%,#fffbd6 0 4%,#ffe44f 17%,#e9891c 43%,#9b3c1c 68%,#20120f 100%);box-shadow:0 0 0 14px #e4ff6208,0 0 74px #e4ff6248}.sun:after{content:"";position:absolute;inset:13%;border:1px solid #fff6b94a;border-radius:50%;box-shadow:inset 0 0 30px #fff58d3b}@media(max-width:760px){.brand-logo{width:143px}.sun{width:184px;margin:0 auto 16px}}
+</style><script>
+/* Calculate suggestions before enabling manual sliders. Their HTML default used to be read as 50 panels. */
+document.querySelector('.brand').innerHTML='<img class="brand-logo" src="spower-logo.svg" alt="Spower Solar Energy">';
+$('go').onclick=()=>{const automatic=C();$('ps').value=automatic.p;$('bs').value=automatic.b;ready=true;$('results').classList.add('show');R();$('results').scrollIntoView({behavior:'smooth',block:'start'})};
 </script></body></html>
