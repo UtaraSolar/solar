@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260801-44">
+<link rel="stylesheet" href="v41-shell.css?v=20260801-45">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -12150,11 +12150,19 @@ let t=0;
     if(!panelOpen(panel.id))trigger.click();
     return true;
   }
+  function ensurePage(){
+    let page=document.getElementById('v42SizingTab');if(page){updatePageCopy(page);return page;}
+    const wrap=document.querySelector('.wrap');if(!wrap)return null;
+    page=document.createElement('section');page.id='v42SizingTab';page.className='tab-content v42-tool-page';
+    page.innerHTML='<header class="pagehead"><div><h1></h1><p></p></div></header>';
+    wrap.appendChild(page);updatePageCopy(page);return page;
+  }
+  function updatePageCopy(page){const en=active()==='en',h=page.querySelector('h1'),p=page.querySelector('p');if(h)h.textContent=en?'Solar sizing workspace':'方案测算工作台';if(p)p.textContent=en?'Calculate customer energy, system and payback first. Enter the quotation centre only when a formal quote is needed.':'先完成客户用电、系统与回本测算；只有需要正式报价时才进入报价中心。'}
   function mount(){
-    const q=document.getElementById('qgTab'),grid=document.getElementById('qToolsGrid');if(!q||!grid||document.getElementById('v42SizingStudio'))return;
+    const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||!grid||document.getElementById('v42SizingStudio'))return;
     const s=document.createElement('section');s.id='v42SizingStudio';
     const render=()=>{const t=copy[active()];s.innerHTML='<div class="v42-sizing-top"><div><div class="v42-sizing-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" class="v42-sizing-quote">'+t.quote+' →</button></div><div class="v42-sizing-steps">'+t.steps.map((x,i)=>'<button type="button" class="v42-sizing-step" data-step="'+['calc','calc','price','detail'][i]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><div class="v42-sizing-stage"></div>'};
-    render();q.insertBefore(s,document.getElementById('v41QuoteHub')||grid);grid.classList.add('v42-managed');
+    render();page.appendChild(s);grid.classList.add('v42-managed');
     const stage=s.querySelector('.v42-sizing-stage');
     function open(key){
       if(!ensure(key))return;
@@ -12172,9 +12180,11 @@ let t=0;
     const grid=document.querySelector('#v41AllTools .v41-toolgrid');if(!grid||grid.querySelector('[data-v42-sizing]'))return;
     const b=document.createElement('button');b.type='button';b.className='v42-sizing-home';b.dataset.v42Sizing='1';b.innerHTML='🧮<strong>'+ (active()==='en'?'Solar sizing workspace':'方案测算工作台') +'</strong><small>'+ (active()==='en'?'Start with bill and system':'从账单与系统配置开始') +'</small>';b.onclick=openStudio;grid.prepend(b);
   }
-  function openStudio(){if(typeof window.v2go==='function')window.v2go('qg');setTimeout(()=>{mount();const s=document.getElementById('v42SizingStudio');s?._open?.('calc')},180)}
-  function boot(){mount();addEntry();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Sizing){const wrapped=function(l){const r=old.apply(this,arguments);setTimeout(()=>{const s=document.getElementById('v42SizingStudio');if(s){s.remove();mount()}const e=document.querySelector('[data-v42-sizing]');if(e){e.remove();addEntry()}},0);return r};wrapped.__v42Sizing=true;window.applyLang=wrapped}setInterval(()=>{mount();addEntry()},1200)}
+  function openStudio(key='calc'){if(typeof window.v2go==='function')window.v2go('sizing');setTimeout(()=>{mount();const s=document.getElementById('v42SizingStudio');s?._open?.(key)},180)}
+  function redirectLegacyTools(){if(document.documentElement.dataset.v42SizingRedirect)return;document.documentElement.dataset.v42SizingRedirect='1';const map={calcCard:'calc',prcToggle:'price',cfgToggle:'tariff',cvToggle:'detail'};document.addEventListener('click',e=>{const hit=e.target.closest('#calcCard,#prcToggle,#cfgToggle,#cvToggle');if(!hit||!document.getElementById('qgTab')?.classList.contains('active'))return;e.preventDefault();e.stopImmediatePropagation();openStudio(map[hit.id]||'calc')},true)}
+  function boot(){mount();addEntry();redirectLegacyTools();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Sizing){const wrapped=function(l){const r=old.apply(this,arguments);setTimeout(()=>{const s=document.getElementById('v42SizingStudio');if(s){s.remove();mount()}const e=document.querySelector('[data-v42-sizing]');if(e){e.remove();addEntry()}},0);return r};wrapped.__v42Sizing=true;window.applyLang=wrapped}setInterval(()=>{mount();addEntry()},1200)}
   window.openSpowerSizingStudio=openStudio;
+  const previous=window.v2go;if(typeof previous==='function'&&!previous.__v42SizingRoute){const wrapped=function(k){const r=previous.apply(this,arguments);if(k==='sizing'){const page=ensurePage();document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));if(page){page.classList.remove('active');void page.offsetWidth;page.classList.add('active')}window.scrollTo({top:0,behavior:'smooth'});}return r};wrapped.__v42SizingRoute=true;window.v2go=wrapped}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
 })();
 </script>
