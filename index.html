@@ -12008,5 +12008,31 @@ let t=0;
 </script>
 
 <script src="v41-shell.js?v=20260731-23"></script>
+<script id="v42SalesShare">
+/* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
+(function(){
+  const PUBLIC_URL='https://spower-customer-explorer.pages.dev/';
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normalPhone=s=>String(s||'').replace(/\D/g,'');
+  const copy=async text=>{try{await navigator.clipboard.writeText(text);return true}catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
+  function close(){document.getElementById('v42SalesShareSheet')?.remove()}
+  function openShare(){
+    if(document.getElementById('v42SalesShareSheet'))return;
+    const name=localStorage.getItem('spower_share_name')||'',phone=localStorage.getItem('spower_share_wa')||'';
+    const sheet=document.createElement('div');sheet.id='v42SalesShareSheet';
+    sheet.innerHTML='<style>#v42SalesShareSheet{position:fixed;inset:0;z-index:10050;background:rgba(2,4,9,.72);backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.v42-share-card{width:min(520px,100%);padding:24px;border:1px solid rgba(218,255,77,.34);border-radius:22px;background:linear-gradient(145deg,#1b1e27,#0d1017);box-shadow:0 30px 80px #000;color:#f6f3ed}.v42-share-card h2{margin:0 0 6px;font-size:1.28rem}.v42-share-card p{margin:0 0 18px;color:#aaa59a;line-height:1.55}.v42-share-card label{display:block;font-size:.85rem;font-weight:700;margin:12px 0 6px}.v42-share-card input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #434450;background:#12151d;color:#fff;font:inherit}.v42-share-link{margin-top:14px;font-size:.8rem;color:#d9ff54;overflow-wrap:anywhere}.v42-share-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.v42-share-actions button{border:1px solid #474b59;background:#21242d;color:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.v42-share-actions [data-wa]{background:#d9ff54;color:#172000;border-color:#d9ff54}.v42-share-note{font-size:.76rem;color:#928f87;margin-top:15px}@media(max-width:560px){.v42-share-card{padding:20px}.v42-share-actions button{flex:1}}</style><div class="v42-share-card" role="dialog" aria-modal="true" aria-labelledby="v42ShareTitle"><h2 id="v42ShareTitle">顾客方案分享链接</h2><p>顾客完成小测后，按 WhatsApp 会直接联系这位销售。只需填一次，之后会自动记住。</p><label for="v42ShareName">销售姓名（显示在 WhatsApp 摘要）</label><input id="v42ShareName" maxlength="50" placeholder="例如：QW" value="'+esc(name)+'"><label for="v42SharePhone">销售 WhatsApp 号码</label><input id="v42SharePhone" inputmode="tel" placeholder="例如：60123456789" value="'+esc(phone)+'"><div class="v42-share-link" id="v42ShareLink">填写号码后生成专属链接</div><div class="v42-share-note">测试版会把回流号码放在链接里；正式上线时会换成不可篡改的推荐码。</div><div class="v42-share-actions"><button type="button" data-close>取消</button><button type="button" data-copy>复制链接</button><button type="button" data-wa>WhatsApp 分享</button></div></div>';
+    const getLink=()=>{const n=sheet.querySelector('#v42ShareName').value.trim(),p=normalPhone(sheet.querySelector('#v42SharePhone').value);if(!/^\d{8,15}$/.test(p))return null;return PUBLIC_URL+'?advisor='+encodeURIComponent(n)+'&wa='+encodeURIComponent(p)};
+    const update=()=>{const link=getLink();sheet.querySelector('#v42ShareLink').textContent=link||'请输入有效 WhatsApp 号码（8–15 位数字）';return link};
+    sheet.querySelectorAll('input').forEach(i=>i.addEventListener('input',update));
+    sheet.querySelector('[data-close]').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+    sheet.querySelector('[data-copy]').onclick=async()=>{const link=update();if(!link)return;localStorage.setItem('spower_share_name',sheet.querySelector('#v42ShareName').value.trim());localStorage.setItem('spower_share_wa',normalPhone(sheet.querySelector('#v42SharePhone').value));const ok=await copy(link);sheet.querySelector('[data-copy]').textContent=ok?'已复制':'复制失败'};
+    sheet.querySelector('[data-wa]').onclick=()=>{const link=update();if(!link)return;localStorage.setItem('spower_share_name',sheet.querySelector('#v42ShareName').value.trim());localStorage.setItem('spower_share_wa',normalPhone(sheet.querySelector('#v42SharePhone').value));window.open('https://wa.me/?text='+encodeURIComponent('这是太阳能方案小测，你可以先看看适合自己的配置：\\n'+link),'_blank','noopener')};
+    document.body.appendChild(sheet);sheet.querySelector('#v42ShareName').focus();update();
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-public],button[data-go="public"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openShare()},true);
+  const previous=window.v2go;if(typeof previous==='function'&&!previous.__v42SalesShare){const wrapped=function(k){const result=previous.apply(this,arguments);if(k==='public')openShare();return result};wrapped.__v42SalesShare=true;window.v2go=wrapped}
+  window.openSpowerSalesShare=openShare;
+})();
+</script>
 </body>
 </html>
