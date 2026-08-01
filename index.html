@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260801-42">
+<link rel="stylesheet" href="v41-shell.css?v=20260801-43">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -12134,6 +12134,48 @@ let t=0;
   function paint(){const en=typeof curLang!=='undefined'&&curLang==='en';Object.entries(labels).forEach(([id,text])=>{const tab=document.getElementById(id);if(!tab)return;tab.classList.add('v42-tool-page');const header=tab.querySelector(':scope > header')||tab.querySelector('header.pagehead');if(!header)return;let k=header.querySelector('.v42-kicker');if(!k){k=document.createElement('div');k.className='v42-kicker';header.prepend(k)}k.textContent=en?text[1]:text[0]})}
   function boot(){if(!document.getElementById('v42Ambient')){const ambient=document.createElement('div');ambient.id='v42Ambient';ambient.setAttribute('aria-hidden','true');document.body.prepend(ambient)}paint();const previous=window.applyLang;if(typeof previous==='function'&&!previous.__v42Studio){const next=function(l){const out=previous.apply(this,arguments);setTimeout(paint,0);return out};next.__v42Studio=true;window.applyLang=next;}setInterval(paint,2500)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,500));else setTimeout(boot,500);
+})();
+</script>
+<script id="v42SizingStudio">
+/* A dedicated entry that rearranges existing live panels; no calculation or quotation logic is duplicated. */
+(function(){
+  const copy={zh:{k:'SPOWER · SIZING WORKSPACE',title:'方案测算工作台',sub:'按实际销售流程完成资料、系统、价格与顾客说明；确认方案后，再进入报价中心输出。',quote:'前往报价中心',steps:[['01','客户用电资料','电费、日照与白天用电占比'],['02','系统方案与回本','太阳能板、电池、发电与回本'],['03','成本与报价参数','价格表、电价、折扣与补贴'],['04','顾客版说明','逐时发电／用电曲线'] ]},en:{k:'SPOWER · SIZING WORKSPACE',title:'Solar sizing workspace',sub:'Follow the real sales flow: usage, system, pricing and customer explanation. Generate quotations only when the system is confirmed.',quote:'Go to quotation centre',steps:[['01','Customer energy profile','Bill, sunshine and daytime usage'],['02','System & payback','Panels, battery, generation and payback'],['03','Price & tariff settings','Price list, tariff, discount and rebate'],['04','Customer explanation','Hourly generation and usage view']]}};
+  const active=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const paneFor={calc:'calcPanel',price:'prcPanel',tariff:'cfgPanel',detail:'cvPanel'};
+  const triggerFor={calc:'calcCard',price:'prcToggle',tariff:'cfgToggle',detail:'cvToggle'};
+  function panelOpen(id){const p=document.getElementById(id);return p&&!p.classList.contains('v2-hide')}
+  function ensure(key){
+    const panel=document.getElementById(paneFor[key]),trigger=document.getElementById(triggerFor[key]);
+    if(!panel||!trigger)return false;
+    if(!panelOpen(panel.id))trigger.click();
+    return true;
+  }
+  function mount(){
+    const q=document.getElementById('qgTab'),grid=document.getElementById('qToolsGrid');if(!q||!grid||document.getElementById('v42SizingStudio'))return;
+    const s=document.createElement('section');s.id='v42SizingStudio';
+    const render=()=>{const t=copy[active()];s.innerHTML='<div class="v42-sizing-top"><div><div class="v42-sizing-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" class="v42-sizing-quote">'+t.quote+' →</button></div><div class="v42-sizing-steps">'+t.steps.map((x,i)=>'<button type="button" class="v42-sizing-step" data-step="'+['calc','calc','price','detail'][i]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><div class="v42-sizing-stage"></div>'};
+    render();q.insertBefore(s,document.getElementById('v41QuoteHub')||grid);grid.classList.add('v42-managed');
+    const stage=s.querySelector('.v42-sizing-stage');
+    function open(key){
+      if(!ensure(key))return;
+      const all=Object.values(paneFor).map(id=>document.getElementById(id)).filter(Boolean);
+      all.forEach(p=>{if(p.id!==paneFor[key])p.classList.add('v2-hide')});
+      const panel=document.getElementById(paneFor[key]);stage.appendChild(panel);panel.classList.remove('v2-hide');
+      s.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('on',b.dataset.step===key));
+      panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    s.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>open(b.dataset.step));
+    s.querySelector('.v42-sizing-quote').onclick=()=>{const h=document.getElementById('v41QuoteHub');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});else document.getElementById('qgCust')?.scrollIntoView({behavior:'smooth',block:'start'})};
+    s._open=open;
+  }
+  function addEntry(){
+    const grid=document.querySelector('#v41AllTools .v41-toolgrid');if(!grid||grid.querySelector('[data-v42-sizing]'))return;
+    const b=document.createElement('button');b.type='button';b.className='v42-sizing-home';b.dataset.v42Sizing='1';b.innerHTML='🧮<strong>'+ (active()==='en'?'Solar sizing workspace':'方案测算工作台') +'</strong><small>'+ (active()==='en'?'Start with bill and system':'从账单与系统配置开始') +'</small>';b.onclick=openStudio;grid.prepend(b);
+  }
+  function openStudio(){if(typeof window.v2go==='function')window.v2go('qg');setTimeout(()=>{mount();const s=document.getElementById('v42SizingStudio');s?._open?.('calc')},180)}
+  function boot(){mount();addEntry();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Sizing){const wrapped=function(l){const r=old.apply(this,arguments);setTimeout(()=>{const s=document.getElementById('v42SizingStudio');if(s){s.remove();mount()}const e=document.querySelector('[data-v42-sizing]');if(e){e.remove();addEntry()}},0);return r};wrapped.__v42Sizing=true;window.applyLang=wrapped}setInterval(()=>{mount();addEntry()},1200)}
+  window.openSpowerSizingStudio=openStudio;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
 })();
 </script>
 </body>
