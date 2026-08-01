@@ -12158,7 +12158,7 @@ let t=0;
     wrap.appendChild(page);updatePageCopy(page);return page;
   }
   function updatePageCopy(page){const en=active()==='en',h=page.querySelector('h1'),p=page.querySelector('p');if(h)h.textContent=en?'Solar sizing workspace':'方案测算工作台';if(p)p.textContent=en?'Calculate customer energy, system and payback first. Enter the quotation centre only when a formal quote is needed.':'先完成客户用电、系统与回本测算；只有需要正式报价时才进入报价中心。'}
-  function showPage(){const page=ensurePage();document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));if(page){page.classList.remove('active');void page.offsetWidth;page.classList.add('active')}return page}
+  function showPage(){const page=ensurePage();document.body.classList.add('v42-sizing-open');document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));if(page){page.classList.remove('active');void page.offsetWidth;page.classList.add('active')}return page}
   function mount(){
     const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||document.getElementById('v42SizingStudioPanel'))return;
     const s=document.createElement('section');s.id='v42SizingStudioPanel';
@@ -12186,7 +12186,7 @@ let t=0;
   function redirectLegacyTools(){if(document.documentElement.dataset.v42SizingRedirect)return;document.documentElement.dataset.v42SizingRedirect='1';const map={calcCard:'calc',prcToggle:'price',cfgToggle:'tariff',cvToggle:'detail'};document.addEventListener('click',e=>{const hit=e.target.closest('#calcCard,#prcToggle,#cfgToggle,#cvToggle');if(!hit||!document.getElementById('qgTab')?.classList.contains('active'))return;e.preventDefault();e.stopImmediatePropagation();openStudio(map[hit.id]||'calc')},true)}
   function boot(){mount();addEntry();redirectLegacyTools();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Sizing){const wrapped=function(l){const r=old.apply(this,arguments);setTimeout(()=>{updatePageCopy(ensurePage());const e=document.querySelector('[data-v42-sizing]');if(e){e.remove();addEntry()}},0);return r};wrapped.__v42Sizing=true;window.applyLang=wrapped}setInterval(()=>{mount();addEntry()},1200)}
   window.openSpowerSizingStudio=openStudio;
-  const previous=window.v2go;if(typeof previous==='function'&&!previous.__v42SizingRoute){const wrapped=function(k){const r=previous.apply(this,arguments);if(k==='sizing'){showPage();window.scrollTo({top:0,behavior:'smooth'});}return r};wrapped.__v42SizingRoute=true;window.v2go=wrapped}
+  const previous=window.v2go;if(typeof previous==='function'&&!previous.__v42SizingRoute){const wrapped=function(k){if(k!=='sizing')document.body.classList.remove('v42-sizing-open');const r=previous.apply(this,arguments);if(k==='sizing'){showPage();window.scrollTo({top:0,behavior:'smooth'});}return r};wrapped.__v42SizingRoute=true;window.v2go=wrapped}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
 })();
 </script>

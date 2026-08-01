@@ -87,6 +87,7 @@ input:not([type="checkbox"]):focus,textarea:focus,select:focus{border-color:rgba
 
 /* The standalone calculator always gives visible loading feedback instead of an empty screen. */
 #v42SizingStudioPanel{margin:16px 0 20px;padding:clamp(16px,3vw,27px);border:1px solid rgba(255,200,87,.27);border-radius:24px;background:linear-gradient(145deg,rgba(32,39,52,.94),rgba(14,19,29,.96) 62%,rgba(31,40,38,.88));box-shadow:0 24px 52px rgba(0,0,0,.22)}
+body.v42-sizing-open .tab-content.active:not(#v42SizingTab){display:none!important}body.v42-sizing-open #v42SizingTab{display:block!important}
 .v42-sizing-wait{margin-top:14px;padding:16px;border:1px dashed rgba(255,200,87,.32);border-radius:14px;color:#c9d2df;text-align:center;font-size:.85rem}
 @media(max-width:540px){#v42SizingStudioPanel{border-radius:18px;padding:16px}}
 
