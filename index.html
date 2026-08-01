@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260731-23">
+<link rel="stylesheet" href="v41-shell.css?v=20260801-42">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -12125,6 +12125,15 @@ let t=0;
   function bindWord(){const old=document.getElementById('genBtn');if(!old||old.dataset.termsBound)return;old.dataset.termsBound='1';const next=old.cloneNode(true);next.dataset.termsBound='1';old.parentNode.replaceChild(next,old);next.addEventListener('click',generateCustomWord)}
   function boot(){lockCompany();mount();bindWord()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,800));else setTimeout(boot,800);
+})();
+</script>
+<script id="v42ToolStudio">
+/* Visual shell only: adds bilingual labels and never replaces existing tool actions. */
+(function(){
+  const labels={tab1:['协议与文件工作台','Agreement & documents'],tab2:['技术与负载工作台','Technical & load workspace'],tab3:['AI 业务工作台','AI business workspace'],tab4:['原有工具工作台','Legacy tools workspace'],kbTab:['客户跟进工作台','Customer follow-up workspace'],qgTab:['报价与测算中心','Quotation & sizing centre'],qtcTab:['商业提案工作台','Commercial proposal workspace'],rqTab:['屋顶评估工作台','Roof assessment workspace'],atapTab:['项目交付资料','Project delivery documents'],lbTab:['团队经营工作台','Team performance workspace'],dashTab:['经营数据总览','Business overview']};
+  function paint(){const en=typeof curLang!=='undefined'&&curLang==='en';Object.entries(labels).forEach(([id,text])=>{const tab=document.getElementById(id);if(!tab)return;tab.classList.add('v42-tool-page');const header=tab.querySelector(':scope > header')||tab.querySelector('header.pagehead');if(!header)return;let k=header.querySelector('.v42-kicker');if(!k){k=document.createElement('div');k.className='v42-kicker';header.prepend(k)}k.textContent=en?text[1]:text[0]})}
+  function boot(){if(!document.getElementById('v42Ambient')){const ambient=document.createElement('div');ambient.id='v42Ambient';ambient.setAttribute('aria-hidden','true');document.body.prepend(ambient)}paint();const previous=window.applyLang;if(typeof previous==='function'&&!previous.__v42Studio){const next=function(l){const out=previous.apply(this,arguments);setTimeout(paint,0);return out};next.__v42Studio=true;window.applyLang=next;}setInterval(paint,2500)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,500));else setTimeout(boot,500);
 })();
 </script>
 </body>
