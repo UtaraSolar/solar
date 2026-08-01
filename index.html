@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260801-45">
+<link rel="stylesheet" href="v41-shell.css?v=20260801-46">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -12142,10 +12142,10 @@ let t=0;
   const copy={zh:{k:'SPOWER · SIZING WORKSPACE',title:'方案测算工作台',sub:'按实际销售流程完成资料、系统、价格与顾客说明；确认方案后，再进入报价中心输出。',quote:'前往报价中心',steps:[['01','客户用电资料','电费、日照与白天用电占比'],['02','系统方案与回本','太阳能板、电池、发电与回本'],['03','成本与报价参数','价格表、电价、折扣与补贴'],['04','顾客版说明','逐时发电／用电曲线'] ]},en:{k:'SPOWER · SIZING WORKSPACE',title:'Solar sizing workspace',sub:'Follow the real sales flow: usage, system, pricing and customer explanation. Generate quotations only when the system is confirmed.',quote:'Go to quotation centre',steps:[['01','Customer energy profile','Bill, sunshine and daytime usage'],['02','System & payback','Panels, battery, generation and payback'],['03','Price & tariff settings','Price list, tariff, discount and rebate'],['04','Customer explanation','Hourly generation and usage view']]}};
   const active=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
   const paneFor={calc:'calcPanel',price:'prcPanel',tariff:'cfgPanel',detail:'cvPanel'};
-  const triggerFor={calc:'calcCard',price:'prcToggle',tariff:'cfgToggle',detail:'cvToggle'};
+  const triggerFor={calc:['calcCard','calcToggle'],price:['prcToggle'],tariff:['cfgToggle'],detail:['cvToggle']};
   function panelOpen(id){const p=document.getElementById(id);return p&&!p.classList.contains('v2-hide')}
   function ensure(key){
-    const panel=document.getElementById(paneFor[key]),trigger=document.getElementById(triggerFor[key]);
+    const panel=document.getElementById(paneFor[key]),trigger=(triggerFor[key]||[]).map(id=>document.getElementById(id)).find(Boolean);
     if(!panel||!trigger)return false;
     if(!panelOpen(panel.id))trigger.click();
     return true;
@@ -12159,13 +12159,13 @@ let t=0;
   }
   function updatePageCopy(page){const en=active()==='en',h=page.querySelector('h1'),p=page.querySelector('p');if(h)h.textContent=en?'Solar sizing workspace':'方案测算工作台';if(p)p.textContent=en?'Calculate customer energy, system and payback first. Enter the quotation centre only when a formal quote is needed.':'先完成客户用电、系统与回本测算；只有需要正式报价时才进入报价中心。'}
   function mount(){
-    const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||!grid||document.getElementById('v42SizingStudio'))return;
+    const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||document.getElementById('v42SizingStudio'))return;
     const s=document.createElement('section');s.id='v42SizingStudio';
     const render=()=>{const t=copy[active()];s.innerHTML='<div class="v42-sizing-top"><div><div class="v42-sizing-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" class="v42-sizing-quote">'+t.quote+' →</button></div><div class="v42-sizing-steps">'+t.steps.map((x,i)=>'<button type="button" class="v42-sizing-step" data-step="'+['calc','calc','price','detail'][i]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><div class="v42-sizing-stage"></div>'};
-    render();page.appendChild(s);grid.classList.add('v42-managed');
+    render();page.appendChild(s);if(grid)grid.classList.add('v42-managed');
     const stage=s.querySelector('.v42-sizing-stage');
-    function open(key){
-      if(!ensure(key))return;
+    function open(key,attempt=0){
+      if(!ensure(key)){stage.innerHTML='<div class="v42-sizing-wait">'+(active()==='en'?'Preparing the original calculator…':'正在载入原有测算工具…')+'</div>';if(attempt<24)setTimeout(()=>open(key,attempt+1),250);return;}
       const all=Object.values(paneFor).map(id=>document.getElementById(id)).filter(Boolean);
       all.forEach(p=>{if(p.id!==paneFor[key])p.classList.add('v2-hide')});
       const panel=document.getElementById(paneFor[key]);stage.appendChild(panel);panel.classList.remove('v2-hide');
@@ -12175,6 +12175,7 @@ let t=0;
     s.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>open(b.dataset.step));
     s.querySelector('.v42-sizing-quote').onclick=()=>{const h=document.getElementById('v41QuoteHub');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});else document.getElementById('qgCust')?.scrollIntoView({behavior:'smooth',block:'start'})};
     s._open=open;
+    open('calc');
   }
   function addEntry(){
     const grid=document.querySelector('#v41AllTools .v41-toolgrid');if(!grid||grid.querySelector('[data-v42-sizing]'))return;
