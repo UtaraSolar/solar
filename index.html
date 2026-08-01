@@ -12034,5 +12034,89 @@ let t=0;
   window.openSpowerSalesShare=openShare;
 })();
 </script>
+<script id="v42AgreementTerms">
+/* Agreement terms are editable per device. Company letterhead is deliberately fixed. */
+(function(){
+  const KEY='spower_agreement_terms_v1';
+  const TERMS={
+    pay1:'STAGE 1: 5% FOR DEPOSIT AND CONFIRMATION',
+    pay2:'STAGE 2: 45% UPON SEDA APPROVAL & BEFORE PREPARATION FOR INSTALLATION',
+    pay3:'STAGE 3: 50% UPON COMPLETION OF INSTALLATION & BEFORE TNB APPLICATION',
+    late1:'In the event that the Client fails to make full payment of any outstanding amount within thirty (30) days after completion of installation, the Company reserves the right to impose a late payment interest of 1.0% per month, calculated on a daily basis from the due date until full settlement is made.',
+    late2:'Notwithstanding the above, late payment interest may be waived at the Company’s sole discretion in the event of special circumstances, subject to prior written approval by the Company.',
+    late3:'The Company further reserves the right to temporarily suspend any pending applications, commissioning works, documentation submission, or after-sales services until such time all outstanding amounts, including any accrued interest, are fully settled.',
+    paymentOptions:'Available payment options:\ni. Hong Leong Bank (Online Transfer)\nA/C No: 22900025839 | Beneficiary: Sun Power Industries Sdn Bhd\nii. Credit card\niii. Loan\niv. Okapi leasing\nv. Cash (For cash payments exceeding RM5,000.00, prior notification must be given to our Finance Department at 012-5684820)',
+    timeline:'i. SEDA approval: 3-6 weeks\nii. Schedule of installation after SEDA approval: 2-3 weeks\niii. Installation: 1-3 days (without any occurrences)\niv. TNB visit to change meter: 2-4 weeks\n\nChange of date might appear under specific conditions:\na) TNB outstanding bill\nb) TNB court cases\nc) Delays of progress from TNB (exp: document in long queue, late schedule of changing meter)\nd) Other possible circumstances\n\nRemark: Please be reminded to switch on the inverter upon completion or upgraded TNB smart meter.',
+    panelWarranty:'The warranty covers manufacturing defects but excludes damages caused by human negligence or natural disasters.',
+    workmanship:'In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.\n\n*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.',
+    leak:'A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.',
+    cable:'Note: The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.',
+    general:'Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.',
+    nda1:'Both parties agree to keep all information related to this contract and the installation project confidential. This includes, but not limited to, pricing details, design specifications, installation methods, technical data, and any other proprietary or sensitive information shared during the course of this agreement.',
+    nda2:'The confidential information disclosed by either party shall only be used for the purpose of fulfilling the terms and obligations outlined in this contract. Such information shall not be disclosed to any third party without prior written consent from the other party, except as required by law.',
+    resp:'a. Ensure that the installation site meets the necessary conditions, including power connection, roof structure, Wi-Fi, etc.\nb. Complete the payment by the agreed-upon time.\nc. Comply with the relevant regulations of the power company and government, such as ATAP requirement.',
+    other:'a. Both parties must strictly adhere to the agreed terms, and any changes must be mutually agreed upon and documented in writing.'
+  };
+  const labels={pay1:'第一期付款',pay2:'第二期付款',pay3:'第三期付款',late1:'逾期付款条款 1',late2:'逾期付款条款 2',late3:'逾期付款条款 3',paymentOptions:'付款方式',timeline:'项目时间线',panelWarranty:'面板保固范围',workmanship:'工艺保固与到期说明',leak:'漏水保固说明',cable:'AC 电缆说明',general:'标准安装说明',nda1:'保密义务',nda2:'资料使用限制',resp:'客户责任',other:'其他条款与条件'};
+  const groups=[['付款与项目流程',['pay1','pay2','pay3','late1','late2','late3','paymentOptions','timeline']],['保固与售后',['panelWarranty','workmanship','leak','cable']],['安装、保密与客户责任',['general','nda1','nda2','resp','other']]];
+  const load=()=>{try{return {...TERMS,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...TERMS}}};
+  const save=v=>localStorage.setItem(KEY,JSON.stringify(v));
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const html=s=>esc(s).replace(/\n/g,'<br>');
+  function lockCompany(){
+    if(!window.DEFAULT_COMPANY)return;
+    Object.entries(window.DEFAULT_COMPANY).forEach(([k,v])=>{const el=document.getElementById(k);if(el){el.value=v;el.readOnly=true;el.setAttribute('aria-readonly','true')}});
+    const reset=document.getElementById('coResetBtn');if(reset)reset.style.display='none';
+    const note=document.querySelector('#companyCard .hint');if(note)note.textContent='🔒 公司抬头由公司统一管理，协议生成时固定使用官方资料，不能在此修改。';
+    window.getCompanyData=()=>({...window.DEFAULT_COMPANY});
+  }
+  function mount(){
+    const anchor=document.getElementById('companyCard');if(!anchor||document.getElementById('v42TermsCard'))return;
+    const values=load(),card=document.createElement('div');card.id='v42TermsCard';card.className='card';
+    card.innerHTML='<details><summary style="cursor:pointer;font-weight:800;color:var(--accent2);">📝 协议条款与保固设置 <small style="color:var(--muted);font-weight:500;">按功能修改；默认内容不改动</small></summary><p class="hint" style="margin-top:10px;">这些设置会同时用于新生成的 Word 与 PDF。客户、系统配置、签署资料在上方表单修改；公司抬头已锁定。</p>'+groups.map(([title,keys])=>'<details style="margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;"><summary style="cursor:pointer;font-weight:700;">'+title+'</summary>'+keys.map(k=>'<div class="field" style="margin-top:10px;"><label>'+labels[k]+'</label><textarea data-term="'+k+'" style="min-height:72px;">'+esc(values[k])+'</textarea></div>').join('')+'</details>').join('')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" class="smallbtn" data-save>保存此设备设置</button><button type="button" class="smallbtn" data-reset>↺ 恢复全部公司默认条款</button><span class="hint" data-msg style="margin:auto 0;"></span></div></details>';
+    anchor.insertAdjacentElement('afterend',card);
+    card.querySelector('[data-save]').onclick=()=>{const out={};card.querySelectorAll('[data-term]').forEach(el=>out[el.dataset.term]=el.value.trim()||TERMS[el.dataset.term]);save(out);card.querySelector('[data-msg]').textContent='✓ 已保存；下一份 Word / PDF 会使用这些条款。'};
+    card.querySelector('[data-reset]').onclick=()=>{localStorage.removeItem(KEY);card.querySelectorAll('[data-term]').forEach(el=>el.value=TERMS[el.dataset.term]);card.querySelector('[data-msg]').textContent='✓ 已恢复公司默认条款。'};
+  }
+  function applyPdf(htmlText){
+    const v=load(), pairs=[
+      [TERMS.pay1.replace('5%','<b>5%</b>'),html(v.pay1)],[TERMS.pay2.replace('45%','<b>45%</b>'),html(v.pay2)],[TERMS.pay3.replace('50%','<b>50%</b>'),html(v.pay3)],
+      [TERMS.late1.replace('1.0% per month','<b>late payment interest of 1.0% per month</b>').replace('the Company reserves the right to impose a <b>late payment interest of 1.0% per month</b>','the Company reserves the right to impose a <b>late payment interest of 1.0% per month</b>'),html(v.late1)],
+      ['Notwithstanding the above, late payment interest may be waived at the Company’s sole discretion in the event of special circumstances, subject to prior written approval by the Company.',html(v.late2)],[TERMS.late3,html(v.late3)],
+      ['Available payment options:</p>','Available payment options:<br>'+html(v.paymentOptions.replace('Available payment options:\n',''))+'</p>'],
+      ['<p style="margin:4px 0;">i. SEDA approval: <b>3-6 weeks</b></p>',html(v.timeline)],
+      [TERMS.panelWarranty,html(v.panelWarranty)],[TERMS.leak,html(v.leak)],[TERMS.cable,html(v.cable)],[TERMS.general,html(v.general)],[TERMS.nda1,html(v.nda1)],[TERMS.nda2,html(v.nda2)],[TERMS.other,html(v.other)]
+    ];
+    pairs.forEach(([a,b])=>{if(a&&htmlText.includes(a))htmlText=htmlText.split(a).join(b)});
+    const workA='In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>\n    <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b>';
+    if(htmlText.includes(workA))htmlText=htmlText.replace(workA,html(v.workmanship));
+    const resp=['a. Ensure that the installation site meets the necessary conditions, including power connection, roof structure, Wi-Fi, etc.','b. Complete the payment by the agreed-upon time.','c. Comply with the relevant regulations of the power company and government, such as ATAP requirement.'];
+    if(resp.every(x=>htmlText.includes(x))){htmlText=htmlText.replace(resp[0],html(v.resp)).replace(resp[1],'').replace(resp[2],'')}
+    return htmlText;
+  }
+  const basePrint=window.buildPrintHTML;
+  if(typeof basePrint==='function'&&!basePrint.__terms){const wrapped=function(){return applyPdf(basePrint.apply(this,arguments))};wrapped.__terms=true;window.buildPrintHTML=wrapped}
+  async function generateCustomWord(){
+    const d=getFormData(),status=document.getElementById('status'),btn=document.getElementById('genBtn');
+    if(!d.custName||!d.agreeDateIso||!d.sysSize){status.textContent='至少填写 Customer Name / Date / System Size 才能生成';return}
+    if(typeof JSZip==='undefined'||typeof saveAs==='undefined'){status.textContent='Word 引擎未加载，请刷新后重试';return}
+    btn.disabled=true;status.textContent='正在生成含自定义条款的 Word…';
+    try{
+      const date=fmtDate(d.agreeDateIso),clientDate=fmtDate(d.clientDateIso||d.agreeDateIso),price=d.sysPrice?(d.sysPrice.startsWith('RM')?d.sysPrice:'RM'+d.sysPrice):'',co={...DEFAULT_COMPANY},v=load();
+      const zip=await JSZip.loadAsync(Uint8Array.from(atob(window.__TPL_B64__),c=>c.charCodeAt(0)));let xml=await zip.file('word/document.xml').async('string'),header=await zip.file('word/header1.xml').async('string');
+      const map={INVOICE:d.invoiceNo,AGREEDATE:date,CUSTNAME:d.custName,ICNO:d.icNo,ADDRESS:d.address,SYSSIZE:d.sysSize,SYSPRICE:price,PANELMODEL:d.panelModel,PANELQTY:d.panelQty,INVERTER:d.inverterModel,PCS:d.systemType==='micro'?d.pcsModel:'',BATTERY:d.batteryModel,BATTERYQTY:d.batteryQty,SALESNAME:d.salesName||'Sales Rep',POSITION:'SALES',DATE1:date,CUSTNAME2:d.custName,DATE2:clientDate,COMPANYNAME:co.coName,COMPANYREG:co.coReg,COMPANYADDR1:co.coAddr1,COMPANYADDR2:co.coAddr2,COMPANYADDR3:co.coAddr3,COMPANYTEL:co.coTel,COMPANYEMAIL:co.coEmail};
+      if(!map.PCS)xml=removeParagraphContaining(xml,'{{PCS}}');if(!map.BATTERY)xml=removeParagraphContaining(xml,'{{BATTERY}}');if(!map.BATTERYQTY)xml=removeParagraphContaining(xml,'{{BATTERYQTY}}');
+      Object.entries(map).forEach(([k,val])=>{xml=xml.split('{{'+k+'}}').join(xmlEscape(val));header=header.split('{{'+k+'}}').join(xmlEscape(val))});
+      const wordPairs=[['STAGE 1:  5% FOR DEPOSIT AND CONFIRMATION',v.pay1],['STAGE2: 45% UPON SEDA APPROVAL & BEFORE PREPARATION FOR INSTALLATION',v.pay2],['STAGE2: 50% UPON COMPLETION OF INSTALLATION & BEFORE TNB APLICATION',v.pay3],['In the event that the Client fails to make full payment of any outstanding amount within thirty (30) days after completion of installation, the Company reserves the right to impose a late payment interest of 1.0% per month, calculated on a daily basis from the due date until full settlement is made.',v.late1],['The Company further reserves the right to temporarily suspend any pending applications, commissioning works, documentation submission, or after-sales services until such time all outstanding amounts, including any accrued interest, are fully settled.',v.late3],['The warranty covers manufacturing defects but excludes damages caused by human negligence or natural disasters',v.panelWarranty],['Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or nay other special demands.',v.general],['Both parties agree to keep all information related to this contracted and the installation project confidential. This includes, but not limited to, pricing details, design specifications, installation methods, technical data, and any other proprietary or sensitive information shared during the course of this agreement.',v.nda1],['The confidential information disclosed by either party shall only be used for the purpose of fulfilling the terms and obligations outlined in this contract. Such information shall not be disclosed to any third party without prior written consent from the other party, expect as required by law.',v.nda2],['Ensure that the installation site meets the necessary conditions, including power connection , roof structure, Wi-Fi, etc.',v.resp.split('\n')[0].replace(/^a\.\s*/, '')],['Complete the payment by the agreed-upon time.',v.resp.split('\n')[1]?.replace(/^b\.\s*/, '')||''],['Comply with the relevant regulations of the power company and government, such as ATAP requirement.',v.resp.split('\n')[2]?.replace(/^c\.\s*/, '')||''],['Both parties must strictly adhere to the agreed terms, and any changes must be mutually agreed upon and documented in writing.',v.other.replace(/^a\.\s*/, '')]];
+      wordPairs.forEach(([from,to])=>{if(from&&to)xml=replaceParagraphText(xml,from,to)});
+      if(d.systemType==='micro')xml=replaceParagraphText(xml,'Inverter (Manufacturer Warranty): 10 Years Warranty','APsystems Microinverter (Manufacturer Warranty): 25 Years Warranty');else xml=removeParagraphContaining(xml,'Power Control System (PCS)');
+      zip.file('word/document.xml',xml);zip.file('word/header1.xml',header);const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});saveAs(blob,(d.custName||'Customer').replace(/[^A-Za-z0-9]+/g,'_')+'_Solar_Installation_Agreement.docx');status.textContent='✓ 已生成含自定义条款的 Word，请检查后再发给客户。';
+    }catch(e){status.textContent='Word 生成失败：'+(e.message||e)}btn.disabled=false;
+  }
+  function bindWord(){const old=document.getElementById('genBtn');if(!old||old.dataset.termsBound)return;old.dataset.termsBound='1';const next=old.cloneNode(true);next.dataset.termsBound='1';old.parentNode.replaceChild(next,old);next.addEventListener('click',generateCustomWord)}
+  function boot(){lockCompany();mount();bindWord()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,800));else setTimeout(boot,800);
+})();
+</script>
 </body>
 </html>
