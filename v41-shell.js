@@ -19,6 +19,23 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* Home target mirrors the same Firestore personal_goals record displayed in Customer Centre. */
+(function(){
+  const rm=n=>'RM'+Math.round(Number(n)||0).toLocaleString('en-MY');
+  let cached=null;
+  function paint(data){
+    const el=document.querySelector('#v41Dashboard .v41-metrics .v41-metric:nth-child(4)'); if(!el)return;
+    const value=el.querySelector('b'),note=el.querySelector('em'),en=typeof curLang!=='undefined'&&curLang==='en';
+    const target=Number(data&&data.target||0),revenue=Number(data&&data.revenue||0);
+    if(!target){value.textContent='—';note.textContent=en?'Set target in Customer Centre':'到客户中心设定目标';return}
+    value.textContent=rm(target);
+    note.textContent=rm(revenue)+' / '+rm(target)+' · '+Math.min(100,Math.round(revenue/target*100))+'%';
+  }
+  async function refresh(){try{cached=await window.__v22Goal?.read?.();paint(cached)}catch(e){cached=null;paint(null)}}
+  window.addEventListener('spower:goal',e=>{cached=e.detail;paint(cached)});
+  setInterval(refresh,5000);setInterval(()=>paint(cached),700);setTimeout(refresh,900);
+})();
+
 /* V41 live priorities: an Eldora-style task feed powered by existing CRM data. */
 (function(){
   let last='';
