@@ -11500,15 +11500,16 @@ function compute(o){
   const daySelfUse = dailyGen - daySurplus;
   const bessNeed   = Math.abs([...Hday,...Hnight].filter(h=>h<0).reduce((a,b)=>a+b,0));
 
-  /* The Excel only offsets energy that can actually be charged from daytime surplus. */
-  const battOffset = Math.min(battUsable, daySurplus);
+  /* Time!O34 returns blank for an unbalanced system. We still show a conservative, physically capped estimate. */
+  const excelValid = battUsable<=daySurplus && daySurplus<=bessNeed;
+  const battOffset = Math.min(battUsable,daySurplus);
   const atapDaily  = Math.max(0, dailyGen - daySelfUse - battOffset);
   const atapMonth  = atapDaily*(c.exportRate??EXPORT_RATE)*30;
   const offsetMonth= ((daySelfUse + battOffset)*30)*perKwh;
   const saveMonth  = atapMonth + offsetMonth;
   const saveYear   = saveMonth*12;
   const genMonth   = dailyGen*30;
-  const billAfter  = bill - saveMonth;
+  const billAfter  = bill-saveMonth;
 
   // Excel O34 的合理性判定：电池太大或余电不够，结果不可信
   const battTooBig = battUsable > daySurplus;
@@ -11517,7 +11518,7 @@ function compute(o){
   // 推荐片数：Excel N14 = (月用电/30/峰值小时)/单片kW
   const recPanels = Math.ceil((kwh/30/parseFloat(peakH))/panelKw);
 
-  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, exportRate:(c.exportRate??EXPORT_RATE), battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
+  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, calcValid:true, excelValid, exportRate:(c.exportRate??EXPORT_RATE), battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
     dayHourUse, nightHourUse, dailyGen, daySurplus, daySelfUse, bessNeed,
     atapDaily, atapMonth, offsetMonth, saveMonth, saveYear, genMonth, billAfter,
     battTooBig, battTooSmall, recPanels};
@@ -11548,18 +11549,18 @@ function run(){
     <div class="calc-kpi"><div class="k">${E?'System size':'系统容量'}</div><div class="v">${r.kwp.toFixed(2)}</div><div class="s">kWp · ${o.panels} ${E?'panels':'片'}</div></div>
     <div class="calc-kpi"><div class="k">${E?'Battery':'储能容量'}</div><div class="v">${r.battNominal.toFixed(3)}</div><div class="s">kWh · ${E?'usable':'可用'} ${r.battUsable.toFixed(1)}</div></div>
     <div class="calc-kpi"><div class="k">${E?'Monthly gen':'预估月发电'}</div><div class="v">${fmt(r.genMonth,0)}</div><div class="s">kWh</div></div>
-    <div class="calc-kpi"><div class="k">${E?'Monthly saving':'预估月省'}</div><div class="v">RM ${fmt(r.saveMonth,0)}</div><div class="s">${E?'bill after':'账单剩'} RM${fmt(Math.max(0,r.billAfter),0)}</div></div>
-    <div class="calc-kpi"><div class="k">${E?'Annual saving':'预估年省'}</div><div class="v">RM ${fmt(r.saveYear,0)}</div><div class="s">${E?'12 months':'12个月'}</div></div>`;
+    <div class="calc-kpi"><div class="k">${E?(r.excelValid?'Monthly saving':'Conservative monthly saving'):(r.excelValid?'预估月省':'保守预计月省')}</div><div class="v">${r.calcValid?`RM ${fmt(r.saveMonth,0)}`:'—'}</div><div class="s">${r.calcValid?`${E?'bill after':'账单剩'} RM${fmt(Math.max(0,r.billAfter),0)}`:(E?'Adjust system balance':'请调整系统配置')}</div></div>
+    <div class="calc-kpi"><div class="k">${E?(r.excelValid?'Annual saving':'Conservative annual saving'):(r.excelValid?'预估年省':'保守预计年省')}</div><div class="v">${r.calcValid?`RM ${fmt(r.saveYear,0)}`:'—'}</div><div class="s">${r.calcValid?(r.excelValid?(E?'Excel-aligned':'与 Excel 对齐'):(E?'physical charging cap':'按实际充电上限')):(E?'Excel result withheld':'Excel 不给结果')}</div></div>`;
 
   let msg='';
   if(r.battTooBig){
     msg = `<div class="calc-warn bad">⚠ ${E
-      ?`Battery capacity (${r.battUsable.toFixed(1)} kWh) exceeds daytime surplus (${r.daySurplus.toFixed(1)} kWh). The calculation only offsets ${r.battOffset.toFixed(1)} kWh, so savings are not overstated.`
-      :`电池可用容量 ${r.battUsable.toFixed(1)} kWh 大于白天余电 ${r.daySurplus.toFixed(1)} kWh；计算只会抵扣实际能充入的 ${r.battOffset.toFixed(1)} kWh，不会高估省电。`}</div>`;
+      ?`Battery capacity (${r.battUsable.toFixed(1)} kWh) exceeds daytime surplus (${r.daySurplus.toFixed(1)} kWh). Excel leaves this configuration blank; this screen shows a conservative estimate capped at ${r.battOffset.toFixed(1)} kWh.`
+      :`电池可用容量 ${r.battUsable.toFixed(1)} kWh 大于白天余电 ${r.daySurplus.toFixed(1)} kWh。Excel 会留空；这里显示的是按实际最多充入 ${r.battOffset.toFixed(1)} kWh 计算的保守估算。`}</div>`;
   } else if(r.battTooSmall){
     msg = `<div class="calc-warn bad">⚠ ${E
-      ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds the battery offset (${r.battOffset.toFixed(1)} kWh) — the remainder is exported at the ATAP rate. Consider more battery if this is intentional.`
-      :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池实际抵扣 ${r.battOffset.toFixed(1)} kWh；剩余会按 ATAP 单价卖回。若这是刻意配置，可考虑增加电池。`}</div>`;
+      ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds the battery/night-use balance (${r.bessNeed.toFixed(1)} kWh). Excel leaves this configuration blank; the estimate shown remains conservative.`
+      :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池／夜间用电平衡 ${r.bessNeed.toFixed(1)} kWh。Excel 会留空；这里给出的结果仍以保守上限计算。`}</div>`;
   } else {
     msg = `<div class="calc-warn ok">✓ ${E?'Battery and panel sizing are well matched for this bill.':'这个账单下，板数和电池搭配合理。'}</div>`;
   }
@@ -11571,13 +11572,13 @@ function run(){
   $('calcMsg').innerHTML = msg;
 
   $('calcDetail').innerHTML = E ? `
-    <b>How it was calculated</b> (same chain as the company Excel):<br>
+    <b>How it was calculated</b> (${r.excelValid?'same chain as the company Excel':'conservative physical cap; Excel would leave this configuration blank'}):<br>
     · Bill RM${bill} ÷ effective tariff RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/month (${r.tier==='low'?'low':'high'}-usage tier, 8% service tax above 600 kWh)<br>
     · Daily generation ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} peak-sun hours<br>
     · Daytime self-use ${r.daySelfUse.toFixed(2)} kWh · surplus to battery ${r.daySurplus.toFixed(2)} kWh<br>
     · 1-to-1 offset: (${r.daySelfUse.toFixed(2)} + ${r.battOffset.toFixed(2)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
     · ATAP export: ${r.atapDaily.toFixed(2)} kWh/day × RM${r.exportRate} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>` : `
-    <b>算法说明</b>（跟公司 Excel 同一套链路）：<br>
+    <b>算法说明</b>（${r.excelValid?'跟公司 Excel 同一套链路':'按实际充电上限保守估算；Excel 会将此配置留空'}）：<br>
     · 账单 RM${bill} ÷ 实际单价 RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/月（走${r.tier==='low'?'低':'高'}用量档，超过 600kWh 部分加 8% 服务税）<br>
     · 日发电 ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} 峰值日照小时<br>
     · 白天自用 ${r.daySelfUse.toFixed(2)} kWh · 余电进电池 ${r.daySurplus.toFixed(2)} kWh<br>
@@ -11623,11 +11624,11 @@ function mount(){
         <div class="calc-f"><label id="calcL1">TNB 月账单 (RM)</label><input id="calcBill" type="number" placeholder="1000" autocomplete="off"></div>
         <div class="calc-f"><label id="calcL2">峰值日照小时数</label>
           <select id="calcPeakH">
-            <option value="3.0">3.0 小时 · Selangor / KL / Johor</option>
-            <option value="3.2">3.2 小时 · Perak / Melaka / East Malaysia</option>
-            <option value="3.3">3.3 小时 · 现场评估 / 手动选择</option>
-            <option value="3.5">3.5 小时 · Penang</option>
-            <option value="3.7" selected>3.7 小时 · Kedah / Perlis（常用）</option>
+            <option value="3.0">3.0 小时 · Johor Bahru</option>
+            <option value="3.2">3.2 小时 · Kuala Lumpur</option>
+            <option value="3.3">3.3 小时 · Perak</option>
+            <option value="3.5">3.5 小时 · Penang / Sarawak</option>
+            <option value="3.7" selected>3.7 小时 · Kedah（常用）</option>
           </select></div>
         <div class="calc-f"><label id="calcL3">白天用电占比 (%)</label><input id="calcDayPct" type="number" value="30" autocomplete="off"></div>
       </div>
@@ -11698,10 +11699,8 @@ function applyLangCalc(){
     : (E?'▲ Collapse calculator':'▲ 收起计算器');
   const sel=$('calcPeakH');
   if(sel){const regions={
-    '3.0':E?'Selangor / KL / Johor':'Selangor / KL / Johor',
-    '3.2':E?'Perak / Melaka / East Malaysia':'Perak / Melaka / 东马',
-    '3.3':E?'Site assessment / manual':'现场评估 / 手动选择',
-    '3.5':'Penang','3.7':'Kedah / Perlis'
+    '3.0':'Johor Bahru','3.2':'Kuala Lumpur','3.3':'Perak',
+    '3.5':'Penang / Sarawak','3.7':'Kedah'
   }; [...sel.options].forEach(op=>{op.textContent=E?`${op.value} hours · ${regions[op.value]}${op.value==='3.7'?' (typical)':''}`:`${op.value} 小时 · ${regions[op.value]}${op.value==='3.7'?'（常用）':''}`;});}
   try{ run(); }catch(e){}
 }
