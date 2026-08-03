@@ -11746,6 +11746,7 @@ table.cv-tbl td.cv-t{font-family:inherit;color:var(--muted);text-align:left;}
   font-size:.64rem;color:var(--muted);}
 .prc-surcharge{border:1px solid rgba(232,53,63,.32);background:rgba(232,53,63,.07);border-radius:10px;padding:9px 12px;margin-bottom:11px;font-size:.72rem;line-height:1.75;color:var(--ink)}
 .prc-surcharge>b{color:#ff9a9a;display:block;margin-bottom:3px;font-size:.74rem}.prc-surcharge div b{color:var(--gold2)}
+.prc-calc{margin:12px 0;padding:13px;border:1px solid rgba(255,200,87,.28);border-radius:13px;background:linear-gradient(140deg,rgba(255,200,87,.09),rgba(19,25,37,.4))}.prc-calc h4{margin:0 0 10px;color:var(--gold2);font-size:.85rem}.prc-calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prc-calc label{display:block;margin-bottom:4px;color:var(--muted);font-size:.66rem}.prc-calc input{box-sizing:border-box;width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(4,8,14,.38);color:var(--ink);font:inherit}.prc-surcharge-toggle{display:flex!important;align-items:center;gap:7px;margin-top:10px!important;padding:8px 9px;border:1px dashed rgba(255,200,87,.32);border-radius:9px;color:#e5dfd2!important;cursor:pointer}.prc-surcharge-toggle input{width:16px!important;height:16px;padding:0!important;accent-color:#ffc857}.prc-inverters{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0}.prc-inv-pick{padding:8px;border:1px solid var(--line);border-radius:9px;background:rgba(4,8,14,.3);color:var(--ink);font-size:.68rem;font-weight:800;cursor:pointer}.prc-inv-pick.on{border-color:rgba(255,200,87,.72);background:rgba(255,200,87,.14);color:#ffe4a3}.prc-quote-result{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.prc-quote-result div{padding:9px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(4,8,14,.28)}.prc-quote-result small{display:block;color:var(--muted);font-size:.62rem}.prc-quote-result b{display:block;margin-top:4px;color:#f7f3e8;font-size:.84rem;white-space:nowrap}.prc-quote-result div:last-child b{color:#5ee7bd}.prc-apply{width:100%;margin-top:11px;padding:11px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#281d08;font-weight:900;cursor:pointer}.prc-formula{margin-top:9px;color:var(--muted);font-size:.65rem;line-height:1.55}@media(max-width:640px){.prc-quote-result{grid-template-columns:1fr 1fr}}
 .prc-legend{font-size:.7rem;color:var(--muted);line-height:1.9;margin-top:10px;
   border-top:1px dashed rgba(255,255,255,.12);padding-top:9px;}
 .prc-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;}
@@ -11941,7 +11942,7 @@ function buildCfg(){
         ${f('markup','原价系数','List-price divisor','0.01')}
       </div>
       <div class="cfg-note">${E
-        ?'Changes are saved on this device and apply immediately to the calculator and price list. Tap "Restore defaults" to go back to the Excel V23.3 values.'
+        ?'Changes are saved on this device and apply immediately to the calculator and quotation calculator. “Restore defaults” returns to the current Excel V23.4 defaults.'
         :'改动存在本机，立即对计算器和价格表生效。想还原成 Excel V23.3 的原始值，点下面的还原按钮。'}</div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="cfgReset" class="kb-btn" style="flex:1;">↺ ${E?'Restore defaults':'还原默认'}</button>
@@ -11958,7 +11959,7 @@ function buildCfg(){
       const m=$('cfgMsg'); if(m){ m.style.color='#4dd08a'; m.textContent=EN()?'✓ Saved':'✓ 已保存'; }
     });
   });
-  $('cfgReset').addEventListener('click',()=>{ saveCfg({...DEF}); buildCfg(); });
+  $('cfgReset').addEventListener('click',()=>{ saveCfg({...DEF}); buildCfg(); const m=$('cfgMsg'); if(m){m.style.color='#4dd08a';m.textContent=EN()?'✓ Restored to V23.4 defaults':'✓ 已还原为 V23.4 默认参数';} });
   $('cfgXlsx').addEventListener('change',e=>importXlsx(e.target.files[0]));
 }
 
@@ -11993,6 +11994,16 @@ function buildPrice(){
   const box=$('prcPanel'); const c=cfg(), E=EN();
   const cur=box.dataset.model||'655';
   const P=PRICE[cur];
+  const panels=Math.max(0,parseInt(box.dataset.panels||$('calcPanels')?.value||20)||0);
+  const bess=Math.max(0,parseInt(box.dataset.bess||$('calcBess')?.value||0)||0);
+  const invKey=box.dataset.inv||`${P.inv[0].ph}|${P.inv[0].sz}`;
+  const inv=P.inv.find(x=>`${x.ph}|${x.sz}`===invKey)||P.inv[0];
+  const surchargeRule=panels===8?2000:(panels===10?1000:0);
+  /* V23.4 displays the small-system note but its published formulas do not add it automatically. */
+  const surcharge=(box.dataset.surcharge==='1')?surchargeRule:0;
+  const components=tierPrice(P.panelTier,panels)*panels + tierPrice(P.bessTier,bess)*bess + inv.cost + surcharge;
+  const base=Math.ceil(components/1000)*1000;
+  const quote85=base/c.markup, quote90=quote85*.9, final93=base*(1-c.discount);
   const rowHtml=g=>{
     const list=g.list, floor=Math.round(list*(1-c.discount)), orig=Math.round(list/c.markup);
     return `<div class="prc-row" data-list="${list}" data-floor="${floor}" data-sz="${g.sz}">
@@ -12014,9 +12025,25 @@ function buildPrice(){
         <div>${E?'10-panel system: ':'10 片板系统：'}<b>+RM1,000</b></div>
         <div>${E?'Above 10 panels: normal price, no surcharge':'10 片以上：正常价格，不加价'}</div>
       </div>
-      <div class="prc-hd"><span>${E?'Size':'型号'}</span><span>${E?'Type':'类型'}</span>
-        <span style="text-align:right;">${E?'List':'报价'}</span><span style="text-align:right;">${E?'Floor':'底价'}</span></div>
-      ${P.inv.map(rowHtml).join('')}
+      <div class="prc-calc">
+        <h4>${E?'System quotation calculator':'系统报价测算'} · DEYE ${cur}</h4>
+        <div class="prc-calc-grid">
+          <div><label>${E?'Panels (pcs)':'面板数量（片）'}</label><input id="prcPanels" type="number" min="0" value="${panels}"></div>
+          <div><label>${E?'Battery units':'电池数量（台）'}</label><input id="prcBess" type="number" min="0" value="${bess}"></div>
+        </div>
+        ${surchargeRule?`<label class="prc-surcharge-toggle"><input id="prcSurcharge" type="checkbox" ${surcharge?'checked':''}>${E?`Apply small-system surcharge (+RM${F(surchargeRule)})`:`加上小系统费用（+RM${F(surchargeRule)}）`}</label>`:''}
+        <div class="prc-inverters">
+          ${P.inv.map(g=>{const key=`${g.ph}|${g.sz}`;return `<button type="button" class="prc-inv-pick ${key===`${inv.ph}|${inv.sz}`?'on':''}" data-inv="${key}">${g.sz}<br><span>${g.ph}</span></button>`;}).join('')}
+        </div>
+        <div class="prc-quote-result">
+          <div><small>${E?'Base package':'基础配套价'}</small><b>RM ${F(base)}</b></div>
+          <div><small>${E?'85% quotation':'85% 报价'}</small><b>RM ${F(quote85,2)}</b></div>
+          <div><small>${E?'90% quotation':'90% 报价'}</small><b>RM ${F(quote90,2)}</b></div>
+          <div><small>${E?'93.1% final':'93.1% 优惠价'}</small><b>RM ${F(final93)}</b></div>
+        </div>
+        <div class="prc-formula">${E?`(${panels} × RM${F(tierPrice(P.panelTier,panels))}) + inverter RM${F(inv.cost)} + (${bess} × RM${F(tierPrice(P.bessTier,bess))})${surcharge?` + small-system RM${F(surcharge)}`:''} → round up to RM1,000`:`(${panels} × RM${F(tierPrice(P.panelTier,panels))}) + 逆变器 RM${F(inv.cost)} + (${bess} × RM${F(tierPrice(P.bessTier,bess))})${surcharge?` + 小系统加价 RM${F(surcharge)}`:''} → 向上取整至 RM1,000`}</div>
+        <button type="button" class="prc-apply" id="prcApply" ${panels?'':'disabled'}>${E?'Use 93.1% final price in quotation':'选用 93.1% 优惠价，带入报价单'}</button>
+      </div>
       <div class="prc-legend">
         <div><i style="background:#c9a6ff"></i>${E?'<b>List</b> — the price you quote / negotiate with':'<b>报价</b> — 拿去跟客户谈的价钱'}</div>
         <div><i style="background:#ffab5e"></i>${E?`<b>Floor</b> — list minus ${(c.discount*100).toFixed(1)}%; never go below this`:`<b>底价</b> — 报价扣 ${(c.discount*100).toFixed(1)}%，最低不能低过这个`}</div>
@@ -12026,14 +12053,21 @@ function buildPrice(){
       </div>
     </div>`;
   box.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>{ box.dataset.model=b.dataset.model; buildPrice(); }));
-  box.querySelectorAll('.prc-row').forEach(r=>r.addEventListener('click',()=>{
-    const set=(id,v)=>{ const el=$(id); if(el){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); } };
-    set('qpCash', r.dataset.list);
-    set('qpDiscount', r.dataset.floor);
-    const f=$('qpdfForm'); if(f&&f.classList.contains('v2-hide')) $('qpdfToggle').click();
-    r.style.borderColor='rgba(77,208,138,.6)';
-    setTimeout(()=>r.style.borderColor='',900);
-  }));
+  ['prcPanels','prcBess'].forEach(id=>box.querySelector('#'+id)?.addEventListener('input',e=>{box.dataset[id==='prcPanels'?'panels':'bess']=e.target.value;buildPrice();}));
+  box.querySelector('#prcSurcharge')?.addEventListener('change',e=>{box.dataset.surcharge=e.target.checked?'1':'0';buildPrice();});
+  box.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>{box.dataset.inv=b.dataset.inv;buildPrice();}));
+  box.querySelector('#prcApply')?.addEventListener('click',()=>{
+    if(!panels)return;
+    const set=(id,v)=>{ const el=$(id); if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));} };
+    set('qpPanels',panels);
+    set('qpKwp',((panels*P.panelW)/1000).toFixed(2));
+    set('qpBattKwh',(bess*c.bessNominal).toFixed(3));
+    set('qpCash',quote85.toFixed(2));
+    set('qpDiscount',final93.toFixed(0));
+    const form=$('qpdfForm'); if(form&&form.classList.contains('v2-hide')) $('qpdfToggle').click();
+    document.body.classList.remove('v42-sizing-open'); window.v2go?.('qg');
+    setTimeout(()=>form?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+  });
 }
 
 const _a40=window.applyLang;
