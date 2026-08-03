@@ -12274,7 +12274,13 @@ let t=0;
     const grid=document.querySelector('#v41AllTools .v41-toolgrid');if(!grid||grid.querySelector('[data-v42-sizing]'))return;
     const b=document.createElement('button');b.type='button';b.className='v42-sizing-home';b.dataset.v42Sizing='1';b.innerHTML='🧮<strong>'+ (active()==='en'?'Solar sizing workspace':'方案测算工作台') +'</strong><small>'+ (active()==='en'?'Start with bill and system':'从账单与系统配置开始') +'</small>';b.onclick=e=>{e.preventDefault();e.stopPropagation();openStudio('calc')};grid.prepend(b);
   }
-  function openStudio(key='calc'){try{history.pushState({tab:'sizing'},'', '#sizing')}catch(e){}showPage();setTimeout(()=>{showPage();mount();const s=document.getElementById('v42SizingStudioPanel');s?._open?.(key)},80)}
+  function openStudio(key='calc'){
+    /* Keep the original router in sync. Directly pushing #sizing caused its hash listener to restore Home. */
+    try{window.v2go?.('sizing')}catch(e){}
+    try{if(location.hash!=='#sizing')history.pushState({tab:'sizing'},'', '#sizing')}catch(e){}
+    showPage();
+    setTimeout(()=>{showPage();mount();const s=document.getElementById('v42SizingStudioPanel');s?._open?.(key)},80)
+  }
   function redirectLegacyTools(){if(document.documentElement.dataset.v42SizingRedirect)return;document.documentElement.dataset.v42SizingRedirect='1';const map={calcCard:'calc',prcToggle:'price',cfgToggle:'tariff',cvToggle:'detail'};document.addEventListener('click',e=>{const hit=e.target.closest('#calcCard,#prcToggle,#cfgToggle,#cvToggle');if(!hit||!document.getElementById('qgTab')?.classList.contains('active'))return;e.preventDefault();e.stopImmediatePropagation();openStudio(map[hit.id]||'calc')},true)}
   function boot(){mount();addEntry();redirectLegacyTools();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Sizing){const wrapped=function(l){const r=old.apply(this,arguments);setTimeout(()=>{updatePageCopy(ensurePage());const e=document.querySelector('[data-v42-sizing]');if(e){e.remove();addEntry()}},0);return r};wrapped.__v42Sizing=true;window.applyLang=wrapped}setInterval(()=>{mount();addEntry()},1200)}
   window.openSpowerSizingStudio=openStudio;
