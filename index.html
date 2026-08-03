@@ -11513,7 +11513,8 @@ function compute(o){
 
   // Excel O34 的合理性判定：电池太大或余电不够，结果不可信
   const battTooBig = battUsable > daySurplus;
-  const battTooSmall = daySurplus > battOffset;
+  const battTooSmall = daySurplus > bessNeed;
+  const battExports = daySurplus > battOffset;
 
   // 推荐片数：Excel N14 = (月用电/30/峰值小时)/单片kW
   const recPanels = Math.ceil((kwh/30/parseFloat(peakH))/panelKw);
@@ -11521,7 +11522,7 @@ function compute(o){
   return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, calcValid:true, excelValid, exportRate:(c.exportRate??EXPORT_RATE), battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
     dayHourUse, nightHourUse, dailyGen, daySurplus, daySelfUse, bessNeed,
     atapDaily, atapMonth, offsetMonth, saveMonth, saveYear, genMonth, billAfter,
-    battTooBig, battTooSmall, recPanels};
+    battTooBig, battTooSmall, battExports, recPanels};
 }
 
 function fmt(n,d){ return Number(n).toLocaleString('en-MY',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
@@ -11561,6 +11562,10 @@ function run(){
     msg = `<div class="calc-warn bad">⚠ ${E
       ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds the battery/night-use balance (${r.bessNeed.toFixed(1)} kWh). Excel leaves this configuration blank; the estimate shown remains conservative.`
       :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池／夜间用电平衡 ${r.bessNeed.toFixed(1)} kWh。Excel 会留空；这里给出的结果仍以保守上限计算。`}</div>`;
+  } else if(r.battExports){
+    msg = `<div class="calc-warn ok">💡 ${E
+      ?`${(r.daySurplus-r.battOffset).toFixed(1)} kWh/day remains after battery charging and is credited at the ATAP export rate.`
+      :`每天仍有 ${(r.daySurplus-r.battOffset).toFixed(1)} kWh 余电，在电池充电后会按 ATAP 回售单价计算。`}</div>`;
   } else {
     msg = `<div class="calc-warn ok">✓ ${E?'Battery and panel sizing are well matched for this bill.':'这个账单下，板数和电池搭配合理。'}</div>`;
   }
