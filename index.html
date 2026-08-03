@@ -11461,15 +11461,18 @@ const CURVES = {
 function rateOf(t){ return ((t.energy + t.cap + t.net) * 1.016) + AFA; }
 
 /* TNB账单 → 月用电量。复刻 Time!AB6:AB30 的两档判定 */
-function billToKwh(bill){
+function billToKwh(bill, c={}){
+  const low={energy:c.eLow??TARIFF_LOW.energy,cap:c.cap??TARIFF_LOW.cap,net:c.net??TARIFF_LOW.net};
+  const high={energy:c.eHigh??TARIFF_HIGH.energy,cap:c.cap??TARIFF_HIGH.cap,net:c.net??TARIFF_HIGH.net};
+  const afa=c.afa??AFA, threshold=c.stThr??ST_THRESHOLD, st=1+(c.st??(ST_RATE-1));
   function eff(base){
     const k0 = bill/base;
-    const above = k0 - ST_THRESHOLD;
-    const cost = ST_THRESHOLD*base + (above*base*ST_RATE);
+    const above = k0 - threshold;
+    const cost = threshold*base + (above*base*st);
     return cost/k0;
   }
-  const rL=eff(rateOf(TARIFF_LOW)),  kL=bill/rL;
-  const rH=eff(rateOf(TARIFF_HIGH)), kH=bill/rH;
+  const rL=eff(((low.energy+low.cap+low.net)*1.016)+afa),  kL=bill/rL;
+  const rH=eff(((high.energy+high.cap+high.net)*1.016)+afa), kH=bill/rH;
   if(kL<=1500) return {kwh:kL, perKwh:rL, tier:'low'};
   if(kH>=1500) return {kwh:kH, perKwh:rH, tier:'high'};
   return {kwh:kH, perKwh:rH, tier:'high'};
@@ -11477,11 +11480,12 @@ function billToKwh(bill){
 
 function compute(o){
   const {bill, peakH, panels, panelW, bessUnits, dayRatio} = o;
-  const b = billToKwh(bill);
+  const c=typeof window.__spCfg==='function'?window.__spCfg():{};
+  const b = billToKwh(bill,c);
   const kwh = b.kwh, perKwh = b.perKwh;
   const panelKw = panelW/1000;
   const kwp = panels*panelKw;
-  const battUsable = BESS_USABLE_PER_UNIT*bessUnits;
+  const battUsable = (c.bessUsable??BESS_USABLE_PER_UNIT)*bessUnits;
 
   const dayHourUse   = (kwh*dayRatio)/30/12;
   const nightHourUse = (kwh*(1-dayRatio))/30/12;
@@ -11496,9 +11500,11 @@ function compute(o){
   const daySelfUse = dailyGen - daySurplus;
   const bessNeed   = Math.abs([...Hday,...Hnight].filter(h=>h<0).reduce((a,b)=>a+b,0));
 
-  const atapDaily  = dailyGen - daySelfUse - battUsable;
-  const atapMonth  = Math.max(0, atapDaily)*EXPORT_RATE*30;
-  const offsetMonth= ((daySelfUse + battUsable)*30)*perKwh;
+  /* The Excel only offsets energy that can actually be charged from daytime surplus. */
+  const battOffset = Math.min(battUsable, daySurplus);
+  const atapDaily  = Math.max(0, dailyGen - daySelfUse - battOffset);
+  const atapMonth  = atapDaily*(c.exportRate??EXPORT_RATE)*30;
+  const offsetMonth= ((daySelfUse + battOffset)*30)*perKwh;
   const saveMonth  = atapMonth + offsetMonth;
   const saveYear   = saveMonth*12;
   const genMonth   = dailyGen*30;
@@ -11506,12 +11512,12 @@ function compute(o){
 
   // Excel O34 的合理性判定：电池太大或余电不够，结果不可信
   const battTooBig = battUsable > daySurplus;
-  const battTooSmall = daySurplus > bessNeed;
+  const battTooSmall = daySurplus > battOffset;
 
   // 推荐片数：Excel N14 = (月用电/30/峰值小时)/单片kW
   const recPanels = Math.ceil((kwh/30/parseFloat(peakH))/panelKw);
 
-  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battNominal:BESS_NOMINAL_PER_UNIT*bessUnits,
+  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, exportRate:(c.exportRate??EXPORT_RATE), battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
     dayHourUse, nightHourUse, dailyGen, daySurplus, daySelfUse, bessNeed,
     atapDaily, atapMonth, offsetMonth, saveMonth, saveYear, genMonth, billAfter,
     battTooBig, battTooSmall, recPanels};
@@ -11548,12 +11554,12 @@ function run(){
   let msg='';
   if(r.battTooBig){
     msg = `<div class="calc-warn bad">⚠ ${E
-      ?`Battery (${r.battUsable.toFixed(1)} kWh usable) is larger than the daytime surplus (${r.daySurplus.toFixed(1)} kWh) — it will never charge full, so the savings figure is optimistic. Consider fewer battery units or more panels.`
-      :`电池可用容量 ${r.battUsable.toFixed(1)} kWh 比白天余电 ${r.daySurplus.toFixed(1)} kWh 还大 — 电池充不满，省电数字会偏乐观。建议减少电池或加板。`}</div>`;
+      ?`Battery capacity (${r.battUsable.toFixed(1)} kWh) exceeds daytime surplus (${r.daySurplus.toFixed(1)} kWh). The calculation only offsets ${r.battOffset.toFixed(1)} kWh, so savings are not overstated.`
+      :`电池可用容量 ${r.battUsable.toFixed(1)} kWh 大于白天余电 ${r.daySurplus.toFixed(1)} kWh；计算只会抵扣实际能充入的 ${r.battOffset.toFixed(1)} kWh，不会高估省电。`}</div>`;
   } else if(r.battTooSmall){
     msg = `<div class="calc-warn bad">⚠ ${E
-      ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds what the battery + night use can absorb (${r.bessNeed.toFixed(1)} kWh) — extra power is exported at the lower ATAP rate. Consider more battery.`
-      :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池+夜用能吸收的 ${r.bessNeed.toFixed(1)} kWh — 多出的电只能按较低的 ATAP 价卖回。建议加电池。`}</div>`;
+      ?`Daytime surplus (${r.daySurplus.toFixed(1)} kWh) exceeds the battery offset (${r.battOffset.toFixed(1)} kWh) — the remainder is exported at the ATAP rate. Consider more battery if this is intentional.`
+      :`白天余电 ${r.daySurplus.toFixed(1)} kWh 超过电池实际抵扣 ${r.battOffset.toFixed(1)} kWh；剩余会按 ATAP 单价卖回。若这是刻意配置，可考虑增加电池。`}</div>`;
   } else {
     msg = `<div class="calc-warn ok">✓ ${E?'Battery and panel sizing are well matched for this bill.':'这个账单下，板数和电池搭配合理。'}</div>`;
   }
@@ -11569,14 +11575,14 @@ function run(){
     · Bill RM${bill} ÷ effective tariff RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/month (${r.tier==='low'?'low':'high'}-usage tier, 8% service tax above 600 kWh)<br>
     · Daily generation ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} peak-sun hours<br>
     · Daytime self-use ${r.daySelfUse.toFixed(2)} kWh · surplus to battery ${r.daySurplus.toFixed(2)} kWh<br>
-    · 1-to-1 offset: (${r.daySelfUse.toFixed(2)} + ${r.battUsable.toFixed(1)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
-    · ATAP export: ${Math.max(0,r.atapDaily).toFixed(2)} kWh/day × RM${EXPORT_RATE} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>` : `
+    · 1-to-1 offset: (${r.daySelfUse.toFixed(2)} + ${r.battOffset.toFixed(2)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
+    · ATAP export: ${r.atapDaily.toFixed(2)} kWh/day × RM${r.exportRate} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>` : `
     <b>算法说明</b>（跟公司 Excel 同一套链路）：<br>
     · 账单 RM${bill} ÷ 实际单价 RM${r.perKwh.toFixed(4)}/kWh → <b>${fmt(r.kwh,1)} kWh</b>/月（走${r.tier==='low'?'低':'高'}用量档，超过 600kWh 部分加 8% 服务税）<br>
     · 日发电 ${r.dailyGen.toFixed(2)} kWh = ${r.kwp.toFixed(2)} kWp × ${o.peakH} 峰值日照小时<br>
     · 白天自用 ${r.daySelfUse.toFixed(2)} kWh · 余电进电池 ${r.daySurplus.toFixed(2)} kWh<br>
-    · 1对1抵扣：(${r.daySelfUse.toFixed(2)} + ${r.battUsable.toFixed(1)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
-    · ATAP 卖回：${Math.max(0,r.atapDaily).toFixed(2)} kWh/天 × RM${EXPORT_RATE} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>`;
+    · 1对1抵扣：(${r.daySelfUse.toFixed(2)} + ${r.battOffset.toFixed(2)}) × 30 × RM${r.perKwh.toFixed(4)} = <b>RM${fmt(r.offsetMonth,2)}</b><br>
+    · ATAP 卖回：${r.atapDaily.toFixed(2)} kWh/天 × RM${r.exportRate} × 30 = <b>RM${fmt(r.atapMonth,2)}</b>`;
 }
 
 function applyToQuote(){
@@ -11617,9 +11623,11 @@ function mount(){
         <div class="calc-f"><label id="calcL1">TNB 月账单 (RM)</label><input id="calcBill" type="number" placeholder="1000" autocomplete="off"></div>
         <div class="calc-f"><label id="calcL2">峰值日照小时数</label>
           <select id="calcPeakH">
-            <option value="3.0">3.0 小时</option><option value="3.2">3.2 小时</option>
-            <option value="3.3">3.3 小时</option><option value="3.5">3.5 小时</option>
-            <option value="3.7" selected>3.7 小时（常用）</option>
+            <option value="3.0">3.0 小时 · Selangor / KL / Johor</option>
+            <option value="3.2">3.2 小时 · Perak / Melaka / East Malaysia</option>
+            <option value="3.3">3.3 小时 · 现场评估 / 手动选择</option>
+            <option value="3.5">3.5 小时 · Penang</option>
+            <option value="3.7" selected>3.7 小时 · Kedah / Perlis（常用）</option>
           </select></div>
         <div class="calc-f"><label id="calcL3">白天用电占比 (%)</label><input id="calcDayPct" type="number" value="30" autocomplete="off"></div>
       </div>
@@ -11689,8 +11697,12 @@ function applyLangCalc(){
     ? (E?'🧮 Solar sizing calculator':'🧮 太阳能配置测算（输入 TNB 账单测算配置与回本）')
     : (E?'▲ Collapse calculator':'▲ 收起计算器');
   const sel=$('calcPeakH');
-  if(sel) [...sel.options].forEach(op=>{ op.textContent = E ? `${op.value} hours` + (op.value==='3.7'?' (typical)':'')
-    : `${op.value} 小时` + (op.value==='3.7'?'（常用）':''); });
+  if(sel){const regions={
+    '3.0':E?'Selangor / KL / Johor':'Selangor / KL / Johor',
+    '3.2':E?'Perak / Melaka / East Malaysia':'Perak / Melaka / 东马',
+    '3.3':E?'Site assessment / manual':'现场评估 / 手动选择',
+    '3.5':'Penang','3.7':'Kedah / Perlis'
+  }; [...sel.options].forEach(op=>{op.textContent=E?`${op.value} hours · ${regions[op.value]}${op.value==='3.7'?' (typical)':''}`:`${op.value} 小时 · ${regions[op.value]}${op.value==='3.7'?'（常用）':''}`;});}
   try{ run(); }catch(e){}
 }
 const _a39=window.applyLang;
@@ -11844,8 +11856,9 @@ function buildDetail(){
   const dailyGen=rows.reduce((s,r)=>s+r.gen,0);
   const daySurplus=rows.filter(r=>r.isDay&&r.extra>0).reduce((s,r)=>s+r.extra,0);
   const daySelf=dailyGen-daySurplus;
-  const atapD=Math.max(0,dailyGen-daySelf-batt);
-  const saveM=atapD*c.exportRate*30 + ((daySelf+batt)*30)*perKwh;
+  const battOffset=Math.min(batt,daySurplus);
+  const atapD=Math.max(0,dailyGen-daySelf-battOffset);
+  const saveM=atapD*c.exportRate*30 + ((daySelf+battOffset)*30)*perKwh;
 
   box.innerHTML=`
     <div class="cv-sum">
