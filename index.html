@@ -11432,6 +11432,7 @@ let t=0;
 .calc-detail b{color:var(--ink);font-weight:600;}
 #calcApply{width:100%;padding:12px;border-radius:12px;border:none;font-weight:800;font-size:.88rem;
   cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a05;margin-top:12px;}
+.calc-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.calc-result-actions button{width:100%;padding:12px;border-radius:12px;font-weight:850;font-size:.84rem;cursor:pointer}.calc-preview{border:1px solid rgba(175,156,255,.42);background:rgba(175,156,255,.1);color:#f1edff}.calc-preview:hover{background:rgba(175,156,255,.18)}.calc-preview-body{margin-top:12px}.calc-preview-note{margin:10px 0 0;color:var(--muted);font-size:.73rem;text-align:center}@media(max-width:560px){.calc-result-actions{grid-template-columns:1fr}}
 </style>
 <script id="v39js">
 (function(){
@@ -11521,7 +11522,11 @@ function fmt(n,d){ return Number(n).toLocaleString('en-MY',{minimumFractionDigit
 let lastCalc=null;
 function run(){
   const bill = parseFloat($('calcBill').value)||0;
-  if(bill<=0){ $('calcOut').innerHTML=''; $('calcMsg').innerHTML=''; $('calcDetail').innerHTML=''; return; }
+  if(bill<=0){
+    lastCalc=null; $('calcOut').innerHTML=''; $('calcMsg').innerHTML=''; $('calcDetail').innerHTML='';
+    $('calcPreviewBody')?.classList.add('v2-hide'); $('calcApply')?.classList.add('v2-hide');
+    return;
+  }
   const o = {
     bill, peakH: $('calcPeakH').value,
     panels: parseInt($('calcPanels').value)||0,
@@ -11591,6 +11596,9 @@ function applyToQuote(){
   const f=$('qpdfForm'); if(f && f.classList.contains('v2-hide')) $('qpdfToggle').click();
   const m=$('calcApplyMsg');
   if(m){ m.textContent = EN()?'✓ Filled into the quotation form below':'✓ 已填入下方报价单表单'; setTimeout(()=>m.textContent='',3500); }
+  document.body.classList.remove('v42-sizing-open');
+  window.v2go?.('qg');
+  setTimeout(()=>f?.scrollIntoView({behavior:'smooth',block:'start'}),180);
 }
 
 function mount(){
@@ -11626,10 +11634,16 @@ function mount(){
     </div>
     <div class="calc-sec">
       <h4 id="calcH3">③ 计算结果</h4>
-      <div id="calcOut"></div>
-      <div id="calcMsg"></div>
-      <div id="calcDetail" class="calc-detail"></div>
-      <button id="calcApply" type="button">⬇ 把结果填进报价单</button>
+      <div class="calc-result-actions">
+        <button id="calcPreview" class="calc-preview" type="button">👁 先查看测算结果</button>
+        <button id="calcApply" class="v2-hide" type="button">⬇ 选用此方案，带入报价单</button>
+      </div>
+      <div id="calcPreviewNote" class="calc-preview-note">先核对系统与节省结果；确认需要正式报价时，再带入报价单。</div>
+      <div id="calcPreviewBody" class="calc-preview-body v2-hide">
+        <div id="calcOut"></div>
+        <div id="calcMsg"></div>
+        <div id="calcDetail" class="calc-detail"></div>
+      </div>
       <div id="calcApplyMsg" class="kb-note" style="text-align:center;margin-top:6px;color:#4dd08a;"></div>
     </div>`;
   anchor.parentNode.insertBefore(panel, anchor);
@@ -11643,6 +11657,14 @@ function mount(){
   });
   ['calcBill','calcPeakH','calcDayPct','calcPanels','calcPanelW','calcBess'].forEach(id=>{
     const el=$(id); if(el){ el.addEventListener('input', run); el.addEventListener('change', run); }
+  });
+  $('calcPreview').addEventListener('click', ()=>{
+    run();
+    if(!lastCalc){ $('calcPreviewNote').textContent=EN()?'Enter the monthly TNB bill first.':'请先填写 TNB 月账单，再查看测算结果。'; return; }
+    $('calcPreviewBody').classList.remove('v2-hide');
+    $('calcApply').classList.remove('v2-hide');
+    $('calcPreview').textContent=EN()?'✓ Result previewed':'✓ 已查看测算结果';
+    $('calcPreviewNote').textContent=EN()?'Review the result. Choose “Fill into quotation” only when you are ready to prepare a formal quote.':'请先核对结果；只有准备正式报价时，才选择带入报价单。';
   });
   $('calcApply').addEventListener('click', applyToQuote);
 }
@@ -11659,7 +11681,9 @@ function applyLangCalc(){
   t('calcL4','太阳能板数量 (片)','Number of panels');
   t('calcL5','单片功率 (Wp)','Panel wattage (Wp)');
   t('calcL6','电池台数 (Dyness 16.076kWh)','Battery units (Dyness 16.076kWh)');
-  t('calcApply','⬇ 把结果填进报价单','⬇ Fill into the quotation');
+  t('calcPreview','👁 先查看测算结果','👁 Preview sizing result');
+  t('calcApply','⬇ 选用此方案，带入报价单','⬇ Use this plan in quotation');
+  const previewNote=$('calcPreviewNote'); if(previewNote) previewNote.textContent=E?'Review the system and savings first. Fill the quotation only when you are ready.':'先核对系统与节省结果；确认需要正式报价时，再带入报价单。';
   const b=$('calcToggle'), p=$('calcPanel');
   if(b&&p) b.textContent = p.classList.contains('v2-hide')
     ? (E?'🧮 Solar sizing calculator':'🧮 太阳能配置测算（输入 TNB 账单测算配置与回本）')
