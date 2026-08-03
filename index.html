@@ -12210,5 +12210,23 @@ let t=0;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
 })();
 </script>
+<script id="v43BoardWorkspace">
+(function(){
+  let selectedId='';
+  const L=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const T={zh:{title:'客户详情与下一步',sub:'选择一张客户卡片',open:'打开资料',wa:'WhatsApp',next:'优先处理',empty:'从左侧看板选择客户，即可在这里查看资料与下一步。',owner:'负责人',updated:'最后更新'},en:{title:'Customer detail & next step',sub:'Select a customer card',open:'Open details',wa:'WhatsApp',next:'Priority now',empty:'Select a card on the board to view customer details and next steps here.',owner:'Owner',updated:'Last update'}};
+  const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const cards=()=>window.__v2?.CARDS||[];
+  const stages=()=>window.__v2?.STAGES||[];
+  const active=()=>cards().filter(c=>!c.archiveType);
+  const stale=c=>Date.now()-(c.updatedAt||c.createdAt||0)>172800000;
+  const fmt=v=>v?new Date(v).toLocaleDateString(L()==='en'?'en-MY':'zh-CN',{month:'short',day:'numeric'}):'—';
+  function current(){const a=active();return a.find(c=>c.id===selectedId)||a.filter(stale).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0))[0]||a[0]}
+  function render(){const box=document.getElementById('v43BoardInspector');if(!box)return;const t=T[L()],c=current(),ss=stages();document.querySelectorAll('#kbBoard .kb-card').forEach(x=>x.dataset.v43Selected=x.dataset.id===c?.id?'1':'0');if(!c){box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div></div><div class="v43-empty">'+t.empty+'</div>';return}selectedId=c.id;const s=ss[c.stage||0]||{},next=active().filter(x=>x.id!==c.id&&stale(x)).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0)).slice(0,4);box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div><span class="v43-focus-stage">'+esc(s.e||'•')+' '+esc(L()==='en'?s.en:s.zh)+'</span></div><div class="v43-focus"><div><h3>'+esc(c.name||c.phone||'—')+'</h3><p>'+esc(c.phone||'—')+(c.address?' · '+esc(c.address):'')+'</p></div><div class="v43-focus-meta"><div><small>'+t.owner+'</small><b>'+esc(c.ownerName||'—')+'</b></div><div><small>'+t.updated+'</small><b>'+fmt(c.updatedAt)+'</b></div></div><div class="v43-focus-actions"><button type="button" data-v43="open">'+t.open+'</button><button type="button" data-v43="wa" '+(!c.phone?'disabled':'')+'>'+t.wa+'</button></div></div><div class="v43-next"><small>'+t.next.toUpperCase()+'</small>'+next.map(x=>'<button type="button" class="v43-next-item" data-id="'+esc(x.id)+'"><i></i><b>'+esc(x.name||x.phone||'—')+'</b><small>'+fmt(x.updatedAt)+'</small></button>').join('')+'</div>';box.querySelector('[data-v43="open"]')?.addEventListener('click',()=>window.__v2?.openCardModal?.(c));box.querySelector('[data-v43="wa"]')?.addEventListener('click',()=>{const d=(c.phone||'').replace(/\D/g,'');if(d)(window.__waOpen||((n)=>window.open('https://api.whatsapp.com/send?phone='+n,'_blank')))(d)});box.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{selectedId=b.dataset.id;render()}))}
+  function mount(){const board=document.getElementById('kbBoard'),wrap=document.getElementById('kbBoardWrap');if(!board||!wrap)return;if(!document.getElementById('v43BoardLayout')){const lay=document.createElement('div');lay.id='v43BoardLayout';wrap.parentNode.insertBefore(lay,wrap);lay.appendChild(wrap);const aside=document.createElement('aside');aside.id='v43BoardInspector';aside.className='v43-board-inspector';lay.appendChild(aside);board.addEventListener('click',e=>{const c=e.target.closest('.kb-card[data-id]');if(c){selectedId=c.dataset.id;setTimeout(render,0)}})}render()}
+  function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v43Board){const n=function(l){const r=old.apply(this,arguments);setTimeout(render,0);return r};n.__v43Board=true;window.applyLang=n}setInterval(mount,1200);setInterval(render,3000)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,1100));else setTimeout(boot,1100);
+})();
+</script>
 </body>
 </html>
