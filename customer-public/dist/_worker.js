@@ -8,6 +8,7 @@ export default {
     target.protocol = origin.protocol;
     target.hostname = origin.hostname;
     target.port = origin.port;
+    target.searchParams.set('__edge', 'customer-calculator-v2');
     return fetch(new Request(target, request));
   },
 };
