@@ -11960,7 +11960,7 @@ function buildCfg(){
       </div>
       <div class="cfg-note">${E
         ?'Changes are saved on this device and apply immediately to the calculator and quotation calculator. “Restore defaults” returns to the current Excel V23.4 defaults.'
-        :'改动存在本机，立即对计算器和价格表生效。想还原成 Excel V23.3 的原始值，点下面的还原按钮。'}</div>
+        :'改动存在本机，立即对计算器和价格表生效。想还原成 Excel V23.5 的默认值，点下面的还原按钮。'}</div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="cfgReset" class="kb-btn" style="flex:1;">↺ ${E?'Restore defaults':'还原默认'}</button>
         <label class="kb-btn" style="flex:1;text-align:center;cursor:pointer;margin:0;">
@@ -11976,7 +11976,7 @@ function buildCfg(){
       const m=$('cfgMsg'); if(m){ m.style.color='#4dd08a'; m.textContent=EN()?'✓ Saved':'✓ 已保存'; }
     });
   });
-  $('cfgReset').addEventListener('click',()=>{ saveCfg({...DEF}); buildCfg(); const m=$('cfgMsg'); if(m){m.style.color='#4dd08a';m.textContent=EN()?'✓ Restored to V23.4 defaults':'✓ 已还原为 V23.4 默认参数';} });
+  $('cfgReset').addEventListener('click',()=>{ saveCfg({...DEF}); buildCfg(); const m=$('cfgMsg'); if(m){m.style.color='#4dd08a';m.textContent=EN()?'✓ Restored to V23.5 defaults':'✓ 已还原为 V23.5 默认参数';} });
   $('cfgXlsx').addEventListener('change',e=>importXlsx(e.target.files[0]));
 }
 
@@ -12236,7 +12236,7 @@ let t=0;
 <script id="v42SizingStudio">
 /* A dedicated entry that rearranges existing live panels; no calculation or quotation logic is duplicated. */
 (function(){
-  const copy={zh:{k:'SPOWER · SIZING WORKSPACE',title:'方案测算工作台',sub:'按实际销售流程完成资料、系统、价格与顾客说明；确认方案后，再进入报价中心输出。',quote:'前往报价中心',steps:[['01','客户用电资料','电费、日照与白天用电占比'],['02','系统方案与回本','太阳能板、电池、发电与回本'],['03','成本与报价参数','价格表、电价、折扣与补贴'],['04','顾客版说明','逐时发电／用电曲线'] ]},en:{k:'SPOWER · SIZING WORKSPACE',title:'Solar sizing workspace',sub:'Follow the real sales flow: usage, system, pricing and customer explanation. Generate quotations only when the system is confirmed.',quote:'Go to quotation centre',steps:[['01','Customer energy profile','Bill, sunshine and daytime usage'],['02','System & payback','Panels, battery, generation and payback'],['03','Price & tariff settings','Price list, tariff, discount and rebate'],['04','Customer explanation','Hourly generation and usage view']]}};
+  const copy={zh:{k:'SPOWER · SIZING WORKSPACE',title:'方案测算工作台',sub:'按实际销售流程完成资料、系统、价格与顾客说明；确认方案后，再进入报价中心输出。',quote:'前往报价中心',steps:[['01','客户用电资料','电费、日照与白天用电占比'],['02','系统方案与回本','太阳能板、电池、发电与回本'],['03','系统报价测算','配套成本、报价与优惠价'],['04','电价与参数设置','TNB、ATAP、补贴与折扣'],['05','顾客版说明','逐时发电／用电曲线'] ]},en:{k:'SPOWER · SIZING WORKSPACE',title:'Solar sizing workspace',sub:'Follow the real sales flow: usage, system, pricing and customer explanation. Generate quotations only when the system is confirmed.',quote:'Go to quotation centre',steps:[['01','Customer energy profile','Bill, sunshine and daytime usage'],['02','System & payback','Panels, battery, generation and payback'],['03','System pricing','Package cost, quotation and offer price'],['04','Tariff & parameters','TNB, ATAP, rebate and discount'],['05','Customer explanation','Hourly generation and usage view']]}};
   const active=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
   const paneFor={calc:'calcPanel',price:'prcPanel',tariff:'cfgPanel',detail:'cvPanel'};
   const triggerFor={calc:['calcCard','calcToggle'],price:['prcToggle'],tariff:['cfgToggle'],detail:['cvToggle']};
@@ -12259,7 +12259,7 @@ let t=0;
   function mount(){
     const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||document.getElementById('v42SizingStudioPanel'))return;
     const s=document.createElement('section');s.id='v42SizingStudioPanel';
-    const render=()=>{const t=copy[active()];s.innerHTML='<div class="v42-sizing-top"><div><div class="v42-sizing-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" class="v42-sizing-quote">'+t.quote+' →</button></div><div class="v42-sizing-steps">'+t.steps.map((x,i)=>'<button type="button" class="v42-sizing-step" data-step="'+['calc','calc','price','detail'][i]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><div class="v42-sizing-stage"></div>'};
+    const render=()=>{const t=copy[active()];s.innerHTML='<div class="v42-sizing-top"><div><div class="v42-sizing-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" class="v42-sizing-quote">'+t.quote+' →</button></div><div class="v42-sizing-steps">'+t.steps.map((x,i)=>'<button type="button" class="v42-sizing-step" data-step="'+['calc','calc','price','tariff','detail'][i]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><div class="v42-sizing-stage"></div>'};
     render();page.appendChild(s);if(grid)grid.classList.add('v42-managed');
     const stage=s.querySelector('.v42-sizing-stage');
     function open(key,attempt=0){
