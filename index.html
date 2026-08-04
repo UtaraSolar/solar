@@ -1158,8 +1158,9 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
     ? '<p style="margin:12px 0;"><b>iii. Power Control System (PCS) (Warranty): 10 Years Warranty</b></p>' : '';
   const batteryNo = d.systemType==='micro' ? 'iv.' : 'iii.';
   const workmanshipNo = d.systemType==='micro' ? 'v.' : 'iv.';
-  const leakNo = d.systemType==='micro' ? 'vi.' : 'v.';
-  const cableNo = d.systemType==='micro' ? 'vii.' : 'vi.';
+  const mountingNo = d.systemType==='micro' ? 'vi.' : 'v.';
+  const leakNo = d.systemType==='micro' ? 'vii.' : 'vi.';
+  const cableNo = d.systemType==='micro' ? 'viii.' : 'vii.';
 
   // ---- Page 1: 封面 ----
   const p1 = `
@@ -1230,6 +1231,8 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
     <p style="margin:12px 0 4px;"><b>${workmanshipNo} Workmanship: 3 Years</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>
     <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b></p>
+    <p style="margin:12px 0 4px;"><b>${mountingNo} Mounting Structure: 10 Years</b></p>
+    <p style="margin:4px 0 4px 16px;text-align:justify;"><b>*This warranty is void if the installation site is within 1 km from the shore.</b></p>
     <p style="margin:12px 0 4px;"><b>${leakNo} Leak warranty: 1 Year</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.</p>
     <p style="margin:12px 0 4px;"><b>${cableNo} Wiring AC cable</b></p>
@@ -12146,6 +12149,7 @@ let t=0;
     timeline:'i. SEDA approval: 3-6 weeks\nii. Schedule of installation after SEDA approval: 2-3 weeks\niii. Installation: 1-3 days (without any occurrences)\niv. TNB visit to change meter: 2-4 weeks\n\nChange of date might appear under specific conditions:\na) TNB outstanding bill\nb) TNB court cases\nc) Delays of progress from TNB (exp: document in long queue, late schedule of changing meter)\nd) Other possible circumstances\n\nRemark: Please be reminded to switch on the inverter upon completion or upgraded TNB smart meter.',
     panelWarranty:'The warranty covers manufacturing defects but excludes damages caused by human negligence or natural disasters.',
     workmanship:'In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.\n\n*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.',
+    mounting:'Mounting Structure: 10 Years\n*This warranty is void if the installation site is within 1 km from the shore.',
     leak:'A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.',
     cable:'Note: The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.',
     general:'Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.',
@@ -12154,8 +12158,8 @@ let t=0;
     resp:'a. Ensure that the installation site meets the necessary conditions, including power connection, roof structure, Wi-Fi, etc.\nb. Complete the payment by the agreed-upon time.\nc. Comply with the relevant regulations of the power company and government, such as ATAP requirement.',
     other:'a. Both parties must strictly adhere to the agreed terms, and any changes must be mutually agreed upon and documented in writing.'
   };
-  const labels={pay1:'第一期付款',pay2:'第二期付款',pay3:'第三期付款',late1:'逾期付款条款 1',late2:'逾期付款条款 2',late3:'逾期付款条款 3',paymentOptions:'付款方式',timeline:'项目时间线',panelWarranty:'面板保固范围',workmanship:'工艺保固与到期说明',leak:'漏水保固说明',cable:'AC 电缆说明',general:'标准安装说明',nda1:'保密义务',nda2:'资料使用限制',resp:'客户责任',other:'其他条款与条件'};
-  const groups=[['付款与项目流程',['pay1','pay2','pay3','late1','late2','late3','paymentOptions','timeline']],['保固与售后',['panelWarranty','workmanship','leak','cable']],['安装、保密与客户责任',['general','nda1','nda2','resp','other']]];
+  const labels={pay1:'第一期付款',pay2:'第二期付款',pay3:'第三期付款',late1:'逾期付款条款 1',late2:'逾期付款条款 2',late3:'逾期付款条款 3',paymentOptions:'付款方式',timeline:'项目时间线',panelWarranty:'面板保固范围',workmanship:'工艺保固与到期说明',mounting:'支架保固与海边限制',leak:'漏水保固说明',cable:'AC 电缆说明',general:'标准安装说明',nda1:'保密义务',nda2:'资料使用限制',resp:'客户责任',other:'其他条款与条件'};
+  const groups=[['付款与项目流程',['pay1','pay2','pay3','late1','late2','late3','paymentOptions','timeline']],['保固与售后',['panelWarranty','workmanship','mounting','leak','cable']],['安装、保密与客户责任',['general','nda1','nda2','resp','other']]];
   const load=()=>{try{return {...TERMS,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...TERMS}}};
   const save=v=>localStorage.setItem(KEY,JSON.stringify(v));
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12182,7 +12186,7 @@ let t=0;
       ['Notwithstanding the above, late payment interest may be waived at the Company’s sole discretion in the event of special circumstances, subject to prior written approval by the Company.',html(v.late2)],[TERMS.late3,html(v.late3)],
       ['Available payment options:</p>','Available payment options:<br>'+html(v.paymentOptions.replace('Available payment options:\n',''))+'</p>'],
       ['<p style="margin:4px 0;">i. SEDA approval: <b>3-6 weeks</b></p>',html(v.timeline)],
-      [TERMS.panelWarranty,html(v.panelWarranty)],[TERMS.leak,html(v.leak)],[TERMS.cable,html(v.cable)],[TERMS.general,html(v.general)],[TERMS.nda1,html(v.nda1)],[TERMS.nda2,html(v.nda2)],[TERMS.other,html(v.other)]
+      [TERMS.panelWarranty,html(v.panelWarranty)],['*This warranty is void if the installation site is within 1 km from the shore.',''],['Mounting Structure: 10 Years',html(v.mounting)],[TERMS.leak,html(v.leak)],[TERMS.cable,html(v.cable)],[TERMS.general,html(v.general)],[TERMS.nda1,html(v.nda1)],[TERMS.nda2,html(v.nda2)],[TERMS.other,html(v.other)]
     ];
     pairs.forEach(([a,b])=>{if(a&&htmlText.includes(a))htmlText=htmlText.split(a).join(b)});
     const workA='In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>\n    <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b>';
@@ -12213,6 +12217,7 @@ let t=0;
       swapBlock('SEDA approval: 3-6 weeks',v.timeline,['Schedule of installation after SEDA approval','Installation: 1-3 days','TNB visit to change meter','Change of date might appear','TNB outstanding bill','TNB court cases','Delays of progress from TNB','Other possible circumstances','Remark: Please be reminded']);
       swapBlock('Notwithstanding the above, late payment interest may be waived at the Company’s sole discretion in the event of special circumstances, subject to prior written approval by the Company.',v.late2);
       swapBlock('In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.',v.workmanship,['After the workmanship warranty expires']);
+      swapBlock('Mounting structure: 10 Years',v.mounting,['is void if installation site is within 1km from the shore']);
       swapBlock('A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.',v.leak);
       swapBlock('Note : The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.',v.cable);
       if(d.systemType==='micro')xml=replaceParagraphText(xml,'Inverter (Manufacturer Warranty): 10 Years Warranty','APsystems Microinverter (Manufacturer Warranty): 25 Years Warranty');else xml=removeParagraphContaining(xml,'Power Control System (PCS)');
