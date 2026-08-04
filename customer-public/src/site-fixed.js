@@ -4,6 +4,8 @@ import page from './site.js';
 // The first calculation must seed the sliders with the recommended values;
 // afterwards the visitor's slider changes must remain under their control.
 export default page
+  // V23.5 tariff update: AFA is RM0.038. This is a public estimate, not a quote.
+  .replaceAll('+.0259)', '+.038)')
   .replace(
     "$('go').onclick=function(){shown=true;var x=calc();$('panelrange').value=x.p;$('batteryrange').value=x.b;$('result').classList.add('show');render();$('result').scrollIntoView({behavior:'smooth',block:'center'})};",
     "$('go').onclick=function(){var x=calc();$('panelrange').value=x.auto;$('batteryrange').value=(x.auto>=25||+$('day').value>=50)?2:1;shown=true;$('result').classList.add('show');render();$('result').scrollIntoView({behavior:'smooth',block:'center'})};",
@@ -27,22 +29,18 @@ export default page
           baseRender();
           if(!shown) return;
           var x = calc();
-          var inverter = phase === 'single'
-            ? (x.kwp <= 5 ? 4600 : x.kwp <= 8 ? 5600 : 6600)
-            : (x.kwp <= 8 ? 7500 : x.kwp <= 12 ? 7800 : x.kwp <= 15 ? 8600 : 12100);
-          var equipment = x.p * 1100 + inverter;
-          var prefix = Math.floor(equipment / 1000);
+          var priceBand = x.kwp <= 6.5 ? 'RM1x,xxx' : x.kwp <= 12 ? 'RM2x,xxx' : x.kwp <= 18 ? 'RM3x,xxx' : 'RM4x,xxx+';
           var conservativeSave = Math.min(x.bill, x.save * (x.b >= 2 ? 0.93 : 0.888));
           var ratio = x.gen / x.u;
           var grade = ratio >= 0.75 && ratio <= 1.08 ? 'A' : 'B';
           var priceLabel = lang === 'zh' ? 'SPOWER 初步适配评估 · ' + grade : lang === 'ms' ? 'PENILAIAN AWAL SPOWER · ' + grade : 'SPOWER EARLY-FIT ASSESSMENT · ' + grade;
           var priceNote = lang === 'zh'
-            ? '面板＋逆变器约 RM' + prefix + ',xxx；电池加配 RM7,500／台。仅供初步比较，现场勘察后确认。'
+            ? '这是公开的方案价格级别，不含内部成本、折扣或底价；顾问在确认屋顶与配套后提供正式报价。'
             : lang === 'ms'
-              ? 'Panel + inverter sekitar RM' + prefix + ',xxx; bateri tambahan RM7,500 setiap unit. Tertakluk kepada semakan tapak.'
-              : 'Panels + inverter about RM' + prefix + ',xxx; add RM7,500 per battery. Confirmed after site assessment.';
+              ? 'Ini ialah julat harga awam. Kos dalaman, diskaun dan harga bawah tidak dipaparkan; sebut harga rasmi selepas semakan tapak.'
+              : 'This is a public price band. Internal cost, discount and floor price are not shown; a formal quote follows site review.';
           $('priceLabel').textContent = priceLabel;
-          $('priceValue').textContent = 'RM' + prefix + ',xxx';
+          $('priceValue').textContent = priceBand;
           $('priceNote').textContent = priceNote;
           $('saving').textContent = 'RM' + Math.round(conservativeSave).toLocaleString();
           $('annual').textContent = 'RM' + Math.round(conservativeSave * 12).toLocaleString() + ' / year';
