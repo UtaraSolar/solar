@@ -1,4 +1,5 @@
 import page from './site.js';
+import client from './client.js';
 
 // Keep the designed page separate from its small interaction corrections.
 // The first calculation must seed the sliders with the recommended values;
@@ -105,4 +106,7 @@ export default page
         $('afa').oninput = render;
       })();
     </script></body>`,
-  );
+  )
+  // All recommendation math now runs in the Worker endpoint.  The browser
+  // receives only rounded assessment results and never the calculation chain.
+  .replace(/<script>[\s\S]*<\/script><\/body>/, '<script>'+client+'</script></body>');
