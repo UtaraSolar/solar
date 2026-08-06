@@ -34,7 +34,9 @@ body{background:radial-gradient(900px 550px at 90% -10%,rgba(217,242,106,.13),tr
 /* Keep legacy mobile controls out of desktop and tablet layouts. */
 #v41CrmTools{display:none!important}.v41-columns{grid-template-columns:1fr}.v41-columns .v41-panel:last-child{display:none!important}
 @media(min-width:761px){#botNav{display:none!important}}
-@media(max-width:760px){body.v41-on-kb #v41CrmTools{display:block!important;position:fixed;left:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1200;border:1px solid rgba(240,185,60,.45);border-radius:999px;background:#251f19;color:var(--gold2);padding:10px 13px;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.42)}}
+/* Phone navigation already exposes the customer workspace.  Do not let a second
+   floating management button cover cards or the bottom navigation. */
+@media(max-width:760px){body.v41-on-kb #v41CrmTools{display:none!important}}
 
 /* Desktop and tablet hide the mobile dock, so keep the snippet badge attached to the AI button. */
 @media(min-width:761px){#aiFab{bottom:18px!important}#snipFab{right:8px;bottom:59px!important}}
@@ -97,12 +99,20 @@ body.v42-sizing-open .tab-content.active:not(#v42SizingTab){display:none!importa
 #kbMain>.kb-topbar{position:relative;display:flex!important;align-items:center;gap:9px;min-height:58px;margin:14px 0 12px;padding:9px 11px!important;border:1px solid rgba(188,204,224,.14)!important;border-radius:17px;background:linear-gradient(125deg,rgba(29,37,51,.9),rgba(13,18,28,.94))!important;box-shadow:0 14px 30px rgba(0,0,0,.16)}
 #kbMain>.kb-topbar #kbWho{display:flex;align-items:center;min-height:34px;padding:0 8px;border-right:1px solid rgba(255,255,255,.08);white-space:nowrap}#kbMain>.kb-topbar .sp{display:none}#kbMain>.kb-topbar #kbSearch{flex:1;min-width:150px;width:auto!important;background:rgba(5,9,15,.46)!important;border-color:rgba(188,204,224,.18)!important}#kbMain>.kb-topbar #kbAddBtn{white-space:nowrap}
 #kbMain>#kbStats{position:relative;overflow:hidden;border:1px solid rgba(188,204,224,.14);border-radius:21px;background:linear-gradient(125deg,rgba(30,38,53,.86),rgba(15,20,30,.94));box-shadow:0 16px 33px rgba(0,0,0,.16)}#kbMain>#kbStats:after{content:'';position:absolute;right:-85px;top:-105px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(94,231,189,.11),transparent 68%);pointer-events:none}#kbMain .kb-chips{position:relative;z-index:1}#kbMain .kb-chip{border-color:rgba(188,204,224,.16)!important;background:rgba(5,9,15,.25)!important}
-#v42BoardCommand{position:relative;overflow:hidden}#v42BoardCommand:after{content:'';position:absolute;right:-50px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,87,.12),transparent 68%);pointer-events:none}.v42-board-command-top,.v42-board-views{position:relative;z-index:1}#v43BoardLayout{margin-top:4px}.v43-board-inspector{border-color:rgba(175,156,255,.22);background:linear-gradient(155deg,rgba(36,44,64,.96),rgba(12,17,27,.98))}.v43-board-layout #kbBoardWrap{min-width:0}.v43-board-layout .kb-col-h{letter-spacing:.01em}.v43-board-layout .kb-col-body{scrollbar-color:rgba(255,200,87,.45) transparent}.v43-board-layout .kb-card{background:linear-gradient(145deg,rgba(36,42,54,.96),rgba(17,21,31,.98))!important}.v43-board-layout .kb-card:hover{border-color:rgba(255,200,87,.58)!important}
+#v42BoardCommand{position:relative;overflow:hidden}#v42BoardCommand:after{content:'';position:absolute;right:-50px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,87,.12),transparent 68%);pointer-events:none}.v42-board-command-top,.v42-board-views{position:relative;z-index:1}#v43BoardLayout{margin-top:4px;min-width:0}.v43-board-inspector{border-color:rgba(175,156,255,.22);background:linear-gradient(155deg,rgba(36,44,64,.96),rgba(12,17,27,.98))}#v43BoardLayout #kbBoardWrap{min-width:0;width:100%}#v43BoardLayout #kbBoard{min-width:0}#v43BoardLayout .kb-col-h{letter-spacing:.01em}#v43BoardLayout .kb-col-body{scrollbar-color:rgba(255,200,87,.45) transparent}#v43BoardLayout .kb-card{background:linear-gradient(145deg,rgba(36,42,54,.96),rgba(17,21,31,.98))!important}#v43BoardLayout .kb-card:hover{border-color:rgba(255,200,87,.58)!important}
 
 /* Mobile uses the original card detail/modal flow; the desktop inspector must not push the board below the fold. */
 @media(max-width:760px){#v43BoardLayout{display:block}#v43BoardInspector{display:none!important}}
-@media(max-width:1050px){#kbMain>.kb-topbar{flex-wrap:wrap}#kbMain>.kb-topbar #kbWho{order:-1;flex:1;border-right:0}#kbMain>.kb-topbar #kbSearch{flex:1 1 210px}.v43-board-layout #kbBoardWrap{order:1}}
-@media(max-width:700px){#kbMain>.kb-topbar{gap:7px;padding:9px!important;border-radius:15px}#kbMain>.kb-topbar #kbWho{font-size:.67rem!important;width:100%}#kbMain>.kb-topbar #kbSearch{order:2;flex:1 1 150px;min-width:0}#kbMain>.kb-topbar #kbAddBtn{order:2}#kbMain>.kb-topbar #kbAdminBtn,#kbMain>.kb-topbar #kbBackupBtn,#kbMain>.kb-topbar #kbExportXlsBtn,#kbMain>.kb-topbar #kbRestoreBtn,#kbMain>.kb-topbar #kbLogoutBtn{font-size:.63rem;padding:7px 8px!important}#kbMain>#kbStats{border-radius:17px}#v42BoardCommand{border-radius:17px}.v42-board-views{margin-inline:-2px;padding-inline:2px}.v43-board-layout .kb-col{min-width:min(85vw,355px)}}
+/* The board wrapper is an ID, not the old prototype class.  These constraints
+   stop its intrinsic card width from expanding the whole desktop page. */
+#v43BoardLayout>#kbBoardWrap{min-width:0!important;width:100%!important;overflow:hidden}
+#v43BoardLayout>#kbBoardWrap>#kbBoard{min-width:0!important;max-width:100%}
+#v43BoardLayout .kb-col{border-radius:18px}
+#v43BoardLayout .kb-col-h{padding:13px 14px}
+#v43BoardLayout .kb-card{border-radius:14px}
+#v43BoardLayout .kb-card[data-v43-selected="1"]{border-color:rgba(255,200,87,.72)!important;box-shadow:0 0 0 2px rgba(255,200,87,.11),0 14px 25px rgba(0,0,0,.18)}
+@media(max-width:1050px){#kbMain>.kb-topbar{flex-wrap:wrap}#kbMain>.kb-topbar #kbWho{order:-1;flex:1;border-right:0}#kbMain>.kb-topbar #kbSearch{flex:1 1 210px}#v43BoardLayout #kbBoardWrap{order:1}}
+@media(max-width:700px){#kbMain>.kb-topbar{gap:7px;padding:9px!important;border-radius:15px}#kbMain>.kb-topbar #kbWho{font-size:.67rem!important;width:100%}#kbMain>.kb-topbar #kbSearch{order:2;flex:1 1 150px;min-width:0}#kbMain>.kb-topbar #kbAddBtn{order:2}#kbMain>.kb-topbar #kbAdminBtn,#kbMain>.kb-topbar #kbBackupBtn,#kbMain>.kb-topbar #kbExportXlsBtn,#kbMain>.kb-topbar #kbRestoreBtn,#kbMain>.kb-topbar #kbLogoutBtn{font-size:.63rem;padding:7px 8px!important}#kbMain>#kbStats{border-radius:17px}#v42BoardCommand{border-radius:17px}.v42-board-views{margin-inline:-2px;padding-inline:2px}#v43BoardLayout .kb-col{min-width:min(85vw,355px)}}
 
 
 /* Stable fee-rate dialog used by every instalment entry. */
