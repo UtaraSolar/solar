@@ -109,4 +109,22 @@ export default page
   )
   // All recommendation math now runs in the Worker endpoint.  The browser
   // receives only rounded assessment results and never the calculation chain.
-  .replace(/<script>[\s\S]*<\/script><\/body>/, '<script>'+client+'</script></body>');
+  .replace(/<script>[\s\S]*<\/script><\/body>/, '<script>'+client+'</script></body>')
+  // Mobile is a first-class layout: one clear column, reachable actions and
+  // no clipped header, cards or comparison controls on narrow phones.
+  .replace('</head>', `<style>
+    @media(max-width:620px){
+      html{overflow-x:hidden}body{padding-bottom:max(16px,env(safe-area-inset-bottom))}.wrap{width:calc(100% - 20px)}
+      .top{height:auto;min-height:64px;padding:10px 0;gap:8px}.logo{width:112px;min-width:0}.lang{gap:4px}.lang button{padding:7px 8px;font-size:10px}
+      .hero{padding:20px 0 18px}.sunbox{height:170px;margin-bottom:-4px}.sun{width:112px}.orbit{width:202px}.sunnote{bottom:3px;font-size:10px;padding:7px 9px}
+      .hero h1{font-size:clamp(35px,11vw,45px);line-height:.98;margin:11px 0}.hero p{font-size:14px;line-height:1.6}.calculator{margin:4px 0 34px;border-radius:20px}
+      .intro{padding:18px 16px 12px}.intro h2{font-size:25px}.intro p{font-size:13px;line-height:1.55}.step{padding:11px 16px;font-size:12px}
+      .fields{grid-template-columns:1fr;padding:10px;gap:9px}.field,.field:first-child,.field:last-child,.afaField{grid-column:span 1;padding:13px}.field label{margin-bottom:7px}.bill{font-size:20px}.bill input{font-size:27px}
+      .go{width:calc(100% - 20px);margin:0 10px 12px;padding:15px 12px}.result{margin:0 10px 14px;border-radius:17px}.resulthead{padding:17px 16px}.resulthead h3{font-size:25px}.tag{float:none;display:inline-block;margin-bottom:9px;padding:6px 9px}
+      .stats{grid-template-columns:1fr 1fr}.stat{padding:14px 12px;min-width:0}.stat small{font-size:11px;line-height:1.35}.stat strong{font-size:24px;white-space:nowrap}.stat span{font-size:11px;line-height:1.35}
+      .adjust{padding:10px;gap:9px}.adjustbox{padding:14px}.assessment{margin:0 10px 10px;padding:15px;gap:10px;border-radius:14px}.assessment p{font-size:11px}.assessmentSeal{display:none}
+      .compareToggle{width:calc(100% - 20px);margin:0 10px 10px;padding:13px 10px;font-size:14px}.compare{margin:0 10px 10px;padding:14px;border-radius:14px}.compare h4{font-size:17px}.compare p{font-size:12px}.compareCard{padding:13px}.compareCard strong{font-size:22px}.compareControls{gap:9px}.compareControl{padding:11px}
+      .notice{margin:0 10px 10px;padding:11px 12px;font-size:12px}.contact{padding:16px}.contact strong{font-size:15px}.contact p{font-size:12px}.wa{min-height:48px;font-size:15px}.trust{margin-bottom:28px}.trust article{padding:16px}
+    }
+    @media(max-width:360px){.logo{width:98px}.lang button{padding:6px;font-size:9px}.hero h1{font-size:34px}.stats{grid-template-columns:1fr}.sunbox{height:152px}}
+  </style></head>`);
