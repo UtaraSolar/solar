@@ -655,11 +655,17 @@ function initApp(){
   if(cds && !cds.value) cds.value = today;
   const cde = document.getElementById('cccDateEnd');
   if(cde && !cde.value) cde.value = today;
-  // 载入语言偏好
+  // 载入语言偏好：① 之前手动选过的记忆优先  ② 没选过 -> 按浏览器语言自动判断一次（内部系统只有中/英，检测不到"英文"就一律用中文）
   (async () => {
     try{
       const res = await store.get('pref:lang');
-      if(res && res.value && res.value !== curLang) applyLang(res.value);
+      if(res && res.value && res.value !== curLang){ applyLang(res.value); return; }
+      if(!res || !res.value){
+        const cands = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||''];
+        let detected = 'cn';
+        for(const c of cands){ if((c||'').toLowerCase().indexOf('en')===0){ detected='en'; break; } }
+        if(detected !== curLang) applyLang(detected);
+      }
     }catch(e){}
   })();
 }
