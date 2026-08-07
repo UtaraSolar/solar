@@ -1,5 +1,67 @@
 import page from './site-fixed.js';
 
+// ===== 维护模式开关：想恢复正常，把下面这个改成 false 就行，其它代码完全不用动 =====
+const MAINTENANCE_MODE = true;
+const MAINTENANCE_HTML = `<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>系统维护中 · SPOWER SOLAR</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(900px 480px at 50% -8%, rgba(200,16,46,.28), transparent 60%), #0d0b14;
+    font-family:'Segoe UI',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+    color:#f2ecdf;
+    padding:24px;
+  }
+  .card{
+    max-width:440px;width:100%;
+    background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:22px;
+    padding:44px 32px 36px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    backdrop-filter:blur(14px);
+  }
+  .icon{font-size:3rem;line-height:1;margin-bottom:18px;animation:spin 3.5s linear infinite;display:inline-block;}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  h1{font-size:1.3rem;font-weight:800;margin-bottom:10px;
+    background:linear-gradient(120deg,#fff,#ffd873);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  p{font-size:.9rem;color:#b9b3c4;line-height:1.7;margin-bottom:6px;}
+  .sub{font-size:.78rem;color:#8b8494;margin-top:18px;}
+  .logo{font-size:.72rem;letter-spacing:.15em;color:#e0a92a;font-weight:700;margin-top:26px;text-transform:uppercase;}
+  .bar{width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin:22px 0 4px;overflow:hidden;position:relative;}
+  .bar::after{content:'';position:absolute;left:-40%;top:0;bottom:0;width:40%;
+    background:linear-gradient(90deg,transparent,#e0a92a,transparent);animation:load 1.6s ease-in-out infinite;}
+  @keyframes load{0%{left:-40%;}100%{left:100%;}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">⚙️</div>
+    <h1>系统维护中</h1>
+    <p>我们正在对系统进行升级维护，</p>
+    <p>暂时无法访问，请稍后再回来看看。</p>
+    <div class="bar"></div>
+    <p class="sub">如有紧急事项，请直接联系团队处理。</p>
+    <div class="logo">SPOWER SOLAR</div>
+  </div>
+</body>
+</html>`;
+function maintenanceResponse() {
+  return new Response(MAINTENANCE_HTML, {
+    status: 503,
+    headers: { 'content-type': 'text/html; charset=UTF-8', 'Retry-After': '3600', 'Cache-Control': 'no-store' },
+  });
+}
+// ===== 维护模式开关结束，下面是原本的代码，完全没动 =====
+
 const sunshine = {
   'Johor Bahru': 3, Kedah: 3.7, Penang: 3.5, Perak: 3.3,
   'Kuala Lumpur': 3.2, Sarawak: 3.5, Perlis: 3.7, Selangor: 3.2,
@@ -81,6 +143,7 @@ function assess(body) {
 
 export default {
   async fetch(request) {
+    if (MAINTENANCE_MODE) return maintenanceResponse();
     const url = new URL(request.url);
     if (url.pathname === '/api/assess') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
