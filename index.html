@@ -656,7 +656,9 @@ function initApp(){
   const cde = document.getElementById('cccDateEnd');
   if(cde && !cde.value) cde.value = today;
   // 载入语言偏好：① 之前手动选过的记忆优先  ② 没选过 -> 按浏览器语言自动判断一次（内部系统只有中/英，检测不到"英文"就一律用中文）
-  (async () => {
+  // store is declared below this legacy initializer.  Defer one microtask so
+  // first-visit language detection runs after the storage adapter exists.
+  queueMicrotask(async () => {
     try{
       const res = await store.get('pref:lang');
       if(res && res.value && res.value !== curLang){ applyLang(res.value); return; }
@@ -667,7 +669,7 @@ function initApp(){
         if(detected !== curLang) applyLang(detected);
       }
     }catch(e){}
-  })();
+  });
 }
 // 免密进入：定义完成后立即初始化（放在这里而不是更前面，是因为 initApp 依赖后面声明的 DEFAULT_COMPANY 等常量）
 initApp();
@@ -877,7 +879,7 @@ function parsePastedText(text){
   if(m && !result.inverterModel){
     let inv = m[1].trim().toUpperCase();
     // 去重复词: DEYE HYBRID DEYE → DEYE HYBRID
-    const words = inv.split(/\s+/); const seen = new Set(); 
+    const words = inv.split(/\s+/); const seen = new Set();
     inv = words.filter(w => { if(seen.has(w)) return false; seen.add(w); return true; }).join(' ');
     result.inverterModel = inv;
     result.systemType = /MICRO/i.test(inv) ? 'micro' : 'hybrid';
