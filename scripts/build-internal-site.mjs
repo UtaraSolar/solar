@@ -1,0 +1,21 @@
+import { cp, mkdir, rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const output = resolve(root, 'internal-site');
+const files = [
+  'index.html',
+  'v41-shell.css',
+  'v41-shell.js',
+  'manifest.json',
+  'sw.js',
+  'icon-192.png',
+  'icon-512.png',
+  'spower-logo.svg',
+  'spower_qt_commercial_template.pptx',
+];
+
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+await Promise.all(files.map((file) => cp(resolve(root, file), resolve(output, file))));
+console.log(`Prepared ${files.length} internal-site assets.`);
