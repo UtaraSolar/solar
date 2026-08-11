@@ -316,7 +316,7 @@ RM36,000"></textarea>
     <div class="row">
       <div class="field">
         <label>Solar Panel Brand & Model</label>
-        <input id="panelModel" placeholder="LONGI 620W">
+        <input id="panelModel" list="qgPanelModels" placeholder="LONGi LR8-66HGD-620M (620W)">
       </div>
       <div class="field">
         <label>Number of Panels</label>
@@ -330,11 +330,12 @@ RM36,000"></textarea>
       <button type="button" id="btnMicro">Microinverter + PCS</button>
     </div>
     <div class="hint" data-i18n="hintPhaseType">Hybrid：Sungrow / DEYE 一体式；Microinverter + PCS：APsystems 微逆 + 独立 PCS（保修条款会自动跟着换）</div>
+    <div class="hint">💡 <span class="std-model-cn">点击型号输入框可选择公司标准型号；遇到特殊型号仍可直接输入。</span><span class="std-model-en" style="display:none;">Click a model field to choose a company standard; type directly when the equipment differs.</span></div>
 
     <div class="row">
       <div class="field">
         <label id="lblInverter">Inverter Brand & Model</label>
-        <input id="inverterModel" placeholder="DEYE HYBRID SUN-12K-SG05LP3-EU-SM2">
+        <input id="inverterModel" list="qgInverterModels" placeholder="Sungrow MG5RL (5kW, Single Phase)">
       </div>
       <div class="field" id="pcsField" style="display:none;">
         <label>Power Conversion System Model</label>
@@ -345,7 +346,7 @@ RM36,000"></textarea>
     <div class="row">
       <div class="field">
         <label>Battery Brand & Model</label>
-        <input id="batteryModel" placeholder="DYNESS 16.076 POWERBRICK SC">
+        <input id="batteryModel" list="qgBatteryModels" placeholder="Dyness 16.076 kWh PowerBrick SC">
       </div>
       <div class="field">
         <label>Number of Batteries</label>
@@ -1866,6 +1867,8 @@ function applyLang(lang){
     const k = el.getAttribute('data-i18n-ph');
     if(dict[k]) el.placeholder = dict[k];
   });
+  document.querySelectorAll('.std-model-cn').forEach(el => el.style.display = lang === 'en' ? 'none' : '');
+  document.querySelectorAll('.std-model-en').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
   document.getElementById('langBtn').textContent = lang === 'cn' ? 'EN' : '中文';
   try{ store.set('pref:lang', lang); }catch(e){}
 }
