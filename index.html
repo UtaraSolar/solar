@@ -12115,11 +12115,20 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260810-26"></script>
+<script src="v41-shell.js?v=20260811-27"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){
-  const PUBLIC_URL='https://spower-customer-explorer.pages.dev/';
+  const PUBLIC_URL='https://spower-customer.pages.dev/';
+  // The legacy V41 dashboard was built against the old Pages project.  Catch
+  // its public-button event before that handler so every internal entry opens
+  // the stable customer site.
+  document.addEventListener('click',event=>{
+    const button=event.target.closest?.('#v41Dashboard [data-public]');
+    if(!button)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    window.open(PUBLIC_URL,'_blank','noopener');
+  },true);
   const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalPhone=s=>String(s||'').replace(/\D/g,'');
   const copy=async text=>{try{await navigator.clipboard.writeText(text);return true}catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
