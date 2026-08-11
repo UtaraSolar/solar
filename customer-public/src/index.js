@@ -63,6 +63,20 @@ function maintenanceResponse() {
 }
 // ===== 维护模式开关结束，下面是原本的代码，完全没动 =====
 
+// This hostname accidentally served the internal PWA before.  Some visitors
+// may still have that PWA's root-scoped service worker.  Serve a one-time
+// self-removing worker so their next visit returns to the customer website.
+const LEGACY_SERVICE_WORKER_CLEANUP = `
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await self.registration.unregister();
+  const keys = await caches.keys();
+  await Promise.all(keys.map(key => caches.delete(key)));
+  const windows = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(windows.map(client => client.navigate(client.url)));
+})()));
+`;
+
 const sunshine = {
   'Johor Bahru': 3, Kedah: 3.7, Penang: 3.5, Perak: 3.3,
   'Kuala Lumpur': 3.2, Sarawak: 3.5, Perlis: 3.7, Selangor: 3.2,
@@ -146,6 +160,16 @@ export default {
   async fetch(request) {
     if (MAINTENANCE_MODE) return maintenanceResponse();
     const url = new URL(request.url);
+    if (url.pathname === '/sw.js') {
+      return new Response(LEGACY_SERVICE_WORKER_CLEANUP, {
+        headers: {
+          'content-type': 'application/javascript; charset=UTF-8',
+          'cache-control': 'no-store, max-age=0',
+          'service-worker-allowed': '/',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     // Keep the public site's identity self-contained.  The former GitHub URL
     // became unavailable when the internal repository was made private.
     if (url.pathname === '/spower-logo.svg') {
