@@ -2438,6 +2438,35 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 .qg-langsw button.on{background:rgba(240,185,60,.16);color:var(--gold2);border-color:rgba(240,185,60,.5);}
 @media(max-width:560px){ .qg-grid{grid-template-columns:1fr;} #kbStats{flex-direction:column;align-items:flex-start;} }
 
+/* Quote composer — presentation layer only; original quote IDs and logic stay intact. */
+#qgTab .qg-workbench{margin-top:16px;border:1px solid rgba(240,185,60,.22);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,rgba(28,35,49,.94),rgba(14,17,24,.98));box-shadow:0 18px 48px rgba(0,0,0,.2);}
+#qgTab .qg-workbench-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.08);background:linear-gradient(105deg,rgba(240,185,60,.1),transparent 52%);}
+#qgTab .qg-kicker{font-size:.69rem;font-weight:900;letter-spacing:.14em;color:var(--gold2);}
+#qgTab .qg-workbench-head h2{margin:5px 0 3px;font-size:1.15rem;color:var(--ink);}
+#qgTab .qg-workbench-head p{margin:0;color:var(--muted);font-size:.78rem;}
+#qgTab .qg-langsw{margin:0;min-width:238px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);}
+#qgTab .qg-langsw button{padding:8px 10px;font-size:.74rem;}
+#qgTab .qg-identity{padding:18px 22px 12px;}
+#qgTab .qg-end-actions{display:flex;justify-content:flex-end;margin-top:7px;}
+#qgTab .qg-reset-end{border:0;background:transparent;color:var(--gold2);font-size:.74rem;font-weight:800;padding:3px 0;cursor:pointer;}
+#qgTab .qg-plan-section{padding:10px 22px 22px;}
+#qgTab .qg-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;}
+#qgTab .qg-section-head h3{margin:0;color:var(--ink);font-size:.95rem;}
+#qgTab .qg-section-head .kb-btn{margin:0;white-space:nowrap;}
+#qgTab #qgPlans{display:grid;gap:12px;}
+#qgTab .qg-plan{padding:0;margin:0;border-color:rgba(240,185,60,.24);background:rgba(7,10,15,.35);overflow:hidden;}
+#qgTab .qg-plan h4{padding:12px 14px;margin:0;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(240,185,60,.055);}
+#qgTab .qg-plan .qg-grid{padding:14px;}
+#qgTab .qg-plan .kb-input,#qgTab .qg-identity .kb-input{min-height:42px;}
+#qgTab .qg-output-shell{margin-top:16px;border:1px solid rgba(113,99,190,.36);border-radius:20px;padding:18px 22px 22px;background:linear-gradient(135deg,rgba(36,34,64,.42),rgba(10,13,19,.72));}
+#qgTab .qg-output-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;}
+#qgTab .qg-output-head h3{margin:0 0 3px;font-size:1rem;color:var(--ink);}
+#qgTab .qg-output-head p{margin:0;color:var(--muted);font-size:.76rem;}
+#qgTab .qg-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+#qgTab .qg-actions .kb-btn{margin:0;}
+#qgTab .qg-out{margin-top:14px;background:rgba(3,6,10,.46);}
+@media(max-width:700px){#qgTab .qg-workbench-head,#qgTab .qg-output-head{display:block;padding:17px;}#qgTab .qg-langsw{margin-top:14px;min-width:0;}#qgTab .qg-identity,#qgTab .qg-plan-section{padding-left:14px;padding-right:14px;}#qgTab .qg-output-shell{padding:16px 14px;}#qgTab .qg-section-head{align-items:flex-start;flex-direction:column;}#qgTab .qg-section-head .kb-btn{width:100%;}}
+
 /* 首次引导高亮 */
 .v2coach{position:fixed;z-index:1300;background:#241d38;border:1px solid rgba(240,185,60,.55);border-radius:12px;
   padding:9px 13px;font-size:.75rem;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.6);animation:v2pop .3s ease;pointer-events:none;max-width:240px;line-height:1.5;}
@@ -2610,27 +2639,46 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
     <p style="font-size:.75rem;color:var(--muted);margin:4px 0 0;">纯文本 WhatsApp 报价 · 全部金额手动填写 · No auto calculation</p>
   </header>
 
-  <div class="kb-card-ui">
-    <div class="qg-grid">
-      <div><label class="kb-lbl">客户称呼（可空）Customer</label><input id="qgCust" class="kb-input" placeholder="Mr Tan"></div>
-      <div><label class="kb-lbl">收尾语 Ending line</label><input id="qgEnd" class="kb-input" value="Ada soalan boleh tanya saya terus✌️"></div>
+  <section class="qg-workbench" aria-label="Quotation composer">
+    <div class="qg-workbench-head">
+      <div>
+        <div class="qg-kicker" id="qgKicker">SPOWER · QUOTATION COMPOSER</div>
+        <h2 id="qgComposeTitle">整理方案资料</h2>
+        <p id="qgComposeHint">填写一次，生成可直接发给客户的 WhatsApp 文本。</p>
+      </div>
+      <div class="qg-langsw" aria-label="Quote language">
+        <button type="button" data-ql="bm" class="on">🇲🇾 BM</button>
+        <button type="button" data-ql="en">🇬🇧 EN</button>
+        <button type="button" data-ql="zh">🇨🇳 中文</button>
+      </div>
     </div>
-  </div>
+    <div class="qg-identity">
+      <div class="qg-grid">
+        <div><label class="kb-lbl" for="qgCust">客户称呼（可空）Customer</label><input id="qgCust" class="kb-input" placeholder="Mr Tan"></div>
+        <div><label class="kb-lbl" for="qgEnd">收尾语 Ending line</label><input id="qgEnd" class="kb-input" value="Ada soalan? Boleh tanya saya terus ✌️"></div>
+      </div>
+      <div class="qg-end-actions"><button id="qgResetEnd" type="button" class="qg-reset-end">↺ 使用当前语言默认收尾语</button></div>
+    </div>
+    <div class="qg-plan-section">
+      <div class="qg-section-head">
+        <h3 id="qgPlansTitle">方案内容</h3>
+        <button id="qgAddPlan" type="button" class="kb-btn">➕ 添加方案 (Q2/Q3…)</button>
+      </div>
+      <div id="qgPlans"></div>
+    </div>
+  </section>
 
-  <div id="qgPlans"></div>
-  <button id="qgAddPlan" class="kb-btn">➕ 添加方案 Add plan (Q2/Q3…)</button>
-
-  <div class="qg-langsw">
-    <button data-ql="bm" class="on">🇲🇾 BM</button>
-    <button data-ql="en">🇬🇧 EN</button>
-    <button data-ql="zh">🇨🇳 中文</button>
-  </div>
-  <div style="display:flex;gap:8px;margin-top:12px;">
-    <button id="qgGen" class="kb-btn gold">📝 生成文本 Generate</button>
-    <button id="qgCopy" class="kb-btn green v2-hide">📋 复制 Copy</button>
-    <span id="qgMsg" class="kb-note" style="align-self:center;"></span>
-  </div>
-  <div id="qgOut" class="qg-out v2-hide"></div>
+  <section class="qg-output-shell" aria-live="polite">
+    <div class="qg-output-head">
+      <div><h3 id="qgPreviewTitle">预览与发送</h3><p id="qgPreviewHint">先生成并检查，再复制到 WhatsApp。</p></div>
+      <span id="qgMsg" class="kb-note"></span>
+    </div>
+    <div class="qg-actions">
+      <button id="qgGen" type="button" class="kb-btn gold">📝 生成文本</button>
+      <button id="qgCopy" type="button" class="kb-btn green v2-hide">📋 复制</button>
+    </div>
+    <div id="qgOut" class="qg-out v2-hide"></div>
+  </section>
 
   <hr style="border:none;border-top:1px solid var(--line);margin:26px 0 18px;">
   <button id="qpdfToggle" class="kb-btn gold" type="button">🖨 生成品牌报价单 PDF（一页式，仿实体报价单）</button>
@@ -3980,12 +4028,29 @@ $('kbQuickAiBtn').addEventListener('click', async ()=>{
    新报价单文本生成器
    ============================================================================ */
 let qgPlanN=0;
+const QG_END_DEFAULT={
+  bm:'Ada soalan? Boleh tanya saya terus ✌️',
+  en:'If you have any questions, feel free to ask me directly ✌️',
+  zh:'如有任何问题，欢迎直接问我 ✌️'
+};
+const QG_UI={
+  bm:{kicker:'SPOWER · PENYUSUN QUOTATION',title:'Susun maklumat quotation',hint:'Isi sekali, kemudian jana teks WhatsApp yang sedia untuk dihantar.',cust:'Nama pelanggan (pilihan)',end:'Ayat penutup',reset:'↺ Guna ayat penutup bahasa ini',plans:'Butiran pakej',add:'➕ Tambah pakej (Q2/Q3…)',plan:'Pakej Q',remove:'🗑 Buang',preview:'Semak & hantar',previewHint:'Jana dan semak dahulu, kemudian salin ke WhatsApp.',gen:'📝 Jana teks',copy:'📋 Salin',copied:'✅ Disalin',empty:'Isi sekurang-kurangnya satu pakej.'},
+  en:{kicker:'SPOWER · QUOTATION COMPOSER',title:'Organise your quotation',hint:'Fill it in once, then generate a WhatsApp text ready to send.',cust:'Customer name (optional)',end:'Closing line',reset:'↺ Use this language\'s default closing',plans:'Package details',add:'➕ Add package (Q2/Q3…)',plan:'Plan Q',remove:'🗑 Remove',preview:'Preview & send',previewHint:'Generate and check first, then copy to WhatsApp.',gen:'📝 Generate text',copy:'📋 Copy',copied:'✅ Copied',empty:'Fill in at least one plan first.'},
+  zh:{kicker:'SPOWER · 报价编排器',title:'整理报价资料',hint:'填写一次，生成可直接发给客户的 WhatsApp 文本。',cust:'客户称呼（可空）',end:'收尾语',reset:'↺ 使用当前语言默认收尾语',plans:'方案内容',add:'➕ 添加方案 (Q2/Q3…)',plan:'方案 Q',remove:'🗑 删除',preview:'预览与发送',previewHint:'先生成并检查，再复制到 WhatsApp。',gen:'📝 生成文本',copy:'📋 复制',copied:'✅ 已复制',empty:'先填至少一个方案。'}
+};
+const QG_FIELDS={
+  bm:{topNote:'Nota atas pakej (pilihan) e.g. cover TNB Bill RM400',promo:'Bilangan panel / promosi e.g. 10+1 keping',panel:'Jenama panel + watt e.g. Longi 615W',kwp:'Saiz sistem kWp e.g. 6.15',inverter:'Model inverter + fasa e.g. Sungrow SG6.0RS (1 Phase)',battery:'Bateri (pilihan) e.g. Dyness 5.12kWh',saveM:'Jimat bulanan RM e.g. 380',saveY:'Jimat tahunan RM e.g. 4,560',savePct:'Peratus jimat % e.g. 85',orig:'Harga asal RM e.g. 23,000',disc:'Butiran diskaun e.g. SuRIA RM3,000',final:'Harga akhir RM e.g. 20,000'},
+  en:{topNote:'Package headline note (optional) e.g. cover TNB Bill RM400',promo:'Panel quantity / promotion e.g. 10+1 panels',panel:'Panel brand + watt e.g. Longi 615W',kwp:'System size kWp e.g. 6.15',inverter:'Inverter model + phase e.g. Sungrow SG6.0RS (1 Phase)',battery:'Battery (optional) e.g. Dyness 5.12kWh',saveM:'Monthly savings RM e.g. 380',saveY:'Yearly savings RM e.g. 4,560',savePct:'Savings percentage % e.g. 85',orig:'Original price RM e.g. 23,000',disc:'Discount details e.g. SuRIA RM3,000',final:'Final price RM e.g. 20,000'},
+  zh:{topNote:'方案顶部备注（可空）e.g. 覆盖 TNB 月电费 RM400',promo:'面板数量／促销 e.g. 买 10 送 1',panel:'面板品牌＋瓦数 e.g. Longi 615W',kwp:'系统大小 kWp e.g. 6.15',inverter:'逆变器型号＋相数 e.g. Sungrow SG6.0RS（单相）',battery:'电池（可空）e.g. Dyness 5.12kWh',saveM:'每月省电 RM e.g. 380',saveY:'每年省电 RM e.g. 4,560',savePct:'省电百分比 % e.g. 85',orig:'原价 RM e.g. 23,000',disc:'折扣说明 e.g. SuRIA RM3,000',final:'实际价 RM e.g. 20,000'}
+};
+let qgLang='bm';
+let qgEndCustom=false;
 function qgAddPlan(){
   qgPlanN++;
   const n=$('qgPlans').childElementCount+1;
   const div=document.createElement('div');
   div.className='qg-plan'; div.dataset.pid=qgPlanN;
-  div.innerHTML=`<h4>方案 Q${n} <button class="del" title="删除此方案">🗑 删除</button></h4>
+  div.innerHTML=`<h4>方案 Q${n} <button type="button" class="del" title="删除此方案">🗑 删除</button></h4>
     <div class="qg-grid">
       <div class="full"><label class="kb-lbl">方案顶部备注（可空）e.g. cover TNB Bill RM400</label><input class="kb-input" data-f="topNote"></div>
       <div><label class="kb-lbl">面板数量/促销 e.g. 10+1 keping (Buy 10 Free 1)</label><input class="kb-input" data-f="promo"></div>
@@ -4002,19 +4067,42 @@ function qgAddPlan(){
     </div>`;
   div.querySelector('.del').addEventListener('click', ()=>{ div.remove(); qgRelabel(); });
   $('qgPlans').appendChild(div);
+  qgApplyUi();
 }
 function qgRelabel(){
-  [...$('qgPlans').children].forEach((d,i)=>{ d.querySelector('h4').firstChild.textContent='方案 Q'+(i+1)+' '; });
+  qgApplyUi();
 }
 $('qgAddPlan').addEventListener('click', qgAddPlan);
-let qgLang='bm';
-document.querySelectorAll('.qg-langsw button').forEach(b=>{
+document.querySelectorAll('#qgTab .qg-langsw button[data-ql]').forEach(b=>{
   b.addEventListener('click', ()=>{
-    document.querySelectorAll('.qg-langsw button').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on'); qgLang=b.dataset.ql;
-    if(!$('qgOut').classList.contains('v2-hide')) qgGenerate();
+    qgSetLanguage(b.dataset.ql);
   });
 });
+$('qgEnd').addEventListener('input',()=>{qgEndCustom=true;});
+$('qgResetEnd').addEventListener('click',()=>{qgEndCustom=false;$('qgEnd').value=QG_END_DEFAULT[qgLang];if(!$('qgOut').classList.contains('v2-hide'))qgGenerate();});
+function qgApplyUi(){
+  const ui=QG_UI[qgLang]||QG_UI.bm, fields=QG_FIELDS[qgLang]||QG_FIELDS.bm;
+  const set=(id,text)=>{const el=$(id);if(el)el.textContent=text;};
+  set('qgKicker',ui.kicker);set('qgComposeTitle',ui.title);set('qgComposeHint',ui.hint);set('qgPlansTitle',ui.plans);set('qgPreviewTitle',ui.preview);set('qgPreviewHint',ui.previewHint);set('qgResetEnd',ui.reset);set('qgAddPlan',ui.add);set('qgGen',ui.gen);
+  const copy=$('qgCopy');if(copy&&!copy.classList.contains('v2-hide'))copy.textContent=ui.copy;
+  const cust=$('qgCust'), end=$('qgEnd');
+  if(cust&&cust.previousElementSibling)cust.previousElementSibling.textContent=ui.cust;
+  if(end&&end.previousElementSibling)end.previousElementSibling.textContent=ui.end;
+  document.querySelectorAll('#qgTab .qg-langsw button[data-ql]').forEach(b=>b.classList.toggle('on',b.dataset.ql===qgLang));
+  document.querySelectorAll('#qgPlans .qg-plan').forEach((d,i)=>{
+    const h=d.querySelector('h4');if(h)h.firstChild.nodeValue=ui.plan+(i+1)+' ';
+    const del=d.querySelector('.del');if(del){del.textContent=ui.remove;del.title=ui.remove;}
+    d.querySelectorAll('[data-f]').forEach(inp=>{const label=inp.previousElementSibling;if(label&&fields[inp.dataset.f])label.textContent=fields[inp.dataset.f];});
+  });
+}
+function qgSetLanguage(next,forceDefaultEnd=false){
+  if(!QG_UI[next])return;
+  qgLang=next;
+  if(forceDefaultEnd||!qgEndCustom)$('qgEnd').value=QG_END_DEFAULT[qgLang];
+  qgApplyUi();
+  if(!$('qgOut').classList.contains('v2-hide'))qgGenerate();
+}
+window.qgSyncSystemLanguage=function(l){qgSetLanguage(l==='en'?'en':'zh');};
 function qgCollect(){
   return [...$('qgPlans').children].map((d,i)=>{
     const g=f=>{ const el=d.querySelector(`[data-f="${f}"]`); return el?el.value.trim():''; };
@@ -4039,7 +4127,7 @@ const QG_L = {
 };
 function qgGenerate(){
   const plans=qgCollect().filter(p=>p.panel||p.kwp||p.final||p.promo);
-  if(!plans.length){ $('qgMsg').textContent='先填至少一个方案'; return; }
+  if(!plans.length){ $('qgMsg').textContent=(QG_UI[qgLang]||QG_UI.bm).empty; return; }
   const L=QG_L[qgLang];
   const cust=$('qgCust').value.trim();
   let out=L.hi(cust)+'\n';
@@ -4064,7 +4152,8 @@ function qgGenerate(){
 $('qgGen').addEventListener('click', qgGenerate);
 $('qgCopy').addEventListener('click', async ()=>{
   await copyText($('qgOut').textContent);
-  $('qgCopy').textContent='✅ 已复制'; setTimeout(()=>$('qgCopy').textContent='📋 复制 Copy',1200);
+  const ui=QG_UI[qgLang]||QG_UI.bm;
+  $('qgCopy').textContent=ui.copied; setTimeout(()=>$('qgCopy').textContent=ui.copy,1200);
 });
 
 /* ============================================================================
@@ -4073,6 +4162,7 @@ $('qgCopy').addEventListener('click', async ()=>{
 function bootV2(){
   initV2Nav();
   qgAddPlan();                 // 报价单预置 Q1
+  qgSetLanguage(lang()==='en'?'en':'zh',true);
   wrapGenBtn();
   wrapPdfBtn();
   initFirebase();
@@ -4432,6 +4522,8 @@ function v4Apply(l){
     if(h4) h4.firstChild.nodeValue = (l==='en'?'Plan Q':'方案 Q')+(i+1)+' ';
     const del=d.querySelector('.del'); if(del) del.textContent = l==='en'?'🗑 Remove':'🗑 删除';
   });
+  // Quote composer keeps its own BM / EN / 中文 choice; global app language mirrors to EN or 中文.
+  if(window.qgSyncSystemLanguage) window.qgSyncSystemLanguage(l);
   // AI 快捷键
   const aq=document.querySelectorAll('#aiPanelQuick button');
   if(aq[0]) aq[0].textContent = l==='en'?'📋 Daily Brief':'📋 每日简报';
