@@ -1,7 +1,8 @@
 import page from './site-fixed.js';
+import logoSvg from './spower-logo.js';
 
 // ===== 维护模式开关：想恢复正常，把下面这个改成 false 就行，其它代码完全不用动 =====
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 const MAINTENANCE_HTML = `<!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -145,6 +146,17 @@ export default {
   async fetch(request) {
     if (MAINTENANCE_MODE) return maintenanceResponse();
     const url = new URL(request.url);
+    // Keep the public site's identity self-contained.  The former GitHub URL
+    // became unavailable when the internal repository was made private.
+    if (url.pathname === '/spower-logo.svg') {
+      return new Response(logoSvg, {
+        headers: {
+          'content-type': 'image/svg+xml; charset=UTF-8',
+          'cache-control': 'public, max-age=86400',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     if (url.pathname === '/api/assess') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
       if (!allowed(request)) return json({ error: 'too_many_requests' }, 429);
