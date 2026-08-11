@@ -1,5 +1,6 @@
 import page from './site.js';
 import client from './client.js';
+import localeFix from './locale-fix.js';
 
 // Keep the designed page separate from its small interaction corrections.
 // The first calculation must seed the sliders with the recommended values;
@@ -21,6 +22,9 @@ export default page
     '<div class="notice" id="notice"></div>',
     '<section class="assessment"><div><small id="priceLabel"></small><strong id="priceValue"></strong><p id="priceNote"></p></div><div class="assessmentSeal">☀<span id="assessmentSeal">初步评估</span></div></section><div class="notice" id="notice"></div>',
   )
+  .replace('<div class="eyebrow">LIVE SOLAR POSSIBILITY</div>', '<div class="eyebrow" id="resultKicker">LIVE SOLAR POSSIBILITY</div>')
+  .replace('<small>655W per panel</small>', '<small id="panelSpec">655W per panel</small>')
+  .replace('<small>16.076 kWh each · 14.4 kWh usable</small>', '<small id="batterySpec">16.076 kWh each · 14.4 kWh usable</small>')
   .replace(
     '</style></head>',
     '<style>.fields{grid-template-columns:1.2fr .8fr .9fr .9fr 1.15fr}.afaInput{font-size:15px;font-weight:850;color:#f6d980}.afaInput input{width:68%;border:0;background:transparent;color:var(--ink);outline:0;font:900 20px inherit}.assessment{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 13px 13px;padding:18px 20px;border:1px solid #ffd15b4d;border-radius:16px;background:linear-gradient(105deg,#352a0c,#171d17 55%,#101820)}.assessment small{display:block;color:#f7d970;font-size:11px;font-weight:950;letter-spacing:.1em}.assessment strong{display:block;margin:5px 0;font-size:31px;letter-spacing:-.065em;color:#fff4c2}.assessment p{max-width:680px;margin:0;color:#c6cbd2;font-size:12px;line-height:1.55}.assessmentSeal{display:grid;place-items:center;flex:0 0 86px;width:86px;aspect-ratio:1;border:1px solid #dcff5870;border-radius:50%;background:#dcff5810;color:#dcff58;font-size:28px}.assessmentSeal span{margin-top:-12px;font-size:10px;font-weight:900;color:#f5ffc7}.compareToggle{margin:0 13px 13px;width:calc(100% - 26px);border:1px solid #d9ff5f70;border-radius:13px;background:#d9ff5f;color:#10140a;padding:14px;font-weight:950;font-size:15px;cursor:pointer}.compare{display:none;margin:0 13px 13px;padding:18px;border:1px solid #8298dc4f;border-radius:16px;background:linear-gradient(135deg,#121b2e,#171a23)}.compare.show{display:block;animation:compareIn .32s ease both}.compare h4{margin:0;color:#f6f8ff;font-size:18px}.compare p{margin:6px 0 15px;color:#abb6c9;font-size:13px}.compareGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compareCard{padding:15px;border:1px solid #ffffff18;border-radius:13px;background:#0d121d}.compareCard.best{border-color:#d9ff5f78;background:linear-gradient(145deg,#1a2412,#111914)}.compareCard b{display:block;color:#d9ff5f;font-size:12px;letter-spacing:.08em}.compareCard strong{display:block;margin:7px 0;color:#fff;font-size:24px}.compareCard span{display:block;margin-top:5px;color:#aeb8c9;font-size:12px}.compareControls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.compareControl{padding:12px;border-radius:12px;background:#0d121d}.compareControl label{display:flex;justify-content:space-between;color:#d9e0ef;font-size:12px;font-weight:800}.compareControl output{color:#d9ff5f}.compareControl input{width:100%;margin-top:10px;accent-color:#d9ff5f}@keyframes compareIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:820px){.fields{grid-template-columns:1fr 1fr}.afaField{grid-column:span 2}}@media(max-width:620px){.assessment{padding:16px;align-items:flex-start}.assessment strong{font-size:28px}.assessmentSeal{flex-basis:60px;width:60px;font-size:21px}.assessmentSeal span{font-size:8px}.compareGrid,.compareControls{grid-template-columns:1fr}}</style></head>',
@@ -109,7 +113,7 @@ export default page
   )
   // All recommendation math now runs in the Worker endpoint.  The browser
   // receives only rounded assessment results and never the calculation chain.
-  .replace(/<script>[\s\S]*<\/script><\/body>/, '<script>'+client+'</script></body>')
+  .replace(/<script>[\s\S]*<\/script><\/body>/, '<script>'+client+'\n'+localeFix+'</script></body>')
   // Mobile is a first-class layout: one clear column, reachable actions and
   // no clipped header, cards or comparison controls on narrow phones.
   .replace('</head>', `<style>
