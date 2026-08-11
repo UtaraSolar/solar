@@ -2671,19 +2671,18 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 
   <!-- Standard suggestions keep quotation wording consistent. Inputs remain free text for special equipment. -->
   <datalist id="qgPanelModels">
-    <option value="LONGi 615W"></option>
-    <option value="LONGi 620W"></option>
-    <option value="LONGi 655W"></option>
+    <option value="LONGi LR8-66HYD-655M (655W)"></option>
+    <option value="LONGi LR8-66HGD-620M (620W)"></option>
+    <option value="Trina TSM-NEG21C.20 (720W)"></option>
   </datalist>
   <datalist id="qgInverterModels">
-    <option value="DEYE 5kW Hybrid Inverter (Single Phase)"></option>
-    <option value="DEYE 8kW Hybrid Inverter (Single Phase)"></option>
-    <option value="DEYE 10kW Hybrid Inverter (Single Phase)"></option>
-    <option value="DEYE 8kW Hybrid Inverter (Three Phase)"></option>
-    <option value="DEYE 12kW Hybrid Inverter (Three Phase)"></option>
-    <option value="DEYE 15kW Hybrid Inverter (Three Phase)"></option>
-    <option value="DEYE 20kW Hybrid Inverter (Three Phase)"></option>
-    <option value="APsystems Microinverter + PCS"></option>
+    <option value="Sungrow MG5RL (5kW, Single Phase)"></option>
+    <option value="Sungrow MG8RL (8kW, Single Phase)"></option>
+    <option value="Sungrow MG10RL (10kW, Single Phase)"></option>
+    <option value="DEYE SUN-8K-SG05LP3-EU-SM2 (8kW, Three Phase)"></option>
+    <option value="DEYE SUN-12K-SG05LP3-EU-SM2 (12kW, Three Phase)"></option>
+    <option value="DEYE SUN-15K-SG05LP3-EU-SM2 (15kW, Three Phase)"></option>
+    <option value="DEYE SUN-20K-SG05LP3-EU-SM2 (20kW, Three Phase)"></option>
   </datalist>
   <datalist id="qgBatteryModels">
     <option value="Dyness 16.076 kWh PowerBrick SC"></option>
@@ -4077,9 +4076,9 @@ function qgAddPlan(){
     <div class="qg-grid">
       <div class="full"><label class="kb-lbl">方案顶部备注（可空）e.g. cover TNB Bill RM400</label><input class="kb-input" data-f="topNote"></div>
       <div><label class="kb-lbl">面板数量/促销 e.g. 10+1 keping (Buy 10 Free 1)</label><input class="kb-input" data-f="promo"></div>
-      <div><label class="kb-lbl">面板品牌+瓦数</label><input class="kb-input" data-f="panel" list="qgPanelModels" placeholder="LONGi 655W"></div>
+      <div><label class="kb-lbl">面板品牌+瓦数</label><input class="kb-input" data-f="panel" list="qgPanelModels" placeholder="LONGi LR8-66HYD-655M (655W)"></div>
       <div><label class="kb-lbl">系统大小 kWp e.g. 6.15</label><input class="kb-input" data-f="kwp"></div>
-      <div><label class="kb-lbl">逆变器型号+相数</label><input class="kb-input" data-f="inverter" list="qgInverterModels" placeholder="DEYE 8kW Hybrid Inverter (Single Phase)"></div>
+      <div><label class="kb-lbl">逆变器型号+相数</label><input class="kb-input" data-f="inverter" list="qgInverterModels" placeholder="Sungrow MG5RL (5kW, Single Phase)"></div>
       <div class="full"><label class="kb-lbl">电池（可空）</label><input class="kb-input" data-f="battery" list="qgBatteryModels" placeholder="Dyness 16.076 kWh PowerBrick SC"></div>
       <div class="full qg-model-note" data-model-note>建议从标准型号选择以统一格式；特殊型号可直接输入。</div>
       <div><label class="kb-lbl">每月省电 RM e.g. 380</label><input class="kb-input" data-f="saveM"></div>
