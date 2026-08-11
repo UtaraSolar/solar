@@ -4186,7 +4186,8 @@ $('qgCopy').addEventListener('click', async ()=>{
 function bootV2(){
   initV2Nav();
   qgAddPlan();                 // 报价单预置 Q1
-  qgSetLanguage(lang()==='en'?'en':'zh',true);
+  // bootV2 runs before the later language helper is declared; read the global safely here.
+  qgSetLanguage((typeof curLang!=='undefined' && curLang==='en')?'en':'zh',true);
   wrapGenBtn();
   wrapPdfBtn();
   initFirebase();
