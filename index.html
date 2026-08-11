@@ -2458,6 +2458,7 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 #qgTab .qg-plan h4{padding:12px 14px;margin:0;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(240,185,60,.055);}
 #qgTab .qg-plan .qg-grid{padding:14px;}
 #qgTab .qg-plan .kb-input,#qgTab .qg-identity .kb-input{min-height:42px;}
+#qgTab .qg-model-note{margin-top:-2px;padding:8px 10px;border:1px dashed rgba(240,185,60,.22);border-radius:9px;color:var(--muted);font-size:.7rem;line-height:1.5;}
 #qgTab .qg-output-shell{margin-top:16px;border:1px solid rgba(113,99,190,.36);border-radius:20px;padding:18px 22px 22px;background:linear-gradient(135deg,rgba(36,34,64,.42),rgba(10,13,19,.72));}
 #qgTab .qg-output-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;}
 #qgTab .qg-output-head h3{margin:0 0 3px;font-size:1rem;color:var(--ink);}
@@ -2667,6 +2668,28 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
       <div id="qgPlans"></div>
     </div>
   </section>
+
+  <!-- Standard suggestions keep quotation wording consistent. Inputs remain free text for special equipment. -->
+  <datalist id="qgPanelModels">
+    <option value="LONGi 615W"></option>
+    <option value="LONGi 620W"></option>
+    <option value="LONGi 655W"></option>
+  </datalist>
+  <datalist id="qgInverterModels">
+    <option value="DEYE 5kW Hybrid Inverter (Single Phase)"></option>
+    <option value="DEYE 8kW Hybrid Inverter (Single Phase)"></option>
+    <option value="DEYE 10kW Hybrid Inverter (Single Phase)"></option>
+    <option value="DEYE 8kW Hybrid Inverter (Three Phase)"></option>
+    <option value="DEYE 12kW Hybrid Inverter (Three Phase)"></option>
+    <option value="DEYE 15kW Hybrid Inverter (Three Phase)"></option>
+    <option value="DEYE 20kW Hybrid Inverter (Three Phase)"></option>
+    <option value="APsystems Microinverter + PCS"></option>
+  </datalist>
+  <datalist id="qgBatteryModels">
+    <option value="Dyness 16.076 kWh PowerBrick SC"></option>
+    <option value="Dyness 16.076 kWh PowerBrick Plus"></option>
+    <option value="No battery"></option>
+  </datalist>
 
   <section class="qg-output-shell" aria-live="polite">
     <div class="qg-output-head">
@@ -4039,9 +4062,9 @@ const QG_UI={
   zh:{kicker:'SPOWER · 报价编排器',title:'整理报价资料',hint:'填写一次，生成可直接发给客户的 WhatsApp 文本。',cust:'客户称呼（可空）',end:'收尾语',reset:'↺ 使用当前语言默认收尾语',plans:'方案内容',add:'➕ 添加方案 (Q2/Q3…)',plan:'方案 Q',remove:'🗑 删除',preview:'预览与发送',previewHint:'先生成并检查，再复制到 WhatsApp。',gen:'📝 生成文本',copy:'📋 复制',copied:'✅ 已复制',empty:'先填至少一个方案。'}
 };
 const QG_FIELDS={
-  bm:{topNote:'Nota atas pakej (pilihan) e.g. cover TNB Bill RM400',promo:'Bilangan panel / promosi e.g. 10+1 keping',panel:'Jenama panel + watt e.g. Longi 615W',kwp:'Saiz sistem kWp e.g. 6.15',inverter:'Model inverter + fasa e.g. Sungrow SG6.0RS (1 Phase)',battery:'Bateri (pilihan) e.g. Dyness 5.12kWh',saveM:'Jimat bulanan RM e.g. 380',saveY:'Jimat tahunan RM e.g. 4,560',savePct:'Peratus jimat % e.g. 85',orig:'Harga asal RM e.g. 23,000',disc:'Butiran diskaun e.g. SuRIA RM3,000',final:'Harga akhir RM e.g. 20,000'},
-  en:{topNote:'Package headline note (optional) e.g. cover TNB Bill RM400',promo:'Panel quantity / promotion e.g. 10+1 panels',panel:'Panel brand + watt e.g. Longi 615W',kwp:'System size kWp e.g. 6.15',inverter:'Inverter model + phase e.g. Sungrow SG6.0RS (1 Phase)',battery:'Battery (optional) e.g. Dyness 5.12kWh',saveM:'Monthly savings RM e.g. 380',saveY:'Yearly savings RM e.g. 4,560',savePct:'Savings percentage % e.g. 85',orig:'Original price RM e.g. 23,000',disc:'Discount details e.g. SuRIA RM3,000',final:'Final price RM e.g. 20,000'},
-  zh:{topNote:'方案顶部备注（可空）e.g. 覆盖 TNB 月电费 RM400',promo:'面板数量／促销 e.g. 买 10 送 1',panel:'面板品牌＋瓦数 e.g. Longi 615W',kwp:'系统大小 kWp e.g. 6.15',inverter:'逆变器型号＋相数 e.g. Sungrow SG6.0RS（单相）',battery:'电池（可空）e.g. Dyness 5.12kWh',saveM:'每月省电 RM e.g. 380',saveY:'每年省电 RM e.g. 4,560',savePct:'省电百分比 % e.g. 85',orig:'原价 RM e.g. 23,000',disc:'折扣说明 e.g. SuRIA RM3,000',final:'实际价 RM e.g. 20,000'}
+  bm:{topNote:'Nota atas pakej (pilihan) e.g. cover TNB Bill RM400',promo:'Bilangan panel / promosi e.g. 10+1 keping',panel:'Jenama panel + watt',kwp:'Saiz sistem kWp e.g. 6.15',inverter:'Model inverter + fasa',battery:'Bateri (pilihan)',modelHint:'Pilih model standard untuk format seragam, atau terus taip model lain.',saveM:'Jimat bulanan RM e.g. 380',saveY:'Jimat tahunan RM e.g. 4,560',savePct:'Peratus jimat % e.g. 85',orig:'Harga asal RM e.g. 23,000',disc:'Butiran diskaun e.g. SuRIA RM3,000',final:'Harga akhir RM e.g. 20,000'},
+  en:{topNote:'Package headline note (optional) e.g. cover TNB Bill RM400',promo:'Panel quantity / promotion e.g. 10+1 panels',panel:'Panel brand + wattage',kwp:'System size kWp e.g. 6.15',inverter:'Inverter model + phase',battery:'Battery (optional)',modelHint:'Choose a standard model for consistent wording, or type any other model directly.',saveM:'Monthly savings RM e.g. 380',saveY:'Yearly savings RM e.g. 4,560',savePct:'Savings percentage % e.g. 85',orig:'Original price RM e.g. 23,000',disc:'Discount details e.g. SuRIA RM3,000',final:'Final price RM e.g. 20,000'},
+  zh:{topNote:'方案顶部备注（可空）e.g. 覆盖 TNB 月电费 RM400',promo:'面板数量／促销 e.g. 买 10 送 1',panel:'面板品牌＋瓦数',kwp:'系统大小 kWp e.g. 6.15',inverter:'逆变器型号＋相数',battery:'电池（可空）',modelHint:'建议从标准型号选择以统一格式；特殊型号可直接输入。',saveM:'每月省电 RM e.g. 380',saveY:'每年省电 RM e.g. 4,560',savePct:'省电百分比 % e.g. 85',orig:'原价 RM e.g. 23,000',disc:'折扣说明 e.g. SuRIA RM3,000',final:'实际价 RM e.g. 20,000'}
 };
 let qgLang='bm';
 let qgEndCustom=false;
@@ -4054,10 +4077,11 @@ function qgAddPlan(){
     <div class="qg-grid">
       <div class="full"><label class="kb-lbl">方案顶部备注（可空）e.g. cover TNB Bill RM400</label><input class="kb-input" data-f="topNote"></div>
       <div><label class="kb-lbl">面板数量/促销 e.g. 10+1 keping (Buy 10 Free 1)</label><input class="kb-input" data-f="promo"></div>
-      <div><label class="kb-lbl">面板品牌+瓦数 e.g. Longi 615W</label><input class="kb-input" data-f="panel"></div>
+      <div><label class="kb-lbl">面板品牌+瓦数</label><input class="kb-input" data-f="panel" list="qgPanelModels" placeholder="LONGi 655W"></div>
       <div><label class="kb-lbl">系统大小 kWp e.g. 6.15</label><input class="kb-input" data-f="kwp"></div>
-      <div><label class="kb-lbl">逆变器型号+相数 e.g. Sungrow SG6.0RS (1 Phase)</label><input class="kb-input" data-f="inverter"></div>
-      <div class="full"><label class="kb-lbl">电池（可空）e.g. Dyness 5.12kWh</label><input class="kb-input" data-f="battery"></div>
+      <div><label class="kb-lbl">逆变器型号+相数</label><input class="kb-input" data-f="inverter" list="qgInverterModels" placeholder="DEYE 8kW Hybrid Inverter (Single Phase)"></div>
+      <div class="full"><label class="kb-lbl">电池（可空）</label><input class="kb-input" data-f="battery" list="qgBatteryModels" placeholder="Dyness 16.076 kWh PowerBrick SC"></div>
+      <div class="full qg-model-note" data-model-note>建议从标准型号选择以统一格式；特殊型号可直接输入。</div>
       <div><label class="kb-lbl">每月省电 RM e.g. 380</label><input class="kb-input" data-f="saveM"></div>
       <div><label class="kb-lbl">每年省电 RM e.g. 4,560</label><input class="kb-input" data-f="saveY"></div>
       <div><label class="kb-lbl">省电百分比 % e.g. 85</label><input class="kb-input" data-f="savePct"></div>
@@ -4093,6 +4117,7 @@ function qgApplyUi(){
     const h=d.querySelector('h4');if(h)h.firstChild.nodeValue=ui.plan+(i+1)+' ';
     const del=d.querySelector('.del');if(del){del.textContent=ui.remove;del.title=ui.remove;}
     d.querySelectorAll('[data-f]').forEach(inp=>{const label=inp.previousElementSibling;if(label&&fields[inp.dataset.f])label.textContent=fields[inp.dataset.f];});
+    const modelNote=d.querySelector('[data-model-note]');if(modelNote)modelNote.textContent=fields.modelHint;
   });
 }
 function qgSetLanguage(next,forceDefaultEnd=false){
@@ -12211,7 +12236,7 @@ let t=0;
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){
-  const PUBLIC_URL='https://spower-customer.pages.dev/';
+  const PUBLIC_URL='https://spower-customer-explorer.pages.dev/';
   // The legacy V41 dashboard was built against the old Pages project.  Catch
   // its public-button event before that handler so every internal entry opens
   // the stable customer site.
