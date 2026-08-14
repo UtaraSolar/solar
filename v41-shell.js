@@ -147,7 +147,7 @@
   const oldLang=window.applyLang;if(typeof oldLang==='function'&&!oldLang.__v43Ops){const wrapped=function(l){const out=oldLang.apply(this,arguments);if(document.getElementById(pageId)?.classList.contains('active'))render();return out};wrapped.__v43Ops=true;window.applyLang=wrapped;}
   // 中文：支持分享给同事的 #ops 直达链接，不会被旧首页初始化覆盖。
   // English: Keep shared #ops links working after the legacy home initialiser runs.
-  function openInitialRoute(){if((location.hash||'').slice(1)==='ops')setTimeout(show,1500)}
+  function openInitialRoute(){if((location.hash||'').slice(1)==='ops')setTimeout(show,3600)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openInitialRoute);else openInitialRoute();
 })();
 
