@@ -79,6 +79,9 @@ service cloud.firestore {
         || (isActive() && hasTag('scheduler'))
         || (isActive() && hasTag('ops'))
         || (isActive() && hasTag('vice'))
+        // 中文：Tech 只能读取被项目运营指派给自己的项目。
+        // English: Tech staff can read only projects assigned to their own account.
+        || (isActive() && hasTag('tech') && resource.data.techUid == request.auth.uid)
         || (isActive() && hasBranchGrant(resource.data.branch));
       allow update, delete: if isSuper()
         || (isActive() && hasTag('vice'))
@@ -145,7 +148,12 @@ service cloud.firestore {
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
         || (isActive() && hasTag('scheduler')
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['install','updatedAt']));
+            .hasOnly(['install','updatedAt']))
+        // 中文：现场团队只回写自己的现场进度，不可改客户、价格或保修资料。
+        // English: Tech can update only their own on-site progress, never customer or commercial data.
+        || (isActive() && hasTag('tech') && resource.data.techUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['tech','updatedAt']));
       allow delete: if isSuper()
         || (isActive() && hasTag('vice'))
         || (isActive() && hasTag('ops'))

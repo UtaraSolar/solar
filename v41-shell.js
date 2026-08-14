@@ -25,6 +25,45 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* 中文：项目运营内的 Tech 分配器。先保存项目，再分配现场账号；避免销售端直接指派。
+   English: Assign a field account only from Operations after the Invoice project has been saved. */
+(function(){
+  const db=()=>window.__v2?.db,me=()=>window.__v2?.ME;
+  const tags=()=>Array.isArray(window.__v2?.MEDOC?.tags)?window.__v2.MEDOC.tags:[];
+  const allowed=()=>!!window.__v2?.IS_ADMIN||tags().some(x=>['ops','vice'].includes(x));
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  let users=[];
+  async function loadUsers(){if(users.length||!db()||!me())return;try{const s=await db().collection('users').where('tags','array-contains','tech').get();users=s.docs.map(d=>Object.assign({uid:d.id},d.data()));mount()}catch(e){/* Firestore rules will keep the assignment control unavailable. */}}
+  function mount(){const editor=document.querySelector('#v43OpsHub.active .v43-ops-editor');if(!editor||editor.querySelector('#v45TechAssign')||!allowed())return;const invoice=editor.querySelector('[data-ops-invoice]')?.value.trim(),id=String(invoice||'').toUpperCase().replace(/[^A-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'');const box=document.createElement('section');box.id='v45TechAssign';box.className='v45-tech-assign';box.innerHTML='<div><b>'+ (en()?'Field assignment':'现场团队分配') +'</b><small>'+ (en()?'Save the Invoice project first, then assign its on-site owner.':'请先保存 Invoice 项目，再指定负责的现场账号。') +'</small></div><select '+(!id?'disabled':'')+'><option value="">'+(en()?'Unassigned':'尚未分配')+'</option>'+users.map(u=>'<option value="'+u.uid+'">'+String(u.displayName||u.email||u.uid).replace(/[&<>"']/g,'')+'</option>').join('')+'</select><button '+(!id?'disabled':'')+'>'+ (en()?'Assign Tech':'分配 Tech') +'</button>';editor.querySelector('[data-ops-save]')?.before(box);box.querySelector('button').onclick=async()=>{if(!id)return;const uid=box.querySelector('select').value,u=users.find(x=>x.uid===uid);try{await db().collection('project_records').doc(id).set({techUid:uid||null,techName:uid?(u?.displayName||u?.email||'Tech'):null,updatedAt:Date.now()},{merge:true});box.querySelector('small').textContent=en()?'Field assignment saved.':'现场团队分配已保存。'}catch(e){alert(e.message||String(e))}}}
+  new MutationObserver(()=>{mount();loadUsers()}).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadUsers);else loadUsers();
+})();
+
+/*
+  中文：Tech 现场工作台。Tech 只读取 project_records 中 techUid 等于自己 UID 的项目；
+  项目运营、排期和管理层可查看工作分配。现场人员只能回写 tech 进度。
+  English: Field workspace. Tech sees only own assigned Invoice projects and updates only on-site progress.
+*/
+(function(){
+  const pageId='v45TechHub'; let unsub=null,records=[];
+  const db=()=>window.__v2?.db, me=()=>window.__v2?.ME;
+  const tags=()=>Array.isArray(window.__v2?.MEDOC?.tags)?window.__v2.MEDOC.tags:[];
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const manager=()=>!!window.__v2?.IS_ADMIN||tags().some(x=>['ops','scheduler','vice'].includes(x));
+  const canEnter=()=>!!me()&&(manager()||tags().includes('tech'));
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function ensure(){let p=document.getElementById(pageId);if(p)return p;p=document.createElement('section');p.id=pageId;p.className='tab-content v45-tech';document.body.appendChild(p);return p}
+  function query(){const c=db().collection('project_records');return manager()?c:c.where('techUid','==',me().uid)}
+  function subscribe(){if(unsub||!db()||!me())return;unsub=query().onSnapshot(s=>{records=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(String(a.install?.date||'9999')).localeCompare(String(b.install?.date||'9999')));render()},()=>{records=[];render()})}
+  function render(){const p=ensure(),zh=!en();if(!canEnter()){p.innerHTML='<div class="v45-lock"><b>'+ (zh?'需要 Tech 或项目运营身份':'Tech or Operations access required') +'</b><p>'+ (zh?'请由管理员在「身份」里授予 Tech 现场团队，或让项目运营分配项目后再进入。':'Ask an administrator to grant Tech access and assign a project before entering.') +'</p><button data-tech-home>'+ (zh?'返回首页':'Back home') +'</button></div>';p.querySelector('[data-tech-home]').onclick=()=>window.v2go?.('home');return}const cards=records.map(r=>{const status=r.tech?.status||(zh?'待接手':'Assigned');return '<article class="v45-tech-card"><div><small>'+esc(r.invoiceNo||r.id)+'</small><h3>'+esc(r.customerName|| (zh?'未关联客户':'No linked customer'))+'</h3><p>'+ (zh?'安装日期：':'Install date: ')+esc(r.install?.date||'—')+' · '+(zh?'安装状态：':'Project status: ')+esc(r.install?.status||'—')+'</p></div><div class="v45-tech-state"><b>'+esc(status)+'</b><select data-tech-status data-id="'+esc(r.id)+'"><option>'+ (zh?'待接手':'Assigned') +'</option><option>'+ (zh?'现场处理中':'On site') +'</option><option>'+ (zh?'已完成':'Completed') +'</option><option>'+ (zh?'需要支援':'Needs support') +'</option></select><textarea data-tech-note data-id="'+esc(r.id)+'" placeholder="'+(zh?'现场备注／缺件／照片说明（仅内部）':'Site note / missing item / photo note (internal only)')+'">'+esc(r.tech?.note||'')+'</textarea><button data-tech-save data-id="'+esc(r.id)+'">'+(zh?'保存现场进度':'Save field update')+'</button></div></article>'}).join('')||'<div class="v45-empty">'+(zh?'暂时没有分配给你的项目。项目运营分配后会出现在这里。':'No projects are assigned to you yet. They will appear here after Operations assigns them.')+'</div>';p.innerHTML='<header><div><small>SPOWER · TECH WORKSPACE</small><h1>'+ (zh?'Tech 现场工作台':'Tech field workspace') +'</h1><p>'+ (manager()?(zh?'查看现场项目与安装进度。':'Review field assignments and installation progress.'):(zh?'只显示分配给你的项目；客户、价格与保修资料不会开放给现场角色。':'Only your assigned projects are shown. Customer, pricing and warranty data remain restricted.')) +'</p></div><button data-tech-home>'+ (zh?'首页':'Home') +'</button></header><div class="v45-tech-list">'+cards+'</div>';p.querySelector('[data-tech-home]').onclick=()=>window.v2go?.('home');p.querySelectorAll('[data-tech-status]').forEach(s=>{const r=records.find(x=>x.id===s.dataset.id);if(r)s.value=r.tech?.status||(zh?'待接手':'Assigned')});p.querySelectorAll('[data-tech-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.id,r=records.find(x=>x.id===id);if(!r)return;b.disabled=true;try{const status=p.querySelector('[data-tech-status][data-id="'+id+'"]').value,note=p.querySelector('[data-tech-note][data-id="'+id+'"]').value.trim();await db().collection('project_records').doc(id).update({tech:{...(r.tech||{}),status,note,updatedAt:Date.now(),updatedBy:me().uid},updatedAt:Date.now()});b.textContent=zh?'已保存':'Saved'}catch(e){alert(e.message||String(e))}finally{setTimeout(()=>{b.disabled=false;b.textContent=zh?'保存现场进度':'Save field update'},900)}})}
+  function show(){const p=ensure();subscribe();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');if(location.hash!=='#tech')history.replaceState(null,'','#tech');render();window.scrollTo({top:0,behavior:'smooth'})}
+  const old=window.v2go;if(typeof old==='function'&&!old.__v45Tech){const wrapped=function(k){const out=old.apply(this,arguments);if(k==='tech')show();return out};wrapped.__v45Tech=true;window.v2go=wrapped}
+  // 中文：把 Tech 放入现有工具总览，并隐藏无权限的运营入口；不重写旧工具面板。
+  // English: Extend the existing tool sheet safely instead of replacing legacy navigation.
+  function decorateTools(){const sheet=document.getElementById('v41ToolSheet');if(!sheet||sheet.dataset.v45Tech)return;sheet.dataset.v45Tech='1';const hasTech=canEnter(),opsAllowed=!!me()&&(manager()||tags().some(x=>['rm'].includes(x)));sheet.querySelectorAll('[data-go="ops"]').forEach(b=>{if(!opsAllowed)b.closest('button')?.remove()});if(hasTech){const group=[...sheet.querySelectorAll('.v41-sheet-group')].find(x=>/Delivery|工程|交付/.test(x.textContent));const grid=group?.querySelector('.v41-sheet-grid');if(grid){const b=document.createElement('button');b.dataset.go='tech';b.innerHTML='<span>🛠️</span><strong>'+(en()?'Tech field workspace':'Tech 现场工作台')+'</strong>';b.onclick=()=>{sheet.remove();window.v2go?.('tech')};grid.prepend(b)}}}
+  new MutationObserver(decorateTools).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
 /* First-use orientation: separate from the older optional guide.
    It completes once per browser and deliberately uses the real work routes. */
 (function(){
