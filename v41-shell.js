@@ -143,7 +143,7 @@
   // 中文：按当前身份订阅可见项目；销售只能读取本人，区域经理只能读取本分行。
   // English: Subscribe only to the records visible to the current role.
   function subscribeScoped(){if(unsubscribe||!db()||!me())return;unsubscribe=projectQuery().onSnapshot(s=>{accessError='';records.splice(0,records.length,...s.docs.map(d=>Object.assign({id:d.id},d.data())));records.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(selected&&!records.some(r=>r.id===selected))selected='';if(document.getElementById(pageId)?.classList.contains('active'))render()},e=>{accessError=e?.code||'permission';if(document.getElementById(pageId)?.classList.contains('active'))render()});}
-  function show(){const p=ensure();subscribeScoped();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'});}
+  function show(){const p=ensure();subscribeScoped();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');if(location.hash!=='#ops')history.replaceState(null,'','#ops');render();window.scrollTo({top:0,behavior:'smooth'});}
   const oldRoute=window.v2go;if(typeof oldRoute==='function'&&!oldRoute.__v43Ops){const wrapped=function(k){const out=oldRoute.apply(this,arguments);if(k==='ops')show();return out};wrapped.__v43Ops=true;window.v2go=wrapped;}
   const oldLang=window.applyLang;if(typeof oldLang==='function'&&!oldLang.__v43Ops){const wrapped=function(l){const out=oldLang.apply(this,arguments);if(document.getElementById(pageId)?.classList.contains('active'))render();return out};wrapped.__v43Ops=true;window.applyLang=wrapped;}
   // 中文：支持分享给同事的 #ops 直达链接，不会被旧首页初始化覆盖。
