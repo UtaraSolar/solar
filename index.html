@@ -8189,8 +8189,10 @@ if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); apply
 }
 #v28MobileDock{display:none;}@media(max-width:940px){body.v28-split #v28MobileDock{position:fixed;z-index:4200;left:50%;bottom:76px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border:1px solid rgba(77,208,138,.38);border-radius:999px;background:rgba(10,16,19,.94);box-shadow:0 10px 30px rgba(0,0,0,.35)}#v28MobileDock button{border:0;border-radius:999px;padding:8px 13px;background:transparent;color:#b4c0ba;font:800 .72rem inherit;cursor:pointer}#v28MobileDock button.on{background:rgba(77,208,138,.2);color:#c8ffe1}#v28MobileDock .dot{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#ffd66b;box-shadow:0 0 8px #ffd66b;vertical-align:middle}}
 .v28-pages{ display:flex; flex-direction:column; }
-.v28-page-frame{ background:#fff; overflow:hidden; border-radius:4px; margin-bottom:14px;
-  box-shadow:0 6px 22px rgba(0,0,0,.45); }
+.v28-page-frame{ background:#ebe6db; overflow:hidden; border-radius:6px; margin-bottom:14px;
+  box-shadow:0 9px 28px rgba(0,0,0,.48),0 0 0 1px rgba(255,232,180,.11); }
+/* Screen-only paper treatment: exported Word/PDF stays exactly as generated. */
+#v28Pages .pdfPage{filter:brightness(.86) contrast(1.12) saturate(.88);}
 #livePreviewToggle:active{ transform:scale(.97); }
 #livePreviewStatus{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;border:1px solid rgba(77,208,138,.34);border-radius:999px;background:rgba(77,208,138,.08);color:#9ce3bb;font-size:.72rem;font-weight:700;animation:v28PreviewStatusIn .22s ease-out;}#livePreviewStatus button{border:0;border-radius:999px;padding:5px 9px;background:rgba(77,208,138,.18);color:#c8ffe1;font:800 .7rem inherit;cursor:pointer;}#livePreviewStatus button:hover{background:rgba(77,208,138,.29);}@keyframes v28PreviewStatusIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
@@ -12275,7 +12277,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260814-07"></script>
+<script src="v41-shell.js?v=20260814-08"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){
