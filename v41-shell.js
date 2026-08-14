@@ -233,6 +233,41 @@
     replay=!!isReplay;index=0;document.body.classList.add('v41-guide-active');const h=document.createElement('div');h.id='v41SpotlightGuide';document.body.appendChild(h);openStep()
   }
   window.startSpowerFirstRun=open;
+  /* A short, non-blocking first visit explains why the customer board needs an
+     account. The actual workflow guide remains authenticated-only. */
+  const PRELOGIN='spower:prelogin-welcome:v1';
+  function welcomeHost(){return document.getElementById('v41PreloginWelcome')}
+  function closeWelcome(mark){if(mark)try{localStorage.setItem(PRELOGIN,'1')}catch(e){}welcomeHost()?.remove()}
+  function renderWelcome(){
+    const h=welcomeHost();if(!h)return;
+    const en=lang()==='en';
+    const t=en?{
+      k:'SPOWER · GET STARTED',title:'Your workboard is ready when you are.',
+      body:'Browse the tools freely. Sign in when you need customer records, live follow-up, team ownership and your guided workflow.',
+      one:'Customer records & live follow-up',two:'Invitation-code registration for new team members',three:'A guided workflow after sign-in',
+      later:'Explore first',go:'Sign in / use invitation code',note:'The first-use guide starts only after you have signed in.'
+    }:{
+      k:'SPOWER · 开始使用',title:'先认识工具；需要协作时再登录。',
+      body:'你可以先自由查看工具。需要客户资料、实时跟进、团队负责人和操作教学时，再登录或使用邀请码注册。',
+      one:'客户资料与实时跟进',two:'新人使用邀请码注册',three:'登录后才开始实操教学',
+      later:'先看看工具',go:'登录／邀请码注册',note:'登录完成后，系统才会开始首次操作教学。'
+    };
+    h.innerHTML='<section class="v41-prelogin-card" role="dialog" aria-modal="false" aria-labelledby="v41PreloginTitle">'+
+      '<button type="button" class="v41-prelogin-close" data-v41-close aria-label="'+(en?'Close':'关闭')+'">×</button>'+
+      '<div class="v41-prelogin-kicker">'+t.k+'</div><h2 id="v41PreloginTitle">'+t.title+'</h2><p>'+t.body+'</p>'+
+      '<ul><li>✓ '+t.one+'</li><li>✓ '+t.two+'</li><li>✓ '+t.three+'</li></ul>'+
+      '<div class="v41-prelogin-actions"><button type="button" data-v41-later>'+t.later+'</button><button type="button" class="primary" data-v41-login>'+t.go+' <b>→</b></button></div><small>'+t.note+'</small></section>';
+    h.querySelector('[data-v41-close]').onclick=()=>closeWelcome(true);
+    h.querySelector('[data-v41-later]').onclick=()=>closeWelcome(true);
+    h.querySelector('[data-v41-login]').onclick=()=>{closeWelcome(true);window.v2go?.('kb');setTimeout(()=>{document.getElementById('kbSwReg')?.click();const msg=document.getElementById('kbAuthMsg');if(msg)msg.textContent=lang()==='en'?'Sign in, or register with your invitation code. Your guided workflow starts after sign-in.':'请登录，或用邀请码注册。登录后会自动开始操作教学。';},100)};
+  }
+  function openWelcome(){
+    if(signedIn()||welcomeHost())return;
+    let seen=false;try{seen=localStorage.getItem(PRELOGIN)==='1'}catch(e){}
+    if(seen)return;
+    const h=document.createElement('div');h.id='v41PreloginWelcome';document.body.appendChild(h);renderWelcome();
+  }
+  window.openSpowerLoginWelcome=openWelcome;
   function boot(){
     let raf=0,autoTimer=0;
     const startAfterOpening=()=>{
@@ -243,11 +278,12 @@
       /* Leave the opening animation and dashboard render unobstructed first. */
       autoTimer=setTimeout(()=>{autoTimer=0;let finished=false;try{finished=localStorage.getItem(KEY)==='1'}catch(e){}if(!finished&&signedIn()&&!host())open(false)},1800);
     };
-    setTimeout(startAfterOpening,300);
+    /* Let the opening artwork settle before either first-use surface appears. */
+    setTimeout(()=>{startAfterOpening();if(!signedIn())openWelcome()},1150);
     window.addEventListener('spower-auth-change',startAfterOpening);
     window.addEventListener('resize',position);
     window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;position()})},{capture:true,passive:true});
-    const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);return result};next.__v41SpotGuide=true;window.applyLang=next;}
+    const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);if(welcomeHost())renderWelcome();return result};next.__v41SpotGuide=true;window.applyLang=next;}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
