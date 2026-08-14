@@ -189,7 +189,8 @@
    the earlier card-only tour while retaining the same one-time completion rule. */
 (function(){
   const KEY='spower:spotlight-workflow:v2',LEGACY='spower:first-run-workflow:v1';
-  try{localStorage.setItem(LEGACY,'1')}catch(e){}
+  /* Retire both earlier tutorial systems before their delayed timers can claim clicks. */
+  try{localStorage.setItem(LEGACY,'1');localStorage.setItem('spower_tour_done','1')}catch(e){}
   const words={zh:{k:'SPOWER · 上手教学',next:'继续 →',back:'← 上一步',required:'首次使用需完成本教学一次。',finish:'完成并开始使用',agree:'我已阅读并会遵守以上规则。',step:'步骤',spot:'请看亮起的位置'},en:{k:'SPOWER · GETTING STARTED',next:'Continue →',back:'← Back',required:'This guide is required once on first use.',finish:'Finish and start',agree:'I have read and will follow these rules.',step:'Step',spot:'Look at the highlighted control'}};
   const steps={zh:[
     {route:'home',sel:'#v41Workflow [data-v41-go="kb"]',title:'从「客户与跟进」开始',body:'亮起的按钮就是每日工作的起点。所有新客户、待跟进客户，都先从这里进入。'},
