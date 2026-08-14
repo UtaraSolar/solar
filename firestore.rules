@@ -118,15 +118,18 @@ service cloud.firestore {
       allow delete: if isSuper();
     }
 
-    // One operational project per Invoice No.  The record keeps delivery,
-    // warranty, insurance and after-sales linked without exposing other teams'
-    // customer projects.  Accounting sync can later write the same invoice key.
+    // 中文：每个 Invoice No. 只对应一条项目记录，串联交付、保修、保险和售后；
+    //       权限按项目负责人、分行与岗位限制，之后会计同步也使用相同 Invoice No.。
+    // English: One record per Invoice No. links delivery, warranty, insurance and
+    //          after-sales. Access is scoped by owner, branch and role; future
+    //          accounting sync will use the same Invoice No.
     match /project_records/{invoiceKey} {
       allow read: if isSuper()
         || (isActive() && resource.data.ownerUid == request.auth.uid)
         || (isActive() && hasTag('admin') && !hasTag('rm') && !hasTag('hr'))
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
         || (isActive() && hasTag('scheduler'))
+        || (isActive() && hasTag('ops'))
         || (isActive() && hasTag('vice'))
         || (isActive() && hasBranchGrant(resource.data.branch));
       allow create: if isSuper()

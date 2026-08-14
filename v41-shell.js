@@ -79,8 +79,13 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
-/* Invoice-linked operations centre.  This adds a new Firestore collection but
-   deliberately leaves the existing customer board and contract flows intact. */
+/*
+   中文：项目运营中心以 Invoice No. 为唯一键，把安装、保修、保险与售后记录关联到同一项目；
+   不改动原有客户看板、合同或报价逻辑。
+   English: The Project Operations Centre uses Invoice No. as the unique key for
+   installation, warranty, insurance and after-sales records. Existing customer,
+   agreement and quotation flows remain unchanged.
+*/
 (function(){
   const pageId='v43OpsHub',records=[];
   let unsubscribe=null,selected='',accessError='';
@@ -91,6 +96,11 @@
   const scheduler=()=>role()==='scheduler';
   const db=()=>window.__v2?.db;
   const me=()=>window.__v2?.ME;
+  // 中文：Firestore 查询必须先按权限范围过滤，避免销售人员读取到其他人的项目。
+  // English: Scope the Firestore query first, so sales staff cannot query other owners' projects.
+  const tags=()=>Array.isArray(window.__v2?.MEDOC?.tags)?window.__v2.MEDOC.tags:[];
+  const canReadAll=()=>!!window.__v2?.IS_ADMIN||tags().some(t=>['vice','ops','scheduler'].includes(t));
+  const projectQuery=()=>{const col=db().collection('project_records');if(canReadAll())return col;if(tags().includes('rm'))return col.where('branch','==',window.__v2?.MEDOC?.branch||'');return col.where('ownerUid','==',me().uid)};
   const cards=()=>Array.isArray(window.__v2?.CARDS)?window.__v2.CARDS.filter(c=>!c.archiveType):[];
   const key=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
   const copy=()=>en()?{
@@ -129,9 +139,16 @@
     }catch(e){alert(e.message||String(e))}finally{button.disabled=false;button.textContent=t.save}
   }
   function subscribe(){if(unsubscribe||!db()||!me())return;unsubscribe=db().collection('project_records').onSnapshot(s=>{accessError='';records.splice(0,records.length,...s.docs.map(d=>Object.assign({id:d.id},d.data())));records.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(selected&&!records.some(r=>r.id===selected))selected='';if(document.getElementById(pageId)?.classList.contains('active'))render()},e=>{accessError=e?.code||'permission';if(document.getElementById(pageId)?.classList.contains('active'))render()});}
-  function show(){const p=ensure();subscribe();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'});}
+  // 中文：按当前身份订阅可见项目；销售只能读取本人，区域经理只能读取本分行。
+  // English: Subscribe only to the records visible to the current role.
+  function subscribeScoped(){if(unsubscribe||!db()||!me())return;unsubscribe=projectQuery().onSnapshot(s=>{accessError='';records.splice(0,records.length,...s.docs.map(d=>Object.assign({id:d.id},d.data())));records.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(selected&&!records.some(r=>r.id===selected))selected='';if(document.getElementById(pageId)?.classList.contains('active'))render()},e=>{accessError=e?.code||'permission';if(document.getElementById(pageId)?.classList.contains('active'))render()});}
+  function show(){const p=ensure();subscribeScoped();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'});}
   const oldRoute=window.v2go;if(typeof oldRoute==='function'&&!oldRoute.__v43Ops){const wrapped=function(k){const out=oldRoute.apply(this,arguments);if(k==='ops')show();return out};wrapped.__v43Ops=true;window.v2go=wrapped;}
   const oldLang=window.applyLang;if(typeof oldLang==='function'&&!oldLang.__v43Ops){const wrapped=function(l){const out=oldLang.apply(this,arguments);if(document.getElementById(pageId)?.classList.contains('active'))render();return out};wrapped.__v43Ops=true;window.applyLang=wrapped;}
+  // 中文：支持分享给同事的 #ops 直达链接，不会被旧首页初始化覆盖。
+  // English: Keep shared #ops links working after the legacy home initialiser runs.
+  function openInitialRoute(){if((location.hash||'').slice(1)==='ops')setTimeout(show,280)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openInitialRoute);else openInitialRoute();
 })();
 
 /* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
