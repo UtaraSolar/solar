@@ -2603,7 +2603,7 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
     <!-- 极速导入 -->
     <div class="kb-card-ui">
       <label class="kb-lbl">⚡ 极速导入 Quick import <span style="opacity:.7">— 粘贴客服转发的客户信息，自动建卡</span></label>
-      <textarea id="kbQuickTa" class="kb-ta" placeholder="在此粘贴大客服发来的 WhatsApp 客户信息..."></textarea>
+      <textarea id="kbQuickTa" class="kb-ta" placeholder="在此粘贴大客服发来的 WhatsApp 客户信息..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;">
         <button id="kbQuickBtn" class="kb-btn gold">⚡ 智能创建</button>
         <button id="kbQuickAiBtn" class="kb-btn v2-hide">🤖 AI 帮我解析</button>
@@ -8172,18 +8172,21 @@ if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); apply
      跑一次，导出结果完全不受影响。
      ============================================================================ -->
 <style id="v28css">
-#tab1.v28-split{ display:flex; align-items:flex-start; gap:24px; }
+#tab1.v28-split{ display:flex!important; align-items:flex-start; gap:24px; }
 #tab1.v28-split #tab1FormCol{ flex:1 1 600px; min-width:0; }
 #tab1PreviewCol{ display:none; flex:0 0 340px; width:340px; }
 #tab1.v28-split #tab1PreviewCol{ display:block; position:sticky; top:66px; }
 #tab1PreviewCol.v28-preview-ping{ animation:v28PreviewPing 1.1s ease-out; }
 @keyframes v28PreviewPing{0%,100%{box-shadow:none}45%{box-shadow:0 0 0 5px rgba(77,208,138,.28),0 0 32px rgba(77,208,138,.2)}}
 @media(min-width:1300px){ #tab1PreviewCol{ flex-basis:380px; width:380px; } }
-@media(min-width:1101px){ body.v28-split .wrap{ max-width:1360px; } }
-@media(max-width:1100px){
-  #tab1.v28-split{ flex-direction:column; }
+@media(min-width:941px){ body.v28-split .wrap{ max-width:1360px; } }
+@media(max-width:940px){
+  #tab1.v28-split{ display:block!important; }
   #tab1PreviewCol{ width:100%; flex-basis:auto; position:static; }
+  body.v28-mobile-preview #tab1.v28-split #tab1FormCol{ display:none!important; }
+  body.v28-mobile-preview #tab1.v28-split #tab1PreviewCol{ display:block!important; }
 }
+#v28MobileDock{display:none;}@media(max-width:940px){body.v28-split #v28MobileDock{position:fixed;z-index:4200;left:50%;bottom:76px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border:1px solid rgba(77,208,138,.38);border-radius:999px;background:rgba(10,16,19,.94);box-shadow:0 10px 30px rgba(0,0,0,.35)}#v28MobileDock button{border:0;border-radius:999px;padding:8px 13px;background:transparent;color:#b4c0ba;font:800 .72rem inherit;cursor:pointer}#v28MobileDock button.on{background:rgba(77,208,138,.2);color:#c8ffe1}#v28MobileDock .dot{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#ffd66b;box-shadow:0 0 8px #ffd66b;vertical-align:middle}}
 .v28-pages{ display:flex; flex-direction:column; }
 .v28-page-frame{ background:#fff; overflow:hidden; border-radius:4px; margin-bottom:14px;
   box-shadow:0 6px 22px rgba(0,0,0,.45); }
@@ -8199,6 +8202,7 @@ const isEn=()=> typeof curLang!=='undefined' && curLang==='en';
 let splitActive=false;
 let previewTimer=null;
 let lastSig='';
+let previewDirty=false;
 
 function ensureSplitDom(){
   if($('tab1FormCol')) return;
@@ -8213,6 +8217,7 @@ function ensureSplitDom(){
     '<div class="v28-pages" id="v28Pages"></div>';
   tab1.appendChild(formCol);
   tab1.appendChild(previewCol);
+  const dock=document.createElement('div'); dock.id='v28MobileDock'; tab1.appendChild(dock);
 }
 
 function getPreviewScale(){
@@ -8249,10 +8254,14 @@ function renderLivePreview(){
   });
   wrap.innerHTML='';
   wrap.appendChild(frag);
+  previewDirty=false;
+  updatePreviewStatus();
 }
 
 function schedulePreview(){
   if(!splitActive) return;
+  previewDirty=true;
+  updatePreviewStatus();
   clearTimeout(previewTimer);
   previewTimer=setTimeout(renderLivePreview, 350);
 }
@@ -8280,7 +8289,7 @@ function pollCheck(){
   }catch(e){}
 }
 setInterval(pollCheck, 900);
-window.addEventListener('resize', schedulePreview);
+window.addEventListener('resize', ()=>{if(!window.matchMedia('(max-width:940px)').matches)document.body.classList.remove('v28-mobile-preview');schedulePreview();updatePreviewStatus();});
 
 function updateToggleLabel(){
   const txt=$('livePreviewToggleTxt');
@@ -8292,15 +8301,25 @@ function updateToggleLabel(){
 function updatePreviewStatus(){
   const status=$('livePreviewStatus'); if(!status) return;
   status.hidden=!splitActive;
-  if(!splitActive){ status.innerHTML=''; return; }
-  const narrow=window.matchMedia('(max-width:1100px)').matches;
+  if(!splitActive){ status.innerHTML=''; renderMobileDock(); return; }
+  const narrow=window.matchMedia('(max-width:940px)').matches;
   const E=isEn();
-  status.innerHTML='<span>✓ '+(E?(narrow?'Preview is below the form.':'Preview is now fixed on the right.'): (narrow?'预览已开启，在表单下方。':'预览已开启，在表单右侧。'))+'</span><button type="button" id="livePreviewJump">'+(E?'View preview ↓':'查看预览 ↓')+'</button>';
+  status.innerHTML='<span>✓ '+(E?(narrow?'Preview mode is ready — use the Edit / Preview switch below.':'Preview is now fixed on the right.'): (narrow?'预览模式已开启，请用下方「编辑｜预览」切换。':'预览已开启，在表单右侧。'))+'</span>'+(narrow?'':'<button type="button" id="livePreviewJump">'+(E?'View preview ↓':'查看预览 ↓')+'</button>');
   $('livePreviewJump')?.addEventListener('click',()=>{
     const col=$('tab1PreviewCol'); if(!col) return;
     col.scrollIntoView({behavior:'smooth',block:'start'});
     col.classList.remove('v28-preview-ping'); void col.offsetWidth; col.classList.add('v28-preview-ping');
   });
+  renderMobileDock();
+}
+
+function renderMobileDock(){
+  const dock=$('v28MobileDock'); if(!dock) return;
+  if(!splitActive){dock.innerHTML='';document.body.classList.remove('v28-mobile-preview');return;}
+  const E=isEn(),preview=document.body.classList.contains('v28-mobile-preview'),dirty=previewDirty?'<i class="dot"></i>':'';
+  dock.innerHTML='<button type="button" data-v28-edit class="'+(!preview?'on':'')+'">✎ '+(E?'Edit':'编辑')+'</button><button type="button" data-v28-preview class="'+(preview?'on':'')+'">🖥 '+(E?'Preview':'预览')+dirty+'</button>';
+  dock.querySelector('[data-v28-edit]').onclick=()=>{document.body.classList.remove('v28-mobile-preview');renderMobileDock();};
+  dock.querySelector('[data-v28-preview]').onclick=()=>{document.body.classList.add('v28-mobile-preview');previewDirty=false;renderMobileDock();$('tab1')?.scrollIntoView({behavior:'smooth',block:'start'});};
 }
 
 function mount(){
@@ -8313,6 +8332,7 @@ function mount(){
     attachFastListeners();
     const tab1=$('tab1');
     document.body.classList.toggle('v28-split', splitActive);
+    if(!splitActive) document.body.classList.remove('v28-mobile-preview');
     if(tab1) tab1.classList.toggle('v28-split', splitActive);
     updateToggleLabel();
     updatePreviewStatus();
@@ -12254,7 +12274,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260814-05"></script>
+<script src="v41-shell.js?v=20260814-06"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){
