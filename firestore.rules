@@ -77,6 +77,7 @@ service cloud.firestore {
         || (isActive() && hasTag('admin') && !hasTag('rm') && !hasTag('hr'))
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
         || (isActive() && hasTag('scheduler'))
+        || (isActive() && hasTag('ops'))
         || (isActive() && hasTag('vice'))
         || (isActive() && hasBranchGrant(resource.data.branch));
       allow update, delete: if isSuper()
@@ -115,6 +116,38 @@ service cloud.firestore {
       allow read: if isSuper() || (isActive() && (hasTag('vice') || resource.data.uid == request.auth.uid));
       allow create, update: if isSuper() || hasTag('vice');
       allow delete: if isSuper();
+    }
+
+    // One operational project per Invoice No.  The record keeps delivery,
+    // warranty, insurance and after-sales linked without exposing other teams'
+    // customer projects.  Accounting sync can later write the same invoice key.
+    match /project_records/{invoiceKey} {
+      allow read: if isSuper()
+        || (isActive() && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('admin') && !hasTag('rm') && !hasTag('hr'))
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler'))
+        || (isActive() && hasTag('vice'))
+        || (isActive() && hasBranchGrant(resource.data.branch));
+      allow create: if isSuper()
+        || (isActive() && hasTag('ops'))
+        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler')
+          && request.resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && request.resource.data.branch == myBranch());
+      allow update: if isSuper()
+        || (isActive() && hasTag('vice'))
+        || (isActive() && hasTag('ops'))
+        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler')
+          && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
+        || (isActive() && hasTag('scheduler')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['install','updatedAt']));
+      allow delete: if isSuper()
+        || (isActive() && hasTag('vice'))
+        || (isActive() && hasTag('ops'))
+        || (isActive() && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && hasTag('rm') && resource.data.branch == myBranch());
     }
   }
 }

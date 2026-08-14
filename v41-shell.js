@@ -1,12 +1,12 @@
 /* V41 interface layer. Does not replace V40 routes or business functions. */
 (function(){'use strict';
   // Labels describe what each retained tool actually does; they do not imply an automatic "recommendation".
-  const toolList=[['kb','◉',['客户跟进看板','Customer follow-up board']],['qg','💰',['报价中心','Quotation centre']],['t4old','🧾',['原版报价工具','Original quotation tool']],['qtc','📊',['商业提案生成','Commercial proposal generator']],['rq','📐',['AI 屋顶估算','AI roof estimate']],['atap','📋',['ATAP 资料清单','ATAP document checklist']],['t1','📄',['安装协议生成','Installation agreement']],['t2','⚡',['CCC 负载表','CCC load profile']],['t3','✦',['AI 业务助手','AI business assistant']],['lb','🏆',['团队业绩榜','Team performance board']]];
+  const toolList=[['kb','◉',['客户跟进看板','Customer follow-up board']],['qg','💰',['报价中心','Quotation centre']],['t4old','🧾',['原版报价工具','Original quotation tool']],['qtc','📊',['商业提案生成','Commercial proposal generator']],['rq','📐',['AI 屋顶估算','AI roof estimate']],['atap','📋',['ATAP 资料清单','ATAP document checklist']],['ops','▤',['项目运营中心','Project operations centre']],['t1','📄',['安装协议生成','Installation agreement']],['t2','⚡',['CCC 负载表','CCC load profile']],['t3','✦',['AI 业务助手','AI business assistant']],['lb','🏆',['团队业绩榜','Team performance board']]];
   const tx=(v)=>typeof curLang!=='undefined'&&curLang==='en'?v[1]:v[0];
   const toolGroups=[
     [['客户与日常','Customers & daily work'],['kb','lb']],
     [['销售方案','Sales & proposals'],['qg','t4old','qtc']],
-    [['交付与工程','Delivery & engineering'],['atap','t1','t2','rq']],
+    [['交付与工程','Delivery & engineering'],['ops','atap','t1','t2','rq']],
     [['智能辅助','AI assistance'],['t3']]
   ];
   function openTools(){let s=document.getElementById('v41ToolSheet');if(s)return;const en=typeof curLang!=='undefined'&&curLang==='en',byKey=Object.fromEntries(toolList.map(t=>[t[0],t]));s=document.createElement('div');s.id='v41ToolSheet';s.innerHTML='<div class="v41-sheet"><div class="v41-sheet-head"><div><h2>'+ (en?'All tools':'全部工具') +'</h2><p>'+ (en?'Choose by the work you need to complete':'按你现在要完成的工作来找工具') +'</p></div><button>'+ (en?'Close':'关闭') +'</button></div><div class="v41-sheet-groups">'+toolGroups.map(([label,keys])=>'<section class="v41-sheet-group"><h3>'+tx(label)+'</h3><div class="v41-sheet-grid">'+keys.map(key=>{const t=byKey[key];return '<button data-go="'+t[0]+'"><span>'+t[1]+'</span><strong>'+tx(t[2])+'</strong></button>'}).join('')+'</div></section>').join('')+'</div></div>';s.querySelector('.v41-sheet-head button').onclick=()=>s.remove();s.addEventListener('click',e=>{if(e.target===s)s.remove()});s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;s.remove();route(k)});document.body.appendChild(s)}
@@ -77,6 +77,61 @@
     const old=window.applyLang;if(typeof old==='function'&&!old.__v41FirstRun){const next=function(){const out=old.apply(this,arguments);if(root())setTimeout(render,0);return out};next.__v41FirstRun=true;window.applyLang=next;}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* Invoice-linked operations centre.  This adds a new Firestore collection but
+   deliberately leaves the existing customer board and contract flows intact. */
+(function(){
+  const pageId='v43OpsHub',records=[];
+  let unsubscribe=null,selected='',accessError='';
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const role=()=>window.__v5Role?.()||'sales';
+  const canCreate=()=>!['scheduler','admin','hr'].includes(role());
+  const scheduler=()=>role()==='scheduler';
+  const db=()=>window.__v2?.db;
+  const me=()=>window.__v2?.ME;
+  const cards=()=>Array.isArray(window.__v2?.CARDS)?window.__v2.CARDS.filter(c=>!c.archiveType):[];
+  const key=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
+  const copy=()=>en()?{
+    k:'SPOWER · PROJECT OPERATIONS',title:'One project record for every Invoice No.',sub:'Installation, warranty, insurance and after-sales stay connected to the same customer project.',new:'New / select project',invoice:'Invoice No.',customer:'Linked customer',date:'Install date',install:'Installation status',insurance:'Insurance status',warranty:'Warranty expiry',after:'After-sales',note:'Operations note',save:'Save project record',saving:'Saving…',all:'All project records',empty:'No project records yet. Create one from an existing customer and Invoice No.',signin:'Sign in to view operational projects.',scheduler:'Scheduler mode: only installation details can be updated.',created:'Project record saved.',need:'Enter an Invoice No. first.',select:'Select an existing customer (optional)',status:['Not scheduled','Scheduled','Installed','On hold'],insuranceStatus:['Not started','Pending','Active','Not required'],afterStatus:['No ticket','Monitoring','Open ticket','Resolved']
+  }:{
+    k:'SPOWER · 项目运营中心',title:'每个 Invoice No. 对应一条完整项目记录。',sub:'安装、保修、保险与售后都关联到同一位客户项目，不再分散在聊天或表格。',new:'新建／选择项目',invoice:'Invoice No.',customer:'关联客户',date:'安装日期',install:'安装状态',insurance:'保险状态',warranty:'保修到期日',after:'售后状态',note:'运营备注',save:'保存项目记录',saving:'保存中…',all:'全部项目记录',empty:'目前没有项目记录。请从现有客户和 Invoice No. 开始建立。',signin:'请先登录，才能查看项目运营资料。',scheduler:'排期模式：只能更新安装日期与安装状态。',created:'项目记录已保存。',need:'请先填写 Invoice No.。',select:'选择现有客户（可选）',status:['未排期','已排期','已安装','暂停'],insuranceStatus:['未开始','处理中','已生效','不需要'],afterStatus:['无工单','观察中','处理中','已解决']
+  };
+  function ensure(){
+    let p=document.getElementById(pageId);if(p)return p;
+    p=document.createElement('section');p.id=pageId;p.className='tab-content v42-tool-page';p.innerHTML='<header class="v43-ops-head"></header><div class="v43-ops-body"></div>';document.body.appendChild(p);return p;
+  }
+  function statusOptions(values,current){return values.map(v=>'<option'+(v===current?' selected':'')+'>'+esc(v)+'</option>').join('')}
+  function selectedRecord(){return records.find(r=>r.id===selected)||null}
+  function render(){
+    const p=ensure(),t=copy(),body=p.querySelector('.v43-ops-body'),record=selectedRecord()||{},isSched=scheduler(),can=canCreate()||!!record;
+    p.querySelector('.v43-ops-head').innerHTML='<div><div class="v42-kicker">'+t.k+'</div><h1>'+t.title+'</h1><p>'+t.sub+'</p></div><button type="button" class="v43-ops-home" data-ops-home>'+ (en()?'Home':'返回首页') +'</button>';
+    const list=records.map(r=>'<button type="button" class="v43-ops-record '+(r.id===selected?'on':'')+'" data-ops-record="'+esc(r.id)+'"><b>'+esc(r.invoiceNo||r.id)+'</b><small>'+esc(r.customerName||'—')+'</small><em>'+esc(r.install?.status||t.status[0])+'</em></button>').join('');
+    const customerOptions=cards().map(c=>'<option value="'+esc(c.id)+'"'+(c.id===(record.cardId||'')?' selected':'')+'>'+esc((c.name||c.phone||'Customer')+(c.linkedInvoice?' · '+c.linkedInvoice:''))+'</option>').join('');
+    const accessNote=accessError?'<div class="v43-ops-notice v43-ops-warning">'+(en()?'Project access is not enabled yet. An administrator needs to publish the new Firestore project-record rules before saving can begin.':'项目权限尚未启用。管理员需要先发布新的 Firestore 项目记录规则，才能开始保存。')+'</div>':'';
+    body.innerHTML='<aside class="v43-ops-list"><div class="v43-ops-list-head"><b>'+t.all+'</b><button type="button" data-ops-new>＋</button></div><div class="v43-ops-records">'+(list||'<p>'+t.empty+'</p>')+'</div></aside><section class="v43-ops-editor">'+accessNote+(!me()?'<div class="v43-ops-notice">'+t.signin+'</div>':(isSched?'<div class="v43-ops-notice">'+t.scheduler+'</div>':''))+'<div class="v43-ops-section"><h2>'+t.new+'</h2><div class="v43-ops-grid"><label><span>'+t.invoice+'</span><input data-ops-invoice value="'+esc(record.invoiceNo||'')+'" placeholder="e.g. INV-2026-001" '+(isSched?'disabled':'')+'></label><label><span>'+t.customer+'</span><select data-ops-customer '+(isSched?'disabled':'')+'><option value="">'+t.select+'</option>'+customerOptions+'</select></label><label><span>'+t.date+'</span><input type="date" data-ops-date value="'+esc(record.install?.date||'')+'"></label><label><span>'+t.install+'</span><select data-ops-install>'+statusOptions(t.status,record.install?.status||t.status[0])+'</select></label><label><span>'+t.insurance+'</span><select data-ops-insurance '+(isSched?'disabled':'')+'>'+statusOptions(t.insuranceStatus,record.insurance?.status||t.insuranceStatus[0])+'</select></label><label><span>'+t.warranty+'</span><input type="date" data-ops-warranty value="'+esc(record.warranty?.expiresAt||'')+'" '+(isSched?'disabled':'')+'></label><label><span>'+t.after+'</span><select data-ops-after '+(isSched?'disabled':'')+'>'+statusOptions(t.afterStatus,record.afterSales?.status||t.afterSales?.status||t.afterStatus[0])+'</select></label><label class="wide"><span>'+t.note+'</span><textarea data-ops-note '+(isSched?'disabled':'')+'>'+esc(record.note||'')+'</textarea></label></div><button type="button" class="v43-ops-save" data-ops-save '+(!can||!!accessError?'disabled':'')+'>'+t.save+'</button></div></section>';
+    p.querySelector('[data-ops-home]').onclick=()=>window.v2go?.('home');p.querySelectorAll('[data-ops-record]').forEach(b=>b.onclick=()=>{selected=b.dataset.opsRecord;render()});p.querySelector('[data-ops-new]').onclick=()=>{selected='';render()};p.querySelector('[data-ops-save]')?.addEventListener('click',save);
+  }
+  async function save(){
+    const p=ensure(),t=copy(),button=p.querySelector('[data-ops-save]'),invoice=p.querySelector('[data-ops-invoice]')?.value.trim(),id=key(invoice);if(!id){alert(t.need);return}if(!db()||!me()){alert(t.signin);return}button.disabled=true;button.textContent=t.saving;
+    try{
+      const customerId=p.querySelector('[data-ops-customer]')?.value||'',card=cards().find(c=>c.id===customerId),old=selectedRecord();
+      const install={date:p.querySelector('[data-ops-date]').value||null,status:p.querySelector('[data-ops-install]').value};
+      if(scheduler()){
+        if(!old)throw new Error(en()?'A scheduler can update an existing project only.':'排期人员只能更新已有项目。');
+        await db().collection('project_records').doc(old.id).update({install,updatedAt:Date.now()});
+      }else{
+        const data={invoiceNo:invoice,invoiceKey:id,cardId:customerId||old?.cardId||null,customerName:card?.name||old?.customerName||'',ownerUid:card?.ownerUid||old?.ownerUid||me().uid,ownerName:card?.ownerName||old?.ownerName||'',branch:card?.branch||old?.branch||'',install,insurance:{status:p.querySelector('[data-ops-insurance]').value},warranty:{expiresAt:p.querySelector('[data-ops-warranty]').value||null},afterSales:{status:p.querySelector('[data-ops-after]').value},note:p.querySelector('[data-ops-note]').value.trim(),updatedAt:Date.now(),createdAt:old?.createdAt||Date.now()};
+        await db().collection('project_records').doc(id).set(data,{merge:true});selected=id;
+      }
+      alert(t.created);
+    }catch(e){alert(e.message||String(e))}finally{button.disabled=false;button.textContent=t.save}
+  }
+  function subscribe(){if(unsubscribe||!db()||!me())return;unsubscribe=db().collection('project_records').onSnapshot(s=>{accessError='';records.splice(0,records.length,...s.docs.map(d=>Object.assign({id:d.id},d.data())));records.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(selected&&!records.some(r=>r.id===selected))selected='';if(document.getElementById(pageId)?.classList.contains('active'))render()},e=>{accessError=e?.code||'permission';if(document.getElementById(pageId)?.classList.contains('active'))render()});}
+  function show(){const p=ensure();subscribe();document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));p.classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'});}
+  const oldRoute=window.v2go;if(typeof oldRoute==='function'&&!oldRoute.__v43Ops){const wrapped=function(k){const out=oldRoute.apply(this,arguments);if(k==='ops')show();return out};wrapped.__v43Ops=true;window.v2go=wrapped;}
+  const oldLang=window.applyLang;if(typeof oldLang==='function'&&!oldLang.__v43Ops){const wrapped=function(l){const out=oldLang.apply(this,arguments);if(document.getElementById(pageId)?.classList.contains('active'))render();return out};wrapped.__v43Ops=true;window.applyLang=wrapped;}
 })();
 
 /* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
