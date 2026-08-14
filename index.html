@@ -10734,9 +10734,9 @@ function closeTour(markSeen){
   const ov=$('tourOv'); if(ov) ov.remove();
 }
 function maybeFirstTour(){
-  let done=false;
-  try{ done = localStorage.getItem('spower_tour_done')==='1'; }catch(e){}
-  if(!done) setTimeout(()=>openTour(true), 1200);   // 等开屏动画过去再弹
+  /* Replaced by the authenticated, step-by-step V42 guide in v41-shell.js.
+     This legacy overlay used to start on a timer and could block navigation. */
+  return;
 }
 
 /* ============ 常驻使用指南 ============ */
