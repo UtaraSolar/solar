@@ -10726,7 +10726,7 @@ function openManual(){
         <button class="man-q">${E?m.q.en:m.q.cn}</button>
         <div class="man-a">${E?m.a.en:m.a.cn}</div>
       </div>`).join('')}
-      <button id="manTourBtn">🎓 ${E?'Replay the intro tour':'重看新手引导'}</button>
+      <button id="manTourBtn">🎓 ${E?'Replay rules & workflow guide':'重看规则与流程教学'}</button>
     </div>
   </div>`;
   document.body.appendChild(ov);
@@ -10735,7 +10735,7 @@ function openManual(){
   ov.querySelectorAll('.man-q').forEach(b=>b.addEventListener('click', ()=>{
     b.closest('.man-sec').classList.toggle('open');
   }));
-  $('manTourBtn').addEventListener('click', ()=>{ ov.remove(); openTour(true); });
+  $('manTourBtn').addEventListener('click', ()=>{ ov.remove(); if(window.startSpowerFirstRun) window.startSpowerFirstRun(true); else openTour(true); });
 }
 
 /* 常驻入口：首页标题旁 */
@@ -12235,7 +12235,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260814-02"></script>
+<script src="v41-shell.js?v=20260814-03"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){

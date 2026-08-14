@@ -25,6 +25,60 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* First-use orientation: separate from the older optional guide.
+   It completes once per browser and deliberately uses the real work routes. */
+(function(){
+  const KEY='spower:first-run-workflow:v1';
+  const oldGuideKey='spower_tour_done';
+  const tour={
+    zh:[
+      ['欢迎来到 SPOWER','先用 1 分钟熟悉团队的工作顺序。接下来会带你走过客户、测算和交付页面。','开始教学','home'],
+      ['01 · 客户与跟进','所有新客户、跟进记录与负责人都从这里开始。请勿为方便而删除客户资料；有问题先交给负责人处理。','前往客户中心','kb'],
+      ['02 · 测算与报价','先确认客户电费、系统与回本测算；只有核对结果后，才进入报价中心制作 WhatsApp 或 PDF。','前往方案测算','qg'],
+      ['03 · 交付与资料','确认订单后，在这里准备协议、ATAP、CCC 与安装资料。对外发送前，请再核对姓名、金额与型号。','前往交付资料','atap'],
+      ['规则与教学完成','<b>资料安全：</b>客户资料只用于公司工作，勿转发或外泄。<br><b>报价原则：</b>测算是参考，正式发出前必须核对。<br><b>协作原则：</b>客户有负责人，转交或修改前先沟通。','完成并开始使用','home']
+    ],
+    en:[
+      ['Welcome to SPOWER','Take one minute to learn the team workflow. We will visit customers, sizing and delivery together.','Start guide','home'],
+      ['01 · Customers & follow-up','Every new customer, follow-up record and owner starts here. Do not delete customer data for convenience; ask the owner first.','Open customer centre','kb'],
+      ['02 · Sizing & quotation','Confirm the bill, system and savings first. Only after checking the result should you create WhatsApp or PDF quotations.','Open sizing workspace','qg'],
+      ['03 · Delivery & documents','After confirmation, prepare the agreement, ATAP, CCC and installation documents here. Verify names, amounts and models before sending externally.','Open delivery documents','atap'],
+      ['Rules & guide complete','<b>Data safety:</b> customer information is for company work only; do not forward or disclose it.<br><b>Quoting:</b> sizing is a reference; always verify before sending a formal quote.<br><b>Working together:</b> each customer has an owner; communicate before transferring or editing.','Finish and start','home']
+    ]
+  };
+  let step=0, replay=false;
+  const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const root=()=>document.getElementById('v41FirstRun');
+  const go=route=>{if(route&&typeof window.v2go==='function')window.v2go(route)};
+  function render(){
+    const host=root();if(!host)return;const en=lang()==='en',data=tour[en?'en':'zh'],s=data[step],last=step===data.length-1;
+    host.innerHTML='<section class="v41-first-card" role="dialog" aria-modal="true" aria-labelledby="v41FirstTitle">'+
+      '<div class="v41-first-orbit"><i></i><i></i><i></i></div><div class="v41-first-kicker">SPOWER · '+(en?'FIRST RUN':'首次使用')+'</div>'+
+      '<div class="v41-first-progress">'+data.map((_,i)=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')+'</div>'+
+      '<p class="v41-first-count">'+String(step+1).padStart(2,'0')+' / 05</p><h2 id="v41FirstTitle">'+s[0]+'</h2><p class="v41-first-copy">'+s[1]+'</p>'+
+      (last?'<label class="v41-first-check"><input type="checkbox" data-v41-rules> <span>'+(en?'I have read and will follow these rules.':'我已阅读并会遵守以上规则。')+'</span></label>':'')+
+      '<div class="v41-first-actions">'+(step>0?'<button type="button" data-v41-back>'+ (en?'Back':'上一步') +'</button>':'')+'<button type="button" class="primary" data-v41-next '+(last?'disabled':'')+'>'+s[2]+' <b>→</b></button></div>'+
+      (!replay?'<small class="v41-first-required">'+(en?'This first-use guide is required once.':'首次使用需完成本教学一次。')+'</small>':'')+'</section>';
+    host.querySelector('[data-v41-back]')?.addEventListener('click',()=>{step--;go(tour[lang()][step][3]);render()});
+    const next=host.querySelector('[data-v41-next]');
+    host.querySelector('[data-v41-rules]')?.addEventListener('change',e=>{next.disabled=!e.target.checked});
+    next.addEventListener('click',()=>{if(last){try{localStorage.setItem(KEY,'1')}catch(e){}host.remove();go('home');return}step++;go(tour[lang()][step][3]);setTimeout(render,70)});
+  }
+  function open(isReplay){
+    if(root())return;replay=!!isReplay;step=0;
+    /* Retire the old V34 skip-able prompt for this browser so guides never stack. */
+    try{localStorage.setItem(oldGuideKey,'1')}catch(e){}
+    const host=document.createElement('div');host.id='v41FirstRun';document.body.appendChild(host);go('home');setTimeout(render,100);
+  }
+  window.startSpowerFirstRun=open;
+  function boot(){
+    let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
+    if(!done)setTimeout(()=>open(false),700);
+    const old=window.applyLang;if(typeof old==='function'&&!old.__v41FirstRun){const next=function(){const out=old.apply(this,arguments);if(root())setTimeout(render,0);return out};next.__v41FirstRun=true;window.applyLang=next;}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
 /* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
 (function(){
   function simplify(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(!hero)return;hero.querySelectorAll('.v41-pills [data-route]:not([data-route="kb"]),.v41-pills [data-public]').forEach(b=>b.remove())}
