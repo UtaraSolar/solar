@@ -137,13 +137,13 @@ service cloud.firestore {
         || (isActive() && hasBranchGrant(resource.data.branch));
       allow create: if isSuper()
         || (isActive() && hasTag('ops'))
-        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler')
+        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler') && !hasTag('tech')
           && request.resource.data.ownerUid == request.auth.uid)
         || (isActive() && hasTag('rm') && request.resource.data.branch == myBranch());
       allow update: if isSuper()
         || (isActive() && hasTag('vice'))
         || (isActive() && hasTag('ops'))
-        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler')
+        || (isActive() && !hasTag('admin') && !hasTag('hr') && !hasTag('scheduler') && !hasTag('tech')
           && resource.data.ownerUid == request.auth.uid)
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
         || (isActive() && hasTag('scheduler')
@@ -157,7 +157,7 @@ service cloud.firestore {
       allow delete: if isSuper()
         || (isActive() && hasTag('vice'))
         || (isActive() && hasTag('ops'))
-        || (isActive() && resource.data.ownerUid == request.auth.uid)
+        || (isActive() && !hasTag('tech') && resource.data.ownerUid == request.auth.uid)
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch());
     }
   }
