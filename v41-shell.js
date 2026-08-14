@@ -25,6 +25,13 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
+(function(){
+  function simplify(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(!hero)return;hero.querySelectorAll('.v41-pills [data-route]:not([data-route="kb"]),.v41-pills [data-public]').forEach(b=>b.remove())}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(simplify,500));else setTimeout(simplify,500);
+  setInterval(simplify,1600);
+})();
+
 /* Home target mirrors the same Firestore personal_goals record displayed in Customer Centre. */
 (function(){
   const rm=n=>'RM'+Math.round(Number(n)||0).toLocaleString('en-MY');
