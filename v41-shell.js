@@ -184,3 +184,38 @@
   function start(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v41Flow){const next=function(l){const r=old.apply(this,arguments);document.getElementById('v41Workflow')?.remove();setTimeout(paint,0);return r};next.__v41Flow=true;window.applyLang=next;}setInterval(paint,1200)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,350));else setTimeout(start,350);
 })();
+
+/* V42 guided onboarding: spotlight one real control at a time.  It supersedes
+   the earlier card-only tour while retaining the same one-time completion rule. */
+(function(){
+  const KEY='spower:spotlight-workflow:v1',LEGACY='spower:first-run-workflow:v1';
+  try{localStorage.setItem(LEGACY,'1')}catch(e){}
+  const words={zh:{k:'SPOWER · 上手教学',next:'继续 →',back:'← 上一步',required:'首次使用需完成本教学一次。',finish:'完成并开始使用',agree:'我已阅读并会遵守以上规则。',step:'步骤',spot:'请看亮起的位置'},en:{k:'SPOWER · GETTING STARTED',next:'Continue →',back:'← Back',required:'This guide is required once on first use.',finish:'Finish and start',agree:'I have read and will follow these rules.',step:'Step',spot:'Look at the highlighted control'}};
+  const steps={zh:[
+    {route:'home',sel:'#v41Workflow [data-v41-go="kb"]',title:'从「客户与跟进」开始',body:'亮起的按钮就是每日工作的起点。所有新客户、待跟进客户，都先从这里进入。'},
+    {route:'kb',sel:'#kbQuickTa',title:'把客服资料贴在这里',body:'客服转来的 WhatsApp 内容贴入这个输入区，再按「智能创建」，系统才会生成客户卡片。'},
+    {route:'sizing',sel:'#v42SizingStudioPanel .v42-sizing-step[data-step="calc"]',title:'先测算，再报价',body:'从这个「客户用电资料」开始填写账单、日照与白天用电比例。确认结果后，才带入报价单。',prepare:()=>window.openSpowerSizingStudio?.('calc')},
+    {route:'atap',sel:'#atapDocs',title:'交付资料在这里核对',body:'订单确认后，逐项检查这里的 ATAP 文件；缺资料先补齐，避免申请或安装被卡住。'},
+    {route:'home',sel:'#v41Workflow',title:'使用规则与教学完成',body:'<b>资料安全：</b>客户资料只用于公司工作，勿转发或外泄。<br><b>报价原则：</b>测算是参考，正式发出前必须核对。<br><b>协作原则：</b>客户有负责人，转交或修改前先沟通。'}
+  ],en:[
+    {route:'home',sel:'#v41Workflow [data-v41-go="kb"]',title:'Start with Customers & follow-up',body:'The highlighted button is where each day starts. New customers and follow-ups both begin here.'},
+    {route:'kb',sel:'#kbQuickTa',title:'Paste CS details here',body:'Paste the WhatsApp details forwarded by Customer Service into this field, then use Smart create to make the customer card.'},
+    {route:'sizing',sel:'#v42SizingStudioPanel .v42-sizing-step[data-step="calc"]',title:'Size first, quote second',body:'Start with Customer energy profile: bill, sunshine and daytime use. Only bring the confirmed result into a quotation.' ,prepare:()=>window.openSpowerSizingStudio?.('calc')},
+    {route:'atap',sel:'#atapDocs',title:'Check delivery documents here',body:'After an order is confirmed, check each ATAP document here. Fill gaps first so application and installation do not stall.'},
+    {route:'home',sel:'#v41Workflow',title:'Rules & guide complete',body:'<b>Data safety:</b> customer information is for company work only; do not forward or disclose it.<br><b>Quoting:</b> sizing is a reference; always verify before sending a formal quote.<br><b>Working together:</b> each customer has an owner; communicate before transferring or editing.'}
+  ]};
+  let index=0,replay=false,target=null;
+  const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const host=()=>document.getElementById('v41SpotlightGuide');
+  const clear=()=>{document.querySelectorAll('.v41-guide-target').forEach(el=>el.classList.remove('v41-guide-target'));target=null};
+  const position=()=>{const h=host();if(!h||!target)return;const r=target.getBoundingClientRect(),pad=8,top=Math.max(0,r.top-pad),left=Math.max(0,r.left-pad),right=Math.min(innerWidth,r.right+pad),bottom=Math.min(innerHeight,r.bottom+pad);const blocks=h.querySelectorAll('[data-v41-mask]');const set=(name,style)=>{const el=h.querySelector('[data-v41-mask="'+name+'"]');if(el)el.style.cssText=style};set('top','left:0;top:0;width:100%;height:'+top+'px');set('bottom','left:0;top:'+bottom+'px;width:100%;bottom:0');set('left','left:0;top:'+top+'px;width:'+left+'px;height:'+(bottom-top)+'px');set('right','left:'+right+'px;top:'+top+'px;right:0;height:'+(bottom-top)+'px');const ring=h.querySelector('.v41-guide-ring');ring.style.cssText='left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px';const bubble=h.querySelector('.v41-guide-bubble');if(innerWidth<=680){bubble.style.cssText='left:12px;right:12px;bottom:18px'}else{const w=Math.min(380,innerWidth-24),x=Math.max(12,Math.min(left,innerWidth-w-12)),y=bottom+18>innerHeight-230?Math.max(16,top-205):bottom+18;bubble.style.cssText='width:'+w+'px;left:'+x+'px;top:'+y+'px'}};
+  function paint(){const h=host();if(!h)return;clear();const isEn=lang()==='en',copy=words[isEn?'en':'zh'],list=steps[isEn?'en':'zh'],s=list[index],last=index===list.length-1;h.innerHTML='<div class="v41-guide-mask" data-v41-mask="top"></div><div class="v41-guide-mask" data-v41-mask="bottom"></div><div class="v41-guide-mask" data-v41-mask="left"></div><div class="v41-guide-mask" data-v41-mask="right"></div><div class="v41-guide-ring"></div><aside class="v41-guide-bubble" role="dialog" aria-live="polite"><div class="v41-guide-kicker">'+copy.k+' · '+copy.step+' '+String(index+1).padStart(2,'0')+' / 05</div><div class="v41-guide-dots">'+list.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><small>'+copy.spot+'</small><h2>'+s.title+'</h2><p>'+s.body+'</p>'+(last?'<label><input type="checkbox" data-v41-agree> <span>'+copy.agree+'</span></label>':'')+'<div class="v41-guide-actions">'+(index?'<button type="button" data-v41-back>'+copy.back+'</button>':'')+'<button type="button" class="primary" data-v41-next '+(last?'disabled':'')+'>'+ (last?copy.finish:copy.next) +'</button></div>'+(!replay?'<em>'+copy.required+'</em>':'')+'</aside>';
+    const advance=h.querySelector('[data-v41-next]');h.querySelector('[data-v41-agree]')?.addEventListener('change',e=>advance.disabled=!e.target.checked);h.querySelector('[data-v41-back]')?.addEventListener('click',()=>{index--;openStep()});advance.addEventListener('click',()=>{if(last){try{localStorage.setItem(KEY,'1')}catch(e){}clear();h.remove();window.v2go?.('home');return}index++;openStep()});
+  }
+  function wait(attempt=0){const s=steps[lang()][index],el=document.querySelector(s.sel);if(!el){if(attempt<32)return setTimeout(()=>wait(attempt+1),160);return}target=el;target.classList.add('v41-guide-target');target.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});setTimeout(position,300)}
+  function openStep(){clear();const s=steps[lang()][index];if(s.prepare)s.prepare();else window.v2go?.(s.route);paint();setTimeout(wait,180)}
+  function open(isReplay){if(host())return;replay=!!isReplay;index=0;const h=document.createElement('div');h.id='v41SpotlightGuide';document.body.appendChild(h);openStep()}
+  window.startSpowerFirstRun=open;
+  function boot(){let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}if(!done)setTimeout(()=>open(false),900);window.addEventListener('resize',position);window.addEventListener('scroll',position,true);const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);return result};next.__v41SpotGuide=true;window.applyLang=next;}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
