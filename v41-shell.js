@@ -152,6 +152,72 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openInitialRoute);else openInitialRoute();
 })();
 
+/*
+   中文：项目保修计划扩展。它读取协议页面已有的默认年限，按安装日期计算到期日；
+   每个项目仍可逐项改为自定义日期，并保存回同一个 Invoice No. 记录。
+   English: Project warranty schedule extension. It reads existing Agreement defaults,
+   calculates expiries from the install date, and allows per-item overrides saved
+   to the same Invoice No. record.
+*/
+(function(){
+  const hub=()=>document.getElementById('v43OpsHub');
+  const db=()=>window.__v2?.db,me=()=>window.__v2?.ME;
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const role=()=>window.__v5Role?.()||'sales';
+  const editable=()=>!!me()&&!['scheduler','admin','hr'].includes(role());
+  const key=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const labels=()=>en()?{title:'Warranty schedule',sub:'Agreement defaults are calculated from the installation date. Override only when this project has a different written commitment.',reset:'Use Agreement defaults',save:'Save warranty schedule',saved:'Warranty schedule saved.',signin:'Sign in and save the project record first.',need:'Enter the install date and Invoice No. first.',custom:'Custom expiry',auto:'Auto',item:'Coverage',term:'Term (months)',expiry:'Expiry',note:'The original agreement terms are kept as the default; a saved custom date applies only to this project.'}:{title:'保修到期计划',sub:'按安装日期自动计算协议默认期限；只有该项目有书面不同承诺时，才逐项改为自定义日期。',reset:'使用协议默认条款',save:'保存保修计划',saved:'保修计划已保存。',signin:'请先登录并保存项目记录。',need:'请先填写安装日期和 Invoice No.。',custom:'自定义到期日',auto:'自动',item:'保障项目',term:'期限（月）',expiry:'到期日',note:'协议原有条款会保留为默认值；保存后的自定义日期只影响当前项目。'};
+  const parseMonths=(v,fallback)=>{const n=Number(String(v||'').match(/\d+(?:\.\d+)?/)?.[0]);if(!n)return fallback;return /month/i.test(String(v))?Math.round(n):Math.round(n*12)};
+  const defaults=()=>[
+    ['panelProduct',en()?'Panel product warranty':'面板产品质保',parseMonths(document.getElementById('qpWPanelP')?.value,180)],
+    ['panelPerformance',en()?'Panel performance warranty':'面板效能质保',parseMonths(document.getElementById('qpWPanelE')?.value,360)],
+    ['inverter',en()?'Inverter warranty':'逆变器质保',parseMonths(document.getElementById('qpWInv')?.value,120)],
+    ['battery',en()?'Battery warranty':'电池质保',parseMonths(document.getElementById('qpWBatt')?.value,120)],
+    ['mounting',en()?'Mounting structure':'支架质保',parseMonths(document.getElementById('qpWMount')?.value,120)],
+    ['workmanship',en()?'Workmanship':'施工质保',parseMonths(document.getElementById('qpWWork')?.value,36)],
+    ['leak',en()?'Water leakage':'防漏水质保',parseMonths(document.getElementById('qpWLeak')?.value,12)]
+  ];
+  const addMonths=(date,months)=>{if(!date)return '';const d=new Date(date+'T00:00:00');if(Number.isNaN(d.getTime()))return '';d.setMonth(d.getMonth()+Number(months||0));return d.toISOString().slice(0,10)};
+  const isActive=()=>hub()?.classList.contains('active');
+  function populate(host,plan){
+    const current=Object.fromEntries((plan?.items||[]).map(x=>[x.id,x]));
+    host.querySelectorAll('[data-warranty-row]').forEach(row=>{const old=current[row.dataset.warrantyRow];if(!old)return;row.querySelector('[data-warranty-months]').value=old.months||row.querySelector('[data-warranty-months]').value;row.querySelector('[data-warranty-custom]').value=old.customExpiry||'';});recalc(host);
+  }
+  function recalc(host){
+    const date=host.closest('.v43-ops-editor')?.querySelector('[data-ops-date]')?.value||'';
+    host.querySelectorAll('[data-warranty-row]').forEach(row=>{const months=row.querySelector('[data-warranty-months]').value,custom=row.querySelector('[data-warranty-custom]').value;row.querySelector('[data-warranty-expiry]').value=custom||addMonths(date,months);row.classList.toggle('custom',!!custom);});
+  }
+  async function load(host){const editor=host.closest('.v43-ops-editor'),invoice=editor?.querySelector('[data-ops-invoice]')?.value||'',id=key(invoice);if(!id||!db()||!me())return;try{const snap=await db().collection('project_records').doc(id).get();if(snap.exists)populate(host,snap.data().warrantyPlan)}catch(e){/* Existing project form already displays the access state. */}}
+  async function save(host){const t=labels(),editor=host.closest('.v43-ops-editor'),invoice=editor?.querySelector('[data-ops-invoice]')?.value||'',date=editor?.querySelector('[data-ops-date]')?.value||'',id=key(invoice);if(!id||!date){alert(t.need);return}if(!db()||!me()){alert(t.signin);return}const button=host.querySelector('[data-warranty-save]');button.disabled=true;try{const items=[...host.querySelectorAll('[data-warranty-row]')].map(row=>({id:row.dataset.warrantyRow,label:row.querySelector('[data-warranty-label]').textContent,months:Number(row.querySelector('[data-warranty-months]').value||0),customExpiry:row.querySelector('[data-warranty-custom]').value||null,expiresAt:row.querySelector('[data-warranty-expiry]').value||null}));await db().collection('project_records').doc(id).set({warrantyPlan:{installDate:date,items,updatedAt:Date.now(),updatedBy:me().uid},updatedAt:Date.now()},{merge:true});alert(t.saved)}catch(e){alert(e.message||String(e))}finally{button.disabled=false}}
+  function mount(){const root=hub(),editor=root?.querySelector('.v43-ops-editor');if(!root||!editor||!isActive()||editor.querySelector('#v44WarrantyPlan'))return;const t=labels(),can=editable(),holder=document.createElement('section');holder.id='v44WarrantyPlan';holder.className='v44-warranty-plan';holder.innerHTML='<div class="v44-warranty-head"><div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" data-warranty-reset '+(!can?'disabled':'')+'>'+t.reset+'</button></div><div class="v44-warranty-table"><div class="v44-warranty-row v44-warranty-labels"><span>'+t.item+'</span><span>'+t.term+'</span><span>'+t.custom+'</span><span>'+t.expiry+'</span></div>'+defaults().map(([id,label,months])=>'<div class="v44-warranty-row" data-warranty-row="'+id+'"><b data-warranty-label>'+label+'</b><input type="number" min="1" data-warranty-months value="'+months+'" '+(!can?'disabled':'')+'><input type="date" data-warranty-custom '+(!can?'disabled':'')+'><input type="date" data-warranty-expiry disabled></div>').join('')+'</div><p class="v44-warranty-note">'+t.note+'</p><button type="button" class="v44-warranty-save" data-warranty-save '+(!can?'disabled':'')+'>'+t.save+'</button>';
+    const anchor=editor.querySelector('[data-ops-save]');anchor?.before(holder);holder.addEventListener('input',()=>recalc(holder));holder.querySelector('[data-warranty-reset]').onclick=()=>{holder.querySelectorAll('[data-warranty-row]').forEach((row,i)=>{row.querySelector('[data-warranty-months]').value=defaults()[i][2];row.querySelector('[data-warranty-custom]').value=''});recalc(holder)};holder.querySelector('[data-warranty-save]').onclick=()=>save(holder);recalc(holder);load(holder);
+  }
+  let queued=false;const observe=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mount()})};new MutationObserver(observe).observe(document.documentElement,{childList:true,subtree:true});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe);else observe();
+})();
+
+/*
+   中文：按角色显示的更新说明。更新内容先写在前端清单中，后续可无缝换成
+   Firebase app_updates 集合；已阅读状态只属于当前登录帐号与当前浏览器。
+   English: Role-aware release notes. Entries live in this client list for now and
+   can later move to a Firebase app_updates collection. Read state is per user/browser.
+*/
+(function(){
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const tags=()=>Array.isArray(window.__v2?.MEDOC?.tags)?window.__v2.MEDOC.tags:[];
+  const uid=()=>window.__v2?.ME?.uid||'visitor';
+  const roleMatch=roles=>roles.includes('all')||roles.some(r=>tags().includes(r))||!!window.__v2?.IS_ADMIN;
+  const entries=()=>[
+    {id:'project-ops-1',roles:['super','vice','ops','scheduler','rm','sales'],zh:{title:'项目运营中心上线',body:'以 Invoice No. 串联安装、保险、保修与售后。销售只能看自己项目；区域经理按分行查看；排期只更新安装资料。'},en:{title:'Project Operations Centre is live',body:'Invoice No. links installation, insurance, warranty and after-sales. Sales see their own projects; regional managers use branch scope; schedulers update installation details only.'}},
+    {id:'warranty-plan-1',roles:['super','vice','ops','rm','sales'],zh:{title:'保修到期自动计划',body:'填写安装日期后，会按协议默认期限算出各项到期日。每一项都可只为该项目改成自定义日期。'},en:{title:'Automatic warranty schedule',body:'After entering the install date, expiry dates are calculated from Agreement defaults. Each item can be overridden for this project only.'}},
+    {id:'scheduler-scope-1',roles:['scheduler'],zh:{title:'排期权限说明',body:'排期人员只需更新安装日期与状态；保修、保险、售后与商业资料仍由对应部门负责。'},en:{title:'Scheduler permission scope',body:'Schedulers update installation dates and status only. Warranty, insurance, after-sales and commercial data remain with the responsible teams.'}}
+  ].filter(x=>roleMatch(x.roles));
+  const key=()=>`spower:release-notes:${uid()}:v1`;
+  function open(){let old=document.getElementById('v44ReleaseNotes');if(old){old.remove();return}const t=en()?{k:'SPOWER · RELEASE NOTES',title:'What changed for your workspace',sub:'Only updates relevant to your current role are shown.',done:'Mark as read',close:'Close',none:'There are no role-specific updates at the moment.'}:{k:'SPOWER · 更新说明',title:'与你当前岗位相关的更新',sub:'这里只显示你现在需要知道的内容。',done:'标记为已阅读',close:'关闭',none:'目前没有需要特别告知的岗位更新。'};const notes=entries(),el=document.createElement('div');el.id='v44ReleaseNotes';el.innerHTML='<section class="v44-release-card" role="dialog" aria-modal="true"><button class="v44-release-close" data-release-close>×</button><div class="v44-release-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p><div class="v44-release-list">'+(notes.length?notes.map(n=>'<article><b>'+n[en()?'en':'zh'].title+'</b><span>'+n[en()?'en':'zh'].body+'</span></article>').join(''):'<article><span>'+t.none+'</span></article>')+'</div><button class="v44-release-done" data-release-done>'+t.done+'</button></section>';const close=()=>el.remove();el.querySelector('[data-release-close]').onclick=close;el.onclick=e=>{if(e.target===el)close()};el.querySelector('[data-release-done]').onclick=()=>{try{localStorage.setItem(key(),'1')}catch(e){}document.getElementById('v44UpdatesButton')?.classList.remove('unread');close()};document.body.appendChild(el)}
+  function mount(){if(document.getElementById('v44UpdatesButton'))return;const bar=document.querySelector('.topbar'),lang=document.getElementById('langBtn');if(!bar||!lang)return;const b=document.createElement('button');b.id='v44UpdatesButton';b.type='button';b.textContent=en()?'Updates':'更新说明';try{if(!localStorage.getItem(key()))b.classList.add('unread')}catch(e){}b.onclick=open;bar.insertBefore(b,lang)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,300));else setTimeout(mount,300);
+})();
+
 /* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
 (function(){
   function simplify(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(!hero)return;hero.querySelectorAll('.v41-pills [data-route]:not([data-route="kb"]),.v41-pills [data-public]').forEach(b=>b.remove())}
