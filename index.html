@@ -226,6 +226,7 @@
     <button type="button" id="wizardToggle" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent2,#b8842a);background:rgba(240,185,60,.1);color:var(--accent2,#b8842a);font-weight:700;font-size:.82rem;cursor:pointer;">
       <span>🧭</span><span id="wizardToggleTxt">开启分步引导填写</span>
     </button>
+    <div id="livePreviewStatus" hidden aria-live="polite"></div>
   </div>
 
   <div class="card" id="pasteCard" style="border-color:var(--accent);">
@@ -8175,6 +8176,8 @@ if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); apply
 #tab1.v28-split #tab1FormCol{ flex:1 1 600px; min-width:0; }
 #tab1PreviewCol{ display:none; flex:0 0 340px; width:340px; }
 #tab1.v28-split #tab1PreviewCol{ display:block; position:sticky; top:66px; }
+#tab1PreviewCol.v28-preview-ping{ animation:v28PreviewPing 1.1s ease-out; }
+@keyframes v28PreviewPing{0%,100%{box-shadow:none}45%{box-shadow:0 0 0 5px rgba(77,208,138,.28),0 0 32px rgba(77,208,138,.2)}}
 @media(min-width:1300px){ #tab1PreviewCol{ flex-basis:380px; width:380px; } }
 @media(min-width:1101px){ body.v28-split .wrap{ max-width:1360px; } }
 @media(max-width:1100px){
@@ -8185,6 +8188,7 @@ if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); apply
 .v28-page-frame{ background:#fff; overflow:hidden; border-radius:4px; margin-bottom:14px;
   box-shadow:0 6px 22px rgba(0,0,0,.45); }
 #livePreviewToggle:active{ transform:scale(.97); }
+#livePreviewStatus{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;border:1px solid rgba(77,208,138,.34);border-radius:999px;background:rgba(77,208,138,.08);color:#9ce3bb;font-size:.72rem;font-weight:700;animation:v28PreviewStatusIn .22s ease-out;}#livePreviewStatus button{border:0;border-radius:999px;padding:5px 9px;background:rgba(77,208,138,.18);color:#c8ffe1;font:800 .7rem inherit;cursor:pointer;}#livePreviewStatus button:hover{background:rgba(77,208,138,.29);}@keyframes v28PreviewStatusIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
 <script id="v28js">
 (function(){
@@ -8285,6 +8289,20 @@ function updateToggleLabel(){
     : (isEn()?'Turn on split preview':'开启左右分屏实时预览');
 }
 
+function updatePreviewStatus(){
+  const status=$('livePreviewStatus'); if(!status) return;
+  status.hidden=!splitActive;
+  if(!splitActive){ status.innerHTML=''; return; }
+  const narrow=window.matchMedia('(max-width:1100px)').matches;
+  const E=isEn();
+  status.innerHTML='<span>✓ '+(E?(narrow?'Preview is below the form.':'Preview is now fixed on the right.'): (narrow?'预览已开启，在表单下方。':'预览已开启，在表单右侧。'))+'</span><button type="button" id="livePreviewJump">'+(E?'View preview ↓':'查看预览 ↓')+'</button>';
+  $('livePreviewJump')?.addEventListener('click',()=>{
+    const col=$('tab1PreviewCol'); if(!col) return;
+    col.scrollIntoView({behavior:'smooth',block:'start'});
+    col.classList.remove('v28-preview-ping'); void col.offsetWidth; col.classList.add('v28-preview-ping');
+  });
+}
+
 function mount(){
   const btn=$('livePreviewToggle');
   if(!btn || btn.dataset.v28Bound) return;
@@ -8297,11 +8315,12 @@ function mount(){
     document.body.classList.toggle('v28-split', splitActive);
     if(tab1) tab1.classList.toggle('v28-split', splitActive);
     updateToggleLabel();
+    updatePreviewStatus();
     if(splitActive){ lastSig=''; renderLivePreview(); }
   });
 }
 const _applyL=window.applyLang;
-if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); updateToggleLabel(); if(splitActive) renderLivePreview(); }; }
+if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); updateToggleLabel(); updatePreviewStatus(); if(splitActive) renderLivePreview(); }; }
 
 let tries=0;
 (function boot(){
