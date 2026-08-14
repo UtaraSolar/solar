@@ -3023,6 +3023,7 @@ function fbErr(e){
 /* ---------------- 登录状态变化 ---------------- */
 async function onAuthChange(user){
   ME = user;
+  window.dispatchEvent(new Event('spower-auth-change'));
   [unsubCards,unsubUsers,unsubSet,unsubAdmin].forEach(u=>{ if(u) u(); });
   unsubCards=unsubUsers=unsubSet=unsubAdmin=null;
   if(!user){
@@ -12274,7 +12275,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260814-06"></script>
+<script src="v41-shell.js?v=20260814-07"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){

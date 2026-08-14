@@ -20,7 +20,7 @@
   function mobileTools(){const b=document.querySelector('#botNav [data-go="t3"]');if(!b)return;b.dataset.go='tools';b.innerHTML='<span class="ic">▦</span><span class="lbl">'+((typeof curLang!=='undefined'&&curLang==='en')?'Tools':'工具')+'</span>'}
   function greeting(){const v=window.__v2||{},n=(v.MEDOC&&v.MEDOC.displayName)||(v.ME&&v.ME.email||'').split('@')[0]||'';const h=new Date().getHours(),g=h<11?'早安':h<15?'午安':'晚上好';return n?g+'，'+n:g}
   function liveGreeting(){const en=typeof curLang!=='undefined'&&curLang==='en',now=new Date(),day=new Intl.DateTimeFormat(en?'en-MY':'zh-CN',{weekday:'short',month:'short',day:'numeric'}).format(now),clock=new Intl.DateTimeFormat(en?'en-MY':'zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);return '👋 '+greeting()+' · '+day+' '+clock}
-  function boot(){makeRail();removeLegacyGate();addBrief();mountQuoteHub();mobileTools();document.addEventListener('click',e=>{const b=e.target.closest('#botNav [data-go="tools"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openTools()},true);setInterval(()=>{document.body.classList.toggle('v41-on-kb',!!document.querySelector('#kbTab.active'));const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.querySelector('.v41-greeting')){const tag=document.createElement('span');tag.className='v41-greeting';hero.prepend(tag)}const greetEl=hero&&hero.querySelector('.v41-greeting');if(greetEl)greetEl.textContent=liveGreeting()},500);const cur=(location.hash||'#home').slice(1);document.body.classList.toggle('v41-on-kb',cur==='kb');mark(cur);const lang=document.getElementById('langBtn');if(lang&&!lang.dataset.v41){lang.dataset.v41='1';lang.addEventListener('click',()=>setTimeout(()=>{const d=document.getElementById('v41Dashboard'),q=document.getElementById('v41QuoteHub');if(d)d.remove();if(q)q.remove();addBrief();mountQuoteHub();mobileTools()},30))}}
+  function boot(){makeRail();removeLegacyGate();addBrief();mountQuoteHub();mobileTools();document.addEventListener('click',e=>{const b=e.target.closest('#botNav [data-go="tools"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openTools()},true);const refreshHome=()=>{document.body.classList.toggle('v41-on-kb',!!document.querySelector('#kbTab.active'));const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.querySelector('.v41-greeting')){const tag=document.createElement('span');tag.className='v41-greeting';hero.prepend(tag)}const greetEl=hero&&hero.querySelector('.v41-greeting');if(greetEl)greetEl.textContent=liveGreeting()};refreshHome();setInterval(refreshHome,30000);const cur=(location.hash||'#home').slice(1);document.body.classList.toggle('v41-on-kb',cur==='kb');mark(cur);const lang=document.getElementById('langBtn');if(lang&&!lang.dataset.v41){lang.dataset.v41='1';lang.addEventListener('click',()=>setTimeout(()=>{const d=document.getElementById('v41Dashboard'),q=document.getElementById('v41QuoteHub');if(d)d.remove();if(q)q.remove();addBrief();mountQuoteHub();mobileTools()},30))}}
   const old=window.v2go; if(typeof old==='function'&&!old.__v41){const wrapped=function(k){if(k!=='qg')try{window.__v2?.closeModal?.()}catch(e){}if(k==='tools'){openTools();return}const out=old.apply(this,arguments);setTimeout(()=>{document.body.classList.toggle('v41-on-kb',k==='kb');addBrief();mountQuoteHub();mark(k)},0);return out};wrapped.__v41=true;window.v2go=wrapped}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
@@ -72,8 +72,8 @@
   }
   window.startSpowerFirstRun=open;
   function boot(){
-    let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
-    if(!done)setTimeout(()=>open(false),700);
+    /* Superseded by the authenticated spotlight guide below. Keep this legacy
+       renderer dormant so a fresh browser never gets two overlapping tours. */
     const old=window.applyLang;if(typeof old==='function'&&!old.__v41FirstRun){const next=function(){const out=old.apply(this,arguments);if(root())setTimeout(render,0);return out};next.__v41FirstRun=true;window.applyLang=next;}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
@@ -181,7 +181,7 @@
     en:{kicker:'SPOWER · WORKFLOW',title:'Customers first. Proposal next. Delivery last.',sub:'Every tool is still here; this simply shows where today’s work begins.',steps:[['01','Customers & follow-up','Add, find or work through follow-up customers','kb'],['02','Sizing & quotation','Calculate first, then generate a quotation','qg'],['03','Delivery & documents','Agreement, ATAP, CCC and installation documents','atap']]}
   };
   function paint(){const dash=document.getElementById('v41Dashboard');if(!dash||dash.querySelector('#v41Workflow'))return;const t=copy[typeof curLang!=='undefined'&&curLang==='en'?'en':'zh'],el=document.createElement('section');el.id='v41Workflow';el.innerHTML='<div class="v41-workflow-head"><div><span>'+t.kicker+'</span><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" data-v41-all>▦ '+(typeof curLang!=='undefined'&&curLang==='en'?'All tools':'查看全部工具')+'</button></div><div class="v41-workflow-steps">'+t.steps.map((x,i)=>'<button type="button" class="v41-workflow-step" data-v41-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+(i<t.steps.length-1?'<em>→</em>':'')+'</button>').join('')+'</div>';el.querySelectorAll('[data-v41-go]').forEach(b=>b.onclick=()=>window.v2go?.(b.dataset.v41Go));el.querySelector('[data-v41-all]').onclick=()=>window.v2go?.('tools');dash.querySelector('.v41-hero')?.insertAdjacentElement('afterend',el)}
-  function start(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v41Flow){const next=function(l){const r=old.apply(this,arguments);document.getElementById('v41Workflow')?.remove();setTimeout(paint,0);return r};next.__v41Flow=true;window.applyLang=next;}setInterval(paint,1200)}
+  function start(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v41Flow){const next=function(l){const r=old.apply(this,arguments);document.getElementById('v41Workflow')?.remove();setTimeout(paint,0);return r};next.__v41Flow=true;window.applyLang=next;}setInterval(paint,10000)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,350));else setTimeout(start,350);
 })();
 
@@ -220,8 +220,54 @@
   }
   function wait(attempt=0){const s=steps[lang()][index],el=document.querySelector(s.sel);if(!el){if(attempt<32)return setTimeout(()=>wait(attempt+1),160);return}target=el;target.classList.add('v41-guide-target');target.scrollIntoView({behavior:'auto',block:'center',inline:'center'});setTimeout(position,70)}
   function openStep(){clear();const s=steps[lang()][index];if(s.prepare)s.prepare();else window.v2go?.(s.route);paint();setTimeout(wait,180)}
-  function open(isReplay){if(host())return;replay=!!isReplay;index=0;const h=document.createElement('div');h.id='v41SpotlightGuide';document.body.appendChild(h);openStep()}
+  const signedIn=()=>!!window.__v2?.ME;
+  function authGate(){
+    window.v2go?.('kb');
+    setTimeout(()=>{const m=document.getElementById('kbAuthMsg');if(m)m.textContent=lang()==='en'?'Sign in or register with your invitation code first. The guide will begin after sign-in.':'请先登录，或用邀请码注册。登录后会自动开始教学。'},90);
+  }
+  function open(isReplay){
+    if(host())return;
+    if(!signedIn()){if(isReplay)authGate();return}
+    replay=!!isReplay;index=0;const h=document.createElement('div');h.id='v41SpotlightGuide';document.body.appendChild(h);openStep()
+  }
   window.startSpowerFirstRun=open;
-  function boot(){let done=false,raf=0;try{done=localStorage.getItem(KEY)==='1'}catch(e){}if(!done)setTimeout(()=>open(false),900);window.addEventListener('resize',position);window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;position()})},true);const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);return result};next.__v41SpotGuide=true;window.applyLang=next;}}
+  function boot(){
+    let raf=0,autoTimer=0;
+    const startAfterOpening=()=>{
+      let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
+      if(done||host()||!signedIn()||autoTimer)return;
+      const hero=document.querySelector('#v41Dashboard .v41-hero');
+      if(!hero){setTimeout(startAfterOpening,180);return}
+      /* Leave the opening animation and dashboard render unobstructed first. */
+      autoTimer=setTimeout(()=>{autoTimer=0;let finished=false;try{finished=localStorage.getItem(KEY)==='1'}catch(e){}if(!finished&&signedIn()&&!host())open(false)},1800);
+    };
+    setTimeout(startAfterOpening,300);
+    window.addEventListener('spower-auth-change',startAfterOpening);
+    window.addEventListener('resize',position);
+    window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;position()})},{capture:true,passive:true});
+    const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);return result};next.__v41SpotGuide=true;window.applyLang=next;}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* A visible, reusable rules entry. It is deliberately separate from All tools. */
+(function(){
+  function addEntry(){
+    const flow=document.getElementById('v41Workflow');
+    if(!flow||flow.querySelector('[data-v41-guide]'))return;
+    const all=flow.querySelector('[data-v41-all]');
+    if(!all)return;
+    const en=typeof curLang!=='undefined'&&curLang==='en';
+    const actions=document.createElement('div');actions.className='v41-workflow-actions';
+    const guide=document.createElement('button');guide.type='button';guide.dataset.v41Guide='1';guide.innerHTML='◌ '+(en?'Rules & guide':'规则与教学');
+    guide.onclick=()=>window.startSpowerFirstRun?.(true);
+    all.parentNode.insertBefore(actions,all);actions.append(guide,all);
+  }
+  function boot(){
+    addEntry();
+    const old=window.applyLang;
+    if(typeof old==='function'&&!old.__v41GuideEntry){const next=function(){const out=old.apply(this,arguments);setTimeout(addEntry,70);return out};next.__v41GuideEntry=true;window.applyLang=next;}
+    setTimeout(addEntry,250);setTimeout(addEntry,1250);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
