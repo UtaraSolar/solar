@@ -7,6 +7,11 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
+<script>
+  /* 中文：旧路由初始化前先保留分享链接的原始 hash，供后续模块安全接管。
+     English: Preserve a shared-link hash before legacy routing initialises. */
+  window.__spowerInitialHash=location.hash||'';
+</script>
 <meta name="color-scheme" content="dark">
 <!-- ===== PWA 网页版App ===== -->
 <link rel="manifest" href="manifest.json">
@@ -12281,7 +12286,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260814-14"></script>
+<script src="v41-shell.js?v=20260814-15"></script>
 <script id="v42SalesShare">
 /* Test-stage sales sharing: a customer link carries the intended WhatsApp return route. */
 (function(){

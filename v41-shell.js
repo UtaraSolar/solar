@@ -88,7 +88,7 @@
 */
 (function(){
   const pageId='v43OpsHub',records=[];
-  const requestedOpsAtStart=(location.hash||'').slice(1)==='ops';
+  const requestedOpsAtStart=(window.__spowerInitialHash||location.hash||'').slice(1)==='ops';
   let unsubscribe=null,selected='',accessError='';
   const en=()=>typeof curLang!=='undefined'&&curLang==='en';
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
