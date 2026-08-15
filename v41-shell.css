@@ -313,6 +313,12 @@ button{font-family:inherit}button:focus-visible{outline:3px solid rgba(244,211,1
 @media(max-width:760px){#v41Dashboard .v83-hero-field{right:-164px!important;top:-150px!important;width:370px!important;height:370px!important;filter:blur(29px)!important;opacity:.43!important;animation-duration:18s!important}}
 @media(prefers-reduced-motion:reduce){#v41Dashboard .v83-hero-field{animation:none!important}}
 
+/* V85 elegant sun / 太阳下移并以缓慢转动和浮动呈现，避免快速机械感。 */
+#v41Dashboard .v83-hero-sun{right:58px!important;top:18px!important;opacity:.13!important;animation:v85SunElegance 16s cubic-bezier(.45,.05,.25,1) infinite!important}
+@keyframes v85SunElegance{0%,100%{transform:rotate(0deg) translate3d(0,0,0) scale(1);opacity:.1}24%{opacity:.15}50%{transform:rotate(180deg) translate3d(0,8px,0) scale(1.025);opacity:.17}76%{opacity:.13}to{transform:rotate(360deg) translate3d(0,0,0) scale(1);opacity:.1}}
+@media(max-width:760px){#v41Dashboard .v83-hero-sun{right:-5px!important;top:8px!important;font-size:145px!important;animation-duration:20s!important}}
+@media(prefers-reduced-motion:reduce){#v41Dashboard .v83-hero-sun{animation:none!important}}
+
 /* V82 visible motion / 更容易感知的首页动效：保持克制，只缩短旋转周期。 */
 #v41Dashboard .v41-hero:before{animation:v82V42Field 12s linear infinite!important}
 #v41Dashboard .v41-hero:after{animation:v82V42Sun 9s ease-in-out infinite!important}

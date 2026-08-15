@@ -363,6 +363,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v85-elegant-home-sun',version:'V85',date:'2026-08-15',scope:'all',zh:{title:'首页太阳位置与动效细修',body:'太阳下移至右侧中段；改为 16 秒优雅转动与轻微浮动，减少过快、过硬的视觉感。'},en:{title:'Home sun placement and motion refined',body:'The sun is lowered into the right-side middle area and now uses a 16-second elegant rotation with a subtle float.'}},
     {id:'v84-soft-home-light',version:'V84',date:'2026-08-15',scope:'all',zh:{title:'首页背景光层柔化',body:'移除会产生尖角的青红扇形渐变，改成柔和的红绿漫反射光团；太阳动效保留。'},en:{title:'Home background light softened',body:'The sharp red-green wedge gradient was replaced with soft diffused light, while the animated sun remains.'}},
     {id:'v82-visible-home-motion',version:'V82',date:'2026-08-15',scope:'all',zh:{title:'首页太阳与背景动效加强',body:'太阳改为更容易观察到的 9 秒旋转与浮动；青红背景层改为 12 秒缓慢旋转。手机保持较低强度，减少动态效果时会自动静止。'},en:{title:'Home sun and background motion strengthened',body:'The sun now has an easier-to-notice 9-second rotation and float, while the red-green background layer rotates slowly every 12 seconds. Mobile remains restrained and reduced-motion turns both off.'}},
     {id:'v81-backup-sun-return',version:'V81',date:'2026-08-15',scope:'all',zh:{title:'首页备份太阳动效恢复',body:'按旧版首页构图把右侧太阳重新加入：缓慢旋转并轻微浮动；仍保留备份的柔和背景，不使用近期的大太阳／轨道效果。'},en:{title:'Backup home sun motion restored',body:'The right-side sun from the earlier home composition is back with a slow rotation and gentle float. The soft backup ambience remains, without the recent large-sun or orbit treatment.'}},
