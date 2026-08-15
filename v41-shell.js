@@ -25,6 +25,16 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* V72 is a presentation-only motion layer: routes and business data stay intact. */
+(function(){
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktop=()=>innerWidth>1024&&!reduced();
+  window.openSpowerRulesGuide=()=>typeof window.startSpowerFirstRun==='function'&&window.startSpowerFirstRun(true);
+  function splash(){if(reduced()||document.getElementById('spowerBrandIntro'))return;const e=document.createElement('div');e.id='spowerBrandIntro';e.setAttribute('aria-hidden','true');e.innerHTML='<div class="spower-intro-line"></div><div class="spower-intro-mark"><img src="spower-logo.svg" alt=""><span>SPOWER</span><small>SOLAR WORKSPACE</small></div>';document.body.appendChild(e);setTimeout(()=>e.classList.add('is-leaving'),1040);setTimeout(()=>e.remove(),1320)}
+  function settle(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.dataset.v72){hero.dataset.v72='1';hero.addEventListener('pointermove',e=>{if(!desktop())return;const r=hero.getBoundingClientRect();hero.style.setProperty('--solar-x',((e.clientX-r.left)/r.width-.5).toFixed(3));hero.style.setProperty('--solar-y',((e.clientY-r.top)/r.height-.5).toFixed(3))});hero.addEventListener('pointerleave',()=>{hero.style.removeProperty('--solar-x');hero.style.removeProperty('--solar-y')})}document.querySelectorAll('#v41Dashboard .v41-metric b').forEach((e,i)=>{if(e.dataset.v72count)return;const n=Number(e.textContent.trim());if(!Number.isFinite(n))return;e.dataset.v72count='1';if(reduced())return;e.textContent='0';setTimeout(()=>{const s=performance.now(),tick=t=>{const p=Math.min(1,(t-s)/420);e.textContent=String(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1360+i*115)})}
+  function boot(){splash();setTimeout(settle,80);setInterval(settle,1600)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
 
 /* 中文：项目运营内的 Tech 分配器。先保存项目，再分配现场账号；避免销售端直接指派。
    English: Assign a field account only from Operations after the Invoice project has been saved. */
@@ -519,6 +529,14 @@
 
 /* A visible, reusable rules entry. It is deliberately separate from All tools. */
 (function(){
+  function openRulesCenter(){
+    if(document.getElementById('v72RulesCenter'))return;
+    const en=typeof curLang!=='undefined'&&curLang==='en';
+    const t=en?{k:'SPOWER · RULES & GUIDE',h:'A clear path for every project.',p:'Use the real workspaces below. Customer data stays inside SPOWER; verify every formal quote before it is sent.',x:'Close',a:'Customers',b:'Sizing',c:'Quotation',d:'Delivery',r:'Replay full guide'}:{k:'SPOWER · 规则与教学',h:'每个项目，都走清楚的一条路。',p:'从下面进入真实工作区。客户资料只用于 SPOWER 内部；正式报价发出前必须核对。',x:'关闭',a:'客户与跟进',b:'方案测算',c:'报价中心',d:'交付资料',r:'重播完整教学'};
+    const el=document.createElement('div');el.id='v72RulesCenter';el.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="v72RulesTitle"><button type="button" data-v72-close aria-label="'+t.x+'">×</button><small>'+t.k+'</small><h2 id="v72RulesTitle">'+t.h+'</h2><p>'+t.p+'</p><div class="v72-rules-routes"><button data-v72-route="kb">01 · '+t.a+'</button><button data-v72-route="sizing">02 · '+t.b+'</button><button data-v72-route="qg">03 · '+t.c+'</button><button data-v72-route="atap">04 · '+t.d+'</button></div><button class="v72-rules-replay" data-v72-replay>'+t.r+'</button></section>';
+    const close=()=>el.remove();el.querySelector('[data-v72-close]').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelectorAll('[data-v72-route]').forEach(b=>b.onclick=()=>{close();window.v2go?.(b.dataset.v72Route)});el.querySelector('[data-v72-replay]').onclick=()=>{close();window.startSpowerFirstRun?.(true)};document.body.appendChild(el);
+  }
+  window.openSpowerRulesGuide=openRulesCenter;
   function addEntry(){
     const flow=document.getElementById('v41Workflow');
     if(!flow||flow.querySelector('[data-v41-guide]'))return;
@@ -527,7 +545,7 @@
     const en=typeof curLang!=='undefined'&&curLang==='en';
     const actions=document.createElement('div');actions.className='v41-workflow-actions';
     const guide=document.createElement('button');guide.type='button';guide.dataset.v41Guide='1';guide.innerHTML='◌ '+(en?'Rules & guide':'规则与教学');
-    guide.onclick=()=>window.startSpowerFirstRun?.(true);
+    guide.onclick=openRulesCenter;
     all.parentNode.insertBefore(actions,all);actions.append(guide,all);
   }
   function boot(){
