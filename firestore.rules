@@ -67,11 +67,11 @@ service cloud.firestore {
           && request.auth.token.email in ['weiqianchan33@gmail.com','spowerwed@gmail.com']);
       allow delete: if isSuper() && resource.data.get('founder', false) != true;
     }
-    // Maintenance is public-readable so visitors see the notice before sign-in.
-    // Its write access is deliberately stricter than the general settings path.
+    // 中文：维修状态公开可读，让登录前访客也能看到通知；仅超管与副超管可写。
+    // English: Maintenance is public-readable for pre-login notice; only Super/Vice Admins can write.
     match /settings/maintenance {
       allow read: if true;
-      allow write: if isSuper();
+      allow write: if isSuper() || hasTag('vice');
     }
     match /settings/{doc} {
       allow read: if doc != 'maintenance' && (isSuper() || isActive());
