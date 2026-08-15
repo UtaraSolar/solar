@@ -250,3 +250,21 @@ button{font-family:inherit}button:focus-visible{outline:3px solid rgba(244,211,1
 #v41Dashboard .v41-hero .v41-kicker,#v41Dashboard .v41-hero h1,#v41Dashboard .v41-hero p,#v41Dashboard .v41-hero .v41-pills{position:relative;z-index:2!important;max-width:min(65%,690px)}
 @media(max-width:760px){#v41Dashboard .v41-hero{min-height:245px!important;background:linear-gradient(55deg,rgba(93,42,42,.56) 0 30%,transparent 30%),linear-gradient(125deg,transparent 0 66%,rgba(74,97,52,.34) 66%),linear-gradient(125deg,#151816,#17191a 58%,#222b20)!important}#v41Dashboard .v41-hero:after{right:-15px!important;top:9px!important;font-size:145px!important;opacity:.075!important}#v41Dashboard .v41-hero .v41-kicker,#v41Dashboard .v41-hero h1,#v41Dashboard .v41-hero p,#v41Dashboard .v41-hero .v41-pills{max-width:100%}}
 @media(prefers-reduced-motion:reduce){#v41Dashboard .v41-hero:after{animation:none!important}}
+
+/* V79 hero atmosphere / 首页氛围：取消硬斜切，让日照成为唯一有记忆点的焦点。 */
+#v41Dashboard .v41-hero{background:radial-gradient(440px 260px at 25% 105%,rgba(179,57,72,.18),transparent 73%),radial-gradient(460px 300px at 94% 48%,rgba(89,168,126,.17),transparent 72%),linear-gradient(112deg,#15191a 0%,#101317 55%,#18231d 100%)!important}
+#v41Dashboard .v41-lightfield{display:block!important;right:2.5%!important;width:342px!important;height:250px!important;opacity:.9!important;animation:v79FieldFloat 15s ease-in-out infinite!important}
+#v41Dashboard .v41-lightfield:before{content:''!important;position:absolute!important;inset:8px 5px 8px 15px!important;border-radius:50%!important;background:radial-gradient(ellipse at 55% 49%,rgba(255,229,153,.16),rgba(232,177,77,.055) 21%,rgba(93,211,163,.075) 47%,transparent 69%)!important;animation:v79Halo 10s ease-in-out infinite!important}
+#v41Dashboard .v41-lightfield:after{content:''!important;position:absolute!important;right:13px!important;top:16px!important;width:220px!important;height:220px!important;border:1px solid rgba(211,241,186,.075)!important;border-radius:50%!important;background:none!important;transform:rotate(-25deg)!important;opacity:.75!important}
+#v41Dashboard .v41-light-disc{display:none!important}
+#v41Dashboard .v41-light-ring{display:none!important}
+#v41Dashboard .v41-light-beam{display:none!important}
+#v41Dashboard .v41-light-glint{display:block!important;width:4px!important;height:4px!important;background:#ffe7a0!important;box-shadow:0 0 13px rgba(255,218,117,.8)!important;animation:v79Glint 6s ease-in-out infinite!important}
+#v41Dashboard .v41-light-glint.g1{right:272px!important;top:38px!important}.v41-light-glint.g2{right:26px!important;bottom:45px!important;animation-delay:-3.1s!important}
+#v41Dashboard .v41-hero:after{display:block!important;content:'☀'!important;right:68px!important;top:31px!important;font-size:154px!important;line-height:1!important;color:#d9f26a!important;opacity:.18!important;text-shadow:0 0 24px rgba(228,242,132,.14),0 0 62px rgba(96,210,157,.08)!important;animation:v79SunAlive 20s cubic-bezier(.4,0,.2,1) infinite!important}
+@keyframes v79FieldFloat{0%,100%{transform:translateY(-50%) translate3d(0,0,0)}50%{transform:translateY(calc(-50% - 4px)) translate3d(-3px,0,0)}}
+@keyframes v79Halo{0%,100%{transform:scale(.95);opacity:.48}48%{transform:scale(1.06);opacity:.92}}
+@keyframes v79SunAlive{0%,100%{transform:rotate(0deg) scale(.96);opacity:.12}24%{opacity:.23}50%{transform:rotate(180deg) scale(1.04);opacity:.24}76%{opacity:.16}to{transform:rotate(360deg) scale(.96);opacity:.12}}
+@keyframes v79Glint{0%,100%{transform:translateY(0) scale(.7);opacity:.16}48%{transform:translateY(-8px) scale(1.25);opacity:.95}}
+@media(max-width:760px){#v41Dashboard .v41-lightfield{right:-74px!important;width:247px!important;height:216px!important;opacity:.5!important}#v41Dashboard .v41-hero:after{right:-8px!important;top:31px!important;font-size:132px!important;opacity:.11!important}#v41Dashboard .v41-light-glint.g1{right:213px!important}.v41-light-glint.g2{display:none!important}}
+@media(prefers-reduced-motion:reduce){#v41Dashboard .v41-lightfield,#v41Dashboard .v41-lightfield:before,#v41Dashboard .v41-light-glint,#v41Dashboard .v41-hero:after{animation:none!important}}

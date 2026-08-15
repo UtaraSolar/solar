@@ -336,6 +336,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v79-home-atmosphere',version:'V79',date:'2026-08-15',scope:'all',zh:{title:'首页日照氛围调整',body:'取消硬斜切背景；以柔和红绿环境光、轻光粒和缓慢呼吸旋转的日照作为首页焦点。'},en:{title:'Home solar atmosphere refined',body:'Hard diagonal bands were removed. Soft red-green ambience, light glints and a slow breathing solar mark now form the home focal point.'}},
     {id:'v78-update-centre',version:'V78',date:'2026-08-15',scope:'all',zh:{title:'更新说明已整理',body:'现在只展示一条真正最新更新；今天稍早与历史版本统一折叠，需要时再展开查看。'},en:{title:'Update centre simplified',body:'Only one truly latest update is shown. Earlier updates from today and previous versions are now collapsed until needed.'}},
     {id:'v77-original-hero',version:'V77',date:'2026-08-15',scope:'all',zh:{title:'首页原版构图恢复',body:'首页恢复红绿斜切与简洁日照背景；保留一个低干扰、支持减少动态效果的慢速旋转动效。'},en:{title:'Original home composition restored',body:'The home page returns to the red-green diagonal composition with a simple solar background and one reduced-motion-friendly slow rotation.'}},
     {id:'v76-light-league',version:'V76',date:'2026-08-15',scope:'all',zh:{title:'首页光场与小游戏排行榜',body:'首页日照光场调整为更轻、更不抢内容的动态层；小游戏加入可随时查看的阳光捕手团队排行榜，并保留每人最佳成绩。'},en:{title:'Home light field & mini-game ranking',body:'The home solar light field is now lighter and less distracting. Mini Games now includes an always-available Sun Catcher team ranking that keeps one best score per player.'}},
