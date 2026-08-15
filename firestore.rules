@@ -67,7 +67,16 @@ service cloud.firestore {
           && request.auth.token.email in ['weiqianchan33@gmail.com','spowerwed@gmail.com']);
       allow delete: if isSuper() && resource.data.get('founder', false) != true;
     }
-    match /settings/{doc} { allow read: if isSuper() || isActive(); allow write: if isSuper() || hasTag('vice'); }
+    // Maintenance is public-readable so visitors see the notice before sign-in.
+    // Its write access is deliberately stricter than the general settings path.
+    match /settings/maintenance {
+      allow read: if true;
+      allow write: if isSuper();
+    }
+    match /settings/{doc} {
+      allow read: if doc != 'maintenance' && (isSuper() || isActive());
+      allow write: if doc != 'maintenance' && (isSuper() || hasTag('vice'));
+    }
 
     match /kanban_cards/{id} {
       allow create: if isSuper() || (isActive() && !hasTag('hr') && request.resource.data.ownerUid == request.auth.uid)

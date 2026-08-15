@@ -25,16 +25,6 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
-/* V72 is a presentation-only motion layer: routes and business data stay intact. */
-(function(){
-  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktop=()=>innerWidth>1024&&!reduced();
-  window.openSpowerRulesGuide=()=>typeof window.startSpowerFirstRun==='function'&&window.startSpowerFirstRun(true);
-  function splash(){if(reduced()||document.getElementById('spowerBrandIntro'))return;const e=document.createElement('div');e.id='spowerBrandIntro';e.setAttribute('aria-hidden','true');e.innerHTML='<div class="spower-intro-line"></div><div class="spower-intro-mark"><img src="spower-logo.svg" alt=""><span>SPOWER</span><small>SOLAR WORKSPACE</small></div>';document.body.appendChild(e);setTimeout(()=>e.classList.add('is-leaving'),1040);setTimeout(()=>e.remove(),1320)}
-  function settle(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.dataset.v72){hero.dataset.v72='1';hero.addEventListener('pointermove',e=>{if(!desktop())return;const r=hero.getBoundingClientRect();hero.style.setProperty('--solar-x',((e.clientX-r.left)/r.width-.5).toFixed(3));hero.style.setProperty('--solar-y',((e.clientY-r.top)/r.height-.5).toFixed(3))});hero.addEventListener('pointerleave',()=>{hero.style.removeProperty('--solar-x');hero.style.removeProperty('--solar-y')})}document.querySelectorAll('#v41Dashboard .v41-metric b').forEach((e,i)=>{if(e.dataset.v72count)return;const n=Number(e.textContent.trim());if(!Number.isFinite(n))return;e.dataset.v72count='1';if(reduced())return;e.textContent='0';setTimeout(()=>{const s=performance.now(),tick=t=>{const p=Math.min(1,(t-s)/420);e.textContent=String(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1360+i*115)})}
-  function boot(){splash();setTimeout(settle,80);setInterval(settle,1600)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-})();
-
 
 /* 中文：项目运营内的 Tech 分配器。先保存项目，再分配现场账号；避免销售端直接指派。
    English: Assign a field account only from Operations after the Invoice project has been saved. */
@@ -128,7 +118,23 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
-
+/* Global maintenance mode. State lives in Firestore so every open session changes together. */
+(function(){
+  const ID='maintenance';let source=null,active=false,message='',toastTimer=0;
+  const en=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const isSuper=()=>!!window.__v2?.IS_ADMIN;
+  const store=()=>window.__v2?.db;
+  const words=()=>en()?{button:'🛠 Maintenance',title:'System maintenance in progress',body:'SPOWER is being maintained. Please try again shortly.',tap:'Maintenance is still in progress.',on:'Start maintenance mode',off:'Return system to normal',warn:'This will block the workspace for every visitor until you turn it off.'}:{button:'🛠 维修模式',title:'系统正在维修',body:'SPOWER 正在维护，请稍后再试。',tap:'系统仍在维修中，请稍后。',on:'开启维修模式',off:'恢复系统',warn:'开启后，所有访客将只能看到维修页面，直到你关闭为止。'};
+  function render(){const t=words();let el=document.getElementById('spowerMaintenance');if(!el){el=document.createElement('div');el.id='spowerMaintenance';el.innerHTML='<section role="dialog" aria-modal="true"><img alt="Spower" src="spower-logo.svg?v=20260815-75"><div class="maintenance-orb" aria-hidden="true"></div><h1></h1><p></p><small></small></section><div id="spowerMaintenanceToast" aria-live="polite"></div>';document.body.appendChild(el);el.addEventListener('click',notice);}el.hidden=!active;if(active){el.querySelector('h1').textContent=t.title;el.querySelector('p').textContent=message||t.body;el.querySelector('small').textContent=en()?'Access will resume when maintenance is complete.':'维修完成后将恢复访问。';}}
+  function notice(){const x=document.getElementById('spowerMaintenanceToast');if(!x)return;x.textContent=words().tap;x.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove('on'),1800);}
+  function control(){let el=document.getElementById('spowerMaintenanceControl');if(!el){el=document.createElement('div');el.id='spowerMaintenanceControl';el.innerHTML='<button type="button"></button>';document.body.appendChild(el);el.querySelector('button').onclick=dialog;}el.hidden=!isSuper();el.querySelector('button').textContent=active?words().off:words().button;}
+  async function setState(next){const db=store();if(!db||!isSuper())return;if(next&&!window.confirm(words().warn))return;try{await db.collection('settings').doc(ID).set({active:next,message:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebase.auth().currentUser?.uid||''},{merge:true});}catch(err){window.alert(en()?'Could not update maintenance mode.':'无法更新维修模式。');}}
+  function dialog(){if(!isSuper())return;const label=active?words().off:words().on;if(window.confirm(label))setState(!active);}
+  function subscribe(){const db=store();if(!db||source===db)return;source=db;db.collection('settings').doc(ID).onSnapshot(s=>{const d=s.exists?s.data():{};active=!!d.active;message=typeof d.message==='string'?d.message:'';render();control();},()=>{active=false;render();control();});}
+  function boot(){subscribe();render();control();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.addEventListener('spower-auth-change',boot);window.addEventListener('storage',boot);
+})();
 /* V72 clean home scene and full rules guide. / V72 干净首页动效与完整规则指南。 */
 (function(){
   const css=`body .v41-hero{min-height:252px!important;padding:31px 34px!important;isolation:isolate!important;background:radial-gradient(520px 260px at 86% 50%,rgba(86,174,144,.11),transparent 70%),radial-gradient(470px 290px at 43% 108%,rgba(190,61,70,.16),transparent 74%),linear-gradient(118deg,#181b1b 0%,#111316 53%,#17211d 100%)!important}body .v41-hero:before,body .v41-hero:after{display:none!important;content:none!important;animation:none!important}.v41-lightfield{position:absolute;z-index:0;right:4%;top:50%;width:330px;height:245px;pointer-events:none;transform:translateY(-50%);overflow:hidden}.v41-light-disc{position:absolute;right:43px;top:47px;width:126px;height:126px;border-radius:50%;background:radial-gradient(circle at 34% 31%,rgba(255,246,193,.48),rgba(232,199,105,.16) 22%,rgba(147,215,178,.07) 52%,transparent 72%);opacity:.72;will-change:transform,opacity;animation:v72DiscDrift 8s ease-in-out infinite}.v41-light-ring{position:absolute;right:1px;top:1px;width:235px;height:235px;border:1px solid rgba(206,239,183,.13);border-radius:50%;box-shadow:inset 0 0 46px rgba(103,232,183,.035);will-change:transform;animation:v72RingTurn 28s linear infinite}.v41-light-ring:before,.v41-light-ring:after{content:'';position:absolute;border:1px solid rgba(245,210,117,.08);border-radius:50%;inset:31px}.v41-light-ring:after{inset:72px;border-color:rgba(103,232,183,.09)}.v41-light-beam{position:absolute;right:-12px;top:121px;width:334px;height:1px;transform-origin:right center;background:linear-gradient(90deg,transparent,rgba(255,220,126,.05) 20%,rgba(255,239,172,.36) 67%,transparent);will-change:transform,opacity;animation:v72BeamSweep 10s ease-in-out infinite}.v41-light-beam.b1{--v72-angle:-21deg}.v41-light-beam.b2{--v72-angle:27deg;opacity:.5;animation-delay:-5.2s}.v41-light-glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe49a;box-shadow:0 0 11px rgba(255,217,111,.88);will-change:transform,opacity;animation:v72Glint 5.7s ease-in-out infinite}.v41-light-glint.g1{right:242px;top:39px}.v41-light-glint.g2{right:15px;bottom:41px;animation-delay:-2.7s}body .v41-hero .v41-kicker,body .v41-hero h1,body .v41-hero p,body .v41-hero .v41-pills{position:relative;z-index:2!important;max-width:min(65%,690px)}@keyframes v72DiscDrift{0%,100%{transform:translate3d(0,-3px,0);opacity:.64}50%{transform:translate3d(-8px,6px,0);opacity:.88}}@keyframes v72RingTurn{to{transform:rotate(360deg)}}@keyframes v72BeamSweep{0%,100%{transform:rotate(var(--v72-angle)) scaleX(.9);opacity:.24}50%{transform:rotate(var(--v72-angle)) scaleX(1.07);opacity:.86}}@keyframes v72Glint{0%,100%{transform:translateY(0) scale(.7);opacity:.18}48%{transform:translateY(-8px) scale(1.25);opacity:1}}@media(max-width:760px){body .v41-hero{min-height:245px!important;padding:24px 20px!important}.v41-lightfield{right:-90px;width:260px;height:220px;opacity:.55}.v41-light-disc{right:50px;top:50px;width:110px;height:110px}.v41-light-ring{right:7px;top:5px;width:205px;height:205px;animation-duration:38s}.v41-light-beam{display:none}.v41-light-glint.g1{right:212px}body .v41-hero .v41-kicker,body .v41-hero h1,body .v41-hero p,body .v41-hero .v41-pills{max-width:100%}.v41-light-disc{animation-duration:10s}}@media(prefers-reduced-motion:reduce){.v41-light-disc,.v41-light-ring,.v41-light-beam,.v41-light-glint{animation:none!important}}`;
@@ -518,7 +524,7 @@
       autoTimer=setTimeout(()=>{autoTimer=0;let finished=false;try{finished=localStorage.getItem(KEY)==='1'}catch(e){}if(!finished&&signedIn()&&!host())open(false)},1800);
     };
     /* Let the opening artwork settle before either first-use surface appears. */
-    setTimeout(()=>{startAfterOpening();if(!signedIn())openWelcome()},1150);
+      setTimeout(()=>{startAfterOpening()},1150);
     window.addEventListener('spower-auth-change',startAfterOpening);
     window.addEventListener('resize',position);
     window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;position()})},{capture:true,passive:true});
@@ -527,32 +533,3 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
-/* A visible, reusable rules entry. It is deliberately separate from All tools. */
-(function(){
-  function openRulesCenter(){
-    if(document.getElementById('v72RulesCenter'))return;
-    const en=typeof curLang!=='undefined'&&curLang==='en';
-    const t=en?{k:'SPOWER · RULES & GUIDE',h:'A clear path for every project.',p:'Use the real workspaces below. Customer data stays inside SPOWER; verify every formal quote before it is sent.',x:'Close',a:'Customers',b:'Sizing',c:'Quotation',d:'Delivery',r:'Replay full guide'}:{k:'SPOWER · 规则与教学',h:'每个项目，都走清楚的一条路。',p:'从下面进入真实工作区。客户资料只用于 SPOWER 内部；正式报价发出前必须核对。',x:'关闭',a:'客户与跟进',b:'方案测算',c:'报价中心',d:'交付资料',r:'重播完整教学'};
-    const el=document.createElement('div');el.id='v72RulesCenter';el.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="v72RulesTitle"><button type="button" data-v72-close aria-label="'+t.x+'">×</button><small>'+t.k+'</small><h2 id="v72RulesTitle">'+t.h+'</h2><p>'+t.p+'</p><div class="v72-rules-routes"><button data-v72-route="kb">01 · '+t.a+'</button><button data-v72-route="sizing">02 · '+t.b+'</button><button data-v72-route="qg">03 · '+t.c+'</button><button data-v72-route="atap">04 · '+t.d+'</button></div><button class="v72-rules-replay" data-v72-replay>'+t.r+'</button></section>';
-    const close=()=>el.remove();el.querySelector('[data-v72-close]').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelectorAll('[data-v72-route]').forEach(b=>b.onclick=()=>{close();window.v2go?.(b.dataset.v72Route)});el.querySelector('[data-v72-replay]').onclick=()=>{close();window.startSpowerFirstRun?.(true)};document.body.appendChild(el);
-  }
-  window.openSpowerRulesGuide=openRulesCenter;
-  function addEntry(){
-    const flow=document.getElementById('v41Workflow');
-    if(!flow||flow.querySelector('[data-v41-guide]'))return;
-    const all=flow.querySelector('[data-v41-all]');
-    if(!all)return;
-    const en=typeof curLang!=='undefined'&&curLang==='en';
-    const actions=document.createElement('div');actions.className='v41-workflow-actions';
-    const guide=document.createElement('button');guide.type='button';guide.dataset.v41Guide='1';guide.innerHTML='◌ '+(en?'Rules & guide':'规则与教学');
-    guide.onclick=openRulesCenter;
-    all.parentNode.insertBefore(actions,all);actions.append(guide,all);
-  }
-  function boot(){
-    addEntry();
-    const old=window.applyLang;
-    if(typeof old==='function'&&!old.__v41GuideEntry){const next=function(){const out=old.apply(this,arguments);setTimeout(addEntry,70);return out};next.__v41GuideEntry=true;window.applyLang=next;}
-    setTimeout(addEntry,250);setTimeout(addEntry,1250);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-})();
