@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260815-79">
+<link rel="stylesheet" href="v41-shell.css?v=20260815-80">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -6884,6 +6884,7 @@ function openGame(){
       <button id="sgTabCatch" class="on">☀️ ${l==='en'?'Sun Catcher':'阳光捕手'}</button>
       <button id="sgTabBubble">🫧 ${l==='en'?'Bubble Pop':'泡泡解压'}</button>
       <button id="sgTabWord">🔤 ${l==='en'?'Word Guess':'猜单词'}</button>
+      <button id="sgTabRank">🏆 ${l==='en'?'Ranking':'排行榜'}</button>
     </div>
     <div id="sgTabBody"></div>
   </div>`;
@@ -6893,6 +6894,7 @@ function openGame(){
   $('sgTabCatch').addEventListener('click', ()=>switchSgTab('catch'));
   $('sgTabBubble').addEventListener('click', ()=>switchSgTab('bubble'));
   $('sgTabWord').addEventListener('click', ()=>switchSgTab('word'));
+  $('sgTabRank').addEventListener('click', ()=>switchSgTab('rank'));
   switchSgTab('catch');
 }
 function switchSgTab(tab){
@@ -6900,6 +6902,7 @@ function switchSgTab(tab){
   $('sgTabCatch').classList.toggle('on', tab==='catch');
   $('sgTabBubble').classList.toggle('on', tab==='bubble');
   $('sgTabWord').classList.toggle('on', tab==='word');
+  $('sgTabRank').classList.toggle('on', tab==='rank');
   const l=lang();
   if(tab==='catch'){
     $('sgTabBody').innerHTML=`
@@ -6909,6 +6912,8 @@ function switchSgTab(tab){
     $('sgGameStart').addEventListener('click', startGame);
   } else if(tab==='bubble') {
     mountBubbleGame();
+  } else if(tab==='rank') {
+    mountSgRanking();
   } else {
     mountWordGame();
   }
@@ -6924,11 +6929,23 @@ const SG_WORDS=[
   {enWord:'WARRANTY',zhWord:'保修',zh:'产品与安装的保修承诺',en:'A product or workmanship protection promise'},
   {enWord:'INSTALL',zhWord:'安装',zh:'把系统安装到客户现场',en:'Put the system into place on site'}
 ];
+let sgWordScore=0;
 function mountWordGame(){
   const l=lang(),item=SG_WORDS[Math.floor(Math.random()*SG_WORDS.length)],answer=l==='en'?item.enWord:item.zhWord,masked=l==='en'?answer.replace(/[A-Z]/g,'_ '):'＿ '.repeat(answer.length);
-  $('sgTabBody').innerHTML=`<div id="sgWordGame"><div class="sg-word-clue">${l==='en'?'Clue':'提示'} · ${l==='en'?item.en:item.zh}</div><div class="sg-word-answer" id="sgWordAnswer">${masked}</div><input id="sgWordInput" class="sg-word-input" maxlength="20" autocomplete="off" placeholder="${l==='en'?'Type the English word':'输入中文词语'}"><div class="sg-word-status" id="sgWordStatus"></div><button type="button" class="sg-word-next" id="sgWordNext">${l==='en'?'New word':'换一个词'}</button></div>`;
-  const input=$('sgWordInput'),status=$('sgWordStatus');
-  input.addEventListener('input',()=>{if(l==='en')input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase();if(input.value.trim()===answer){$('sgWordAnswer').textContent=answer;status.textContent=l==='en'?'✓ Correct! Great job.':'✓ 答对了，做得好！';}});
+  $('sgTabBody').innerHTML=`<div id="sgWordGame"><div class="sg-word-head"><span>${l==='en'?'Correct':'答对'} <b id="sgWordScore">${sgWordScore}</b></span><span>${l==='en'?'Solar terms':'太阳能术语'}</span></div><div class="sg-word-clue">${l==='en'?'Clue':'提示'} · ${l==='en'?item.en:item.zh}</div><div class="sg-word-answer" id="sgWordAnswer">${masked}</div><input id="sgWordInput" class="sg-word-input" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="${l==='en'?'Type the English word':'输入中文词语'}"><div class="sg-word-status" id="sgWordStatus" aria-live="polite"></div><div class="sg-word-actions"><button type="button" class="sg-word-check" id="sgWordCheck">${l==='en'?'Check answer':'检查答案'} →</button><button type="button" class="sg-word-next" id="sgWordNext">${l==='en'?'Skip':'换一个词'}</button></div></div>`;
+  const input=$('sgWordInput'),status=$('sgWordStatus'),check=$('sgWordCheck');let solved=false;
+  const normalize=v=>l==='en'?v.trim().replace(/\s+/g,'').toUpperCase():v.trim().replace(/\s+/g,'');
+  const checkAnswer=()=>{
+    if(solved)return;
+    const guess=normalize(input.value),right=normalize(answer);
+    if(!guess){status.className='sg-word-status wrong';status.textContent=l==='en'?'Type an answer first.':'请先输入答案。';input.focus();return}
+    if(guess===right){solved=true;sgWordScore++;$('sgWordScore').textContent=sgWordScore;$('sgWordAnswer').textContent=answer;status.className='sg-word-status ok';status.textContent=l==='en'?'✓ Correct! +1 point':'✓ 答对了！+1 分';check.textContent=l==='en'?'Next word →':'下一题 →';check.onclick=mountWordGame;input.disabled=true;}
+    else {status.className='sg-word-status wrong';status.textContent=l==='en'?'Not quite — try again.':'还差一点，再试一次。';input.focus();input.select();}
+  };
+  input.addEventListener('input',()=>{if(l==='en')input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase();if(status.textContent){status.textContent='';status.className='sg-word-status'}});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+  input.addEventListener('compositionend',()=>{ /* 中文输入法提交文字后保留给明确的检查按钮，避免组合输入被误判。 */ });
+  check.addEventListener('click',checkAnswer);
   $('sgWordNext').addEventListener('click',mountWordGame);setTimeout(()=>input.focus(),40);
 }
 function closeGame(keepOverlay){
@@ -7032,9 +7049,14 @@ async function endGame(){
   $('sgGameStart').addEventListener('click', startGame);
   if(v2.db && v2.ME && score>0){
     try{
-      await v2.db.collection('minigame_scores').add({
-        uid:v2.ME.uid, name:(v2.MEDOC&&v2.MEDOC.displayName)||v2.ME.email, score, at:Date.now()
-      });
+      const ref=v2.db.collection('minigame_scores').doc(v2.ME.uid);
+      const old=await ref.get(), previous=Number(old.exists&&old.data().catchBest||0);
+      await ref.set({
+        uid:v2.ME.uid,
+        name:(v2.MEDOC&&v2.MEDOC.displayName)||v2.ME.email||'SPOWER',
+        catchBest:Math.max(previous,score),
+        updatedAt:Date.now()
+      },{merge:true});
     }catch(e){}
   }
   loadBoard();
@@ -7044,13 +7066,26 @@ async function loadBoard(){
   const l=lang();
   if(!v2.db){ box.innerHTML=''; return; }
   try{
-    const snap=await v2.db.collection('minigame_scores').orderBy('score','desc').limit(5).get();
+    const snap=await v2.db.collection('minigame_scores').orderBy('catchBest','desc').limit(8).get();
     if(snap.empty){ box.innerHTML=`<p class="kb-note">${l==='en'?'Be the first on the board!':'来当第一名吧！'}</p>`; return; }
     box.innerHTML=snap.docs.map((d,i)=>{
       const g=d.data(); const medal=['🥇','🥈','🥉'][i]||(i+1);
-      return `<div class="row"><span>${medal} ${v2.esc(g.name||'?')}</span><b style="color:var(--gold2);">${g.score}</b></div>`;
+      return `<div class="row"><span>${medal} ${v2.esc(g.name||'?')}</span><b style="color:var(--gold2);">${g.catchBest||0}</b></div>`;
     }).join('');
   }catch(e){ box.innerHTML=`<p class="kb-note">${l==='en'?'Leaderboard unavailable':'排行榜暂时读不到'}</p>`; }
+}
+function mountSgRanking(){
+  const l=lang(), v2=V2(), own=Number(localStorage.getItem('spower_sg_best')||0);
+  $('sgTabBody').innerHTML=`<div id="sgRanking"><div class="sg-rank-kicker">SPOWER · ${l==='en'?'LIGHT LEAGUE':'阳光联赛'}</div><h3>🏆 ${l==='en'?'Sun Catcher ranking':'阳光捕手排行榜'}</h3><p>${l==='en'?'Your best score is saved automatically. The team board keeps one best score per account.':'每局结束会自动保存你的最佳分数；团队榜每个账号只保留一个最高分。'}</p><div class="sg-rank-own"><span>${l==='en'?'This device':'本机最佳'}</span><b>${own}</b></div><div id="sgRankList"><div class="sk sk-line" style="width:84%;"></div><div class="sk sk-line" style="width:65%;"></div></div><small>${v2.ME?(l==='en'?'Friendly internal ranking. It never reads customer or project data.':'内部轻松排行，不读取客户或项目资料。'):(l==='en'?'Sign in to join the team ranking.':'登录后即可加入团队排行榜。')}</small></div>`;
+  loadSgRanking();
+}
+async function loadSgRanking(){
+  const box=$('sgRankList'),v2=V2(),l=lang();if(!box)return;
+  if(!v2.db||!v2.ME){box.innerHTML=`<p class="kb-note">${l==='en'?'Sign in to view the team ranking.':'登录后查看团队排行榜。'}</p>`;return}
+  try{const snap=await v2.db.collection('minigame_scores').orderBy('catchBest','desc').limit(12).get();
+    if(snap.empty){box.innerHTML=`<p class="kb-note">${l==='en'?'No scores yet — be the first!':'还没有成绩，来当第一名吧！'}</p>`;return}
+    box.innerHTML=snap.docs.map((d,i)=>{const g=d.data(),medal=['🥇','🥈','🥉'][i]||(i+1);return `<div class="row"><span>${medal} ${v2.esc(g.name||'?')}</span><b>${g.catchBest||0}</b></div>`}).join('');
+  }catch(e){box.innerHTML=`<p class="kb-note">${l==='en'?'Leaderboard unavailable':'排行榜暂时读不到'}</p>`}
 }
 
 let tries=0;
@@ -12339,7 +12374,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260815-79"></script>
+<script src="v41-shell.js?v=20260815-80"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
