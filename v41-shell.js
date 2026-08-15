@@ -118,14 +118,15 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
-/* Global maintenance state lives in Firestore. The switch lives only inside Super Admin team management. */
+/* 中文：全局维修状态保存在 Firestore；开关只在超级管理员的团队管理内出现。
+   English: Global maintenance state lives in Firestore; the switch appears only in Super Admin Team Management. */
 (function(){
   const ID='maintenance';let source=null,active=false,message='',toastTimer=0;
   const en=()=>typeof curLang!=='undefined'&&curLang==='en';
   const isSuper=()=>!!window.__v2?.IS_ADMIN;
   const store=()=>window.__v2?.db;
-  const words=()=>en()?{button:'🛠 Maintenance',title:'System maintenance in progress',body:'SPOWER is being maintained. Please try again shortly.',tap:'Maintenance is still in progress.',on:'Start maintenance mode',off:'Return system to normal',warn:'This will block the workspace for every visitor until you turn it off.'}:{button:'🛠 维修模式',title:'系统正在维修',body:'SPOWER 正在维护，请稍后再试。',tap:'系统仍在维修中，请稍后。',on:'开启维修模式',off:'恢复系统',warn:'开启后，所有访客将只能看到维修页面，直到你关闭为止。'};
-  function render(){const t=words();let el=document.getElementById('spowerMaintenance');if(!el){el=document.createElement('div');el.id='spowerMaintenance';el.innerHTML='<section role="dialog" aria-modal="true"><div class="maintenance-icon" aria-hidden="true">⚙</div><h1></h1><p></p><div class="maintenance-progress" aria-hidden="true"><i></i></div><small></small><b class="maintenance-brand">SPOWER SOLAR</b></section><div id="spowerMaintenanceToast" aria-live="polite"></div>';document.body.appendChild(el);el.addEventListener('click',notice);}el.hidden=!active;if(active){el.querySelector('h1').textContent=t.title;el.querySelector('p').textContent=message||t.body;el.querySelector('small').textContent=en()?'Access will resume when maintenance is complete.':'维修完成后将恢复访问。';}}
+  const words=()=>en()?{button:'🛠 Maintenance',title:'System maintenance in progress',body:'SPOWER is being maintained. Please try again shortly.',tap:'Maintenance is still in progress.',on:'Start maintenance mode',off:'Return system to normal',warn:'This will block the workspace for every visitor until you turn it off.',admin:'Super Admin: maintenance controls'}:{button:'🛠 维修模式',title:'系统正在维修',body:'SPOWER 正在维护，请稍后再试。',tap:'系统仍在维修中，请稍后。',on:'开启维修模式',off:'恢复系统',warn:'开启后，所有访客将只能看到维修页面，直到你关闭为止。',admin:'超级管理员：维修控制'};
+  function render(){const t=words();let el=document.getElementById('spowerMaintenance');if(!el){el=document.createElement('div');el.id='spowerMaintenance';el.innerHTML='<section role="dialog" aria-modal="true"><div class="maintenance-icon" aria-hidden="true">⚙</div><h1></h1><p></p><div class="maintenance-progress" aria-hidden="true"><i></i></div><small></small><button type="button" class="maintenance-admin" data-maintenance-admin hidden></button><b class="maintenance-brand">SPOWER SOLAR</b></section><div id="spowerMaintenanceToast" aria-live="polite"></div>';document.body.appendChild(el);el.addEventListener('click',notice);el.querySelector('[data-maintenance-admin]').addEventListener('click',e=>{e.stopPropagation();openAdminControl()});}el.hidden=!active;if(active){el.querySelector('h1').textContent=t.title;el.querySelector('p').textContent=message||t.body;el.querySelector('small').textContent=en()?'Access will resume when maintenance is complete.':'维修完成后将恢复访问。';const admin=el.querySelector('[data-maintenance-admin]');admin.hidden=!isSuper();admin.textContent=t.admin;}}
   function notice(){const x=document.getElementById('spowerMaintenanceToast');if(!x)return;x.textContent=words().tap;x.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove('on'),1800);}
   async function setState(next){const db=store();if(!db||!isSuper())return;try{await db.collection('settings').doc(ID).set({active:next,message:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebase.auth().currentUser?.uid||''},{merge:true});}catch(err){window.alert(en()?'Could not update maintenance mode.':'无法更新维修模式。');}}
   async function openAdminControl(){if(!isSuper())return;const t=words(),turnOn=!active,title=turnOn?t.on:t.off,description=turnOn?t.warn:(en()?'Everyone can use the workspace again immediately.':'会立即恢复所有人的工作区访问。');const approved=window.v41Confirm?await window.v41Confirm({icon:turnOn?'🛠':'✓',title,description,action:title,cancel:en()?'Cancel':'取消'}):window.confirm(title+'\n\n'+description);if(approved)await setState(turnOn);}
@@ -310,6 +311,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v74-1-maintenance-recovery-games',version:'V74.1',date:'2026-08-15',scope:'all',zh:{title:'维护恢复与小游戏更新',body:'维修期间，超级管理员可直接在维护页恢复系统；小游戏新增「猜单词」，不涉及客户或项目资料。'},en:{title:'Maintenance recovery & mini-game update',body:'During maintenance, Super Admins can restore the system directly from the maintenance screen. Word Guess was added to Mini Games and never uses customer or project data.'}},
     {id:'v74-admin-maintenance',version:'V74',date:'2026-08-15',roles:['super'],zh:{title:'维修控制已收进团队管理',body:'维修模式开关已移到「客户中心 → 管理」内，仅超级管理员可见；需要时仍会向所有访客显示完整维护页面。',summary:'系统后台维护入口已优化；你的日常工作方式不受影响。'},en:{title:'Maintenance control moved into Team Management',body:'The maintenance switch is now inside Customer Centre → Admin and visible only to Super Admins. When needed, visitors still receive the full maintenance page.',summary:'A system administration entry was refined. Your day-to-day workspace is unchanged.'}},
     {id:'v72-home-guide',version:'V72',date:'2026-08-15',scope:'all',zh:{title:'首页体验与新手指南更新',body:'首页动效与工作流程入口已优化；「新手指南与规则」可随时重新打开查看。'},en:{title:'Home experience & guide update',body:'Homepage motion and workflow entry have been refined. Guide & rules can be reopened at any time.'}},
     {id:'project-operations',version:'V46',date:'2026-08-14',roles:['super','vice','ops','scheduler','tech'],zh:{title:'项目运营与现场工作台更新',body:'项目资料以 Invoice No. 关联；相关岗位可按职责更新安装进度、保修与现场事项。',summary:'系统已完成部门工作台维护；你当前无需额外操作。'},en:{title:'Project operations & field workspace update',body:'Project records are linked by Invoice No.; relevant teams can update installation progress, warranty and field work within their responsibilities.',summary:'A department workspace update was completed. No action is needed from you.'}},
@@ -461,7 +463,10 @@
   const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
   const host=()=>document.getElementById('v41SpotlightGuide');
   const clear=()=>{document.querySelectorAll('.v41-guide-target').forEach(el=>el.classList.remove('v41-guide-target'));target=null};
-  const finish=()=>{clear();document.body.classList.remove('v41-guide-active');host()?.remove();};
+  /* 中文：用户主动点任何工作区控件时，不让教学继续抢走路由。
+     English: A manual workspace action ends the guide so it cannot take over navigation. */
+  const SNOOZE='spower:spotlight-workflow:snooze';
+  const finish=(snooze=false)=>{if(snooze)try{sessionStorage.setItem(SNOOZE,'1')}catch(e){}clear();document.body.classList.remove('v41-guide-active');host()?.remove();};
   const position=()=>{const h=host();if(!h||!target)return;const r=target.getBoundingClientRect(),pad=8,top=Math.max(0,r.top-pad),left=Math.max(0,r.left-pad),right=Math.min(innerWidth,r.right+pad),bottom=Math.min(innerHeight,r.bottom+pad);const blocks=h.querySelectorAll('[data-v41-mask]');const set=(name,style)=>{const el=h.querySelector('[data-v41-mask="'+name+'"]');if(el)el.style.cssText=style};set('top','left:0;top:0;width:100%;height:'+top+'px');set('bottom','left:0;top:'+bottom+'px;width:100%;bottom:0');set('left','left:0;top:'+top+'px;width:'+left+'px;height:'+(bottom-top)+'px');set('right','left:'+right+'px;top:'+top+'px;right:0;height:'+(bottom-top)+'px');const ring=h.querySelector('.v41-guide-ring');ring.style.cssText='left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px';const bubble=h.querySelector('.v41-guide-bubble');if(innerWidth<=680){bubble.style.cssText='left:12px;right:12px;bottom:18px'}else{const w=Math.min(380,innerWidth-24),x=Math.max(12,Math.min(left,innerWidth-w-12)),y=bottom+18>innerHeight-230?Math.max(16,top-205):bottom+18;bubble.style.cssText='width:'+w+'px;left:'+x+'px;top:'+y+'px'}};
   function paint(){const h=host();if(!h)return;clear();const isEn=lang()==='en',copy=words[isEn?'en':'zh'],list=steps[isEn?'en':'zh'],s=list[index],last=index===list.length-1;h.innerHTML='<div class="v41-guide-mask" data-v41-mask="top"></div><div class="v41-guide-mask" data-v41-mask="bottom"></div><div class="v41-guide-mask" data-v41-mask="left"></div><div class="v41-guide-mask" data-v41-mask="right"></div><div class="v41-guide-ring"></div><aside class="v41-guide-bubble" role="dialog" aria-live="polite"><div class="v41-guide-kicker">'+copy.k+' · '+copy.step+' '+String(index+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0')+'</div><div class="v41-guide-dots">'+list.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><small>'+copy.spot+'</small><h2>'+s.title+'</h2><p>'+s.body+'</p>'+(last?'<label><input type="checkbox" data-v41-agree> <span>'+copy.agree+'</span></label>':'')+'<div class="v41-guide-actions">'+(index?'<button type="button" data-v41-back>'+copy.back+'</button>':'')+'<button type="button" class="primary" data-v41-next '+(last?'disabled':'')+'>'+ (last?copy.finish:copy.next) +'</button></div>'+(!replay?'<em>'+copy.required+'</em>':'')+'</aside>';
     const advance=h.querySelector('[data-v41-next]');h.querySelector('[data-v41-agree]')?.addEventListener('change',e=>advance.disabled=!e.target.checked);h.querySelector('[data-v41-back]')?.addEventListener('click',()=>{index--;openStep()});advance.addEventListener('click',()=>{if(last){try{localStorage.setItem(KEY,'1')}catch(e){}finish();window.v2go?.('home');return}index++;openStep()});
@@ -518,15 +523,17 @@
     let raf=0,autoTimer=0;
     const startAfterOpening=()=>{
       let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
-      if(done||host()||!signedIn()||autoTimer)return;
+      let snoozed=false;try{snoozed=sessionStorage.getItem(SNOOZE)==='1'}catch(e){}
+      if(done||snoozed||host()||!signedIn()||autoTimer||location.hash!=='#home')return;
       const hero=document.querySelector('#v41Dashboard .v41-hero');
       if(!hero){setTimeout(startAfterOpening,180);return}
       /* Leave the opening animation and dashboard render unobstructed first. */
       autoTimer=setTimeout(()=>{autoTimer=0;let finished=false;try{finished=localStorage.getItem(KEY)==='1'}catch(e){}if(!finished&&signedIn()&&!host())open(false)},1800);
     };
-    /* Let the opening artwork settle before either first-use surface appears. */
-      setTimeout(()=>{startAfterOpening()},1150);
+    /* Let the opening artwork settle before first-use teaching starts. */
+    setTimeout(()=>{startAfterOpening()},1600);
     window.addEventListener('spower-auth-change',startAfterOpening);
+    document.addEventListener('pointerdown',e=>{if(host()&&!e.target.closest('#v41SpotlightGuide'))finish(true)},{capture:true});
     window.addEventListener('resize',position);
     window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;position()})},{capture:true,passive:true});
     const old=window.applyLang;if(typeof old==='function'&&!old.__v41SpotGuide){const next=function(){const result=old.apply(this,arguments);if(host())setTimeout(openStep,80);if(welcomeHost())renderWelcome();return result};next.__v41SpotGuide=true;window.applyLang=next;}
