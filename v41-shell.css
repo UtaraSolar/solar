@@ -296,3 +296,11 @@ button{font-family:inherit}button:focus-visible{outline:3px solid rgba(244,211,1
 @keyframes v81V42Sun{0%,100%{transform:rotate(0deg) translate3d(0,0,0);opacity:.09}50%{transform:rotate(180deg) translate3d(0,8px,0);opacity:.15}to{transform:rotate(360deg) translate3d(0,0,0);opacity:.09}}
 @media(max-width:760px){#v41Dashboard .v41-hero:before{inset:-64%!important;opacity:.54!important}#v41Dashboard .v41-hero:after{right:-15px!important;top:-24px!important;font-size:152px!important;opacity:.1!important}}
 @media(prefers-reduced-motion:reduce){#v41Dashboard .v41-hero:before,#v41Dashboard .v41-hero:after{animation:none!important}}
+
+/* V82 visible motion / 更容易感知的首页动效：保持克制，只缩短旋转周期。 */
+#v41Dashboard .v41-hero:before{animation:v82V42Field 12s linear infinite!important}
+#v41Dashboard .v41-hero:after{animation:v82V42Sun 9s ease-in-out infinite!important}
+@keyframes v82V42Field{to{transform:rotate(360deg)}}
+@keyframes v82V42Sun{0%,100%{transform:rotate(0deg) translate3d(0,0,0) scale(1);opacity:.1}25%{opacity:.16}50%{transform:rotate(180deg) translate3d(0,10px,0) scale(1.035);opacity:.17}75%{opacity:.13}to{transform:rotate(360deg) translate3d(0,0,0) scale(1);opacity:.1}}
+@media(max-width:760px){#v41Dashboard .v41-hero:before{animation-duration:16s!important}#v41Dashboard .v41-hero:after{animation-duration:12s!important}}
+@media(prefers-reduced-motion:reduce){#v41Dashboard .v41-hero:before,#v41Dashboard .v41-hero:after{animation:none!important}}
