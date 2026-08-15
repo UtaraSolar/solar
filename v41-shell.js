@@ -25,6 +25,35 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* Original V41 home shell trial: presentation only; existing routes and business logic stay unchanged. / V41 原版首页试用：只回退呈现，不改路由与业务逻辑。 */
+(function(){
+  function mountClassicHome(){
+    const home=document.getElementById('v2Home');
+    if(!home||document.getElementById('v41ClassicHome'))return;
+    const en=typeof curLang!=='undefined'&&curLang==='en';
+    const t=en?{
+      kicker:'SPOWER · COMMAND CENTER',title:'Move today’s most important<br>solar projects forward.',
+      desc:'All tools and data paths remain available; this workspace simply clarifies where the team should start next.',
+      customers:'◉ Open customer centre',proposal:'▣ Create sales proposal',delivery:'⌁ Project delivery',ai:'✦ Ask AI assistant',public:'☀ Customer solar check ↗'
+    }:{
+      kicker:'SPOWER · 指挥中心',title:'把今天最重要的太阳能项目，<br>推进到下一步。',
+      desc:'保留全部工具与数据路径；这里只把入口和优先级重新整理，让团队更快找到下一步。',
+      customers:'◉ 打开客户中心',proposal:'▣ 创建销售方案',delivery:'⌁ 查看项目交付',ai:'✦ 询问 AI 助手',public:'☀ 顾客方案小测 ↗'
+    };
+    const brief=document.createElement('section');
+    brief.id='v41ClassicHome';
+    brief.innerHTML='<div class="v41-kicker">'+t.kicker+'</div><h1 class="v41-title">'+t.title+'</h1><p class="v41-desc">'+t.desc+'</p><div class="v41-quick"><button data-go="kb">'+t.customers+'</button><button data-go="qg">'+t.proposal+'</button><button data-go="atap">'+t.delivery+'</button><button data-go="t3">'+t.ai+'</button></div><a class="v41-customer" href="https://spower-customer-explorer.pages.dev/" target="_blank" rel="noopener">'+t.public+'</a>';
+    brief.querySelectorAll('[data-go]').forEach(button=>button.onclick=()=>window.v2go?.(button.dataset.go));
+    home.insertBefore(brief,home.firstChild);
+  }
+  function boot(){
+    mountClassicHome();
+    const old=window.applyLang;
+    if(typeof old==='function'&&!old.__v41ClassicHome){const next=function(){const result=old.apply(this,arguments);document.getElementById('v41ClassicHome')?.remove();setTimeout(mountClassicHome,0);return result};next.__v41ClassicHome=true;window.applyLang=next;}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,180));else setTimeout(boot,180);
+})();
+
 /* 中文：项目运营内的 Tech 分配器。先保存项目，再分配现场账号；避免销售端直接指派。
    English: Assign a field account only from Operations after the Invoice project has been saved. */
 (function(){
