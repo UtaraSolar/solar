@@ -240,3 +240,13 @@ button{font-family:inherit}button:focus-visible{outline:3px solid rgba(244,211,1
 
 /* V76 Word Guess / 猜单词：明确提交、即时反馈，兼容中文输入法。 */
 #sgWordGame .sg-word-head{display:flex;justify-content:space-between;color:var(--muted);font-size:.68rem}#sgWordGame .sg-word-head b{color:var(--gold2);font-size:.82rem}.sg-word-actions{display:grid;grid-template-columns:1.35fr .8fr;gap:8px;margin-top:11px}.sg-word-check{border:0;border-radius:10px;background:linear-gradient(135deg,#ffe59b,#e5b94d);color:#251a06;font-weight:950;cursor:pointer}.sg-word-next{margin-top:0!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#e6ece7!important}.sg-word-status.ok{color:#69dfaa}.sg-word-status.wrong{color:#ff9b9b}
+
+/* V77 original home composition / 原版首页构图：红绿斜切与低干扰旋转日照。 */
+#v41Dashboard .v41-hero{min-height:252px!important;background:linear-gradient(55deg,rgba(93,42,42,.66) 0 31%,transparent 31%),linear-gradient(125deg,transparent 0 66%,rgba(74,97,52,.40) 66%),linear-gradient(125deg,#151816,#17191a 58%,#222b20)!important}
+#v41Dashboard .v41-lightfield{display:none!important}
+#v41Dashboard .v41-hero:before{display:none!important;content:none!important;animation:none!important}
+#v41Dashboard .v41-hero:after{display:block!important;content:'☀'!important;position:absolute!important;right:45px!important;top:-40px!important;z-index:0!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;font-size:190px!important;line-height:1!important;color:var(--v41-lime)!important;opacity:.095!important;transform-origin:50% 50%!important;animation:v77SunTurn 26s linear infinite!important;will-change:transform}
+@keyframes v77SunTurn{from{transform:rotate(0deg) translateZ(0)}to{transform:rotate(360deg) translateZ(0)}}
+#v41Dashboard .v41-hero .v41-kicker,#v41Dashboard .v41-hero h1,#v41Dashboard .v41-hero p,#v41Dashboard .v41-hero .v41-pills{position:relative;z-index:2!important;max-width:min(65%,690px)}
+@media(max-width:760px){#v41Dashboard .v41-hero{min-height:245px!important;background:linear-gradient(55deg,rgba(93,42,42,.56) 0 30%,transparent 30%),linear-gradient(125deg,transparent 0 66%,rgba(74,97,52,.34) 66%),linear-gradient(125deg,#151816,#17191a 58%,#222b20)!important}#v41Dashboard .v41-hero:after{right:-15px!important;top:9px!important;font-size:145px!important;opacity:.075!important}#v41Dashboard .v41-hero .v41-kicker,#v41Dashboard .v41-hero h1,#v41Dashboard .v41-hero p,#v41Dashboard .v41-hero .v41-pills{max-width:100%}}
+@media(prefers-reduced-motion:reduce){#v41Dashboard .v41-hero:after{animation:none!important}}
