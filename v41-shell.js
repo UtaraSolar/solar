@@ -282,6 +282,32 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,300));else setTimeout(mount,300);
 })();
 
+/* V73 role-aware update centre. / V73 按身份显示的更新说明中心。
+   中文：以后新增更新只需在 updates 清单加入一条；scope='all' 为全员完整通知，
+   roles 只给相关岗位完整内容，summary 则给其他岗位显示不泄露细节的概括。
+   English: Add future entries to updates. scope='all' is a full team notice;
+   roles receive full detail, while summary is the safe high-level notice for other roles. */
+(function(){
+  const getLang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const currentRoles=()=>Array.isArray(window.__v2?.MEDOC?.tags)?window.__v2.MEDOC.tags:[];
+  const isAdmin=()=>!!window.__v2?.IS_ADMIN||currentRoles().some(x=>['super','vice'].includes(x));
+  const uid=()=>window.__v2?.ME?.uid||'visitor';
+  const readKey=()=>`spower:update-centre:${uid()}:v2`;
+  const updates=[
+    {id:'v72-home-guide',version:'V72',date:'2026-08-15',scope:'all',zh:{title:'首页体验与新手指南更新',body:'首页动效与工作流程入口已优化；「新手指南与规则」可随时重新打开查看。'},en:{title:'Home experience & guide update',body:'Homepage motion and workflow entry have been refined. Guide & rules can be reopened at any time.'}},
+    {id:'project-operations',version:'V46',date:'2026-08-14',roles:['super','vice','ops','scheduler','tech'],zh:{title:'项目运营与现场工作台更新',body:'项目资料以 Invoice No. 关联；相关岗位可按职责更新安装进度、保修与现场事项。',summary:'系统已完成部门工作台维护；你当前无需额外操作。'},en:{title:'Project operations & field workspace update',body:'Project records are linked by Invoice No.; relevant teams can update installation progress, warranty and field work within their responsibilities.',summary:'A department workspace update was completed. No action is needed from you.'}},
+    {id:'access-boundary',version:'V46',date:'2026-08-14',roles:['super','vice'],zh:{title:'权限与资料保护调整',body:'已复核项目、现场与管理入口的访问范围；管理员可继续在身份管理中按职责授予权限。',summary:'系统已完成后台安全维护；你的现有工作权限不受影响。'},en:{title:'Access and data-protection adjustment',body:'Project, field and management access boundaries were reviewed. Administrators can continue assigning roles by responsibility.',summary:'A background security update was completed. Your current work access is unchanged.'}}
+  ];
+  function visibleUpdates(){const roles=currentRoles(),admin=isAdmin();return updates.map(item=>{const full=item.scope==='all'||admin||(item.roles||[]).some(role=>roles.includes(role));const text=item[getLang()];if(full)return {...item,view:text,audience:item.scope==='all'?(getLang()==='en'?'All roles':'所有身份'):(getLang()==='en'?'Your role':'与你的岗位')};const safe=text.summary;if(!safe)return null;return {...item,view:{title:getLang()==='en'?'System maintenance notice':'系统维护通知',body:safe},audience:getLang()==='en'?'General notice':'通用通知'};}).filter(Boolean)}
+  function seen(){try{return new Set(JSON.parse(localStorage.getItem(readKey())||'[]'))}catch(e){return new Set()}}
+  function unread(){const done=seen();return visibleUpdates().some(item=>!done.has(item.id))}
+  function close(){document.getElementById('v44ReleaseNotes')?.remove()}
+  function open(){close();const l=getLang(),t=l==='en'?{k:'SPOWER · UPDATES',title:'Updates for your workspace',sub:'You see the full detail only when it is relevant to your role. Other department changes are shown as a safe general notice.',done:'Mark these updates as read',close:'Close',none:'There are no updates for your workspace.'}:{k:'SPOWER · 更新说明',title:'与你工作相关的更新',sub:'全员更新会完整显示；其他部门或敏感更新只会显示不影响工作的概括说明。',done:'标记这些更新为已阅读',close:'关闭',none:'目前没有需要告知的更新。'},items=visibleUpdates(),el=document.createElement('div');el.id='v44ReleaseNotes';el.innerHTML='<section class="v44-release-card" role="dialog" aria-modal="true"><button class="v44-release-close" data-close aria-label="'+t.close+'">×</button><div class="v44-release-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p><div class="v44-release-list">'+(items.length?items.map(n=>'<article><small>'+n.version+' · '+n.date+' · '+n.audience+'</small><b>'+n.view.title+'</b><span>'+n.view.body+'</span></article>').join(''):'<article><span>'+t.none+'</span></article>')+'</div><button class="v44-release-done" data-done>'+t.done+'</button></section>';el.querySelector('[data-close]').onclick=close;el.onclick=e=>{if(e.target===el)close()};el.querySelector('[data-done]').onclick=()=>{try{localStorage.setItem(readKey(),JSON.stringify(visibleUpdates().map(x=>x.id)))}catch(e){}document.getElementById('v44UpdatesButton')?.classList.remove('unread');close()};document.body.append(el)}
+  function mount(){document.getElementById('v44UpdatesButton')?.remove();const bar=document.querySelector('.topbar'),language=document.getElementById('langBtn');if(!bar||!language||document.getElementById('v44UpdatesButton'))return;const b=document.createElement('button');b.id='v44UpdatesButton';b.type='button';b.textContent=getLang()==='en'?'Updates':'更新说明';if(unread())b.classList.add('unread');b.onclick=open;bar.insertBefore(b,language)}
+  function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v73Updates){const next=function(){const out=old.apply(this,arguments);setTimeout(mount,80);return out};next.__v73Updates=true;window.applyLang=next;}setTimeout(mount,500);setTimeout(mount,1400)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
 /* The hero starts the day with one action; the workflow strip owns the full three-step journey. */
 (function(){
   function simplify(){const hero=document.querySelector('#v41Dashboard .v41-hero');if(!hero)return;hero.querySelectorAll('.v41-pills [data-route]:not([data-route="kb"]),.v41-pills [data-public]').forEach(b=>b.remove())}
