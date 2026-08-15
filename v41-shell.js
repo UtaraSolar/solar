@@ -25,6 +25,31 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* V75 first-use rules. / V75 首次登录强制规则确认：先知道边界，再开始操作教学。 */
+(function(){
+  const KEY='spower:global-rules:v1';
+  const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const signedIn=()=>!!window.__v2?.ME;
+  function close(){document.getElementById('v75GlobalRules')?.remove()}
+  function open(){
+    let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
+    if(done||!signedIn()||document.getElementById('v75GlobalRules'))return;
+    const en=lang()==='en',t=en?{
+      k:'SPOWER · WORKSPACE RULES',title:'Confirm these rules before you begin',sub:'One required confirmation protects customer records, pricing and team work.',
+      items:['Use customer records, prices and internal files only for company work. Do not forward or expose them.','Check every proposal before sending. Do not promise an unconfirmed price or date.','Update important follow-up, installation and outstanding work in the customer record, not only in chat.'],
+      agree:'I have read and will follow these workspace rules.',go:'Confirm and start',note:'Each signed-in account confirms this once.'
+    }:{
+      k:'SPOWER · 全站规则',title:'开始工作前，请先确认这些规则',sub:'首次确认一次，保护客户资料、价格与团队协作。',
+      items:['客户资料、价格与内部文件只限公司工作使用，不转发、不截图外泄。','方案与报价发给客户前必须核对；未确认的价格与日期不可承诺。','重要跟进、安装与手尾要更新回客户记录，不能只留在聊天里。'],
+      agree:'我已阅读并会遵守以上全站规则。',go:'确认并开始使用',note:'每个已登录账号首次使用时需确认一次。'
+    },el=document.createElement('div');
+    el.id='v75GlobalRules';el.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="v75RulesTitle"><div class="v75-rules-kicker">'+t.k+'</div><h2 id="v75RulesTitle">'+t.title+'</h2><p>'+t.sub+'</p><ol>'+t.items.map(x=>'<li>'+x+'</li>').join('')+'</ol><label><input type="checkbox" data-v75-agree> <span>'+t.agree+'</span></label><button type="button" data-v75-go disabled>'+t.go+' <b>→</b></button><small>'+t.note+'</small></section>';
+    const go=el.querySelector('[data-v75-go]');el.querySelector('[data-v75-agree]').onchange=e=>{go.disabled=!e.target.checked};go.onclick=()=>{try{localStorage.setItem(KEY,'1')}catch(e){}close();setTimeout(()=>window.startSpowerFirstRun?.(false),220)};document.body.append(el);
+  }
+  window.openSpowerGlobalRules=open;
+  window.addEventListener('spower-auth-change',()=>setTimeout(open,1700));
+})();
+
 
 /* 中文：项目运营内的 Tech 分配器。先保存项目，再分配现场账号；避免销售端直接指派。
    English: Assign a field account only from Operations after the Invoice project has been saved. */
@@ -311,6 +336,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v75-guidance-and-visuals',version:'V75',date:'2026-08-15',scope:'all',zh:{title:'首次规则确认与首页体验更新',body:'首次登录会先完成全站规则确认，再进入操作教学；常用工具与首页光场也已重新整理。'},en:{title:'First-use rules & home experience update',body:'On first sign-in, complete the workspace rules before the guided walkthrough begins. Common tools and the home light field were also refined.'}},
     {id:'v74-2-maintenance-vice',version:'V74.2',date:'2026-08-15',roles:['super','vice'],zh:{title:'维修恢复权限补齐',body:'超级管理员与副超管都可在维护页直接恢复系统；恢复确认不会再被维护遮罩盖住。',summary:'系统后台恢复机制已优化；你的日常工作方式不受影响。'},en:{title:'Maintenance recovery permission completed',body:'Both Super Admins and Vice Admins can restore the system directly from the maintenance page. The confirmation is no longer hidden behind the maintenance layer.',summary:'A system recovery mechanism was improved. Your day-to-day workspace is unchanged.'}},
     {id:'v74-1-maintenance-recovery-games',version:'V74.1',date:'2026-08-15',scope:'all',zh:{title:'维护恢复与小游戏更新',body:'维修期间，维修管理员可直接在维护页恢复系统；小游戏新增「猜单词」，不涉及客户或项目资料。'},en:{title:'Maintenance recovery & mini-game update',body:'During maintenance, a maintenance admin can restore the system directly from the maintenance screen. Word Guess was added to Mini Games and never uses customer or project data.'}},
     {id:'v74-admin-maintenance',version:'V74',date:'2026-08-15',roles:['super'],zh:{title:'维修控制已收进团队管理',body:'维修模式开关已移到「客户中心 → 管理」内，仅超级管理员可见；需要时仍会向所有访客显示完整维护页面。',summary:'系统后台维护入口已优化；你的日常工作方式不受影响。'},en:{title:'Maintenance control moved into Team Management',body:'The maintenance switch is now inside Customer Centre → Admin and visible only to Super Admins. When needed, visitors still receive the full maintenance page.',summary:'A system administration entry was refined. Your day-to-day workspace is unchanged.'}},
@@ -322,7 +348,7 @@
   function seen(){try{return new Set(JSON.parse(localStorage.getItem(readKey())||'[]'))}catch(e){return new Set()}}
   function unread(){const done=seen();return visibleUpdates().some(item=>!done.has(item.id))}
   function close(){document.getElementById('v44ReleaseNotes')?.remove()}
-  function open(){close();const l=getLang(),t=l==='en'?{k:'SPOWER · UPDATES',title:'Updates for your workspace',sub:'You see the full detail only when it is relevant to your role. Other department changes are shown as a safe general notice.',done:'Mark these updates as read',close:'Close',none:'There are no updates for your workspace.'}:{k:'SPOWER · 更新说明',title:'与你工作相关的更新',sub:'全员更新会完整显示；其他部门或敏感更新只会显示不影响工作的概括说明。',done:'标记这些更新为已阅读',close:'关闭',none:'目前没有需要告知的更新。'},items=visibleUpdates(),el=document.createElement('div');el.id='v44ReleaseNotes';el.innerHTML='<section class="v44-release-card" role="dialog" aria-modal="true"><button class="v44-release-close" data-close aria-label="'+t.close+'">×</button><div class="v44-release-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p><div class="v44-release-list">'+(items.length?items.map(n=>'<article><small>'+n.version+' · '+n.date+' · '+n.audience+'</small><b>'+n.view.title+'</b><span>'+n.view.body+'</span></article>').join(''):'<article><span>'+t.none+'</span></article>')+'</div><button class="v44-release-done" data-done>'+t.done+'</button></section>';el.querySelector('[data-close]').onclick=close;el.onclick=e=>{if(e.target===el)close()};el.querySelector('[data-done]').onclick=()=>{try{localStorage.setItem(readKey(),JSON.stringify(visibleUpdates().map(x=>x.id)))}catch(e){}document.getElementById('v44UpdatesButton')?.classList.remove('unread');close()};document.body.append(el)}
+  function open(){close();const l=getLang(),t=l==='en'?{k:'SPOWER · UPDATES',title:'Updates for your workspace',sub:'You see the full detail only when it is relevant to your role. Other department changes are shown as a safe general notice.',latest:'Latest updates',earlier:'Earlier versions',done:'Mark these updates as read',close:'Close',none:'There are no updates for your workspace.'}:{k:'SPOWER · 更新说明',title:'与你工作相关的更新',sub:'全员更新会完整显示；其他部门或敏感更新只会显示不影响工作的概括说明。',latest:'最新更新',earlier:'之前版本',done:'标记这些更新为已阅读',close:'关闭',none:'目前没有需要告知的更新。'},items=visibleUpdates(),latest=items.filter(n=>n.date==='2026-08-15'),earlier=items.filter(n=>n.date!=='2026-08-15'),render=n=>'<article><small>'+n.version+' · '+n.date+' · '+n.audience+'</small><b>'+n.view.title+'</b><span>'+n.view.body+'</span></article>',el=document.createElement('div');el.id='v44ReleaseNotes';el.innerHTML='<section class="v44-release-card" role="dialog" aria-modal="true"><button class="v44-release-close" data-close aria-label="'+t.close+'">×</button><div class="v44-release-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p><div class="v44-release-list">'+(items.length?'<div class="v44-release-section"><h3>'+t.latest+'</h3>'+latest.map(render).join('')+'</div>'+(earlier.length?'<details class="v44-release-history"><summary>'+t.earlier+' · '+earlier.length+'</summary><div>'+earlier.map(render).join('')+'</div></details>':''):'<article><span>'+t.none+'</span></article>')+'</div><button class="v44-release-done" data-done>'+t.done+'</button></section>';el.querySelector('[data-close]').onclick=close;el.onclick=e=>{if(e.target===el)close()};el.querySelector('[data-done]').onclick=()=>{try{localStorage.setItem(readKey(),JSON.stringify(visibleUpdates().map(x=>x.id)))}catch(e){}document.getElementById('v44UpdatesButton')?.classList.remove('unread');close()};document.body.append(el)}
   function mount(){document.getElementById('v44UpdatesButton')?.remove();const bar=document.querySelector('.topbar'),language=document.getElementById('langBtn');if(!bar||!language||document.getElementById('v44UpdatesButton'))return;const b=document.createElement('button');b.id='v44UpdatesButton';b.type='button';b.textContent=getLang()==='en'?'Updates':'更新说明';if(unread())b.classList.add('unread');b.onclick=open;bar.insertBefore(b,language)}
   function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v73Updates){const next=function(){const out=old.apply(this,arguments);setTimeout(mount,80);return out};next.__v73Updates=true;window.applyLang=next;}setTimeout(mount,500);setTimeout(mount,1400)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
@@ -525,6 +551,8 @@
     const startAfterOpening=()=>{
       let done=false;try{done=localStorage.getItem(KEY)==='1'}catch(e){}
       let snoozed=false;try{snoozed=sessionStorage.getItem(SNOOZE)==='1'}catch(e){}
+      let rulesDone=false;try{rulesDone=localStorage.getItem('spower:global-rules:v1')==='1'}catch(e){}
+      if(!rulesDone){window.openSpowerGlobalRules?.();return}
       if(done||snoozed||host()||!signedIn()||autoTimer||location.hash!=='#home')return;
       const hero=document.querySelector('#v41Dashboard .v41-hero');
       if(!hero){setTimeout(startAfterOpening,180);return}

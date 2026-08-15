@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260815-78">
+<link rel="stylesheet" href="v41-shell.css?v=20260815-79">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -2692,6 +2692,18 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
     <option value="DEYE SUN-12K-SG05LP3-EU-SM2 (12kW, Three Phase)"></option>
     <option value="DEYE SUN-15K-SG05LP3-EU-SM2 (15kW, Three Phase)"></option>
     <option value="DEYE SUN-20K-SG05LP3-EU-SM2 (20kW, Three Phase)"></option>
+    <!-- V23.6 high-voltage DEYE choices. / V23.6 高压 DEYE 型号；保修条款沿用混合逆变器 10 年。 -->
+    <option value="DEYE SUN-20K-SG01HP3-EU-AM2 (20kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-25K-SG01HP3-EU-AM2 (25kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-30K-SG02HP3-EU-AM3 (30kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-30K-SG01HP3-EU-BM3 (30kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-40K-SG01HP3-EU-BM4 (40kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-50K-SG01HP3-EU-BM4 (50kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-60K-SG02HP3-EU-EM6 (60kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-70K-SG02HP3-EU-EM6 (70kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-80K-SG02HP3-EU-EM6 (80kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-100K-SG02HP3-EU-GM10 (100kW, Three Phase HV)"></option>
+    <option value="DEYE SUN-125K-SG02HP3-EU-GM10 (125kW, Three Phase HV)"></option>
   </datalist>
   <datalist id="qgBatteryModels">
     <option value="Dyness 16.076 kWh PowerBrick SC"></option>
@@ -6905,18 +6917,18 @@ function switchSgTab(tab){
 /* 中文：猜单词只使用工作相关术语，不写入客户或项目资料。
    English: Word Guess uses work-related terms only and never reads or writes customer/project data. */
 const SG_WORDS=[
-  {word:'SOLAR',zh:'把阳光转成电力的能源',en:'Energy from the sun'},
-  {word:'PANEL',zh:'安装在屋顶上的发电组件',en:'A roof-mounted electricity-generating module'},
-  {word:'INVERTER',zh:'把直流电转换为交流电的设备',en:'Converts DC electricity to AC'},
-  {word:'BATTERY',zh:'储存太阳能电力的设备',en:'Stores solar electricity'},
-  {word:'WARRANTY',zh:'产品与安装的保修承诺',en:'A product or workmanship protection promise'},
-  {word:'INSTALL',zh:'把系统安装到客户现场',en:'Put the system into place on site'}
+  {enWord:'SOLAR',zhWord:'太阳能',zh:'把阳光转成电力的能源',en:'Energy from the sun'},
+  {enWord:'PANEL',zhWord:'面板',zh:'安装在屋顶上的发电组件',en:'A roof-mounted electricity-generating module'},
+  {enWord:'INVERTER',zhWord:'逆变器',zh:'把直流电转换为交流电的设备',en:'Converts DC electricity to AC'},
+  {enWord:'BATTERY',zhWord:'电池',zh:'储存太阳能电力的设备',en:'Stores solar electricity'},
+  {enWord:'WARRANTY',zhWord:'保修',zh:'产品与安装的保修承诺',en:'A product or workmanship protection promise'},
+  {enWord:'INSTALL',zhWord:'安装',zh:'把系统安装到客户现场',en:'Put the system into place on site'}
 ];
 function mountWordGame(){
-  const l=lang(),item=SG_WORDS[Math.floor(Math.random()*SG_WORDS.length)],masked=item.word.replace(/[A-Z]/g,'_ ');
-  $('sgTabBody').innerHTML=`<div id="sgWordGame"><div class="sg-word-clue">${l==='en'?'Clue':'提示'} · ${l==='en'?item.en:item.zh}</div><div class="sg-word-answer" id="sgWordAnswer">${masked}</div><input id="sgWordInput" class="sg-word-input" maxlength="20" autocomplete="off" placeholder="${l==='en'?'Type the English word':'输入英文单词'}"><div class="sg-word-status" id="sgWordStatus"></div><button type="button" class="sg-word-next" id="sgWordNext">${l==='en'?'New word':'换一个词'}</button></div>`;
+  const l=lang(),item=SG_WORDS[Math.floor(Math.random()*SG_WORDS.length)],answer=l==='en'?item.enWord:item.zhWord,masked=l==='en'?answer.replace(/[A-Z]/g,'_ '):'＿ '.repeat(answer.length);
+  $('sgTabBody').innerHTML=`<div id="sgWordGame"><div class="sg-word-clue">${l==='en'?'Clue':'提示'} · ${l==='en'?item.en:item.zh}</div><div class="sg-word-answer" id="sgWordAnswer">${masked}</div><input id="sgWordInput" class="sg-word-input" maxlength="20" autocomplete="off" placeholder="${l==='en'?'Type the English word':'输入中文词语'}"><div class="sg-word-status" id="sgWordStatus"></div><button type="button" class="sg-word-next" id="sgWordNext">${l==='en'?'New word':'换一个词'}</button></div>`;
   const input=$('sgWordInput'),status=$('sgWordStatus');
-  input.addEventListener('input',()=>{input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase();if(input.value===item.word){$('sgWordAnswer').textContent=item.word;status.textContent=l==='en'?'✓ Correct! Great job.':'✓ 答对了，做得好！';}});
+  input.addEventListener('input',()=>{if(l==='en')input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase();if(input.value.trim()===answer){$('sgWordAnswer').textContent=answer;status.textContent=l==='en'?'✓ Correct! Great job.':'✓ 答对了，做得好！';}});
   $('sgWordNext').addEventListener('click',mountWordGame);setTimeout(()=>input.focus(),40);
 }
 function closeGame(keepOverlay){
@@ -12327,7 +12339,7 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260815-78"></script>
+<script src="v41-shell.js?v=20260815-79"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
