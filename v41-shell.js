@@ -25,6 +25,33 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
 })();
 
+/* V83 home motion engine / 首页真实动画层：避免部分 WebView 冻结伪元素动画。 */
+(()=>{
+  'use strict';
+  function mountHomeMotion(){
+    const hero=document.querySelector('#v41Dashboard .v41-hero');
+    if(!hero||hero.querySelector('.v83-hero-motion'))return !!hero;
+    const visual=document.createElement('div');
+    visual.className='v83-hero-motion';visual.setAttribute('aria-hidden','true');
+    visual.innerHTML='<i class="v83-hero-field"></i><i class="v83-hero-sun">☀</i>';
+    hero.appendChild(visual);return true;
+  }
+  function schedule(attempt=0){
+    requestAnimationFrame(()=>{
+      if(mountHomeMotion()||attempt>=18)return;
+      /* English: The dashboard is rendered asynchronously after login. Retry briefly, then stop. */
+      /* 中文：首页看板会在登录后异步生成；短暂重试，成功后立即停止。 */
+      setTimeout(()=>schedule(attempt+1),180);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+  const go=window.v2go;
+  if(typeof go==='function'&&!go.__v83HomeMotion){
+    const next=function(key){const result=go.apply(this,arguments);if(key==='home')setTimeout(schedule,0);return result;};
+    next.__v83HomeMotion=true;window.v2go=next;
+  }
+})();
+
 /* V75 first-use rules. / V75 首次登录强制规则确认：先知道边界，再开始操作教学。 */
 (function(){
   const KEY='spower:global-rules:v1';

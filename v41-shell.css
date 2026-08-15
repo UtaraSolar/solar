@@ -297,6 +297,16 @@ button{font-family:inherit}button:focus-visible{outline:3px solid rgba(244,211,1
 @media(max-width:760px){#v41Dashboard .v41-hero:before{inset:-64%!important;opacity:.54!important}#v41Dashboard .v41-hero:after{right:-15px!important;top:-24px!important;font-size:152px!important;opacity:.1!important}}
 @media(prefers-reduced-motion:reduce){#v41Dashboard .v41-hero:before,#v41Dashboard .v41-hero:after{animation:none!important}}
 
+/* V83 DOM motion layer / 真实元素动画层：在 Android WebView 也能可靠播放。 */
+#v41Dashboard .v41-hero:before,#v41Dashboard .v41-hero:after{display:none!important;animation:none!important}
+#v41Dashboard .v83-hero-motion{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;overflow:hidden!important;pointer-events:none!important;isolation:isolate!important}
+#v41Dashboard .v83-hero-field{position:absolute!important;right:-152px!important;top:-260px!important;width:590px!important;height:590px!important;display:block!important;border-radius:50%!important;background:conic-gradient(from 120deg,transparent 0 17%,rgba(217,242,106,.19) 29%,transparent 42%,rgba(232,53,71,.18) 57%,transparent 72%)!important;opacity:.78!important;will-change:transform!important;animation:v83FieldTurn 12s linear infinite!important}
+#v41Dashboard .v83-hero-sun{position:absolute!important;right:45px!important;top:-40px!important;display:block!important;margin:0!important;color:var(--v41-lime)!important;font-style:normal!important;font-size:190px!important;line-height:1!important;opacity:.15!important;text-shadow:0 0 24px rgba(217,242,106,.15)!important;transform-origin:50% 50%!important;will-change:transform,opacity!important;animation:v83SunTurn 9s ease-in-out infinite!important}
+@keyframes v83FieldTurn{to{transform:rotate(360deg)}}
+@keyframes v83SunTurn{0%,100%{transform:rotate(0deg) translate3d(0,0,0) scale(1);opacity:.1}25%{opacity:.17}50%{transform:rotate(180deg) translate3d(0,10px,0) scale(1.04);opacity:.19}75%{opacity:.14}to{transform:rotate(360deg) translate3d(0,0,0) scale(1);opacity:.1}}
+@media(max-width:760px){#v41Dashboard .v83-hero-field{right:-215px!important;top:-214px!important;width:480px!important;height:480px!important;opacity:.5!important;animation-duration:16s!important}#v41Dashboard .v83-hero-sun{right:-15px!important;top:-24px!important;font-size:152px!important;opacity:.12!important;animation-duration:12s!important}}
+@media(prefers-reduced-motion:reduce){#v41Dashboard .v83-hero-field,#v41Dashboard .v83-hero-sun{animation:none!important}}
+
 /* V82 visible motion / 更容易感知的首页动效：保持克制，只缩短旋转周期。 */
 #v41Dashboard .v41-hero:before{animation:v82V42Field 12s linear infinite!important}
 #v41Dashboard .v41-hero:after{animation:v82V42Sun 9s ease-in-out infinite!important}
