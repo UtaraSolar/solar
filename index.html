@@ -33,7 +33,7 @@
 <title>SPOWER SOLAR · 内部工作台</title>
 <!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
 <link rel="stylesheet" href="vendor/weui.min.css">
-<link rel="stylesheet" href="v41-shell.css?v=20260824-107">
+<link rel="stylesheet" href="v41-shell.css?v=20260824-110">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -3848,27 +3848,34 @@ function wrapGenBtn(){
    ============================================================================ */
 /* V92.1 sales-signature bridge: the optional image is added to the outgoing
    PDF page only. The official HTML/Word template remains untouched. */
-function decorateAgreementPageForSalesSignature(page){
+async function decorateAgreementPageForSalesSignature(page){
   const src=window.__v92PendingSalesSignature;
-  if(!src||!page||page.dataset.v92SalesSigned)return;
+  if(!src||!page||page.dataset.v92SalesSigned)return null;
   const cell=[...page.querySelectorAll('td')].find(node=>/SunPower Industries Sdn\. Bhd\./i.test(node.textContent||''));
-  if(!cell)return;
+  if(!cell)return null;
   const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);let node;
   while(node=walker.nextNode()){
     if(/Signature\s*:/.test(node.nodeValue||'')){
-      /* Keep the official signature line and layer the handwritten sales mark above it.
-         中文：保留原本公司签名线，只把销售手写签名叠在签名线上方；客户栏绝不改动。 */
-      const mark=document.createElement('span');
-      mark.style.cssText='display:inline-block;position:relative;width:230px;height:58px;vertical-align:middle;white-space:nowrap;';
-      const label=document.createElement('span');label.textContent='Signature : ';label.style.cssText='position:absolute;left:0;bottom:0;';
-      const line=document.createElement('span');line.style.cssText='position:absolute;left:66px;right:0;bottom:4px;border-bottom:1px solid #222;height:1px;';
-      const image=document.createElement('img');image.alt='Sales signature';image.src=src;image.style.cssText='position:absolute;left:69px;bottom:7px;width:152px;height:46px;object-fit:contain;object-position:left bottom;z-index:1;';
-      mark.append(label,line,image);
-      const before=(node.nodeValue||'').split(/Signature\s*:/i)[0];
-      if(before)node.parentNode.insertBefore(document.createTextNode(before),node);
-      node.parentNode.replaceChild(mark,node);page.dataset.v92SalesSigned='1';return;
+      /* Preserve the original table rhythm and both signature rows.  Only replace the
+         company underscore segment with a same-baseline line carrying the ink above it. */
+      const raw=node.nodeValue||'';
+      const before=raw.split(/Signature\s*:/i)[0];
+      const after=raw.replace(/^[\s\S]*?Signature\s*:\s*/, '').replace(/_+/g,'');
+      const label=document.createTextNode((before||'')+'Signature : ');
+      const line=document.createElement('span');
+      /* Keep the official two-column layout: this occupies one normal text
+         line only, while the handwritten image floats above the original line. */
+      line.style.cssText='display:inline-block;position:relative;width:190px;height:18px;vertical-align:baseline;border-bottom:1px solid #222;line-height:1;';
+      const image=document.createElement('img');image.alt='Sales signature';image.src=src;
+      image.style.cssText='position:absolute;left:4px;bottom:2px;width:150px;height:40px;object-fit:contain;object-position:left bottom;z-index:1;';
+      const tail=document.createTextNode(after);
+      node.parentNode.insertBefore(label,node);node.parentNode.insertBefore(line,node);node.parentNode.insertBefore(tail,node);
+      line.append(image);node.remove();page.dataset.v92SalesSigned='1';
+      try{ if(image.decode)await image.decode(); else await new Promise(resolve=>{image.onload=resolve;image.onerror=resolve}); }catch(e){}
+      return image;
     }
   }
+  return null;
 }
 async function generatePDFv2(){
   const btn=$('pdfBtn'), status=$('status');
@@ -3891,7 +3898,7 @@ async function generatePDFv2(){
     const pdf=new jsPDF({unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']});
     for(let i=0;i<pages.length;i++){
       status.textContent=`📄 高清渲染 ${i+1}/${pages.length}…`;
-      decorateAgreementPageForSalesSignature(pages[i]);
+      await decorateAgreementPageForSalesSignature(pages[i]);
       const canvas=await html2canvas(pages[i], {
         scale:3, backgroundColor:'#ffffff', logging:false, useCORS:true,
         windowWidth: Math.max(document.documentElement.clientWidth, 900)
@@ -12419,7 +12426,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260824-107"></script>
+<script src="v41-shell.js?v=20260824-110"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12633,16 +12640,23 @@ let t=0;
   const text={zh:{k:'SPOWER · FLOW COMMAND',title:'客户流程看板',sub:'按当前工作阶段聚焦；所有客户与原有看板功能保持不变。',all:'全部流程',sales:'销售推进',delivery:'安装交付',completion:'完工售后',salesM:'销售',deliveryM:'交付',completionM:'完工'},en:{k:'SPOWER · FLOW COMMAND',title:'Customer flow board',sub:'Focus on the work phase that matters now; all cards and workflows stay unchanged.',all:'All flow',sales:'Sales',delivery:'Delivery',completion:'Completion',salesM:'Sales',deliveryM:'Delivery',completionM:'Completion'}};
   const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
   const getMode=()=>localStorage.getItem('spower_board_view')||'all';
+  const getMobileStage=()=>localStorage.getItem('spower_board_mobile_stage')||'';
   function count(indices){return indices.reduce((n,i)=>n+(document.querySelectorAll('.kb-col')[i]?.querySelectorAll('.kb-card')?.length||0),0)}
   function stamp(){document.querySelectorAll('#kbBoard .kb-col').forEach((c,i)=>c.dataset.v42Stage=i)}
   function paint(){
     const wrap=document.getElementById('kbBoardWrap'),board=document.getElementById('kbBoard');if(!wrap||!board)return;
-    stamp();let card=document.getElementById('v42BoardCommand');if(!card){card=document.createElement('section');card.id='v42BoardCommand';wrap.parentNode.insertBefore(card,wrap)}
+    /* Do not reuse this script module's ID for a live element: a duplicate ID would
+       write the board header into the script tag itself. / 独立容器避免与脚本 ID 重名。 */
+    stamp();let card=document.getElementById('v42BoardLens');if(!card){card=document.createElement('section');card.id='v42BoardLens';wrap.parentNode.insertBefore(card,wrap)}
     let mode=getMode();if(!modes[mode])mode='all';wrap.dataset.v42View=mode;const t=text[lang()];
-    card.innerHTML='<div class="v42-board-command-top"><div><div class="v42-board-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><div class="v42-board-metrics"><div class="v42-board-metric"><small>'+t.salesM+'</small><b>'+count(modes.sales)+'</b></div><div class="v42-board-metric"><small>'+t.deliveryM+'</small><b>'+count(modes.delivery)+'</b></div><div class="v42-board-metric"><small>'+t.completionM+'</small><b>'+count(modes.completion)+'</b></div></div></div><div class="v42-board-views">'+Object.keys(modes).map(k=>'<button type="button" class="v42-board-view '+(mode===k?'on':'')+'" data-mode="'+k+'">'+t[k]+'</button>').join('')+'</div>';
+    let mobileStage=Number(getMobileStage());if(!Number.isInteger(mobileStage)||mobileStage<0||mobileStage>8){mobileStage=[...board.querySelectorAll('.kb-col')].findIndex(c=>c.querySelector('.kb-card'));if(mobileStage<0)mobileStage=0}wrap.dataset.v42MobileStage=String(mobileStage);
+    const stageButtons=[...board.querySelectorAll('.kb-col')].map((col,i)=>{const name=col.querySelector('.kb-col-h')?.textContent.replace(/\s*\d+\s*$/,'').trim()||String(i+1);const n=col.querySelectorAll('.kb-card').length;return '<button type="button" class="v42-board-stage '+(i===mobileStage?'on':'')+'" data-stage="'+i+'"><span>'+name+'</span><b>'+n+'</b></button>'}).join('');
+    card.innerHTML='<div class="v42-board-command-top"><div><div class="v42-board-kicker">'+t.k+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><div class="v42-board-metrics"><div class="v42-board-metric"><small>'+t.salesM+'</small><b>'+count(modes.sales)+'</b></div><div class="v42-board-metric"><small>'+t.deliveryM+'</small><b>'+count(modes.delivery)+'</b></div><div class="v42-board-metric"><small>'+t.completionM+'</small><b>'+count(modes.completion)+'</b></div></div></div><div class="v42-board-views">'+Object.keys(modes).map(k=>'<button type="button" class="v42-board-view '+(mode===k?'on':'')+'" data-mode="'+k+'">'+t[k]+'</button>').join('')+'</div><div class="v42-board-stage-rail" aria-label="'+(lang()==='en'?'Choose stage':'选择阶段')+'">'+stageButtons+'</div>';
     card.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{localStorage.setItem('spower_board_view',b.dataset.mode);paint()});
+    card.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{localStorage.setItem('spower_board_mobile_stage',b.dataset.stage);paint();document.getElementById('kbBoard')?.scrollIntoView({behavior:'smooth',block:'start'})});
   }
-  function boot(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Board){const next=function(l){const r=old.apply(this,arguments);setTimeout(paint,0);return r};next.__v42Board=true;window.applyLang=next}setInterval(paint,1600)}
+  let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;paint()})}
+  function boot(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v42Board){const next=function(l){const r=old.apply(this,arguments);schedule();return r};next.__v42Board=true;window.applyLang=next}const board=document.getElementById('kbBoard');if(board)new MutationObserver(schedule).observe(board,{childList:true,subtree:true});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
 })();
 </script>
@@ -12659,8 +12673,9 @@ let t=0;
   const fmt=v=>v?new Date(v).toLocaleDateString(L()==='en'?'en-MY':'zh-CN',{month:'short',day:'numeric'}):'—';
   function current(){const a=active();return a.find(c=>c.id===selectedId)||a.filter(stale).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0))[0]||a[0]}
   function render(){const box=document.getElementById('v43BoardInspector');if(!box)return;const t=T[L()],c=current(),ss=stages();document.querySelectorAll('#kbBoard .kb-card').forEach(x=>x.dataset.v43Selected=x.dataset.id===c?.id?'1':'0');if(!c){box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div></div><div class="v43-empty">'+t.empty+'</div>';return}selectedId=c.id;const s=ss[c.stage||0]||{},next=active().filter(x=>x.id!==c.id&&stale(x)).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0)).slice(0,4);box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div><span class="v43-focus-stage">'+esc(s.e||'•')+' '+esc(L()==='en'?s.en:s.zh)+'</span></div><div class="v43-focus"><div><h3>'+esc(c.name||c.phone||'—')+'</h3><p>'+esc(c.phone||'—')+(c.address?' · '+esc(c.address):'')+'</p></div><div class="v43-focus-meta"><div><small>'+t.owner+'</small><b>'+esc(c.ownerName||'—')+'</b></div><div><small>'+t.updated+'</small><b>'+fmt(c.updatedAt)+'</b></div></div><div class="v43-focus-actions"><button type="button" data-v43="open">'+t.open+'</button><button type="button" data-v43="wa" '+(!c.phone?'disabled':'')+'>'+t.wa+'</button></div></div><div class="v43-next"><small>'+t.next.toUpperCase()+'</small>'+next.map(x=>'<button type="button" class="v43-next-item" data-id="'+esc(x.id)+'"><i></i><b>'+esc(x.name||x.phone||'—')+'</b><small>'+fmt(x.updatedAt)+'</small></button>').join('')+'</div>';box.querySelector('[data-v43="open"]')?.addEventListener('click',()=>window.__v2?.openCardModal?.(c));box.querySelector('[data-v43="wa"]')?.addEventListener('click',()=>{const d=(c.phone||'').replace(/\D/g,'');if(d)(window.__waOpen||((n)=>window.open('https://api.whatsapp.com/send?phone='+n,'_blank')))(d)});box.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{selectedId=b.dataset.id;render()}))}
-  function mount(){const board=document.getElementById('kbBoard'),wrap=document.getElementById('kbBoardWrap');if(!board||!wrap)return;if(!document.getElementById('v43BoardLayout')){const lay=document.createElement('div');lay.id='v43BoardLayout';wrap.parentNode.insertBefore(lay,wrap);lay.appendChild(wrap);const aside=document.createElement('aside');aside.id='v43BoardInspector';aside.className='v43-board-inspector';lay.appendChild(aside);board.addEventListener('click',e=>{const c=e.target.closest('.kb-card[data-id]');if(c){selectedId=c.dataset.id;setTimeout(render,0)}})}render()}
-  function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v43Board){const n=function(l){const r=old.apply(this,arguments);setTimeout(render,0);return r};n.__v43Board=true;window.applyLang=n}setInterval(mount,1200);setInterval(render,3000)}
+  function mount(){const board=document.getElementById('kbBoard'),wrap=document.getElementById('kbBoardWrap');if(!board||!wrap)return;if(!document.getElementById('v43BoardLayout')){const lay=document.createElement('div');lay.id='v43BoardLayout';wrap.parentNode.insertBefore(lay,wrap);lay.appendChild(wrap);const aside=document.createElement('aside');aside.id='v43BoardInspector';aside.className='v43-board-inspector';lay.appendChild(aside);board.addEventListener('click',e=>{const c=e.target.closest('.kb-card[data-id]');if(c){selectedId=c.dataset.id;schedule()}})}render()}
+  let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount()})}
+  function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v43Board){const n=function(l){const r=old.apply(this,arguments);schedule();return r};n.__v43Board=true;window.applyLang=n}const board=document.getElementById('kbBoard');if(board)new MutationObserver(schedule).observe(board,{childList:true,subtree:true})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,1100));else setTimeout(boot,1100);
 })();
 </script>

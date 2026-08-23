@@ -1,5 +1,5 @@
 /* Spower V41 PWA shell. Public adviser intentionally has no worker or internal cache. */
-const CACHE='spower-v92-liquid-workspace-v107';
+const CACHE='spower-v93-board-workspace-v110';
 const SHELL=['./','./index.html','./v41-shell.css','./v41-shell.js','./vendor/weui.min.css','./vendor/weui.min.js','./vendor/gsap.min.js','./manifest.json','./icon-192.png','./icon-512.png','./spower-user-guide.pdf'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

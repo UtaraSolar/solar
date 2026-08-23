@@ -81,16 +81,49 @@
   };
   const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
   const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+  async function makeFormalInk(src){
+    /* A blank canvas also serializes as a PNG.  Treat it as empty so an old
+       empty local draft can never masquerade as a real signature. */
+    if(!src)return null;
+    /* Fresh signatures use a tiny, black, transparent SVG. It is already
+       paper-safe and remains crisp in both the preview and PDF renderer. */
+    if(src.startsWith('data:image/svg+xml'))return src;
+    const img=new Image();
+    await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;img.src=src});
+    if(!img.naturalWidth)return null;
+    const paper=document.createElement('canvas');paper.width=img.naturalWidth;paper.height=img.naturalHeight;
+    const ctx=paper.getContext('2d');ctx.drawImage(img,0,0);
+    try{
+      const pixels=ctx.getImageData(0,0,paper.width,paper.height);let inkPixels=0;
+      for(let i=0;i<pixels.data.length;i+=4){
+        if(pixels.data[i+3]>12){inkPixels++;pixels.data[i]=24;pixels.data[i+1]=31;pixels.data[i+2]=42}
+      }
+      if(inkPixels<3)return null;
+      ctx.putImageData(pixels,0,0);return paper.toDataURL('image/png');
+    }catch(e){return src}
+  }
   function mountPad(canvas,key,clear,initial){
-    const ctx=canvas.getContext('2d');let drawing=false,last=null,dirty=!!initial;
-    const resize=()=>{const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2),old=dirty?canvas.toDataURL('image/png'):null;canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#edf6ff';ctx.lineWidth=2.25;if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);img.src=old}};
-    const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-    const commit=()=>{if(!dirty)return;const all=load();all[key]=canvas.toDataURL('image/png');save(all);document.querySelector('#v92SignatureCard .v92-sign-status').textContent=copy().saved};
-    canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture?.(e.pointerId);e.preventDefault()});
-    canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;dirty=true});
+    const ctx=canvas.getContext('2d'),svgNS='http://www.w3.org/2000/svg';let drawing=false,last=null,dirty=false,segments=[];
+    canvas.parentElement.style.position='relative';const overlay=document.createElementNS(svgNS,'svg');overlay.classList.add('v92-sign-ink');overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:absolute;left:12px;right:12px;top:42px;width:calc(100% - 24px);height:120px;pointer-events:none;overflow:visible;z-index:2';canvas.insertAdjacentElement('afterend',overlay);
+    const redraw=()=>{const r=canvas.getBoundingClientRect();overlay.style.top=canvas.offsetTop+'px';overlay.style.height=canvas.offsetHeight+'px';overlay.setAttribute('viewBox','0 0 '+Math.max(1,r.width)+' '+Math.max(1,r.height));overlay.innerHTML=segments.map(d=>'<path d="'+d+'" fill="none" stroke="#181f2a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>').join('')};
+    const svgData=()=>{const r=canvas.getBoundingClientRect(),svg='<svg xmlns="'+svgNS+'" width="'+Math.max(1,Math.round(r.width))+'" height="'+Math.max(1,Math.round(r.height))+'" viewBox="0 0 '+Math.max(1,r.width)+' '+Math.max(1,r.height)+'">'+segments.map(d=>'<path d="'+d+'" fill="none" stroke="#181f2a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>').join('')+'</svg>';return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))};
+    const resize=()=>{const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2),old=dirty?canvas.toDataURL('image/png'):null;canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#181f2a';ctx.lineWidth=2.25;if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);img.src=old}};
+    /* Pointer events from touch, pen and desktop browsers do not all expose
+       the same coordinate field.  Falling back to offset coordinates prevents
+       a signature from being "saved" as an invisible NaN path. */
+    const point=e=>{const r=canvas.getBoundingClientRect(),px=Number.isFinite(e.clientX)?e.clientX-r.left:NaN,py=Number.isFinite(e.clientY)?e.clientY-r.top:NaN,ox=Number.isFinite(e.offsetX)?e.offsetX:NaN,oy=Number.isFinite(e.offsetY)?e.offsetY:NaN;return{x:px>=0&&px<=r.width?px:ox>1&&ox<r.width-1?ox:r.width/2,y:py>=0&&py<=r.height?py:oy>1&&oy<r.height-1?oy:r.height/2}};
+    const commit=()=>{if(!dirty)return;const all=load();all[key]=segments.length?svgData():canvas.toDataURL('image/png');save(all);document.querySelector('#v92SignatureCard .v92-sign-status').textContent=copy().saved};
+    canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture?.(e.pointerId);ctx.beginPath();ctx.fillStyle='#181f2a';ctx.arc(last.x,last.y,1.5,0,Math.PI*2);ctx.fill();segments.push('M '+last.x.toFixed(2)+' '+last.y.toFixed(2)+' l .01 .01');redraw();dirty=true;e.preventDefault()});
+    canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();segments[segments.length-1]+=' L '+p.x.toFixed(2)+' '+p.y.toFixed(2);redraw();last=p;dirty=true});
     const end=()=>{if(!drawing)return;drawing=false;commit()};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
-    clear.addEventListener('click',()=>{dirty=false;ctx.clearRect(0,0,canvas.width,canvas.height);const all=load();delete all[key];save(all);const status=document.querySelector('#v92SignatureCard .v92-sign-status');if(status)status.textContent=''});
-    resize();if(initial){const img=new Image();img.onload=()=>{const r=canvas.getBoundingClientRect();ctx.drawImage(img,0,0,r.width,r.height)};img.src=initial}
+    clear.addEventListener('click',()=>{dirty=false;segments=[];overlay.replaceChildren();ctx.clearRect(0,0,canvas.width,canvas.height);const all=load();delete all[key];save(all);const status=document.querySelector('#v92SignatureCard .v92-sign-status');if(status)status.textContent=''});
+    resize();
+    if(initial){
+      makeFormalInk(initial).then(ink=>{
+        if(!ink)return;
+        const img=new Image();img.onload=()=>{const r=canvas.getBoundingClientRect();ctx.drawImage(img,0,0,r.width,r.height);dirty=true;const status=document.querySelector('#v92SignatureCard .v92-sign-status');if(status)status.textContent=copy().saved};img.src=ink;
+      });
+    }
   }
   function requiredFields(){return [['custName',lang()==='en'?'Customer Name':'客户名称'],['agreeDate',lang()==='en'?'Agreement Date':'协议日期'],['sysSize',lang()==='en'?'System Size':'系统大小']]}
   function checkReady(card){
@@ -99,12 +132,14 @@
     if(missing.length){card.querySelector('.v92-sign-status').textContent=lang()==='en'?'Complete '+missing.map(x=>x[1]).join(', ')+' before generating the PDF.':'请先填写'+missing.map(x=>x[1]).join('、')+'，再生成 PDF。';document.getElementById(missing[0][0])?.focus();return null}
     return d.sales;
   }
-  function openPreview(card,src){
+  async function openPreview(card,src){
+    const ink=await makeFormalInk(src);if(!ink){card.querySelector('.v92-sign-status').textContent=copy().empty;return}
     const t=copy();document.getElementById('v92SignaturePreview')?.remove();
     const modal=document.createElement('div');modal.id='v92SignaturePreview';modal.className='v92-sign-preview';
     const panel=document.createElement('section');panel.className='v92-sign-preview-card';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     panel.innerHTML='<button type="button" class="v92-sign-preview-close" aria-label="'+(lang()==='en'?'Close':'关闭')+'">×</button><div class="v92-sign-kicker">'+t.kicker+'</div><h3>'+t.previewTitle+'</h3><p>'+t.previewSub+'</p><div class="v92-sign-preview-paper"><span>Signature :</span><i></i><img alt="Sales signature preview"></div><div class="v92-sign-preview-actions"><button type="button" data-v92-edit>'+t.edit+'</button><button type="button" data-v92-confirm>'+t.confirm+'</button></div>';
-    panel.querySelector('img').src=src;const close=()=>modal.remove();panel.querySelector('.v92-sign-preview-close').onclick=close;panel.querySelector('[data-v92-edit]').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};panel.querySelector('[data-v92-confirm]').onclick=()=>{close();window.__v92PendingSalesSignature=src;document.getElementById('pdfBtn')?.click()};modal.append(panel);document.body.append(modal);
+    const preview=panel.querySelector('img');panel.dataset.v92Ink=ink;preview.src=ink;
+    const close=()=>modal.remove();panel.querySelector('.v92-sign-preview-close').onclick=close;panel.querySelector('[data-v92-edit]').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};panel.querySelector('[data-v92-confirm]').onclick=async()=>{const ink=panel.dataset.v92Ink||await makeFormalInk(src);close();window.__v92PendingSalesSignature=ink;document.getElementById('pdfBtn')?.click()};modal.append(panel);document.body.append(modal);
   }
   function mount(){
     const anchor=document.getElementById('v42TermsCard')||document.getElementById('companyCard');
@@ -668,6 +703,9 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v93-2-signature-proof-and-alignment',version:'V93.2',date:'2026-08-24',scope:'all',zh:{title:'销售签名显示与原版对齐验证',body:'修复旧空白签名被误判为已签名的问题；销售签名现在有即时可见笔迹层、放大预览和 PDF 使用同一份深色笔迹。未签名时公司与顾客双栏维持官方原版完全对齐；签名只叠在销售原签名线上方。'},en:{title:'Sales signature visibility & original alignment',body:'Blank legacy signature data is no longer treated as signed. New sales ink is visible instantly, and preview and PDF use the same dark mark. Without a signature, the official company and client columns stay fully aligned; with one, it layers only above the original sales signature line.'}},
+    {id:'v93-1-signature-and-board-lens',version:'V93.1',date:'2026-08-24',scope:'all',zh:{title:'协议签名可见性与看板容器修复',body:'销售签名改用正式深色笔迹，并在预览和 PDF 中统一显示；无签名时双方原本签名栏完全不变，有签名时只叠在公司栏原签名线上方。看板流程标题改为独立容器，避免与脚本模块重名而偶发不显示。'},en:{title:'Agreement signature visibility & board container repair',body:'Sales ink now uses a formal dark mark visible in both preview and PDF. With no signature, both original signature columns remain unchanged; with a signature, only the company line receives the overlay. The board flow header now uses its own container, preventing an occasional rendering failure caused by a duplicate module ID.'}},
+    {id:'v93-dual-board-workspace',version:'V93',date:'2026-08-24',scope:'all',zh:{title:'看板分端工作流与流畅度修复',body:'电脑继续使用完整客户流程看板和右侧详情面板；手机改为先选阶段、再看该阶段客户，不再横向挤压桌面看板。看板标题与详情不再每几秒强制重绘，减少闪烁与卡顿；客户阶段、卡片、权限和 Firebase 资料均保持不变。'},en:{title:'Board workflows by device & smoother updates',body:'Desktop retains the full customer-flow board with its detail inspector. Phone now starts with a stage selector and shows that stage’s customers instead of squeezing the desktop board sideways. Board headers and details no longer force a redraw every few seconds, reducing flicker while cards, stages, permissions and Firebase data remain unchanged.'}},
     {id:'v92-2-sales-signature-preview',version:'V92.2',date:'2026-08-24',scope:'all',zh:{title:'销售签名预览与 PDF 对齐修复',body:'协议签名现会先显示放大预览，确认后才下载 PDF。公司栏与客户栏保留原本签名线；销售手写签名只叠加在公司销售签名线上方，不会改动客户栏或 Word 官方模板。'},en:{title:'Sales signature preview & PDF alignment',body:'Agreement signing now shows an enlarged preview before download. Both original signature lines stay aligned; the handwritten sales mark is layered only above the company sales line, without changing the customer section or official Word template.'}},
     {id:'v92-1-display-signature-repair',version:'V92.1',date:'2026-08-24',scope:'all',zh:{title:'桌面显示、签名与语言动效修复',body:'修复部分旧页面在玻璃外观下的文字和控件显示问题；协议页销售签名现在直接进入官方下载 PDF，缺少资料会明确提示。切换中英后，首页太阳与光场会自动继续动态显示。Word 官方模板不会改动。'},en:{title:'Desktop display, signature & language-motion fixes',body:'Fixed legacy text and control display issues under the glass skin. The agreement Sales Signature now goes directly into the downloaded official PDF, with clear missing-field guidance. The home sun and light field continue moving after language changes. The official Word template is unchanged.'}},
     {id:'v92-liquid-workspace-signature',version:'V92',date:'2026-08-24',scope:'all',zh:{title:'全站流体玻璃工作台与销售签名',body:'桌面工作区升级为层叠玻璃、柔和景深、按压回弹与顺滑页面进入；手机继续保持轻量单列。安装协议新增销售代表签名台：直接手写后生成官方 PDF，签名会嵌入 PDF，下载后可直接发送给顾客；Word 官方模板不会改动。'},en:{title:'Liquid-glass workspace & sales signature',body:'Desktop workspaces now use layered glass, soft depth, press feedback and smooth page entry, while mobile stays focused and lightweight. The agreement now has a Sales Representative signature station: sign directly, generate the official PDF with the signature embedded, then send the downloaded file to the customer. The official Word template is unchanged.'}},
