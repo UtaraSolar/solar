@@ -505,6 +505,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v89-1-live-priority-feed',version:'V89.1',date:'2026-08-23',scope:'all',zh:{title:'首页今日动态滚动恢复',body:'恢复纵向连续滚动，保留首页的实时节奏。循环部分仅作视觉衔接，真实事项只保留一组可点击项目；手机继续使用静态单组显示。'},en:{title:'Homepage priority feed restored',body:'Vertical continuous motion is back to retain the live workspace rhythm. The looping pass is visual-only, while one real actionable set remains; mobile keeps one static set.'}},
     {id:'v89-workspace-skin-and-flow',version:'V89',date:'2026-08-23',scope:'all',zh:{title:'工作台视觉与报价流程整理',body:'全站核心工作区换为统一深色 Solar Command Center 外观：卡片、表单、焦点与按钮层级一致；首页动态不再重复显示同一组事项；报价中心的 WhatsApp 编排器现在会随「生成报价」明确收起或展开。'},en:{title:'Workspace visual and quotation-flow refinement',body:'Core workspaces now use one Solar Command Center visual system: cards, forms, focus states and buttons share a clearer hierarchy. Home priorities no longer repeat, and the WhatsApp composer now expands and collapses with the quotation-output control.'}},
     {id:'v88-splash-brand-fix',version:'V88',date:'2026-08-23',scope:'all',zh:{title:'开屏品牌显示修复',body:'修复首次开启时加载文字与开屏品牌重叠的问题。现在太阳上方不会再出现重复文字，开屏保留原有太阳、SPOWER SOLAR 与标语构图。'},en:{title:'Splash brand display fixed',body:'Fixed the overlapping boot label and splash brand on first launch. The original sun, SPOWER SOLAR and tagline composition is retained without duplicate text.'}},
     {id:'v85-elegant-home-sun',version:'V85',date:'2026-08-15',scope:'all',zh:{title:'首页太阳位置与动效细修',body:'太阳下移至右侧中段；改为 16 秒优雅转动与轻微浮动，减少过快、过硬的视觉感。'},en:{title:'Home sun placement and motion refined',body:'The sun is lowered into the right-side middle area and now uses a 16-second elegant rotation with a subtle float.'}},
@@ -572,9 +573,10 @@
     const T=en?{title:'Today’s live priorities',sub:'Updated from your current workspace',stale:'Follow up customers',staleSub:'idle over 48 hours',install:'Projects to install',installSub:'check installation readiness',calc:'Start solar sizing',calcSub:'bill, savings and payback',team:'Team goals & performance',teamSub:'view the leaderboard'}:{title:'今日动态',sub:'根据当前工作区实时更新',stale:'跟进客户',staleSub:'超过 48 小时未更新',install:'待安装项目',installSub:'检查安装准备进度',calc:'开始方案测算',calcSub:'账单、省电与回本',team:'团队目标与业绩',teamSub:'查看团队业绩榜'};
     const items=[['◉',T.stale,stale+' · '+T.staleSub,'kb','lime'],['⌁',T.install,install+' · '+T.installSub,'kb','mint'],['🧮',T.calc,T.calcSub,'qg','gold'],['◈',T.team,T.teamSub,'lb','violet']];
     const make=x=>'<button class="v41-live-item v41-live-'+x[4]+'" data-live-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><em>›</em></button>';
-    // Keep one real set of priorities. The old marquee duplicated every action in the DOM,
-    // which made the workspace look as if the same work had been created twice.
-    panel.dataset.v41Priority='1';panel.innerHTML='<div class="v41-live-head"><div><h2>'+T.title+'</h2><small>'+T.sub+'</small></div><span class="v41-live-dot" aria-hidden="true"></span></div><div class="v41-live-window"><div class="v41-live-track">'+items.map(make).join('')+'</div></div>';
+    // A second visual-only pass creates a seamless feed. Only the first set is actionable,
+    // so assistive technology and keyboard navigation never encounter duplicate work items.
+    const makeClone=x=>'<div class="v41-live-item v41-live-clone v41-live-'+x[4]+'" aria-hidden="true"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><em>›</em></div>';
+    panel.dataset.v41Priority='1';panel.innerHTML='<div class="v41-live-head"><div><h2>'+T.title+'</h2><small>'+T.sub+'</small></div><span class="v41-live-dot" aria-hidden="true"></span></div><div class="v41-live-window"><div class="v41-live-track">'+items.map(make).join('')+items.map(makeClone).join('')+'</div></div>';
     panel.querySelectorAll('[data-live-go]').forEach(b=>b.onclick=()=>go(b.dataset.liveGo));
   }
   function start(){render(true);setInterval(()=>render(false),15000);const prev=window.applyLang;if(typeof prev==='function'&&!prev.__v41Live){const next=function(l){const r=prev(l);setTimeout(()=>render(true),0);return r};next.__v41Live=true;window.applyLang=next;}}
