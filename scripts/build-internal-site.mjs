@@ -12,10 +12,12 @@ const files = [
   'icon-192.png',
   'icon-512.png',
   'spower-logo.svg',
+  'vendor',
   'spower_qt_commercial_template.pptx',
+  'spower-user-guide.pdf',
 ];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-await Promise.all(files.map((file) => cp(resolve(root, file), resolve(output, file))));
+await Promise.all(files.map((file) => cp(resolve(root, file), resolve(output, file), { recursive: true })));
 console.log(`Prepared ${files.length} internal-site assets.`);

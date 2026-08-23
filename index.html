@@ -12,6 +12,13 @@
      English: Preserve a shared-link hash before legacy routing initialises. */
   window.__spowerInitialHash=location.hash||'';
 </script>
+<style>
+  /* Avoid a legacy-page flash while the retained V40 routes and V41 shell initialise. / 防止刷新时旧界面短暂闪现。 */
+  body:not(.spower-shell-ready) :is(.tab-content,.tabbar,#botNav){visibility:hidden}
+  body:not(.spower-shell-ready) #appWrap::after{content:'SPOWER SOLAR';position:fixed;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);color:#f6c453;font:900 .72rem/1 Arial,sans-serif;letter-spacing:.22em;animation:spowerBootPulse 1.1s ease-in-out infinite}
+  @keyframes spowerBootPulse{50%{opacity:.38;letter-spacing:.3em}}
+</style>
+<script>window.addEventListener('load',function(){setTimeout(function(){document.body&&document.body.classList.add('spower-shell-ready')},2500)},{once:true});</script>
 <meta name="color-scheme" content="dark">
 <!-- ===== PWA 网页版App ===== -->
 <link rel="manifest" href="manifest.json">
@@ -24,7 +31,9 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPOWER SOLAR · 内部工作台</title>
-<link rel="stylesheet" href="v41-shell.css?v=20260815-90">
+<!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
+<link rel="stylesheet" href="vendor/weui.min.css">
+<link rel="stylesheet" href="v41-shell.css?v=20260823-95">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -7272,12 +7281,15 @@ function mountQtcEntry(){
     window.__v18Wrapped=true;
     const _go=window.v2go;
     window.v2go=function(k){
+      // English: Always continue the upstream route chain before applying this legacy page's UI.
+      // 中文：先走完整上游路由链，再处理旧商业提案页面，避免导航／历史状态不同步。
+      const out=_go.apply(this,arguments);
       if(k==='qtc'){
         document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
         const el=$('qtcTab'); el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
-        window.scrollTo({top:0,behavior:'smooth'}); return;
+        window.scrollTo({top:0,behavior:'smooth'});
       }
-      return _go(k);
+      return out;
     };
   }
 }
@@ -12374,7 +12386,10 @@ let t=0;
 })();
 </script>
 
-<script src="v41-shell.js?v=20260815-90"></script>
+<!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
+<script src="vendor/weui.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="v41-shell.js?v=20260823-95"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){

@@ -20,9 +20,150 @@
   function mobileTools(){const b=document.querySelector('#botNav [data-go="t3"]');if(!b)return;b.dataset.go='tools';b.innerHTML='<span class="ic">▦</span><span class="lbl">'+((typeof curLang!=='undefined'&&curLang==='en')?'Tools':'工具')+'</span>'}
   function greeting(){const v=window.__v2||{},n=(v.MEDOC&&v.MEDOC.displayName)||(v.ME&&v.ME.email||'').split('@')[0]||'';const h=new Date().getHours(),g=h<11?'早安':h<15?'午安':'晚上好';return n?g+'，'+n:g}
   function liveGreeting(){const en=typeof curLang!=='undefined'&&curLang==='en',now=new Date(),day=new Intl.DateTimeFormat(en?'en-MY':'zh-CN',{weekday:'short',month:'short',day:'numeric'}).format(now),clock=new Intl.DateTimeFormat(en?'en-MY':'zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);return '👋 '+greeting()+' · '+day+' '+clock}
-  function boot(){makeRail();removeLegacyGate();addBrief();mountQuoteHub();mobileTools();document.addEventListener('click',e=>{const b=e.target.closest('#botNav [data-go="tools"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openTools()},true);const refreshHome=()=>{document.body.classList.toggle('v41-on-kb',!!document.querySelector('#kbTab.active'));const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.querySelector('.v41-greeting')){const tag=document.createElement('span');tag.className='v41-greeting';hero.prepend(tag)}const greetEl=hero&&hero.querySelector('.v41-greeting');if(greetEl)greetEl.textContent=liveGreeting()};refreshHome();setInterval(refreshHome,30000);const cur=(location.hash||'#home').slice(1);document.body.classList.toggle('v41-on-kb',cur==='kb');mark(cur);const lang=document.getElementById('langBtn');if(lang&&!lang.dataset.v41){lang.dataset.v41='1';lang.addEventListener('click',()=>setTimeout(()=>{const d=document.getElementById('v41Dashboard'),q=document.getElementById('v41QuoteHub');if(d)d.remove();if(q)q.remove();addBrief();mountQuoteHub();mobileTools()},30))}}
+  function boot(){makeRail();removeLegacyGate();addBrief();mountQuoteHub();mobileTools();document.body.classList.add('spower-shell-ready');document.addEventListener('click',e=>{const b=e.target.closest('#botNav [data-go="tools"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openTools()},true);const refreshHome=()=>{document.body.classList.toggle('v41-on-kb',!!document.querySelector('#kbTab.active'));const hero=document.querySelector('#v41Dashboard .v41-hero');if(hero&&!hero.querySelector('.v41-greeting')){const tag=document.createElement('span');tag.className='v41-greeting';hero.prepend(tag)}const greetEl=hero&&hero.querySelector('.v41-greeting');if(greetEl)greetEl.textContent=liveGreeting()};refreshHome();setInterval(refreshHome,30000);const cur=(location.hash||'#home').slice(1);document.body.classList.toggle('v41-on-kb',cur==='kb');mark(cur);const lang=document.getElementById('langBtn');if(lang&&!lang.dataset.v41){lang.dataset.v41='1';lang.addEventListener('click',()=>setTimeout(()=>{const d=document.getElementById('v41Dashboard'),q=document.getElementById('v41QuoteHub');if(d)d.remove();if(q)q.remove();addBrief();mountQuoteHub();mobileTools();document.dispatchEvent(new Event('spower:homeRebuilt'))},30))}}
   const old=window.v2go; if(typeof old==='function'&&!old.__v41){const wrapped=function(k){if(k!=='qg')try{window.__v2?.closeModal?.()}catch(e){}if(k==='tools'){openTools();return}const out=old.apply(this,arguments);setTimeout(()=>{document.body.classList.toggle('v41-on-kb',k==='kb');addBrief();mountQuoteHub();mark(k)},0);return out};wrapped.__v41=true;window.v2go=wrapped}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,100));else setTimeout(boot,100);
+})();
+
+/* V87 full guide: a proper in-app reference, not a plain PDF-link card. / 完整手册：独立阅读体验，不使用普通 PDF 链接卡。 */
+(function(){
+  const isEn=()=>typeof curLang!=='undefined'&&curLang==='en';
+  const route=(key)=>window.v2go?.(key);
+  const guideCopy=()=>isEn()?{
+    open:'Open complete guide',kicker:'SPOWER · USER GUIDE',title:'How to work in Spower',sub:'A clear reference for new starters and day-to-day work. Choose a chapter or jump into the relevant workspace.',close:'Close',chapters:['Start here','Customers','Work flow','Tools','Roles & data'],items:[
+      ['01','Start here','Install the app, use your invite code and complete your profile before using customer data.','Account, sign-in and device setup.'],
+      ['02','Customers & follow-up','Paste customer-service details to create a card, then record each follow-up and move the customer only when the next step is confirmed.','Open customer centre','kb'],
+      ['03','Size, quote & deliver','Verify electricity usage and sizing first. Generate customer output only after the proposal is confirmed; then complete agreement, ATAP and CCC.','Open quotation centre','qg'],
+      ['04','Tools that protect accuracy','Use the agreement checklist, tariff settings and instalment reference as supporting tools. They do not replace a final review.','Open delivery tools','atap'],
+      ['05','Roles & data rules','Only work with the customer and documents assigned to your role. Never forward, screenshot or disclose internal pricing or customer data.','View rules','']
+    ]}:{
+    open:'打开完整使用指南',kicker:'SPOWER · 使用指南',title:'如何在 Spower 工作',sub:'给新同事与日常使用准备的清晰参考。选择章节，或直接跳到对应工作区。',close:'关闭',chapters:['从这里开始','客户跟进','工作流程','工具使用','身份与资料'],items:[
+      ['01','从这里开始','安装 App、使用推荐码注册并完成个人资料后，才开始处理客户资料。','账号、登录与设备设置。'],
+      ['02','客户与跟进','粘贴客服资料建立客户卡；每次跟进后更新记录，确认下一步才推进阶段。','打开客户中心','kb'],
+      ['03','测算、报价与交付','先核对用电资料与方案；确认后才生成给客户的报价，再处理协议、ATAP 与 CCC。','打开报价中心','qg'],
+      ['04','确保资料准确的工具','协议清单、电价参数与分期费率都用于辅助核对，不能取代正式复查。','打开交付工具','atap'],
+      ['05','身份与资料规则','只处理自己身份获准的客户和文件。不得转发、截图或外泄客户资料与内部价格。','查看资料规则','']
+    ]};
+  function close(){document.getElementById('v87UserGuide')?.remove()}
+  function open(){close();const t=guideCopy(),overlay=document.createElement('section');overlay.id='v87UserGuide';overlay.innerHTML='<article class="v87-guide-shell" role="dialog" aria-modal="true" aria-label="'+t.title+'"><header><div><span>'+t.kicker+'</span><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button class="v87-guide-close" aria-label="'+t.close+'">×</button></header><div class="v87-guide-body"><nav>'+t.chapters.map((x,i)=>'<button data-chapter="'+i+'"><i>0'+(i+1)+'</i>'+x+'</button>').join('')+'</nav><main>'+t.items.map((x,i)=>'<section class="v87-guide-chapter" data-panel="'+i+'"><div class="v87-guide-number">'+x[0]+'</div><div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><small>'+x[3]+'</small>'+ (x[4]?'<button data-go="'+x[4]+'">'+x[3]+' <b>→</b></button>':'') +'</div></section>').join('')+'</main></div><footer><span>☀ SPOWER SOLAR</span><small>'+ (isEn()?'Read the complete guide here; the original offline PDF remains available in the app cache.':'完整指引集中在这里；原始离线 PDF 仍保留在 App 缓存中。') +'</small></footer></article>';overlay.querySelector('.v87-guide-close').onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};overlay.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{const n=b.dataset.chapter;overlay.querySelectorAll('[data-chapter]').forEach(x=>x.classList.toggle('on',x===b));overlay.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('on',x.dataset.panel===n))});overlay.querySelector('[data-chapter="0"]')?.click();overlay.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();route(b.dataset.go)});document.body.append(overlay)}
+  function attach(){const card=document.querySelector('#v72RulesGuide .v72-rules-card');if(!card||card.querySelector('[data-v87-user-guide]'))return;const t=guideCopy(),button=document.createElement('button');button.type='button';button.className='v87-guide-entry';button.dataset.v87UserGuide='1';button.innerHTML='<span>◈</span><div><b>'+t.open+'</b><small>'+t.sub+'</small></div><i>→</i>';button.onclick=open;card.querySelector('.v72-rules-actions')?.before(button)}
+  document.addEventListener('click',event=>{if(event.target.closest?.('[data-v72-guide]'))setTimeout(attach,0)},true);
+  window.openSpowerUserGuide=open;
+})();
+
+/* V87 language-safe guide mount. / 双语切换后由首页重绘时，保证规则入口不会消失。 */
+(function(){
+  const mount=function(){
+    const flow=document.getElementById('v41Workflow'),all=flow?.querySelector('[data-v41-all]');
+    if(!flow||!all||flow.querySelector('[data-v72-guide]'))return;
+    const english=document.getElementById('langBtn')?.textContent?.trim()==='中文';
+    const group=document.createElement('div'),button=document.createElement('button');
+    group.className='v41-workflow-actions';button.type='button';button.dataset.v72Guide='1';button.textContent=english?'◎ Guide & rules':'◎ 新手指南与规则';
+    button.onclick=()=>window.openSpowerRulesGuide?.();all.replaceWith(group);group.append(button,all);
+  };
+  const later=()=>[80,260,800,1400].forEach(delay=>setTimeout(mount,delay));
+  document.addEventListener('click',event=>{if(event.target.closest?.('#langBtn'))later()},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',later);else later();
+})();
+
+/* V86 shared interaction layer / V86 全站交互层。
+   English: It progressively enhances retained V40 routes; it never replaces a route's business action.
+   中文：只为保留的 V40 路由增加交互反馈，不替换任何业务动作。 */
+(()=>{
+  'use strict';
+  const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  const copy=(zh,en)=>lang()==='en'?en:zh;
+  const native=window.spowerNativeUI=window.spowerNativeUI||{};
+  // English: Resolve from either browser global shape; some Android WebViews expose globals differently.
+  // 中文：兼容不同浏览器全局对象写法，避免 Android WebView 误判第三方库未加载。
+  const gsapLib=()=>window.gsap||globalThis.gsap||(typeof gsap!=='undefined'?gsap:null);
+  const weuiLib=()=>window.weui||globalThis.weui||(typeof weui!=='undefined'?weui:null);
+
+  // English: WeUI is optional so offline/PWA mode always keeps working. 中文：WeUI 不可用时仍可离线运行。
+  native.toast=(text,type='success')=>{
+    if(!text)return;
+    try{
+      const weui=weuiLib();
+      if(weui?.toast){weui.toast(text,{duration:900,className:'spower-weui-toast spower-weui-'+type});return;}
+    }catch(e){}
+    const old=document.getElementById('spowerNativeToast');old?.remove();
+    const node=document.createElement('div');node.id='spowerNativeToast';node.className='spower-native-toast';node.textContent=text;
+    document.body.appendChild(node);setTimeout(()=>node.remove(),950);
+  };
+
+  function mountMotion(){
+    const hero=document.querySelector('#v41Dashboard .v41-hero');
+    const field=hero?.querySelector('.v83-hero-field'),sun=hero?.querySelector('.v83-hero-sun');
+    const gsap=gsapLib();
+    if(!hero||!field||!sun||reduced()||!gsap)return false;
+    hero.closest('#v41Dashboard')?.setAttribute('data-v86-gsap','1');
+    // English: Kill prior tweens on a re-render to prevent stacking motion. 中文：首页重绘时先清旧动画，避免多层叠加。
+    gsap.killTweensOf([field,sun]);
+    gsap.set([field,sun],{force3D:true});
+    gsap.to(sun,{rotation:360,duration:16,ease:'none',repeat:-1});
+    gsap.to(sun,{y:9,scale:1.025,opacity:.17,duration:4.6,ease:'sine.inOut',repeat:-1,yoyo:true});
+    gsap.to(field,{x:-16,y:10,rotation:13,scale:1.055,opacity:.72,duration:7.2,ease:'sine.inOut',repeat:-1,yoyo:true});
+    return true;
+  }
+  function animateRoute(key){
+    const gsap=gsapLib();
+    if(reduced()||!gsap)return;
+    const active=document.querySelector('.tab-content.active');
+    if(!active)return;
+    gsap.killTweensOf(active);
+    gsap.fromTo(active,{opacity:.72,y:10},{opacity:1,y:0,duration:.38,ease:'power2.out',clearProps:'transform,opacity'});
+    const cards=[...active.querySelectorAll('button,.card,.v2-card,.v41-qh-card,.v41-panel')]
+      .filter(node=>node.offsetParent!==null).slice(0,8);
+    if(cards.length){
+      gsap.killTweensOf(cards);
+      gsap.fromTo(cards,{opacity:.82,y:8},{opacity:1,y:0,duration:.32,stagger:.035,ease:'power2.out',clearProps:'transform,opacity'});
+    }
+    if(key==='home'){
+      setTimeout(mountMotion,0);
+      setTimeout(mountMotion,240);
+    }
+  }
+  function decorateWorkspaces(){
+    // English: Add presentation-only hooks to retained pages; no markup or business events are replaced.
+    // 中文：只为保留页面加展示钩子，不替换原本标签、数据或业务事件。
+    document.querySelectorAll('.tab-content').forEach(tab=>{
+      if(!tab.id||tab.id==='v2Home')return;
+      tab.classList.add('v86-workspace');
+      tab.querySelectorAll(':scope > section,:scope > .qg-workbench,:scope > .qg-output-shell,:scope > .kb-card-ui,:scope > .atap-wrap,:scope > .calc-wrap')
+        .forEach(section=>section.classList.add('v86-section'));
+    });
+  }
+  function install(){
+    document.documentElement.dataset.spowerV86Runtime=(gsapLib()?'gsap':'css')+'-'+(weuiLib()?'weui':'fallback');
+    const setViewportMode=()=>document.body.classList.toggle('v86-desktop',window.innerWidth>=761);
+    setViewportMode();
+    window.addEventListener('resize',setViewportMode,{passive:true});
+    decorateWorkspaces();
+    mountMotion();
+    // English: The legacy dashboard can mount just after its shell, so retry once without a permanent observer.
+    // 中文：旧首页可能比壳层稍晚生成；只补一次延迟重试，不保留常驻观察器影响性能。
+    setTimeout(mountMotion,700);
+    // English: A short native confirmation tells users that a tapped workspace is opening.
+    // 中文：轻量原生提示让用户知道点击的工作区正在打开，避免误以为按钮失灵。
+    // English: Listen at window capture level because a few retained modules stop document clicks.
+    // 中文：少数旧模块会截断 document click，所以在 window 捕获阶段先做纯反馈提示。
+    window.addEventListener('click',event=>{
+      const button=event.target.closest('#v41Dashboard [data-route],#v41ToolSheet [data-go]');
+      if(!button||button.dataset.v86Feedback)return;
+      button.dataset.v86Feedback='1';
+      const title=(button.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);
+      native.toast(copy('正在打开 '+title,'Opening '+title));
+      setTimeout(()=>delete button.dataset.v86Feedback,1100);
+    },true);
+    const prior=window.v2go;
+    if(typeof prior==='function'&&!prior.__v86Gsap){
+      const wrapped=function(key){const result=prior.apply(this,arguments);setTimeout(()=>animateRoute(key),0);return result;};
+      wrapped.__v86Gsap=true;window.v2go=wrapped;
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,120),{once:true});
+  else setTimeout(install,120);
 })();
 
 /* V83 home motion engine / 首页真实动画层：避免部分 WebView 冻结伪元素动画。 */
@@ -197,7 +338,8 @@
   function close(){document.getElementById('v72RulesGuide')?.remove()}
   const showGuide=function(){close();const t=copy[lang()],modal=document.createElement('section');modal.id='v72RulesGuide';modal.innerHTML='<article class="v72-rules-card" role="dialog" aria-modal="true"><button class="v72-rules-close" aria-label="'+t.close+'">×</button><div class="v72-rules-kicker">'+t.kicker+'</div><h2>'+t.title+'</h2><p>'+t.sub+'</p><div class="v72-rules-grid">'+t.items.map(x=>'<button class="v72-rules-item" data-route="'+x[3]+'"><i>'+x[0]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div><p class="v72-rules-safety">'+t.safety+'</p><div class="v72-rules-actions"><button data-close>'+t.close+'</button><button class="primary" data-replay>'+t.replay+'</button></div></article>';modal.querySelector('.v72-rules-close').onclick=close;modal.querySelector('[data-close]').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};modal.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{close();window.v2go?.(b.dataset.route)});modal.querySelector('[data-replay]').onclick=()=>{close();window.startSpowerFirstRun?.(true)};document.body.append(modal)};window.openSpowerRulesGuide=showGuide;
   function addEntry(){injectStyle();const flow=document.getElementById('v41Workflow');if(!flow)return;flow.querySelector('[data-v41-guide]')?.remove();if(flow.querySelector('[data-v72-guide]'))return;const all=flow.querySelector('[data-v41-all]');if(!all)return;const group=document.createElement('div'),b=document.createElement('button');group.className='v41-workflow-actions';b.type='button';b.dataset.v72Guide='1';b.textContent=copy[lang()].button;b.onclick=showGuide;all.replaceWith(group);group.append(b,all)}
-  function boot(){addEntry();const old=window.applyLang;if(typeof old==='function'&&!old.__v72Rules){const next=function(){const out=old.apply(this,arguments);setTimeout(addEntry,70);return out};next.__v72Rules=true;window.applyLang=next;}setTimeout(addEntry,350);setTimeout(addEntry,1300)}
+  function restoreAfterLanguageChange(){[90,260,800].forEach(delay=>setTimeout(addEntry,delay))}
+  function boot(){addEntry();window.__spowerRulesEntry=addEntry;const old=window.applyLang;if(typeof old==='function'&&!old.__v72Rules){const next=function(){const out=old.apply(this,arguments);restoreAfterLanguageChange();return out};next.__v72Rules=true;window.applyLang=next;}document.addEventListener('click',e=>{if(e.target.closest?.('#langBtn'))restoreAfterLanguageChange()},true);setTimeout(addEntry,350);setTimeout(addEntry,1300)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
@@ -491,8 +633,8 @@
     zh:{kicker:'SPOWER · 工作顺序',title:'先处理客户，再做方案，最后推进交付。',sub:'所有工具仍然都在；这里先告诉你今天该从哪里开始。',steps:[['01','客户与跟进','新增、查找或处理待跟进客户','kb'],['02','测算与报价','先完成方案测算，确认后才生成报价','qg'],['03','交付与资料','协议、ATAP、CCC 与安装资料','atap']]},
     en:{kicker:'SPOWER · WORKFLOW',title:'Customers first. Proposal next. Delivery last.',sub:'Every tool is still here; this simply shows where today’s work begins.',steps:[['01','Customers & follow-up','Add, find or work through follow-up customers','kb'],['02','Sizing & quotation','Calculate first, then generate a quotation','qg'],['03','Delivery & documents','Agreement, ATAP, CCC and installation documents','atap']]}
   };
-  function paint(){const dash=document.getElementById('v41Dashboard');if(!dash||dash.querySelector('#v41Workflow'))return;const t=copy[typeof curLang!=='undefined'&&curLang==='en'?'en':'zh'],el=document.createElement('section');el.id='v41Workflow';el.innerHTML='<div class="v41-workflow-head"><div><span>'+t.kicker+'</span><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><button type="button" data-v41-all>▦ '+(typeof curLang!=='undefined'&&curLang==='en'?'All tools':'查看全部工具')+'</button></div><div class="v41-workflow-steps">'+t.steps.map((x,i)=>'<button type="button" class="v41-workflow-step" data-v41-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+(i<t.steps.length-1?'<em>→</em>':'')+'</button>').join('')+'</div>';el.querySelectorAll('[data-v41-go]').forEach(b=>b.onclick=()=>window.v2go?.(b.dataset.v41Go));el.querySelector('[data-v41-all]').onclick=()=>window.v2go?.('tools');dash.querySelector('.v41-hero')?.insertAdjacentElement('afterend',el)}
-  function start(){paint();const old=window.applyLang;if(typeof old==='function'&&!old.__v41Flow){const next=function(l){const r=old.apply(this,arguments);document.getElementById('v41Workflow')?.remove();setTimeout(paint,0);return r};next.__v41Flow=true;window.applyLang=next;}setInterval(paint,10000)}
+  function paint(){const dash=document.getElementById('v41Dashboard');if(!dash||dash.querySelector('#v41Workflow'))return;const isEn=typeof curLang!=='undefined'&&curLang==='en',t=copy[isEn?'en':'zh'],el=document.createElement('section');el.id='v41Workflow';el.innerHTML='<div class="v41-workflow-head"><div><span>'+t.kicker+'</span><h2>'+t.title+'</h2><p>'+t.sub+'</p></div><div class="v41-workflow-actions"><button type="button" data-v72-guide>◎ '+(isEn?'Guide & rules':'新手指南与规则')+'</button><button type="button" data-v41-all>▦ '+(isEn?'All tools':'查看全部工具')+'</button></div></div><div class="v41-workflow-steps">'+t.steps.map((x,i)=>'<button type="button" class="v41-workflow-step" data-v41-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+(i<t.steps.length-1?'<em>→</em>':'')+'</button>').join('')+'</div>';el.querySelectorAll('[data-v41-go]').forEach(b=>b.onclick=()=>window.v2go?.(b.dataset.v41Go));el.querySelector('[data-v41-all]').onclick=()=>window.v2go?.('tools');el.querySelector('[data-v72-guide]').onclick=()=>window.openSpowerRulesGuide?.();dash.querySelector('.v41-hero')?.insertAdjacentElement('afterend',el)}
+  function start(){paint();document.addEventListener('spower:homeRebuilt',()=>setTimeout(paint,0));const old=window.applyLang;if(typeof old==='function'&&!old.__v41Flow){const next=function(l){const r=old.apply(this,arguments);document.getElementById('v41Workflow')?.remove();setTimeout(paint,0);return r};next.__v41Flow=true;window.applyLang=next;}setInterval(paint,10000)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,350));else setTimeout(start,350);
 })();
 
