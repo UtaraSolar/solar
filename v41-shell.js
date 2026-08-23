@@ -505,6 +505,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v88-splash-brand-fix',version:'V88',date:'2026-08-23',scope:'all',zh:{title:'开屏品牌显示修复',body:'修复首次开启时加载文字与开屏品牌重叠的问题。现在太阳上方不会再出现重复文字，开屏保留原有太阳、SPOWER SOLAR 与标语构图。'},en:{title:'Splash brand display fixed',body:'Fixed the overlapping boot label and splash brand on first launch. The original sun, SPOWER SOLAR and tagline composition is retained without duplicate text.'}},
     {id:'v85-elegant-home-sun',version:'V85',date:'2026-08-15',scope:'all',zh:{title:'首页太阳位置与动效细修',body:'太阳下移至右侧中段；改为 16 秒优雅转动与轻微浮动，减少过快、过硬的视觉感。'},en:{title:'Home sun placement and motion refined',body:'The sun is lowered into the right-side middle area and now uses a 16-second elegant rotation with a subtle float.'}},
     {id:'v84-soft-home-light',version:'V84',date:'2026-08-15',scope:'all',zh:{title:'首页背景光层柔化',body:'移除会产生尖角的青红扇形渐变，改成柔和的红绿漫反射光团；太阳动效保留。'},en:{title:'Home background light softened',body:'The sharp red-green wedge gradient was replaced with soft diffused light, while the animated sun remains.'}},
     {id:'v82-visible-home-motion',version:'V82',date:'2026-08-15',scope:'all',zh:{title:'首页太阳与背景动效加强',body:'太阳改为更容易观察到的 9 秒旋转与浮动；青红背景层改为 12 秒缓慢旋转。手机保持较低强度，减少动态效果时会自动静止。'},en:{title:'Home sun and background motion strengthened',body:'The sun now has an easier-to-notice 9-second rotation and float, while the red-green background layer rotates slowly every 12 seconds. Mobile remains restrained and reduced-motion turns both off.'}},
