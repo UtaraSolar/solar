@@ -5489,6 +5489,7 @@ else boot();
   flex-direction:column;background:radial-gradient(900px 600px at 50% 40%,#241b0e,#0d0b14 70%);
   transition:opacity .7s ease;cursor:pointer;}
 #v7Splash.out{opacity:0;pointer-events:none;}
+#v7Splash~#appWrap::after{display:none;}
 #v7Sun{width:120px;height:120px;position:relative;margin-bottom:22px;}
 #v7Sun .core{position:absolute;inset:26px;border-radius:50%;
   background:radial-gradient(circle at 38% 34%,#ffd873,#f0b93c 55%,#e8353f);
@@ -5535,10 +5536,13 @@ try{
 
 /* ========== 2) 炫酷开屏（每次会话一次，点击可跳过）========== */
 {
+  /* 中文：开屏本身已承担加载提示，先移除底层加载字样，避免它叠在太阳上。
+     English: The splash is the loading state, so clear the underlying boot label first. */
+  document.body.classList.add('spower-shell-ready');
   const sp=document.createElement('div');
   sp.id='v7Splash';
   sp.innerHTML=`<div id="v7Sun"><div class="rays">${Array.from({length:12},(_,i)=>`<i style="transform:rotate(${i*30}deg)"></i>`).join('')}</div><div class="core"></div></div>
-    <h1>SPOWER</h1><p>SUN POWER · ONE POWER</p>`;
+    <h1>SPOWER SOLAR</h1><p>SUN POWER · ONE POWER</p>`;
   document.body.appendChild(sp);
   const kill=()=>{ sp.classList.add('out'); setTimeout(()=>sp.remove(),800); };
   sp.addEventListener('click',kill);
