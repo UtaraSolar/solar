@@ -80,16 +80,16 @@
   const gsapLib=()=>window.gsap||globalThis.gsap||(typeof gsap!=='undefined'?gsap:null);
   const weuiLib=()=>window.weui||globalThis.weui||(typeof weui!=='undefined'?weui:null);
 
-  // English: WeUI is optional so offline/PWA mode always keeps working. 中文：WeUI 不可用时仍可离线运行。
+  // English: Completion feedback uses a quiet bottom confirmation. It never blocks a route.
+  // 中文：保存／完成才使用底部轻提示；页面跳转不再弹出居中确认框。
   native.toast=(text,type='success')=>{
     if(!text)return;
-    try{
-      const weui=weuiLib();
-      if(weui?.toast){weui.toast(text,{duration:900,className:'spower-weui-toast spower-weui-'+type});return;}
-    }catch(e){}
     const old=document.getElementById('spowerNativeToast');old?.remove();
-    const node=document.createElement('div');node.id='spowerNativeToast';node.className='spower-native-toast';node.textContent=text;
-    document.body.appendChild(node);setTimeout(()=>node.remove(),950);
+    const node=document.createElement('div');node.id='spowerNativeToast';node.className='spower-native-toast spower-native-toast-'+type;node.textContent=text;
+    document.body.appendChild(node);
+    requestAnimationFrame(()=>node.classList.add('is-on'));
+    setTimeout(()=>node.classList.remove('is-on'),1450);
+    setTimeout(()=>node.remove(),1710);
   };
 
   function mountMotion(){
@@ -144,17 +144,16 @@
     // English: The legacy dashboard can mount just after its shell, so retry once without a permanent observer.
     // 中文：旧首页可能比壳层稍晚生成；只补一次延迟重试，不保留常驻观察器影响性能。
     setTimeout(mountMotion,700);
-    // English: A short native confirmation tells users that a tapped workspace is opening.
-    // 中文：轻量原生提示让用户知道点击的工作区正在打开，避免误以为按钮失灵。
+    // English: Routes receive an iOS-like press state; no toast is shown while a page opens.
+    // 中文：页面跳转只使用按压回弹和顺滑进场，不再显示会挡住内容的“正在打开”弹窗。
     // English: Listen at window capture level because a few retained modules stop document clicks.
-    // 中文：少数旧模块会截断 document click，所以在 window 捕获阶段先做纯反馈提示。
+    // 中文：少数旧模块会截断 document click，所以在 window 捕获阶段先添加纯视觉反馈。
     window.addEventListener('click',event=>{
       const button=event.target.closest('#v41Dashboard [data-route],#v41ToolSheet [data-go]');
       if(!button||button.dataset.v86Feedback)return;
       button.dataset.v86Feedback='1';
-      const title=(button.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);
-      native.toast(copy('正在打开 '+title,'Opening '+title));
-      setTimeout(()=>delete button.dataset.v86Feedback,1100);
+      button.classList.add('v91-opening');
+      setTimeout(()=>{button.classList.remove('v91-opening');delete button.dataset.v86Feedback;},520);
     },true);
     const prior=window.v2go;
     if(typeof prior==='function'&&!prior.__v86Gsap){
@@ -186,6 +185,14 @@
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+  // English: Changing language rebuilds the dashboard shell. Re-mount the real motion DOM after it.
+  // 中文：语言切换会重建首页壳层；重建后要再次挂回真实太阳动画元素。
+  document.addEventListener('spower:homeRebuilt',()=>{schedule();setTimeout(schedule,90)});
+  const priorLang=window.applyLang;
+  if(typeof priorLang==='function'&&!priorLang.__v83HomeMotion){
+    const nextLang=function(){const result=priorLang.apply(this,arguments);setTimeout(schedule,70);return result;};
+    nextLang.__v83HomeMotion=true;window.applyLang=nextLang;
+  }
   const go=window.v2go;
   if(typeof go==='function'&&!go.__v83HomeMotion){
     const next=function(key){const result=go.apply(this,arguments);if(key==='home')setTimeout(schedule,0);return result;};
@@ -310,6 +317,62 @@
     const old=window.applyLang;if(typeof old==='function'&&!old.__v41FirstRun){const next=function(){const out=old.apply(this,arguments);if(root())setTimeout(render,0);return out};next.__v41FirstRun=true;window.applyLang=next;}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* V90 final visual motion / 最终视觉动效层。
+   English: This is presentation-only. It calls the retained route chain first and never changes data, permissions or tool actions.
+   中文：这是纯展示层；永远先执行既有路由链，不修改数据、权限或工具动作。 */
+(()=>{
+  'use strict';
+  const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
+  const gsap=()=>window.gsap||globalThis.gsap||(typeof window.gsap!=='undefined'?window.gsap:null);
+  const current=()=>document.querySelector('.tab-content.active');
+  function animate(route){
+    const lib=gsap(),active=current();
+    if(!lib||!active||reduced())return;
+    const lead=[...active.querySelectorAll(':scope > header,:scope > #v41QuoteHub,:scope > #v42SizingStudioPanel,:scope > #kbMain,:scope > .card,:scope > section')]
+      .filter(node=>node.offsetParent!==null).slice(0,7);
+    lib.killTweensOf(lead);
+    if(lead.length)lib.fromTo(lead,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.46,stagger:.045,ease:'power3.out',clearProps:'transform,opacity,visibility'});
+    if(route==='home'){
+      const metrics=[...document.querySelectorAll('#v41Dashboard .v41-metric')].filter(node=>node.offsetParent!==null);
+      lib.killTweensOf(metrics);
+      lib.fromTo(metrics,{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.42,stagger:.055,delay:.12,ease:'power2.out',clearProps:'transform,opacity,visibility'});
+    }
+  }
+  function install(){
+    document.body.classList.add('v90-command');
+    const syncQuotationHeading=()=>{
+      const header=document.querySelector('#qgTab > header');
+      if(!header)return;
+      const en=typeof curLang!=='undefined'&&curLang==='en';
+      const kicker=header.querySelector('.v42-kicker'),title=header.querySelector('h1'),sub=header.querySelector('p');
+      if(kicker)kicker.textContent=en?'Quotation & sizing centre':'报价与测算中心';
+      if(title)title.textContent=en?'💰 Quotation text generator':'💰 报价文本生成';
+      if(sub)sub.textContent=en?'WhatsApp quotation text · amounts are entered manually':'WhatsApp 报价文本 · 金额由你手动确认填写';
+    };
+    syncQuotationHeading();
+    const old=window.v2go;
+    if(typeof old==='function'&&!old.__v90SkinMotion){
+      const wrapped=function(key){
+        const result=old.apply(this,arguments);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>animate(key)));
+        return result;
+      };
+      wrapped.__v90SkinMotion=true;
+      window.v2go=wrapped;
+    }
+    document.addEventListener('spower:homeRebuilt',()=>requestAnimationFrame(()=>animate('home')));
+    const apply=window.applyLang;
+    if(typeof apply==='function'&&!apply.__v90SkinCopy){
+      const wrappedApply=function(){const result=apply.apply(this,arguments);setTimeout(syncQuotationHeading,0);return result;};
+      wrappedApply.__v90SkinCopy=true;
+      window.applyLang=wrappedApply;
+    }
+    requestAnimationFrame(()=>animate((location.hash||'#home').slice(1)));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,160),{once:true});
+  else setTimeout(install,160);
 })();
 /* 中文：全局维修状态保存在 Firestore；仅超级管理员与副超管可控制。
    English: Global maintenance state lives in Firestore; only Super Admins and Vice Admins can control it. */
@@ -505,6 +568,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v90-final-command-skin',version:'V90',date:'2026-08-23',scope:'all',zh:{title:'全站玻璃工作台重构',body:'桌面核心工作区现使用统一的深色玻璃 Command Skin：顶栏、导航、页面标题、卡片、表单、工具中心与首页层级重新整理。页面跳转改为按压回弹与顺滑进场，不再在中央弹出“正在打开”；只有保存或完成才使用底部轻提示。语言切换后首页太阳会自动重新挂载。手机保留单列与必要反馈，避免增加负担。所有工具、数据、权限与原有操作保持不变。'},en:{title:'Liquid-glass workspace reskin',body:'Desktop workspaces now share one dark liquid-glass Command Skin across the top bar, navigation, page headers, cards, forms, tool hub and homepage hierarchy. Navigation now uses press feedback and a smooth entrance instead of a central “Opening” toast; only save and completion actions use a quiet bottom confirmation. The home sun is re-mounted after language changes. Mobile remains single-column and focused. Tools, data, permissions and retained actions are unchanged.'}},
     {id:'v89-1-live-priority-feed',version:'V89.1',date:'2026-08-23',scope:'all',zh:{title:'首页今日动态滚动恢复',body:'恢复纵向连续滚动，保留首页的实时节奏。循环部分仅作视觉衔接，真实事项只保留一组可点击项目；手机继续使用静态单组显示。'},en:{title:'Homepage priority feed restored',body:'Vertical continuous motion is back to retain the live workspace rhythm. The looping pass is visual-only, while one real actionable set remains; mobile keeps one static set.'}},
     {id:'v89-workspace-skin-and-flow',version:'V89',date:'2026-08-23',scope:'all',zh:{title:'工作台视觉与报价流程整理',body:'全站核心工作区换为统一深色 Solar Command Center 外观：卡片、表单、焦点与按钮层级一致；首页动态不再重复显示同一组事项；报价中心的 WhatsApp 编排器现在会随「生成报价」明确收起或展开。'},en:{title:'Workspace visual and quotation-flow refinement',body:'Core workspaces now use one Solar Command Center visual system: cards, forms, focus states and buttons share a clearer hierarchy. Home priorities no longer repeat, and the WhatsApp composer now expands and collapses with the quotation-output control.'}},
     {id:'v88-splash-brand-fix',version:'V88',date:'2026-08-23',scope:'all',zh:{title:'开屏品牌显示修复',body:'修复首次开启时加载文字与开屏品牌重叠的问题。现在太阳上方不会再出现重复文字，开屏保留原有太阳、SPOWER SOLAR 与标语构图。'},en:{title:'Splash brand display fixed',body:'Fixed the overlapping boot label and splash brand on first launch. The original sun, SPOWER SOLAR and tagline composition is retained without duplicate text.'}},
@@ -612,12 +676,15 @@
   function quoteDisclosure(){
     const out=document.querySelector('#v41QuoteHub .v41-qh-output');
     if(!out||out.querySelector('.v41-qh-reveal'))return;
-    const grid=out.querySelector('.v41-qh-secondary'),composer=document.querySelector('#qgTab .qg-workbench');
+    const grid=out.querySelector('.v41-qh-secondary');
     if(!grid)return;
     const b=document.createElement('button');b.type='button';b.className='v41-qh-reveal';
     // The quick cards and the original WhatsApp composer are one disclosure group.
     // This avoids a "collapsed" label while the actual form remains open below it.
-    const sync=()=>{const open=out.classList.contains('v41-qh-open');composer?.classList.toggle('v41-qh-collapsed',!open);return open};
+    /* English: The retained form can mount after this shell. Resolve it at every
+       state change so the disclosure never keeps a late-mounted form hidden.
+       中文：旧表单可能比壳层晚挂载；每次状态变化都重新取得它，避免展开后仍被误收起。 */
+    const sync=()=>{const open=out.classList.contains('v41-qh-open');document.querySelector('#qgTab .qg-workbench')?.classList.toggle('v41-qh-collapsed',!open);return open};
     const paint=()=>{const open=sync(),en=isEN();b.innerHTML='<span>'+ (en?'Generate quotation when ready':'方案确认后，再生成报价') +'</span><small>'+ (open?(en?'Hide WhatsApp, PDF and legacy tools':'收起 WhatsApp、PDF 与旧工具'):(en?'Open WhatsApp, PDF and legacy tools':'展开 WhatsApp、PDF 与旧工具')) +'</small><i>'+ (open?'−':'+') +'</i>'};
     paint();b.onclick=()=>{out.classList.toggle('v41-qh-open');paint()};out.insertBefore(b,grid);
     document.querySelectorAll('#v41QuoteHub [data-qh="text"]').forEach(card=>card.addEventListener('click',()=>{out.classList.add('v41-qh-open');paint()},true));
