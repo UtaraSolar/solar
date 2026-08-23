@@ -75,13 +75,12 @@
      language state instead.  This keeps the signature station bilingual. */
   const lang=()=>document.documentElement.lang?.toLowerCase().startsWith('en')||document.getElementById('langBtn')?.textContent.trim()==='中文'?'en':'zh';
   const copy=()=>lang()==='en'?{
-    kicker:'SPOWER · PDF SIGNATURE',title:'Add the sales signature here',sub:'Draw with a finger or mouse. The sales signature is embedded only when you generate the official PDF.',sales:'Sales representative signature',sign:'Draw signature',clear:'Clear',download:'Download signed PDF',note:'The downloaded PDF is ready to send to the customer. The Word file remains in the official unsigned template.',saved:'Sales signature is ready for the PDF.',empty:'Add the sales signature before downloading.'
+    kicker:'SPOWER · PDF SIGNATURE',title:'Add the sales signature here',sub:'Draw with a finger or mouse. The sales signature is embedded only when you generate the official PDF.',sales:'Sales representative signature',sign:'Draw signature',clear:'Clear',preview:'Preview signature',download:'Download signed PDF',note:'Preview the signature first. After confirmation, the PDF keeps both original signature lines and layers your mark above the sales line.',saved:'Sales signature is ready to preview.',empty:'Add the sales signature before downloading.',previewTitle:'Check your sales signature',previewSub:'It will be layered above the company signature line. The customer signature line stays unchanged.',edit:'Back to edit',confirm:'Confirm and download PDF'
   }:{
-    kicker:'SPOWER · PDF 签名',title:'直接在这里加入销售签名',sub:'手指或鼠标直接签；生成官方 PDF 时会自动嵌入销售签名。',sales:'销售代表签名',sign:'请在框内签名',clear:'清除',download:'下载已签署 PDF',note:'下载后的 PDF 就可直接发给顾客；Word 仍保留公司官方未签名模板。',saved:'销售签名已准备好，会加入 PDF。',empty:'请先完成销售签名后再下载。'
+    kicker:'SPOWER · PDF 签名',title:'直接在这里加入销售签名',sub:'手指或鼠标直接签；生成官方 PDF 时会自动嵌入销售签名。',sales:'销售代表签名',sign:'请在框内签名',clear:'清除',preview:'放大预览签名',download:'下载已签署 PDF',note:'先放大确认签名效果；确认后会保留双方原本签名线，并仅在公司销售签名线上方叠加你的签名。',saved:'销售签名已准备好，可先预览确认。',empty:'请先完成销售签名后再下载。',previewTitle:'确认销售签名效果',previewSub:'签名会叠加在公司销售签名线上方；顾客签名线保持原样。',edit:'返回修改',confirm:'确认并下载 PDF'
   };
   const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
   const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function mountPad(canvas,key,clear,initial){
     const ctx=canvas.getContext('2d');let drawing=false,last=null,dirty=!!initial;
     const resize=()=>{const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2),old=dirty?canvas.toDataURL('image/png'):null;canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#edf6ff';ctx.lineWidth=2.25;if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);img.src=old}};
@@ -93,33 +92,31 @@
     clear.addEventListener('click',()=>{dirty=false;ctx.clearRect(0,0,canvas.width,canvas.height);const all=load();delete all[key];save(all);const status=document.querySelector('#v92SignatureCard .v92-sign-status');if(status)status.textContent=''});
     resize();if(initial){const img=new Image();img.onload=()=>{const r=canvas.getBoundingClientRect();ctx.drawImage(img,0,0,r.width,r.height)};img.src=initial}
   }
+  function requiredFields(){return [['custName',lang()==='en'?'Customer Name':'客户名称'],['agreeDate',lang()==='en'?'Agreement Date':'协议日期'],['sysSize',lang()==='en'?'System Size':'系统大小']]}
+  function checkReady(card){
+    const d=load(),t=copy(),missing=requiredFields().filter(([id])=>!document.getElementById(id)?.value.trim());
+    if(!d.sales){card.querySelector('.v92-sign-status').textContent=t.empty;return null}
+    if(missing.length){card.querySelector('.v92-sign-status').textContent=lang()==='en'?'Complete '+missing.map(x=>x[1]).join(', ')+' before generating the PDF.':'请先填写'+missing.map(x=>x[1]).join('、')+'，再生成 PDF。';document.getElementById(missing[0][0])?.focus();return null}
+    return d.sales;
+  }
+  function openPreview(card,src){
+    const t=copy();document.getElementById('v92SignaturePreview')?.remove();
+    const modal=document.createElement('div');modal.id='v92SignaturePreview';modal.className='v92-sign-preview';
+    const panel=document.createElement('section');panel.className='v92-sign-preview-card';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+    panel.innerHTML='<button type="button" class="v92-sign-preview-close" aria-label="'+(lang()==='en'?'Close':'关闭')+'">×</button><div class="v92-sign-kicker">'+t.kicker+'</div><h3>'+t.previewTitle+'</h3><p>'+t.previewSub+'</p><div class="v92-sign-preview-paper"><span>Signature :</span><i></i><img alt="Sales signature preview"></div><div class="v92-sign-preview-actions"><button type="button" data-v92-edit>'+t.edit+'</button><button type="button" data-v92-confirm>'+t.confirm+'</button></div>';
+    panel.querySelector('img').src=src;const close=()=>modal.remove();panel.querySelector('.v92-sign-preview-close').onclick=close;panel.querySelector('[data-v92-edit]').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};panel.querySelector('[data-v92-confirm]').onclick=()=>{close();window.__v92PendingSalesSignature=src;document.getElementById('pdfBtn')?.click()};modal.append(panel);document.body.append(modal);
+  }
   function mount(){
     const anchor=document.getElementById('v42TermsCard')||document.getElementById('companyCard');
     if(!anchor||document.getElementById('v92SignatureCard'))return;
     const t=copy(),data=load(),card=document.createElement('section');card.id='v92SignatureCard';card.className='v92-sign-card';
     card.innerHTML='<div class="v92-sign-head"><div><div class="v92-sign-kicker">'+t.kicker+'</div><h3>'+t.title+'</h3><p>'+t.sub+'</p></div><span class="v92-sign-status"></span></div><div class="v92-sign-grid">'+
       '<div class="v92-sign-pad"><label><span>'+t.sales+'</span><small>'+t.sign+'</small></label><canvas data-sign="sales"></canvas><div class="v92-sign-actions"><button type="button" data-clear="sales">'+t.clear+'</button></div></div></div>'+
-      '<div class="v92-sign-actions"><small>'+t.note+'</small><button type="button" data-v92-download>'+t.download+'</button></div>';
+      '<div class="v92-sign-actions"><small>'+t.note+'</small><div class="v92-sign-action-buttons"><button type="button" data-v92-preview>'+t.preview+'</button><button type="button" data-v92-download>'+t.download+'</button></div></div>';
     anchor.insertAdjacentElement('afterend',card);
     mountPad(card.querySelector('[data-sign="sales"]'),'sales',card.querySelector('[data-clear="sales"]'),data.sales);
-    card.querySelector('[data-v92-download]').addEventListener('click',()=>{
-      const d=load(),required=[['custName',lang()==='en'?'Customer Name':'客户名称'],['agreeDate',lang()==='en'?'Agreement Date':'协议日期'],['sysSize',lang()==='en'?'System Size':'系统大小']],missing=required.filter(([id])=>!document.getElementById(id)?.value.trim());
-      if(!d.sales){card.querySelector('.v92-sign-status').textContent=t.empty;return}
-      if(missing.length){card.querySelector('.v92-sign-status').textContent=lang()==='en'?'Complete '+missing.map(x=>x[1]).join(', ')+' before generating the PDF.':'请先填写'+missing.map(x=>x[1]).join('、')+'，再生成 PDF。';document.getElementById(missing[0][0])?.focus();return}
-      window.__v92PendingSalesSignature=d.sales;document.getElementById('pdfBtn')?.click()
-    });
-  }
-  function placeSignature(page){
-    const src=window.__v92PendingSalesSignature;if(!src||!page||page.dataset.v92SalesSigned)return;
-    const cell=[...page.querySelectorAll('td')].find(node=>/SunPower Industries Sdn\. Bhd\./i.test(node.textContent||''));
-    if(!cell)return;
-    const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);let node;
-    while(node=walker.nextNode()){
-      if(/Signature\s*:\s*_/.test(node.nodeValue||'')){
-        const mark=document.createElement('span');mark.innerHTML='Signature : <img alt="Sales signature" src="'+esc(src)+'" style="display:inline-block;vertical-align:middle;width:150px;height:50px;object-fit:contain;object-position:left bottom;margin-left:4px;">';
-        node.parentNode.replaceChild(mark,node);page.dataset.v92SalesSigned='1';return;
-      }
-    }
+    card.querySelector('[data-v92-preview]').addEventListener('click',()=>{const src=checkReady(card);if(src)openPreview(card,src)});
+    card.querySelector('[data-v92-download]').addEventListener('click',()=>{const src=checkReady(card);if(src)openPreview(card,src)});
   }
   function install(){
     mount();document.addEventListener('spower:homeRebuilt',mount);new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
@@ -671,6 +668,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v92-2-sales-signature-preview',version:'V92.2',date:'2026-08-24',scope:'all',zh:{title:'销售签名预览与 PDF 对齐修复',body:'协议签名现会先显示放大预览，确认后才下载 PDF。公司栏与客户栏保留原本签名线；销售手写签名只叠加在公司销售签名线上方，不会改动客户栏或 Word 官方模板。'},en:{title:'Sales signature preview & PDF alignment',body:'Agreement signing now shows an enlarged preview before download. Both original signature lines stay aligned; the handwritten sales mark is layered only above the company sales line, without changing the customer section or official Word template.'}},
     {id:'v92-1-display-signature-repair',version:'V92.1',date:'2026-08-24',scope:'all',zh:{title:'桌面显示、签名与语言动效修复',body:'修复部分旧页面在玻璃外观下的文字和控件显示问题；协议页销售签名现在直接进入官方下载 PDF，缺少资料会明确提示。切换中英后，首页太阳与光场会自动继续动态显示。Word 官方模板不会改动。'},en:{title:'Desktop display, signature & language-motion fixes',body:'Fixed legacy text and control display issues under the glass skin. The agreement Sales Signature now goes directly into the downloaded official PDF, with clear missing-field guidance. The home sun and light field continue moving after language changes. The official Word template is unchanged.'}},
     {id:'v92-liquid-workspace-signature',version:'V92',date:'2026-08-24',scope:'all',zh:{title:'全站流体玻璃工作台与销售签名',body:'桌面工作区升级为层叠玻璃、柔和景深、按压回弹与顺滑页面进入；手机继续保持轻量单列。安装协议新增销售代表签名台：直接手写后生成官方 PDF，签名会嵌入 PDF，下载后可直接发送给顾客；Word 官方模板不会改动。'},en:{title:'Liquid-glass workspace & sales signature',body:'Desktop workspaces now use layered glass, soft depth, press feedback and smooth page entry, while mobile stays focused and lightweight. The agreement now has a Sales Representative signature station: sign directly, generate the official PDF with the signature embedded, then send the downloaded file to the customer. The official Word template is unchanged.'}},
     {id:'v90-final-command-skin',version:'V90',date:'2026-08-23',scope:'all',zh:{title:'全站玻璃工作台重构',body:'桌面核心工作区现使用统一的深色玻璃 Command Skin：顶栏、导航、页面标题、卡片、表单、工具中心与首页层级重新整理。页面跳转改为按压回弹与顺滑进场，不再在中央弹出“正在打开”；只有保存或完成才使用底部轻提示。语言切换后首页太阳会自动重新挂载。手机保留单列与必要反馈，避免增加负担。所有工具、数据、权限与原有操作保持不变。'},en:{title:'Liquid-glass workspace reskin',body:'Desktop workspaces now share one dark liquid-glass Command Skin across the top bar, navigation, page headers, cards, forms, tool hub and homepage hierarchy. Navigation now uses press feedback and a smooth entrance instead of a central “Opening” toast; only save and completion actions use a quiet bottom confirmation. The home sun is re-mounted after language changes. Mobile remains single-column and focused. Tools, data, permissions and retained actions are unchanged.'}},
