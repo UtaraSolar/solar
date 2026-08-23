@@ -32,13 +32,25 @@
   'use strict';
   const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
   const motion=()=>window.gsap||globalThis.gsap||null;
+  function restoreHomeMotion(tries=0){
+    const gsap=motion(),dash=document.getElementById('v41Dashboard'),hero=dash?.querySelector('.v41-hero'),field=hero?.querySelector('.v83-hero-field'),sun=hero?.querySelector('.v83-hero-sun');
+    if(!gsap||reduced()||!dash||!hero||!field||!sun){if(tries<5)setTimeout(()=>restoreHomeMotion(tries+1),110);return}
+    /* Language switching rebuilds the homepage DOM. Reclaim the real motion
+       elements here rather than leaving the new hero on a CSS fallback frame. */
+    dash.setAttribute('data-v86-gsap','1');gsap.killTweensOf([field,sun]);gsap.set([field,sun],{force3D:true});
+    gsap.to(sun,{rotation:360,duration:16,ease:'none',repeat:-1});
+    gsap.to(sun,{y:9,scale:1.025,opacity:.17,duration:4.6,ease:'sine.inOut',repeat:-1,yoyo:true});
+    gsap.to(field,{x:-16,y:10,rotation:13,scale:1.055,opacity:.72,duration:7.2,ease:'sine.inOut',repeat:-1,yoyo:true});
+  }
   function animate(){
     const gsap=motion(),page=document.querySelector('.tab-content.active');
     if(!gsap||reduced()||!page)return;
     const lead=[...page.querySelectorAll(':scope>header,:scope>.pagehead,:scope>.v42-sizing-shell,:scope>.qg-workbench,:scope>.ag-shell,:scope>.atap-wrap,:scope>.ops-shell')].filter(x=>x.offsetParent!==null).slice(0,2);
     const cards=[...page.querySelectorAll(':scope>.card,:scope>section,.v42-sizing-step,.qg-plan-section,.kb-card-ui')].filter(x=>x.offsetParent!==null).slice(0,7);
     gsap.killTweensOf([...lead,...cards]);
-    if(lead.length)gsap.fromTo(lead,{autoAlpha:0,y:16,filter:'blur(4px)'},{autoAlpha:1,y:0,filter:'blur(0px)',duration:.5,stagger:.06,ease:'power3.out',clearProps:'transform,opacity,visibility,filter'});
+    /* Keep type crisp while it enters. Blur looked cinematic in isolation, but can
+       briefly make dense legacy headings look like they are protruding. */
+    if(lead.length)gsap.fromTo(lead,{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.5,stagger:.06,ease:'power3.out',clearProps:'transform,opacity,visibility'});
     if(cards.length)gsap.fromTo(cards,{autoAlpha:0,y:13},{autoAlpha:1,y:0,duration:.42,stagger:.035,delay:.08,ease:'power2.out',clearProps:'transform,opacity,visibility'});
   }
   function install(){
@@ -47,7 +59,8 @@
     const old=window.v2go;
     if(typeof old==='function'&&!old.__v92Glass){const next=function(){const result=old.apply(this,arguments);requestAnimationFrame(()=>requestAnimationFrame(animate));return result};next.__v92Glass=true;window.v2go=next}
     document.addEventListener('pointerdown',e=>{const b=e.target.closest('button:not(:disabled),[role="button"]');if(!b)return;b.classList.add('v92-pressed');const clear=()=>b.classList.remove('v92-pressed');b.addEventListener('pointerup',clear,{once:true});b.addEventListener('pointercancel',clear,{once:true})},{capture:true});
-    requestAnimationFrame(animate);
+    requestAnimationFrame(animate);requestAnimationFrame(()=>restoreHomeMotion());
+    document.addEventListener('spower:homeRebuilt',()=>{requestAnimationFrame(animate);setTimeout(restoreHomeMotion,150)});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,180),{once:true});else setTimeout(install,180);
 })();
@@ -58,7 +71,9 @@
 (()=>{
   'use strict';
   const KEY='spower:agreement-pdf-signatures:v1';
-  const lang=()=>typeof curLang!=='undefined'&&curLang==='en'?'en':'zh';
+  /* curLang lives in a legacy closure, so external modules must read the visible
+     language state instead.  This keeps the signature station bilingual. */
+  const lang=()=>document.documentElement.lang?.toLowerCase().startsWith('en')||document.getElementById('langBtn')?.textContent.trim()==='中文'?'en':'zh';
   const copy=()=>lang()==='en'?{
     kicker:'SPOWER · PDF SIGNATURE',title:'Add the sales signature here',sub:'Draw with a finger or mouse. The sales signature is embedded only when you generate the official PDF.',sales:'Sales representative signature',sign:'Draw signature',clear:'Clear',download:'Download signed PDF',note:'The downloaded PDF is ready to send to the customer. The Word file remains in the official unsigned template.',saved:'Sales signature is ready for the PDF.',empty:'Add the sales signature before downloading.'
   }:{
@@ -75,7 +90,7 @@
     canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture?.(e.pointerId);e.preventDefault()});
     canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;dirty=true});
     const end=()=>{if(!drawing)return;drawing=false;commit()};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
-    clear.addEventListener('click',()=>{dirty=false;ctx.clearRect(0,0,canvas.width,canvas.height);const all=load();delete all[key];save(all)});
+    clear.addEventListener('click',()=>{dirty=false;ctx.clearRect(0,0,canvas.width,canvas.height);const all=load();delete all[key];save(all);const status=document.querySelector('#v92SignatureCard .v92-sign-status');if(status)status.textContent=''});
     resize();if(initial){const img=new Image();img.onload=()=>{const r=canvas.getBoundingClientRect();ctx.drawImage(img,0,0,r.width,r.height)};img.src=initial}
   }
   function mount(){
@@ -87,16 +102,12 @@
       '<div class="v92-sign-actions"><small>'+t.note+'</small><button type="button" data-v92-download>'+t.download+'</button></div>';
     anchor.insertAdjacentElement('afterend',card);
     mountPad(card.querySelector('[data-sign="sales"]'),'sales',card.querySelector('[data-clear="sales"]'),data.sales);
-    card.querySelector('[data-v92-download]').addEventListener('click',()=>{const d=load();if(!d.sales){card.querySelector('.v92-sign-status').textContent=t.empty;return}window.__v92PendingSalesSignature=d.sales;document.getElementById('pdfBtn')?.click()});
-  }
-  function signedHtml(html){
-    const signs=load();if(!signs.sales)return html;let count=0;
-    return html.replace(/Signature\s*:\s*_{5,}/g,match=>{const src=count++===0?signs.sales:null;if(!src)return match;return 'Signature : <img src="'+esc(src)+'" alt="signature" style="display:inline-block;vertical-align:middle;width:150px;height:50px;object-fit:contain;object-position:left bottom;margin-left:4px;">'});
-  }
-  function wrapPdf(){
-    const base=window.buildPrintHTML;
-    if(typeof base!=='function'||base.__v92Sign)return false;
-    const wrapped=function(){return signedHtml(base.apply(this,arguments))};wrapped.__v92Sign=true;window.buildPrintHTML=wrapped;return true;
+    card.querySelector('[data-v92-download]').addEventListener('click',()=>{
+      const d=load(),required=[['custName',lang()==='en'?'Customer Name':'客户名称'],['agreeDate',lang()==='en'?'Agreement Date':'协议日期'],['sysSize',lang()==='en'?'System Size':'系统大小']],missing=required.filter(([id])=>!document.getElementById(id)?.value.trim());
+      if(!d.sales){card.querySelector('.v92-sign-status').textContent=t.empty;return}
+      if(missing.length){card.querySelector('.v92-sign-status').textContent=lang()==='en'?'Complete '+missing.map(x=>x[1]).join(', ')+' before generating the PDF.':'请先填写'+missing.map(x=>x[1]).join('、')+'，再生成 PDF。';document.getElementById(missing[0][0])?.focus();return}
+      window.__v92PendingSalesSignature=d.sales;document.getElementById('pdfBtn')?.click()
+    });
   }
   function placeSignature(page){
     const src=window.__v92PendingSalesSignature;if(!src||!page||page.dataset.v92SalesSigned)return;
@@ -110,16 +121,7 @@
       }
     }
   }
-  function wrapPdfRenderer(){
-    const base=window.html2canvas;
-    if(typeof base!=='function'||base.__v92SalesSign)return false;
-    const wrapped=function(page){placeSignature(page);return base.apply(this,arguments)};wrapped.__v92SalesSign=true;window.html2canvas=wrapped;return true;
-  }
   function install(){
-    /* The legacy agreement modules finish registering after this external shell.
-       Retry briefly so the signed-PDF wrapper always sits outside the official terms wrapper. */
-    if(!wrapPdf()){let tries=0;const timer=setInterval(()=>{tries++;if(wrapPdf()||tries>=16)clearInterval(timer)},260)}
-    if(!wrapPdfRenderer()){let tries=0;const timer=setInterval(()=>{tries++;if(wrapPdfRenderer()||tries>=16)clearInterval(timer)},260)}
     mount();document.addEventListener('spower:homeRebuilt',mount);new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
     const old=window.applyLang;if(typeof old==='function'&&!old.__v92Sign){const next=function(){const result=old.apply(this,arguments);document.getElementById('v92SignatureCard')?.remove();setTimeout(mount,120);return result};next.__v92Sign=true;window.applyLang=next}
   }
@@ -669,6 +671,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v92-1-display-signature-repair',version:'V92.1',date:'2026-08-24',scope:'all',zh:{title:'桌面显示、签名与语言动效修复',body:'修复部分旧页面在玻璃外观下的文字和控件显示问题；协议页销售签名现在直接进入官方下载 PDF，缺少资料会明确提示。切换中英后，首页太阳与光场会自动继续动态显示。Word 官方模板不会改动。'},en:{title:'Desktop display, signature & language-motion fixes',body:'Fixed legacy text and control display issues under the glass skin. The agreement Sales Signature now goes directly into the downloaded official PDF, with clear missing-field guidance. The home sun and light field continue moving after language changes. The official Word template is unchanged.'}},
     {id:'v92-liquid-workspace-signature',version:'V92',date:'2026-08-24',scope:'all',zh:{title:'全站流体玻璃工作台与销售签名',body:'桌面工作区升级为层叠玻璃、柔和景深、按压回弹与顺滑页面进入；手机继续保持轻量单列。安装协议新增销售代表签名台：直接手写后生成官方 PDF，签名会嵌入 PDF，下载后可直接发送给顾客；Word 官方模板不会改动。'},en:{title:'Liquid-glass workspace & sales signature',body:'Desktop workspaces now use layered glass, soft depth, press feedback and smooth page entry, while mobile stays focused and lightweight. The agreement now has a Sales Representative signature station: sign directly, generate the official PDF with the signature embedded, then send the downloaded file to the customer. The official Word template is unchanged.'}},
     {id:'v90-final-command-skin',version:'V90',date:'2026-08-23',scope:'all',zh:{title:'全站玻璃工作台重构',body:'桌面核心工作区现使用统一的深色玻璃 Command Skin：顶栏、导航、页面标题、卡片、表单、工具中心与首页层级重新整理。页面跳转改为按压回弹与顺滑进场，不再在中央弹出“正在打开”；只有保存或完成才使用底部轻提示。语言切换后首页太阳会自动重新挂载。手机保留单列与必要反馈，避免增加负担。所有工具、数据、权限与原有操作保持不变。'},en:{title:'Liquid-glass workspace reskin',body:'Desktop workspaces now share one dark liquid-glass Command Skin across the top bar, navigation, page headers, cards, forms, tool hub and homepage hierarchy. Navigation now uses press feedback and a smooth entrance instead of a central “Opening” toast; only save and completion actions use a quiet bottom confirmation. The home sun is re-mounted after language changes. Mobile remains single-column and focused. Tools, data, permissions and retained actions are unchanged.'}},
     {id:'v89-1-live-priority-feed',version:'V89.1',date:'2026-08-23',scope:'all',zh:{title:'首页今日动态滚动恢复',body:'恢复纵向连续滚动，保留首页的实时节奏。循环部分仅作视觉衔接，真实事项只保留一组可点击项目；手机继续使用静态单组显示。'},en:{title:'Homepage priority feed restored',body:'Vertical continuous motion is back to retain the live workspace rhythm. The looping pass is visual-only, while one real actionable set remains; mobile keeps one static set.'}},

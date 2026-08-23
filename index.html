@@ -33,7 +33,7 @@
 <title>SPOWER SOLAR · 内部工作台</title>
 <!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
 <link rel="stylesheet" href="vendor/weui.min.css">
-<link rel="stylesheet" href="v41-shell.css?v=20260824-104">
+<link rel="stylesheet" href="v41-shell.css?v=20260824-106">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -3846,11 +3846,27 @@ function wrapGenBtn(){
 /* ============================================================================
    PDF 修复（Tab1）：分页逐页高清渲染 + 等字体加载，替换旧按钮绑定
    ============================================================================ */
+/* V92.1 sales-signature bridge: the optional image is added to the outgoing
+   PDF page only. The official HTML/Word template remains untouched. */
+function decorateAgreementPageForSalesSignature(page){
+  const src=window.__v92PendingSalesSignature;
+  if(!src||!page||page.dataset.v92SalesSigned)return;
+  const cell=[...page.querySelectorAll('td')].find(node=>/SunPower Industries Sdn\. Bhd\./i.test(node.textContent||''));
+  if(!cell)return;
+  const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);let node;
+  while(node=walker.nextNode()){
+    if(/Signature\s*:\s*_/.test(node.nodeValue||'')){
+      const mark=document.createElement('span');
+      mark.innerHTML='Signature : <img alt="Sales signature" src="'+String(src).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" style="display:inline-block;vertical-align:middle;width:150px;height:50px;object-fit:contain;object-position:left bottom;margin-left:4px;">';
+      node.parentNode.replaceChild(mark,node);page.dataset.v92SalesSigned='1';return;
+    }
+  }
+}
 async function generatePDFv2(){
   const btn=$('pdfBtn'), status=$('status');
-  if(typeof html2canvas==='undefined' || !window.jspdf){ status.textContent='❌ PDF引擎没加载，刷新重试'; return; }
+  if(typeof html2canvas==='undefined' || !window.jspdf){ window.__v92PendingSalesSignature=null;status.textContent='❌ PDF引擎没加载，刷新重试'; return; }
   const d=getFormData();
-  if(!d.custName || !d.agreeDateIso || !d.sysSize){ status.textContent='至少填 Customer Name / Date / System Size 才能生成'; return; }
+  if(!d.custName || !d.agreeDateIso || !d.sysSize){ window.__v92PendingSalesSignature=null;status.textContent='至少填 Customer Name / Date / System Size 才能生成'; return; }
   btn.disabled=true; status.textContent='📄 准备高清渲染…';
   const agreeDate=fmtDate(d.agreeDateIso), clientDate=fmtDate(d.clientDateIso||d.agreeDateIso);
   const priceStr=d.sysPrice ? (d.sysPrice.startsWith('RM')?d.sysPrice:('RM'+d.sysPrice)) : '';
@@ -3867,6 +3883,7 @@ async function generatePDFv2(){
     const pdf=new jsPDF({unit:'px', format:[794,1123], orientation:'portrait', hotfixes:['px_scaling']});
     for(let i=0;i<pages.length;i++){
       status.textContent=`📄 高清渲染 ${i+1}/${pages.length}…`;
+      decorateAgreementPageForSalesSignature(pages[i]);
       const canvas=await html2canvas(pages[i], {
         scale:3, backgroundColor:'#ffffff', logging:false, useCORS:true,
         windowWidth: Math.max(document.documentElement.clientWidth, 900)
@@ -3877,6 +3894,7 @@ async function generatePDFv2(){
     pdf.save(`${safeName}_Solar_Installation_Agreement.pdf`);
     status.textContent='✅ PDF 已生成（高清 '+pages.length+' 页）';
   }catch(e){ status.textContent='❌ PDF 失败: '+(e.message||''); }
+  window.__v92PendingSalesSignature=null;
   wrap.style.width='0';wrap.style.height='0';wrap.style.overflow='hidden';wrap.style.top='0';
   btn.disabled=false;
 }
@@ -12393,7 +12411,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260824-104"></script>
+<script src="v41-shell.js?v=20260824-106"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
