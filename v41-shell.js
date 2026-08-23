@@ -505,6 +505,7 @@
   const uid=()=>window.__v2?.ME?.uid||'visitor';
   const readKey=()=>`spower:update-centre:${uid()}:v2`;
   const updates=[
+    {id:'v89-workspace-skin-and-flow',version:'V89',date:'2026-08-23',scope:'all',zh:{title:'工作台视觉与报价流程整理',body:'全站核心工作区换为统一深色 Solar Command Center 外观：卡片、表单、焦点与按钮层级一致；首页动态不再重复显示同一组事项；报价中心的 WhatsApp 编排器现在会随「生成报价」明确收起或展开。'},en:{title:'Workspace visual and quotation-flow refinement',body:'Core workspaces now use one Solar Command Center visual system: cards, forms, focus states and buttons share a clearer hierarchy. Home priorities no longer repeat, and the WhatsApp composer now expands and collapses with the quotation-output control.'}},
     {id:'v88-splash-brand-fix',version:'V88',date:'2026-08-23',scope:'all',zh:{title:'开屏品牌显示修复',body:'修复首次开启时加载文字与开屏品牌重叠的问题。现在太阳上方不会再出现重复文字，开屏保留原有太阳、SPOWER SOLAR 与标语构图。'},en:{title:'Splash brand display fixed',body:'Fixed the overlapping boot label and splash brand on first launch. The original sun, SPOWER SOLAR and tagline composition is retained without duplicate text.'}},
     {id:'v85-elegant-home-sun',version:'V85',date:'2026-08-15',scope:'all',zh:{title:'首页太阳位置与动效细修',body:'太阳下移至右侧中段；改为 16 秒优雅转动与轻微浮动，减少过快、过硬的视觉感。'},en:{title:'Home sun placement and motion refined',body:'The sun is lowered into the right-side middle area and now uses a 16-second elegant rotation with a subtle float.'}},
     {id:'v84-soft-home-light',version:'V84',date:'2026-08-15',scope:'all',zh:{title:'首页背景光层柔化',body:'移除会产生尖角的青红扇形渐变，改成柔和的红绿漫反射光团；太阳动效保留。'},en:{title:'Home background light softened',body:'The sharp red-green wedge gradient was replaced with soft diffused light, while the animated sun remains.'}},
@@ -571,7 +572,9 @@
     const T=en?{title:'Today’s live priorities',sub:'Updated from your current workspace',stale:'Follow up customers',staleSub:'idle over 48 hours',install:'Projects to install',installSub:'check installation readiness',calc:'Start solar sizing',calcSub:'bill, savings and payback',team:'Team goals & performance',teamSub:'view the leaderboard'}:{title:'今日动态',sub:'根据当前工作区实时更新',stale:'跟进客户',staleSub:'超过 48 小时未更新',install:'待安装项目',installSub:'检查安装准备进度',calc:'开始方案测算',calcSub:'账单、省电与回本',team:'团队目标与业绩',teamSub:'查看团队业绩榜'};
     const items=[['◉',T.stale,stale+' · '+T.staleSub,'kb','lime'],['⌁',T.install,install+' · '+T.installSub,'kb','mint'],['🧮',T.calc,T.calcSub,'qg','gold'],['◈',T.team,T.teamSub,'lb','violet']];
     const make=x=>'<button class="v41-live-item v41-live-'+x[4]+'" data-live-go="'+x[3]+'"><i>'+x[0]+'</i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><em>›</em></button>';
-    panel.dataset.v41Priority='1';panel.innerHTML='<div class="v41-live-head"><div><h2>'+T.title+'</h2><small>'+T.sub+'</small></div><span class="v41-live-dot" aria-hidden="true"></span></div><div class="v41-live-window"><div class="v41-live-track">'+items.map(make).join('')+items.map(make).join('')+'</div></div>';
+    // Keep one real set of priorities. The old marquee duplicated every action in the DOM,
+    // which made the workspace look as if the same work had been created twice.
+    panel.dataset.v41Priority='1';panel.innerHTML='<div class="v41-live-head"><div><h2>'+T.title+'</h2><small>'+T.sub+'</small></div><span class="v41-live-dot" aria-hidden="true"></span></div><div class="v41-live-window"><div class="v41-live-track">'+items.map(make).join('')+'</div></div>';
     panel.querySelectorAll('[data-live-go]').forEach(b=>b.onclick=()=>go(b.dataset.liveGo));
   }
   function start(){render(true);setInterval(()=>render(false),15000);const prev=window.applyLang;if(typeof prev==='function'&&!prev.__v41Live){const next=function(l){const r=prev(l);setTimeout(()=>render(true),0);return r};next.__v41Live=true;window.applyLang=next;}}
@@ -604,7 +607,19 @@
 /* Quote centre disclosure and shared asynchronous confirmation dialog. */
 (function(){
   function isEN(){return typeof curLang!=='undefined'&&curLang==='en'}
-  function quoteDisclosure(){const out=document.querySelector('#v41QuoteHub .v41-qh-output');if(!out||out.querySelector('.v41-qh-reveal'))return;const grid=out.querySelector('.v41-qh-secondary');if(!grid)return;const b=document.createElement('button');b.type='button';b.className='v41-qh-reveal';const paint=()=>{const open=out.classList.contains('v41-qh-open'),en=isEN();b.innerHTML='<span>'+ (en?'Generate quotation when ready':'方案确认后，再生成报价') +'</span><small>'+ (open?(en?'Hide WhatsApp, PDF and legacy tools':'收起 WhatsApp、PDF 与旧工具'):(en?'Open WhatsApp, PDF and legacy tools':'展开 WhatsApp、PDF 与旧工具')) +'</small><i>'+ (open?'−':'+') +'</i>'};paint();b.onclick=()=>{out.classList.toggle('v41-qh-open');paint()};out.insertBefore(b,grid)}
+  function quoteDisclosure(){
+    const out=document.querySelector('#v41QuoteHub .v41-qh-output');
+    if(!out||out.querySelector('.v41-qh-reveal'))return;
+    const grid=out.querySelector('.v41-qh-secondary'),composer=document.querySelector('#qgTab .qg-workbench');
+    if(!grid)return;
+    const b=document.createElement('button');b.type='button';b.className='v41-qh-reveal';
+    // The quick cards and the original WhatsApp composer are one disclosure group.
+    // This avoids a "collapsed" label while the actual form remains open below it.
+    const sync=()=>{const open=out.classList.contains('v41-qh-open');composer?.classList.toggle('v41-qh-collapsed',!open);return open};
+    const paint=()=>{const open=sync(),en=isEN();b.innerHTML='<span>'+ (en?'Generate quotation when ready':'方案确认后，再生成报价') +'</span><small>'+ (open?(en?'Hide WhatsApp, PDF and legacy tools':'收起 WhatsApp、PDF 与旧工具'):(en?'Open WhatsApp, PDF and legacy tools':'展开 WhatsApp、PDF 与旧工具')) +'</small><i>'+ (open?'−':'+') +'</i>'};
+    paint();b.onclick=()=>{out.classList.toggle('v41-qh-open');paint()};out.insertBefore(b,grid);
+    document.querySelectorAll('#v41QuoteHub [data-qh="text"]').forEach(card=>card.addEventListener('click',()=>{out.classList.add('v41-qh-open');paint()},true));
+  }
   window.v41Confirm=function(options){return new Promise(resolve=>{const old=document.getElementById('v41Confirm');if(old)old.remove();const o=options||{},en=isEN(),el=document.createElement('div');el.id='v41Confirm';el.innerHTML='<div class="v41-confirm-card" role="alertdialog" aria-modal="true"><div class="v41-confirm-media">'+(o.icon||'!')+'</div><div class="v41-confirm-copy"><h3></h3><p></p></div><div class="v41-confirm-actions"><button type="button" data-cancel>'+ (o.cancel||(en?'Cancel':'取消')) +'</button><button type="button" data-ok>'+ (o.action||(en?'Continue':'继续')) +'</button></div></div>';el.querySelector('h3').textContent=o.title||(en?'Are you sure?':'确定继续吗？');el.querySelector('p').textContent=o.description||'';const done=v=>{el.remove();document.removeEventListener('keydown',key);resolve(v)},key=e=>{if(e.key==='Escape')done(false)};el.addEventListener('click',e=>{if(e.target===el)done(false)});el.querySelector('[data-cancel]').onclick=()=>done(false);el.querySelector('[data-ok]').onclick=()=>done(true);document.addEventListener('keydown',key);document.body.appendChild(el);el.querySelector('[data-cancel]').focus()})};
   setInterval(quoteDisclosure,800);setTimeout(quoteDisclosure,500);
 })();
