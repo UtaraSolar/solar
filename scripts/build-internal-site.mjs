@@ -7,6 +7,8 @@ const files = [
   'index.html',
   'v41-shell.css',
   'v41-shell.js',
+  'spower-ai.css',
+  'spower-ai.js',
   'manifest.json',
   'sw.js',
   'icon-192.png',

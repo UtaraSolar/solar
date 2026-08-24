@@ -33,7 +33,8 @@
 <title>SPOWER SOLAR · 内部工作台</title>
 <!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
 <link rel="stylesheet" href="vendor/weui.min.css">
-<link rel="stylesheet" href="v41-shell.css?v=20260824-111">
+<link rel="stylesheet" href="v41-shell.css?v=20260824-114">
+<link rel="stylesheet" href="spower-ai.css?v=20260824-114">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1293,13 +1294,13 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
   <table style="width:100%;border-collapse:collapse;font-size:13px;">
     <tr>
       <td style="width:50%;vertical-align:top;padding:10px 8px;"><b>SunPower Industries Sdn. Bhd.</b><br><br><br>
-        Signature : ______________________<br><br>
+        Signature : <span class="ag-sign-line ag-sales-sign-line" style="display:inline-block;position:relative;width:144px;height:18px;vertical-align:baseline;border-bottom:1px solid #222;line-height:1;">&nbsp;</span><br><br>
         Name&emsp;&emsp;: ${d.salesName || 'Sales Rep'}<br><br>
         Position&emsp;: SALES<br><br>
         Date&emsp;&emsp;: ${agreeDate}
       </td>
       <td style="width:50%;vertical-align:top;padding:10px 8px;"><b>Client</b><br><br><br>
-        Signature : ______________________<br><br>
+        Signature : <span class="ag-sign-line ag-client-sign-line" style="display:inline-block;position:relative;width:144px;height:18px;vertical-align:baseline;border-bottom:1px solid #222;line-height:1;">&nbsp;</span><br><br>
         Name&emsp;&emsp;: ${d.custName}<br><br>
         Date&emsp;&emsp;: ${clientDate}
       </td>
@@ -1481,9 +1482,9 @@ document.getElementById('aiSendBtn').addEventListener('click', async () => {
   const wait = aiMsg('ai', BI('☀️ 思考中…（第一次用可能会弹出Puter免费账号登录，登录一次就好）','☀️ Thinking… (first use may prompt a free Puter login, just once)'));
   const btn = document.getElementById('aiSendBtn'); btn.disabled = true;
   try{
-    if(typeof puter === 'undefined') throw new Error(BI('AI引擎没加载成功，检查网络后刷新页面','AI engine failed to load, check network and refresh'));
+    if(!window.SpAI?.ready?.()) throw new Error(BI('AI引擎没加载成功，检查网络后刷新页面','AI engine failed to load, check network and refresh'));
     const messages = [{role:'system', content:AI_SYS}, ...aiHistory.slice(-12)];
-    const response = await puter.ai.chat(messages, {model:'claude-sonnet-4-6'});
+    const response = await window.SpAI.chat(messages, {model:'claude-sonnet-4-6'}, {feature:'general'});
     let txt = '';
     if(response && response.message && response.message.content){
       const c2 = response.message.content;
@@ -1873,6 +1874,7 @@ function localISODate(d){   // 本地时区安全的 YYYY-MM-DD（绝不用 toIS
 }
 function applyLang(lang){
   curLang = lang;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh';
   const dict = I18N[lang];
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
@@ -3244,13 +3246,19 @@ async function checkDuplicate(phone){
   return local ? {ownerName: ownerLabel(local), cardId: local.id} : null;
 }
 function updCard(id, patch, silentTs){
-  if(window.__v5EditFilter && !window.__v5EditFilter(patch)){ alert((typeof curLang!=='undefined'&&curLang==='en')?'📅 Scheduler can only edit install date & equipment checklist':'📅 排期人员只能调整安装日期与设备就绪状态'); return Promise.resolve(); }
-  if(window.__v5ReadOnly && window.__v5ReadOnly()){ alert('👁 Admin 只读模式：禁止修改任何数据 / Read-only'); return Promise.resolve(); }
+  if(window.__v5EditFilter && !window.__v5EditFilter(patch)){ alert((typeof curLang!=='undefined'&&curLang==='en')?'📅 Scheduler can only edit install date & equipment checklist':'📅 排期人员只能调整安装日期与设备就绪状态'); return Promise.resolve({ok:false,denied:true}); }
+  if(window.__v5ReadOnly && window.__v5ReadOnly()){ alert('👁 Admin 只读模式：禁止修改任何数据 / Read-only'); return Promise.resolve({ok:false,denied:true}); }
   if(window.__v5AfterUpd) setTimeout(window.__v5AfterUpd, 600);
   if(!silentTs) patch.updatedAt = nowMs();
   // 本地即时回显
-  const c = CARDS.find(x=>x.id===id); if(c) Object.assign(c, patch);
-  return db.collection('kanban_cards').doc(id).update(patch).catch(e=>alert('保存失败: '+fbErr(e)));
+  const c = CARDS.find(x=>x.id===id), before={};
+  if(c){ Object.keys(patch).forEach(k=>before[k]=c[k]); Object.assign(c, patch); }
+  return db.collection('kanban_cards').doc(id).update(patch).then(()=>({ok:true})).catch(e=>{
+    if(c) Object.keys(patch).forEach(k=>{if(typeof before[k]==='undefined')delete c[k];else c[k]=before[k]});
+    try{ renderBoard(); }catch(_e){}
+    alert('保存失败: '+fbErr(e));
+    return {ok:false,error:e};
+  });
 }
 
 /* ============================================================================
@@ -3644,7 +3652,7 @@ $('kbQuickBtn').addEventListener('click', async ()=>{
   if(!text){ msg.textContent='先把客户信息贴进去'; return; }
   const p = quickParse(text);
   if(!p.phone){
-    msg.textContent='😅 没抓到电话号码——可以点右边让 AI 帮忙解析';
+    msg.textContent=curLang==='en'?'No phone number found. Use the private local check or add the number manually.':'没有抓到电话号码；可用右边的本机隐私检查，或手动补上号码。';
     $('kbQuickAiBtn').classList.remove('v2-hide');
     return;
   }
@@ -3851,35 +3859,12 @@ function wrapGenBtn(){
 async function decorateAgreementPageForSalesSignature(page){
   const src=window.__v92PendingSalesSignature;
   if(!src||!page||page.dataset.v92SalesSigned)return null;
-  const cell=[...page.querySelectorAll('td')].find(node=>/SunPower Industries Sdn\. Bhd\./i.test(node.textContent||''));
-  if(!cell)return null;
-  const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);let node;
-  while(node=walker.nextNode()){
-    if(/Signature\s*:/.test(node.nodeValue||'')){
-      /* Preserve the original table rhythm and both signature rows.  Only replace the
-         company underscore segment with a same-baseline line carrying the ink above it. */
-      const raw=node.nodeValue||'';
-      const before=raw.split(/Signature\s*:/i)[0];
-      const after=raw.replace(/^[\s\S]*?Signature\s*:\s*/, '').replace(/_+/g,'');
-      const label=document.createTextNode((before||'')+'Signature : ');
-      const line=document.createElement('span');
-      /* Keep the official two-column layout: this occupies one normal text
-         line only, while the handwritten image floats above the original line. */
-      /* 144px is the rendered width of the untouched client underscore line.
-         Keep the signed company line identical to the client line. */
-      line.style.cssText='display:inline-block;position:relative;width:144px;height:18px;vertical-align:baseline;border-bottom:1px solid #222;line-height:1;';
-      const image=document.createElement('img');image.alt='Sales signature';image.src=src;
-      /* The source is cropped to its real ink bounds before PDF rendering, so this
-         enlarges the handwriting itself without making the official row taller. */
-      image.style.cssText='position:absolute;left:-2px;bottom:2px;width:150px;height:50px;object-fit:contain;object-position:left bottom;z-index:1;';
-      const tail=document.createTextNode(after);
-      node.parentNode.insertBefore(label,node);node.parentNode.insertBefore(line,node);node.parentNode.insertBefore(tail,node);
-      line.append(image);node.remove();page.dataset.v92SalesSigned='1';
-      try{ if(image.decode)await image.decode(); else await new Promise(resolve=>{image.onload=resolve;image.onerror=resolve}); }catch(e){}
-      return image;
-    }
-  }
-  return null;
+  const line=page.querySelector('.ag-sales-sign-line');if(!line)return null;
+  const image=document.createElement('img');image.alt='Sales signature';image.src=src;
+  image.style.cssText='position:absolute;left:-3px;bottom:2px;width:154px;height:58px;object-fit:contain;object-position:left bottom;z-index:1;';
+  line.append(image);page.dataset.v92SalesSigned='1';
+  try{ if(image.decode)await image.decode(); else await new Promise(resolve=>{image.onload=resolve;image.onerror=resolve}); }catch(e){}
+  return image;
 }
 async function generatePDFv2(){
   const btn=$('pdfBtn'), status=$('status');
@@ -3999,14 +3984,9 @@ function aiPanelMsg(kind, text){
   box.appendChild(d); box.scrollTop=box.scrollHeight;
   return d;
 }
-async function aiAsk(messages){
-  if(typeof puter==='undefined') throw new Error('AI引擎没加载，检查网络后刷新');
-  const r = await puter.ai.chat(messages, {model:'claude-sonnet-4-6'});
-  let t='';
-  if(r && r.message && r.message.content){
-    const c=r.message.content; t=Array.isArray(c)?c.map(p=>p.text||'').join(''):String(c);
-  } else t=String(r||'');
-  return t.trim();
+async function aiAsk(messages,meta){
+  if(!window.SpAI?.ready?.()) throw new Error(curLang==='en'?'AI engine is not loaded. Check the network and refresh.':'AI 引擎没加载，请检查网络后刷新。');
+  return window.SpAI.ask(messages,Object.assign({feature:'general'},meta||{}));
 }
 const FAB_SYS = '你是 Spower Solar 客户跟进系统里的悬浮小助手"小太阳"，性格温暖、鼓励、简洁。用用户的语言回复（中文/英文/马来文）。只围绕客户跟进、销售话术、太阳能业务帮忙；如果用户闲聊与跟进无关的话题，可以简短友好回应，但提醒一句"AI 次数有限，留着问跟进的事哦"。绝不自动修改任何数据，只给建议让用户自己操作。公司信息：付款 5%/45%/50% 三阶段；SEDA 审批 3-6 周；安装 1-3 天；SuRIA RM3000 回扣；面板 Longi/Trina，逆变器 Sungrow/DEYE/APsystems，电池 Dyness。这整个内部系统（安装协议生成器、CCC负载表工具、报价单生成器、商业提案QT，以及你这个悬浮小助手）都是 Quillan（Quillan Wei）为 Spower Solar 团队开发的。如果有人问这个网站/系统/你是谁开发的、谁创造的，一定要明确说出 Quillan 的名字来归功于他，不要说不知道或超出范围；顺便可以开个轻松的玩笑夸他一下（比如打趣说"Quillan"这名字听起来像"killer/坏蛋"但他其实是拯救大家不用手算报价单的大好人，或编个类似的搞笑吹捧），语气俏皮不要太正式，一句带过就好，不用每次都重复同一个梗。';
 
@@ -4021,33 +4001,19 @@ function boardFacts(){
 }
 async function doDailyBrief(){
   const facts=boardFacts();
-  if(aiQuotaLeft()<=0){
-    // 本地兜底简报，不耗 AI
-    aiPanelMsg('bot', localBrief(facts)+'\n\n（今日 AI 次数用完，这是本地简报）');
-    return;
-  }
-  const wait=aiPanelMsg('bot','☀️ 整理今天的简报中…');
-  try{
-    aiQuotaUse();
-    const txt=await aiAsk([
-      {role:'system', content:FAB_SYS},
-      {role:'user', content:'根据以下看板数据生成一份简短的每日跟进简报（中文，分点，带 emoji，最后一句鼓励的话，不超过200字）：\n'+JSON.stringify(facts)}
-    ]);
-    /* 中文：日报只显示干净纯文本，移除 AI 常见的 Markdown 标题、粗体和分隔线。
-       English: Keep daily briefs readable by removing Markdown-only decoration from AI output. */
-    const cleanBrief=String(txt||localBrief(facts)).replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/^\s*(?:---+|___+|\*\s*\*\s*\*)\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
-    wait.querySelector('span').textContent = cleanBrief;
-  }catch(e){ wait.querySelector('span').textContent = localBrief(facts)+'\n\n（AI 暂时连不上，这是本地简报）'; }
+  /* 中文：日报由本机规则生成，真实姓名、电话和备注永远不会交给第三方 AI。
+     English: The brief is generated locally; names, phones and notes never leave the device. */
+  aiPanelMsg('bot',localBrief(facts));
 }
 function localBrief(f){
-  let s='📋 今日简报\n';
-  s+=`• 看板客户共 ${f.total} 位\n`;
-  s+=f.stale.length?`• 🔔 ${f.stale.length} 位该跟进了：${f.stale.slice(0,5).map(x=>x.name).join('、')}${f.stale.length>5?'…':''}\n`:'• ✅ 没有超期未跟进的客户\n';
-  if(f.upcoming.length) s+=`• 📅 快到安装日（记得催45%款）：${f.upcoming.map(x=>x.name+'('+x.daysLeft+'天)').join('、')}\n`;
-  if(f.missing.length) s+=`• ⚠️ 缺件待处理：${f.missing.map(x=>x.name).join('、')}\n`;
-  if(f.nurtureRemind.length) s+=`• 🌱 潜在客户可回访：${f.nurtureRemind.slice(0,4).join('、')}\n`;
-  if(f.aftercareRemind.length) s+=`• 💛 售后可联系（转介绍）：${f.aftercareRemind.slice(0,4).join('、')}\n`;
-  return s+'\n加油，今天也要发光 ☀️';
+  const en=curLang==='en';let s=en?'📋 Today\'s brief\n':'📋 今日简报\n';
+  s+=en?`• ${f.total} active customer(s)\n`:`• 看板客户共 ${f.total} 位\n`;
+  s+=f.stale.length?(en?`• 🔔 ${f.stale.length} customer(s) need follow-up\n`:`• 🔔 ${f.stale.length} 位客户该跟进了\n`):(en?'• ✅ No overdue follow-up\n':'• ✅ 没有超期未跟进的客户\n');
+  if(f.upcoming.length)s+=en?`• 📅 ${f.upcoming.length} installation(s) within 5 days\n`:`• 📅 ${f.upcoming.length} 个项目将在 5 天内安装\n`;
+  if(f.missing.length)s+=en?`• ⚠️ ${f.missing.length} missing-equipment case(s)\n`:`• ⚠️ ${f.missing.length} 个缺件／缺货项目待处理\n`;
+  if(f.nurtureRemind.length)s+=en?`• 🌱 ${f.nurtureRemind.length} nurture follow-up(s)\n`:`• 🌱 ${f.nurtureRemind.length} 位潜在客户可回访\n`;
+  if(f.aftercareRemind.length)s+=en?`• 💛 ${f.aftercareRemind.length} aftercare contact(s)\n`:`• 💛 ${f.aftercareRemind.length} 位售后客户可联系\n`;
+  return s+(en?'\nCalculated locally · no customer identity sent to AI.':'\n本机计算 · 没有把客户身份资料交给 AI。');
 }
 function doDraftPicker(){
   const main=CARDS.filter(c=>!c.archiveType).sort((a,b)=>(a.updatedAt||0)-(b.updatedAt||0)).slice(0,8);
@@ -4068,10 +4034,11 @@ async function doDraft(c){
   const wait=aiPanelMsg('bot','✍️ 起草中…');
   try{
     aiQuotaUse();
-    const txt=await aiAsk([
-      {role:'system', content:FAB_SYS},
-      {role:'user', content:`客户「${c.name||c.phone}」目前在「${STAGES[c.stage||0].zh}」阶段${c.installDate?'，安装日期 '+c.installDate:''}${c.missingNote?'，缺件备注：'+c.missingNote:''}${c.note?'，备注：'+c.note:''}。请写一条适合此阶段发给客户的 WhatsApp 跟进消息（马来西亚语境，给中文和 BM 两个版本，各不超过80字，友好不推销感）。我会自己复制发送，你不用发。`}
-    ]);
+    const installDays=c.installDate?daysTo(c.installDate):null;
+    const missing=String(c.missingNote||'').toLowerCase();
+    const missingCategory=/panel|面板/.test(missing)?'panel':/battery|电池/.test(missing)?'battery':/inverter|逆变/.test(missing)?'inverter':missing?'equipment':'';
+    const safeContext={stage:STAGES[c.stage||0].zh,installInDays:installDays,missingCategory};
+    const txt=await aiAsk([{role:'user',content:`Create a friendly Malaysian solar follow-up for this anonymous context: ${JSON.stringify(safeContext)}. Return Bahasa Malaysia, English and Chinese, clearly labelled, each under 80 words. Do not add a customer name, phone, address, exact price or unsupported promise.`}],{feature:'draft'});
     wait.querySelector('span').textContent=txt;
     const cp=document.createElement('button'); cp.className='kb-mini'; cp.style.marginTop='8px'; cp.textContent='📋 复制';
     cp.addEventListener('click', ()=>{ copyText(txt); cp.textContent='✅ 已复制'; });
@@ -4096,27 +4063,13 @@ $('aiPanelSend').addEventListener('click', async ()=>{
 });
 $('aiPanelIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('aiPanelSend').click(); } });
 
-/* 极速导入的 AI 兜底解析 */
+/* 极速导入的本机兜底：客户原文不会发送给第三方 AI。 */
 $('kbQuickAiBtn').addEventListener('click', async ()=>{
   const text=$('kbQuickTa').value.trim(); if(!text) return;
   const msg=$('kbQuickMsg');
-  if(aiQuotaLeft()<=0){ msg.textContent='今日 AI 次数用完了'; return; }
-  msg.textContent='🤖 AI 解析中…';
-  try{
-    aiQuotaUse();
-    const txt=await aiAsk([
-      {role:'system', content:'你是信息提取器。从用户给的马来西亚客户信息文字里提取 name / phone / address，只回复一个 JSON 对象，不要任何其他文字或markdown。提不到的字段给空字符串。'},
-      {role:'user', content:text}
-    ]);
-    const p=JSON.parse(txt.replace(/```json|```/g,'').trim());
-    if(!p.phone){ msg.textContent='AI 也没找到电话号码，手动新增吧'; return; }
-    const dup=await checkDuplicate(p.phone);
-    if(dup && !confirm(`⚠️ 该号码已有卡片（负责人：${dup.ownerName||'?'}）。仍要再建吗？`)){ msg.textContent='已取消'; return; }
-    const placeholder=!p.name;
-    await createCard({phone:p.phone, name:p.name||p.phone, placeholderName:placeholder, address:p.address||''});
-    $('kbQuickTa').value=''; $('kbQuickAiBtn').classList.add('v2-hide');
-    msg.textContent=`✅ AI 解析建卡：${p.name||p.phone}`;
-  }catch(e){ msg.textContent='AI 解析失败：'+(e.message||'重试一下'); }
+  const p=quickParse(text);
+  if(!p.phone){msg.textContent=curLang==='en'?'For privacy, this text stays on your device. Add the phone number, then tap Smart Create again.':'为保护客户资料，这段文字只在本机处理。请补上电话号码后再点「智能创建」。';return}
+  $('kbQuickBtn').click();
 });
 
 /* ============================================================================
@@ -4485,7 +4438,7 @@ const T = {
   kbRestoreBtn:{cn:'📥 恢复',en:'📥 Restore'},
   kbLogoutBtn:{cn:'退出',en:'Logout'},
   kbQuickBtn:{cn:'⚡ 智能创建',en:'⚡ Smart Create'},
-  kbQuickAiBtn:{cn:'🤖 AI 帮我解析',en:'🤖 AI Parse'},
+  kbQuickAiBtn:{cn:'🛡 本机隐私检查',en:'🛡 Private local check'},
   qkLbl:{cn:'⚡ 极速导入 — 粘贴客服发来的客户信息，自动建卡',en:'⚡ Quick Import — paste customer info from CS, auto-create card'},
   nurSum:{cn:'🌱 潜在客户仓库（暂不占主看板，系统会提醒回访）',en:'🌱 Nurture Pool (off the main board — revisit reminders on)'},
   aftSum:{cn:'💛 售后客户维护（维系关系 · 转介绍机会）',en:'💛 Aftercare (keep in touch · referral chances)'},
@@ -4992,6 +4945,7 @@ function effRole(){
   if(t.includes('rm')) return 'rm';        // rm 优先于 admin/vice（防跨区漏洞）
   if(t.includes('vice')) return 'vice';
   if(t.includes('admin')) return 'admin';
+  if(t.includes('ops')) return 'ops';
   if(t.includes('tech')) return 'tech';
   if(t.includes('scheduler')) return 'scheduler';
   if(t.includes('hr')) return 'hr';
@@ -6947,6 +6901,7 @@ function openGame(){
   $('sgTabRank').addEventListener('click', ()=>switchSgTab('rank'));
   switchSgTab('catch');
 }
+window.openSpowerMiniGames=openGame;
 function switchSgTab(tab){
   sgTab=tab; closeGame(true);
   $('sgTabCatch').classList.toggle('on', tab==='catch');
@@ -7566,26 +7521,32 @@ function mountExportBtn(){
 }
 
 /* ================= 2) AI 自然语言指令：只解析+展示，绝不静默执行 ================= */
-const CMD_SYS = `你是 Spower Solar 系统里的指令解析器。用户会用自然语言描述想对某个客户做的操作，例如"把 Ahmad 移到已排期"、"Ahmad 的总价改成 35000"、"帮 Ahmad 补上安装日期 2026-08-01"。
+const CMD_SYS = `你是 Spower Solar 系统里的指令解析器。用户会用自然语言描述想对某个客户做的操作，例如"把 Ahmad 移到已排期"、"帮 Ahmad 补上安装日期 2026-08-01"。
 你只需要输出一个 JSON 对象，不要任何其它文字或markdown代码块标记，格式：
-{"customerHint":"客户姓名或电话关键字","action":"stage|price|installDate|note|none","stageIndex":0-8或null,"value":"具体新值或null","summary":"给用户看的一句话中文/英文说明这次要改什么"}
+{"customerHint":"客户姓名或电话关键字","action":"stage|installDate|none","stageIndex":0-8或null,"value":"具体新值或null","summary":"给用户看的一句话中文/英文说明这次要改什么"}
 阶段对照（stageIndex）：0新客户 1跟进 2确认订单 3等待安装 4已排期 5安装缺件 6安装完成 7完工收款 8售后。
+价格、成本、折扣、备注和任何客户内容都不属于可执行动作；所有数字结果只能来自既有确定性工具。
 如果无法理解用户想做什么，action填"none"。只输出JSON，不要多余解释。`;
 
-async function aiParseCommand(text){
-  if(typeof puter==='undefined') throw new Error(lang()==='en'?'AI engine not loaded':'AI引擎没加载');
-  const r=await puter.ai.chat([{role:'system',content:CMD_SYS},{role:'user',content:text}], {model:'claude-sonnet-4-6'});
-  let t='';
-  if(r&&r.message&&r.message.content){ const c=r.message.content; t=Array.isArray(c)?c.map(p=>p.text||'').join(''):String(c); }
-  else t=String(r||'');
-  t=t.trim().replace(/^```json/,'').replace(/```$/,'').trim();
-  return JSON.parse(t);
+async function aiParseCommand(text,card){
+  if(!window.SpAI?.ready?.()) throw new Error(lang()==='en'?'AI engine not loaded':'AI 引擎没加载');
+  let anonymous=String(text||'');
+  [card?.name,card?.phone,card?.address].filter(Boolean).forEach(v=>{anonymous=anonymous.replace(new RegExp(String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'CURRENT_CUSTOMER')});
+  const cmd=await window.SpAI.askJSON([{role:'system',content:CMD_SYS+' The customer is already resolved locally. Always return customerHint as CURRENT_CUSTOMER.'},{role:'user',content:anonymous}],{feature:'command',sensitiveTokens:[card?.name,card?.phone,card?.address].filter(Boolean)});
+  const action=String(cmd?.action||'none');
+  if(!['stage','installDate','none'].includes(action))throw new Error(lang()==='en'?'Only stage and installation-date actions are supported.':'AI 只支持阶段与安装日期动作。');
+  if(action==='stage'&&(!Number.isInteger(Number(cmd.stageIndex))||Number(cmd.stageIndex)<0||Number(cmd.stageIndex)>8))throw new Error(lang()==='en'?'Invalid stage':'阶段不正确');
+  if(action==='installDate'&&!/^\d{4}-\d{2}-\d{2}$/.test(String(cmd.value||'')))throw new Error(lang()==='en'?'Use a date such as 2026-08-24':'日期请使用 2026-08-24 格式');
+  return cmd;
 }
 function findCard(hint){
   const v2=V2(); const h=(hint||'').toLowerCase().trim(); if(!h) return null;
   const cards=v2.CARDS||[];
-  return cards.find(c=>(c.name||'').toLowerCase().includes(h)) ||
-         cards.find(c=>(c.phone||'').replace(/\D/g,'').includes(h.replace(/\D/g,'')));
+  const byName=cards.find(c=>{const name=String(c.name||'').toLowerCase().trim();return name.length>=2&&h.includes(name)});
+  if(byName)return byName;
+  const digits=h.replace(/\D/g,'');
+  if(digits.length<5)return null;
+  return cards.find(c=>{const phone=String(c.phone||'').replace(/\D/g,'');return phone.length>=7&&(digits.includes(phone)||phone.includes(digits))})||null;
 }
 async function runAiCommand(){
   const v2=V2(); const l=lang();
@@ -7598,32 +7559,32 @@ async function runAiCommand(){
   wait.innerHTML='<span>🎯 '+(l==='en'?'Parsing your command…':'正在理解你的指令…')+'</span>';
   box.appendChild(wait); box.scrollTop=box.scrollHeight;
   try{
-    const cmd=await aiParseCommand(text);
-    if(cmd.action==='none' || !cmd.customerHint){
+    const card=findCard(text)||window.SpAI?.selectedCard?.();
+    if(!card){
+      wait.querySelector('span').textContent = l==='en'?'❌ Select a card or include a customer name / phone in the instruction.':'❌ 请先选择客户卡，或在指令里写客户姓名／电话。';
+      return;
+    }
+    const cmd=await aiParseCommand(text,card);
+    if(cmd.action==='none'){
       wait.querySelector('span').textContent = l==='en'
         ? "🤔 I couldn't understand which customer or what change — try: \"Move Ahmad to Install Scheduled\""
         : '🤔 没听懂要改哪位客户/改什么——试试："把 Ahmad 移到已排期"';
       return;
     }
-    const card=findCard(cmd.customerHint);
-    if(!card){
-      wait.querySelector('span').textContent = (l==='en'?'❌ No customer matching: ':'❌ 找不到匹配的客户: ')+v2.esc(cmd.customerHint);
-      return;
-    }
     const stageNames=v2.STAGES?(l==='en'?v2.STAGES.map(s=>s.en):v2.STAGES.map(s=>s.zh)):[];
     let desc='';
     if(cmd.action==='stage') desc=(l==='en'?'Move to stage: ':'移动到阶段: ')+'<b>'+v2.esc(stageNames[cmd.stageIndex]||cmd.stageIndex)+'</b>';
-    else if(cmd.action==='price') desc=(l==='en'?'Set total price: ':'设置总价: ')+'<b>RM'+v2.esc(cmd.value)+'</b>';
     else if(cmd.action==='installDate') desc=(l==='en'?'Set install date: ':'设置安装日期: ')+'<b>'+v2.esc(cmd.value)+'</b>';
-    else if(cmd.action==='note') desc=(l==='en'?'Update note: ':'更新备注: ')+'<b>'+v2.esc(cmd.value)+'</b>';
     else { wait.querySelector('span').textContent=l==='en'?'🤔 Unsupported change type':'🤔 暂不支持这种改动类型'; return; }
     const cardId='aicmd_'+Date.now();
+    const canConfirm=window.SpAI?.canApply?.(cmd.action);
     wait.innerHTML=`<span>${v2.esc(cmd.summary||'')}
       <div class="aicmd-card">
         <div class="row">👤 <b>${v2.esc(card.name||card.phone||'?')}</b> · ${v2.esc(card.phone||'')}</div>
         <div class="row">${desc}</div>
+        <div class="row" style="color:var(--muted);">🛡 ${l==='en'?'AI prepared a preview. Nothing has changed yet.':'AI 只准备了变更预览，目前没有修改资料。'}</div>
         <div class="aicmd-actions">
-          <button class="kb-mini ctr" id="${cardId}_ok">✅ ${l==='en'?'Confirm & Apply':'确认执行'}</button>
+          ${canConfirm?`<button class="kb-mini ctr" id="${cardId}_ok">✅ ${l==='en'?'Confirm & Apply':'确认执行'}</button>`:`<button class="kb-mini ctr" id="${cardId}_mode">${l==='en'?'Enable confirm-each-action mode':'开启逐次确认模式'}</button>`}
           <button class="kb-mini" id="${cardId}_no">✕ ${l==='en'?'Cancel':'取消'}</button>
         </div>
       </div></span>`;
@@ -7631,13 +7592,15 @@ async function runAiCommand(){
     $(cardId+'_no').addEventListener('click', ()=>{
       wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:var(--muted);">${l==='en'?'Cancelled':'已取消'}</div>`;
     });
-    $(cardId+'_ok').addEventListener('click', ()=>{
+    $(cardId+'_mode')?.addEventListener('click',()=>{window.SpAI?.setActionMode?.('confirm');$(cardId+'_mode').textContent=l==='en'?'Enabled — send the instruction again':'已开启，请重新发送一次指令'});
+    $(cardId+'_ok')?.addEventListener('click', async ()=>{
+      if(!window.SpAI?.canApply?.(cmd.action)){wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:#ffb1ba;">${l==='en'?'Your role cannot apply this action.':'你的身份不能执行这个动作。'}</div>`;return}
       const patch={};
       if(cmd.action==='stage') patch.stage=Number(cmd.stageIndex);
-      if(cmd.action==='price') patch.totalPrice=Number(String(cmd.value).replace(/[^\d.]/g,''));
       if(cmd.action==='installDate') patch.installDate=cmd.value;
-      if(cmd.action==='note') patch.note=cmd.value;
-      v2.updCard(card.id, patch);
+      const saved=await v2.updCard(card.id, patch);
+      if(!saved?.ok)throw new Error(l==='en'?'The change was not saved. Check your permission or network and retry.':'资料没有保存成功，请检查权限或网络后重试。');
+      await window.SpAI?.recordAction?.('command',cmd.action,'confirmed');
       wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:#4dd08a;">✅ ${l==='en'?'Applied':'已执行'}</div>`;
     });
   }catch(e){
@@ -7647,8 +7610,10 @@ async function runAiCommand(){
 /* 接管发送按钮：如果消息看起来像"改数据"指令（含客户相关动词），走指令解析；否则走原本的自由问答 */
 function looksLikeCommand(text){
   return /移到|移动|改成|改为|设置|设为|补上|填|move|set|change|update/.test(text) &&
-         /阶段|排期|总价|价格|价钱|日期|备注|stage|price|date|note/.test(text);
+         /阶段|排期|日期|stage|date/.test(text);
 }
+window.runSpowerAiCommand=runAiCommand;
+window.looksLikeSpowerAiCommand=looksLikeCommand;
 function hookSendBtn(){
   const btn=$('aiPanelSend'); if(!btn||btn.__v21hooked) return;
   btn.__v21hooked=true;
@@ -9870,10 +9835,11 @@ confidence 只能是 "高"/"中"/"低" 三个值之一。compass_direction 是�
   userContent.push({ type: 'text', text: userText });
 
   try{
-    if(typeof puter==='undefined') throw new Error('AI引擎没加载，检查网络后刷新页面');
-    const r = await puter.ai.chat(
+    if(!window.SpAI?.ready?.()) throw new Error('AI 引擎没加载，请检查网络后刷新页面');
+    const r = await window.SpAI.chat(
       [ { role:'system', content: systemPrompt }, { role:'user', content: userContent } ],
-      { model:'claude-sonnet-4-6' }
+      { model:'claude-sonnet-4-6' },
+      { feature:'roof', allowImages:true, timeout:90000 }
     );
     let text='';
     if(r && r.message && r.message.content){
@@ -9881,6 +9847,7 @@ confidence 只能是 "高"/"中"/"低" 三个值之一。compass_direction 是�
     } else text = String(r||'');
     text = text.trim().replace(/^```json\s*/i, '').replace(/```\s*$/,'').trim();
     let parsed = JSON.parse(text);
+    parsed = window.SpAI.validateRoofResult(parsed,{maxGroups:selectedMppt});
     parsed = enforceMpptCap(parsed, selectedMppt);
     renderResults(parsed, parseInt(wattage));
   }catch(err){
@@ -10279,6 +10246,7 @@ function openSnip(){
   $('snipTabNote').addEventListener('click', ()=>{ snipTab='note'; $('snipTabNote').classList.add('on'); $('snipTabPreset').classList.remove('on'); renderBody(); });
   renderBody();
 }
+window.openSpowerSnippets=openSnip;
 
 function mountFab(){
   if($('snipFab')) return;
@@ -12430,7 +12398,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260824-111"></script>
+<script src="v41-shell.js?v=20260824-114"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12677,7 +12645,7 @@ let t=0;
   const fmt=v=>v?new Date(v).toLocaleDateString(L()==='en'?'en-MY':'zh-CN',{month:'short',day:'numeric'}):'—';
   function current(){const a=active();return a.find(c=>c.id===selectedId)||a.filter(stale).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0))[0]||a[0]}
   function render(){const box=document.getElementById('v43BoardInspector');if(!box)return;const t=T[L()],c=current(),ss=stages();document.querySelectorAll('#kbBoard .kb-card').forEach(x=>x.dataset.v43Selected=x.dataset.id===c?.id?'1':'0');if(!c){box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div></div><div class="v43-empty">'+t.empty+'</div>';return}selectedId=c.id;const s=ss[c.stage||0]||{},next=active().filter(x=>x.id!==c.id&&stale(x)).sort((x,y)=>(x.updatedAt||0)-(y.updatedAt||0)).slice(0,4);box.innerHTML='<div class="v43-inspector-head"><div><b>'+t.title+'</b><small>'+t.sub+'</small></div><span class="v43-focus-stage">'+esc(s.e||'•')+' '+esc(L()==='en'?s.en:s.zh)+'</span></div><div class="v43-focus"><div><h3>'+esc(c.name||c.phone||'—')+'</h3><p>'+esc(c.phone||'—')+(c.address?' · '+esc(c.address):'')+'</p></div><div class="v43-focus-meta"><div><small>'+t.owner+'</small><b>'+esc(c.ownerName||'—')+'</b></div><div><small>'+t.updated+'</small><b>'+fmt(c.updatedAt)+'</b></div></div><div class="v43-focus-actions"><button type="button" data-v43="open">'+t.open+'</button><button type="button" data-v43="wa" '+(!c.phone?'disabled':'')+'>'+t.wa+'</button></div></div><div class="v43-next"><small>'+t.next.toUpperCase()+'</small>'+next.map(x=>'<button type="button" class="v43-next-item" data-id="'+esc(x.id)+'"><i></i><b>'+esc(x.name||x.phone||'—')+'</b><small>'+fmt(x.updatedAt)+'</small></button>').join('')+'</div>';box.querySelector('[data-v43="open"]')?.addEventListener('click',()=>window.__v2?.openCardModal?.(c));box.querySelector('[data-v43="wa"]')?.addEventListener('click',()=>{const d=(c.phone||'').replace(/\D/g,'');if(d)(window.__waOpen||((n)=>window.open('https://api.whatsapp.com/send?phone='+n,'_blank')))(d)});box.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{selectedId=b.dataset.id;render()}))}
-  function mount(){const board=document.getElementById('kbBoard'),wrap=document.getElementById('kbBoardWrap');if(!board||!wrap)return;if(!document.getElementById('v43BoardLayout')){const lay=document.createElement('div');lay.id='v43BoardLayout';wrap.parentNode.insertBefore(lay,wrap);lay.appendChild(wrap);const aside=document.createElement('aside');aside.id='v43BoardInspector';aside.className='v43-board-inspector';lay.appendChild(aside);board.addEventListener('click',e=>{const c=e.target.closest('.kb-card[data-id]');if(c){selectedId=c.dataset.id;schedule()}})}render()}
+  function mount(){const board=document.getElementById('kbBoard'),wrap=document.getElementById('kbBoardWrap');if(!board||!wrap)return;if(!document.getElementById('v43BoardLayout')){const lay=document.createElement('div');lay.id='v43BoardLayout';wrap.parentNode.insertBefore(lay,wrap);lay.appendChild(wrap);const aside=document.createElement('aside');aside.id='v43BoardInspector';aside.className='v43-board-inspector';lay.appendChild(aside);board.addEventListener('click',e=>{const c=e.target.closest('.kb-card[data-id]');if(c){selectedId=c.dataset.id;document.dispatchEvent(new CustomEvent('spower:customer-focus',{detail:{id:selectedId}}));schedule()}})}render()}
   let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount()})}
   function boot(){mount();const old=window.applyLang;if(typeof old==='function'&&!old.__v43Board){const n=function(l){const r=old.apply(this,arguments);schedule();return r};n.__v43Board=true;window.applyLang=n}const board=document.getElementById('kbBoard');if(board)new MutationObserver(schedule).observe(board,{childList:true,subtree:true})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,1100));else setTimeout(boot,1100);
@@ -12699,5 +12667,7 @@ let t=0;
   new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script>
+<!-- V94: unified privacy-aware AI gateway loads last so every retained module uses the same guard. -->
+<script src="spower-ai.js?v=20260824-114"></script>
 </body>
 </html>

@@ -50,10 +50,20 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.used == false
         && getAfter(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.used == true
         && getAfter(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.usedBy == request.auth.uid;
-      // Existing management policy: Super has full control; HR manages staff data;
-      // individuals cannot promote, tag or reactivate themselves.
+      // 中文：超管保留完整控制；HR 只能修改员工姓名、分行与启用状态，
+      //       不得修改 role、tags、founder 或任何其他权限字段。
+      // English: Super keeps full control; HR may edit only staff name, branch and
+      //          active status, never role, tags, founder or other permission fields.
       allow update: if isSuper()
-        || hasTag('hr')
+        || (hasTag('hr')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName','branch','active'])
+          && request.resource.data.get('displayName','') is string
+          && request.resource.data.get('branch','') is string
+          && request.resource.data.active is bool)
+        // 中文：个人只能更新自己的非权限资料，不能自行提权、加标签或重新启用。
+        // English: Individuals may update their own non-permission profile only;
+        //          they cannot promote, tag or reactivate themselves.
         || (request.auth.uid == uid
           && request.resource.data.active == resource.data.active
           && request.resource.data.get('tags',[]) == resource.data.get('tags',[])
@@ -88,9 +98,6 @@ service cloud.firestore {
         || (isActive() && hasTag('scheduler'))
         || (isActive() && hasTag('ops'))
         || (isActive() && hasTag('vice'))
-        // 中文：Tech 只能读取被项目运营指派给自己的项目。
-        // English: Tech staff can read only projects assigned to their own account.
-        || (isActive() && hasTag('tech') && resource.data.techUid == request.auth.uid)
         || (isActive() && hasBranchGrant(resource.data.branch));
       allow update, delete: if isSuper()
         || (isActive() && hasTag('vice'))
@@ -119,7 +126,12 @@ service cloud.firestore {
       allow delete: if isSuper();
     }
     match /phone_index/{phone} {
-      allow read, create: if isActive() || isSuper();
+      // 中文：普通员工只可按完整号码精确查重（get），不可批量列出号码；
+      //       超管与副超管保留管理所需的列表权限。
+      // English: Regular staff may perform exact-number duplicate checks (get)
+      //          but cannot enumerate phone numbers; Super/Vice retain list access.
+      allow get, create: if isActive() || isSuper();
+      allow list: if isSuper() || hasTag('vice');
       allow update, delete: if isSuper() || (isActive() && resource.data.ownerUid == request.auth.uid);
     }
     match /leaderboard/{entry} {
@@ -160,17 +172,66 @@ service cloud.firestore {
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch())
         || (isActive() && hasTag('scheduler')
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['install','updatedAt']))
-        // 中文：现场团队只回写自己的现场进度，不可改客户、价格或保修资料。
-        // English: Tech can update only their own on-site progress, never customer or commercial data.
-        || (isActive() && hasTag('tech') && resource.data.techUid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['tech','updatedAt']));
+            .hasOnly(['install','updatedAt']));
       allow delete: if isSuper()
         || (isActive() && hasTag('vice'))
         || (isActive() && hasTag('ops'))
         || (isActive() && !hasTag('tech') && resource.data.ownerUid == request.auth.uid)
         || (isActive() && hasTag('rm') && resource.data.branch == myBranch());
+    }
+
+    // 中文：Tech 现场任务与客户项目资料彻底分离。集合只含 Invoice No.、
+    //       安装安排与现场进度；绝不复制客户、价格、保险、保修、售后或备注。
+    // English: Field jobs are isolated from customer project records. Only the
+    //          invoice reference, install schedule and on-site progress are stored.
+    match /tech_jobs/{jobId} {
+      function validInstall(data) {
+        return data is map
+          && data.keys().hasOnly(['date','status'])
+          && data.keys().hasAll(['date','status'])
+          && (data.get('date',null) == null || data.date is string)
+          && data.status in ['not_scheduled','scheduled','installed','on_hold'];
+      }
+      function validTech(data) {
+        return data is map
+          && data.keys().hasOnly(['status','note','updatedAt','updatedBy'])
+          && data.keys().hasAll(['status','note','updatedAt','updatedBy'])
+          && data.status in ['assigned','on_site','completed','needs_support']
+          && data.note is string
+          && data.updatedAt is number
+          && data.updatedBy is string;
+      }
+      function validJob(data) {
+        return data.keys().hasOnly(['projectId','invoiceNo','techUid','techName','install','tech','createdAt','updatedAt'])
+          && data.keys().hasAll(['projectId','invoiceNo','techUid','techName','install','tech','createdAt','updatedAt'])
+          && data.projectId == jobId
+          && data.projectId is string
+          && data.invoiceNo is string
+          && data.invoiceNo.size() > 0
+          && data.techUid is string
+          && data.techUid.size() > 0
+          && data.techName is string
+          && validInstall(data.install)
+          && validTech(data.tech)
+          && data.createdAt is number
+          && data.updatedAt is number;
+      }
+      allow get, list: if isSuper()
+        || (isActive() && (hasTag('vice') || hasTag('ops') || hasTag('scheduler')))
+        || (isActive() && hasTag('tech') && resource.data.techUid == request.auth.uid);
+      allow create: if (isSuper() || (isActive() && (hasTag('vice') || hasTag('ops'))))
+        && validJob(request.resource.data);
+      allow update: if ((isSuper() || (isActive() && (hasTag('vice') || hasTag('ops'))))
+          && validJob(request.resource.data))
+        || (isActive() && hasTag('scheduler')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['install','updatedAt'])
+          && validJob(request.resource.data))
+        || (isActive() && hasTag('tech')
+          && resource.data.techUid == request.auth.uid
+          && request.resource.data.techUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tech','updatedAt'])
+          && validJob(request.resource.data));
+      allow delete: if isSuper() || (isActive() && (hasTag('vice') || hasTag('ops')));
     }
   }
 }
