@@ -9,6 +9,8 @@ const files = [
   'v41-shell.js',
   'spower-ai.css',
   'spower-ai.js',
+  'spower-proposal-builder.css',
+  'spower-proposal-builder.js',
   'manifest.json',
   'sw.js',
   'icon-192.png',
@@ -16,6 +18,8 @@ const files = [
   'spower-logo.svg',
   'vendor',
   'spower_qt_commercial_template.pptx',
+  'spower_commercial_official_template.pptx',
+  'proposal-template-preview',
   'spower-user-guide.pdf',
 ];
 
