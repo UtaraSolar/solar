@@ -48,8 +48,9 @@
   }
   function actionMode(){return localStorage.getItem('spower_ai_action_mode')==='confirm'?'confirm':'suggest'}
   function setActionMode(mode){localStorage.setItem('spower_ai_action_mode',mode==='confirm'?'confirm':'suggest');paintMode()}
+  function confirmEach(){return actionMode()==='confirm'}
+  function setConfirmEach(value){setActionMode(value?'confirm':'suggest')}
   function canApply(action){
-    if(actionMode()!=='confirm')return false;
     const r=role();
     if(['super','vice','rm','sales'].includes(r))return ['stage','installDate'].includes(action);
     if(r==='scheduler')return action==='installDate';
@@ -191,6 +192,15 @@
     const meta={feature:(feature||'action')+':'+String(action||'').slice(0,40)};
     await audit(meta,status||'confirmed');
   }
+  async function confirmAction(options){
+    if(!confirmEach())return true;
+    const o=options||{},title=o.title||(lang()==='en'?'Confirm this action?':'确认执行此操作？'),body=o.description||'',action=o.action||(lang()==='en'?'Confirm':'确认');
+    return new Promise(resolve=>{
+      const layer=document.createElement('div');layer.className='spai-confirm-layer';
+      layer.innerHTML='<section class="spai-confirm" role="dialog" aria-modal="true"><small>AI · PREVIEW</small><h3>'+esc(title)+'</h3><p>'+esc(body).replace(/\n/g,'<br>')+'</p><div><button type="button" data-no>'+ (lang()==='en'?'Cancel':'取消') +'</button><button type="button" data-yes>'+esc(action)+'</button></div></section>';
+      const close=value=>{layer.remove();resolve(value)};layer.querySelector('[data-no]').onclick=()=>close(false);layer.querySelector('[data-yes]').onclick=()=>close(true);layer.onclick=e=>{if(e.target===layer)close(false)};document.body.append(layer);
+    });
+  }
 
   function validateRoofResult(data,opts){
     if(!data||typeof data!=='object')throw new Error(lang()==='en'?'Roof analysis returned an invalid result.':'屋顶分析返回的资料格式不正确。');
@@ -251,7 +261,7 @@
     return lang()==='en'?'Local privacy check on':'本机隐私检查已开启';
   }
   function paintPrivacy(meta){const el=$('spAiPrivacy');if(el){el.textContent='🛡 '+privacyCopy(meta);el.dataset.state=meta?.blocked?.length?'blocked':meta?.redactions?'redacted':'safe'}}
-  function paintMode(){const b=$('spAiMode');if(!b)return;const confirm=actionMode()==='confirm';b.classList.toggle('on',confirm);b.innerHTML=confirm?(lang()==='en'?'✓ Actions: confirm each':'✓ 动作：每次确认'):(lang()==='en'?'AI suggestions only':'AI 仅建议')}
+  function paintMode(){const b=$('spAiMode');if(!b)return;const confirm=confirmEach();b.classList.toggle('on',confirm);b.innerHTML=confirm?(lang()==='en'?'✓ Confirm every action':'✓ 每次操作都确认'):(lang()==='en'?'Confirm every action: off':'每次操作都确认：关')}
   function paintContext(){
     const el=$('spAiContext');if(!el)return;const c=selectedCard(),f=cardFacts(c);const titles={home:['首页','Home'],kb:['客户跟进','Customers'],sizing:['方案测算','Sizing'],qg:['报价中心','Quotation'],t1:['安装协议','Agreement'],atap:['ATAP 资料','ATAP']};const title=(titles[route()]||[route(),route()])[lang()==='en'?1:0];
     el.innerHTML='<small>'+esc(lang()==='en'?'CURRENT WORK':'当前工作')+'</small><b>'+esc(title)+'</b><span>'+esc(c&&route()==='kb'?((c.name||c.phone)+' · '+f.stage):(lang()==='en'?'Role: ':'身份：')+role())+'</span>';
@@ -324,6 +334,7 @@
     const context=document.createElement('div');context.id='spAiContext';context.className='spai-context';quick.before(context);
     const guard=document.createElement('div');guard.className='spai-guard';guard.innerHTML='<span id="spAiPrivacy">🛡 '+privacyCopy(lastMeta)+'</span><button type="button" id="spAiMode"></button>';quick.before(guard);
     quick.innerHTML='<button type="button" data-spai-tab="today">'+(lang()==='en'?'Today':'今日')+'</button><button type="button" data-spai-tab="work">'+(lang()==='en'?'Current work':'当前工作')+'</button><button type="button" data-spai-tab="ask">'+(lang()==='en'?'Ask':'问助手')+'</button><button type="button" data-spai-tab="tools">'+(lang()==='en'?'Tools':'工具')+'</button>';
+    const isolateQuick=()=>quick.querySelectorAll('.sg-launch,#sgLaunchBtn').forEach(el=>el.remove());isolateQuick();new MutationObserver(isolateQuick).observe(quick,{childList:true,subtree:true});
     const newRow=row.cloneNode(true);row.replaceWith(newRow);newRow.querySelector('#aiPanelIn').placeholder=lang()==='en'?'Ask about the current work…':'问当前工作，敏感资料会先脱敏…';newRow.querySelector('#aiPanelSend').textContent='➤';
     quick.querySelector('[data-spai-tab="today"]').onclick=showToday;quick.querySelector('[data-spai-tab="work"]').onclick=showWork;quick.querySelector('[data-spai-tab="ask"]').onclick=()=>newRow.querySelector('#aiPanelIn').focus();quick.querySelector('[data-spai-tab="tools"]').onclick=showTools;
     newRow.querySelector('#aiPanelSend').onclick=submitPanel;newRow.querySelector('#aiPanelIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitPanel()}};
@@ -348,6 +359,6 @@
     document.documentElement.classList.add('spai-ready');bindCardContext();wrapLanguage();wrapRoute();movePanelForRoute();document.addEventListener('spower:customer-focus',e=>{selectedCardId=e.detail?.id||'';paintContext()});window.addEventListener('hashchange',()=>setTimeout(movePanelForRoute,0));window.addEventListener('spower:ai-meta',e=>paintPrivacy(e.detail));window.addEventListener('spower-auth-change',()=>setTimeout(resetAssistantSession,450));
   }
 
-  window.SpAI={VERSION,KB,POLICY,ready,ask,chat,askJSON,redactText,validateRoofResult,can,role,route,actionMode,setActionMode,canApply,recordAction,qaCurrentWorkspace,selectedCard,lastMeta:()=>lastMeta,auditQueue};
+  window.SpAI={VERSION,KB,POLICY,ready,ask,chat,askJSON,redactText,validateRoofResult,can,role,route,actionMode,setActionMode,confirmEach,setConfirmEach,confirmAction,canApply,recordAction,qaCurrentWorkspace,selectedCard,lastMeta:()=>lastMeta,auditQueue};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,1200));else setTimeout(boot,1200);
 })();

@@ -33,8 +33,8 @@
 <title>SPOWER SOLAR · 内部工作台</title>
 <!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
 <link rel="stylesheet" href="vendor/weui.min.css">
-<link rel="stylesheet" href="v41-shell.css?v=20260824-114">
-<link rel="stylesheet" href="spower-ai.css?v=20260824-114">
+<link rel="stylesheet" href="v41-shell.css?v=20260828-114">
+<link rel="stylesheet" href="spower-ai.css?v=20260828-114">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1874,7 +1874,7 @@ function localISODate(d){   // 本地时区安全的 YYYY-MM-DD（绝不用 toIS
 }
 function applyLang(lang){
   curLang = lang;
-  document.documentElement.lang = lang === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   const dict = I18N[lang];
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
@@ -7577,14 +7577,14 @@ async function runAiCommand(){
     else if(cmd.action==='installDate') desc=(l==='en'?'Set install date: ':'设置安装日期: ')+'<b>'+v2.esc(cmd.value)+'</b>';
     else { wait.querySelector('span').textContent=l==='en'?'🤔 Unsupported change type':'🤔 暂不支持这种改动类型'; return; }
     const cardId='aicmd_'+Date.now();
-    const canConfirm=window.SpAI?.canApply?.(cmd.action);
+    const canApply=window.SpAI?.canApply?.(cmd.action);
     wait.innerHTML=`<span>${v2.esc(cmd.summary||'')}
       <div class="aicmd-card">
         <div class="row">👤 <b>${v2.esc(card.name||card.phone||'?')}</b> · ${v2.esc(card.phone||'')}</div>
         <div class="row">${desc}</div>
         <div class="row" style="color:var(--muted);">🛡 ${l==='en'?'AI prepared a preview. Nothing has changed yet.':'AI 只准备了变更预览，目前没有修改资料。'}</div>
         <div class="aicmd-actions">
-          ${canConfirm?`<button class="kb-mini ctr" id="${cardId}_ok">✅ ${l==='en'?'Confirm & Apply':'确认执行'}</button>`:`<button class="kb-mini ctr" id="${cardId}_mode">${l==='en'?'Enable confirm-each-action mode':'开启逐次确认模式'}</button>`}
+          ${canApply?`<button class="kb-mini ctr" id="${cardId}_ok">${l==='en'?'Apply preview':'执行此预览'}</button>`:`<button class="kb-mini" disabled>${l==='en'?'Not permitted for your role':'当前身份无权执行'}</button>`}
           <button class="kb-mini" id="${cardId}_no">✕ ${l==='en'?'Cancel':'取消'}</button>
         </div>
       </div></span>`;
@@ -7592,9 +7592,11 @@ async function runAiCommand(){
     $(cardId+'_no').addEventListener('click', ()=>{
       wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:var(--muted);">${l==='en'?'Cancelled':'已取消'}</div>`;
     });
-    $(cardId+'_mode')?.addEventListener('click',()=>{window.SpAI?.setActionMode?.('confirm');$(cardId+'_mode').textContent=l==='en'?'Enabled — send the instruction again':'已开启，请重新发送一次指令'});
     $(cardId+'_ok')?.addEventListener('click', async ()=>{
       if(!window.SpAI?.canApply?.(cmd.action)){wait.querySelector('.aicmd-card').innerHTML=`<div class="row" style="color:#ffb1ba;">${l==='en'?'Your role cannot apply this action.':'你的身份不能执行这个动作。'}</div>`;return}
+      const approved=await window.SpAI?.confirmAction?.({title:l==='en'?'Confirm this customer change?':'确认修改这位客户？',description:(cmd.summary||'')+'\n'+(l==='en'?'The existing Firestore permission check still applies.':'仍会经过原有 Firestore 身份权限检查。'),action:l==='en'?'Confirm & save':'确认并保存'});
+      if(approved===false)return;
+      const applyButton=$(cardId+'_ok');if(applyButton){applyButton.disabled=true;applyButton.textContent=l==='en'?'Saving…':'保存中…'}
       const patch={};
       if(cmd.action==='stage') patch.stage=Number(cmd.stageIndex);
       if(cmd.action==='installDate') patch.installDate=cmd.value;
@@ -12398,7 +12400,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260824-114"></script>
+<script src="v41-shell.js?v=20260828-114"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12668,6 +12670,6 @@ let t=0;
 })();
 </script>
 <!-- V94: unified privacy-aware AI gateway loads last so every retained module uses the same guard. -->
-<script src="spower-ai.js?v=20260824-114"></script>
+<script src="spower-ai.js?v=20260828-114"></script>
 </body>
 </html>

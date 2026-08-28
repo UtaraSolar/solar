@@ -21,7 +21,6 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/special_grants/$(gid)).data.expiresAt > request.time.toMillis();
     }
     function myBranch(){ return meDoc().get('branch',''); }
-
     // Invitation codes remain usable before a user has a profile. Redemption must
     // occur atomically with a fixed, least-privilege starter profile.
     match /invites/{code} {
