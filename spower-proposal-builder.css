@@ -1,0 +1,34 @@
+#spbRoot{margin-top:14px;color:var(--ink)}
+#spbRoot *{box-sizing:border-box}
+.spb-mode{display:flex;gap:8px;margin:0 0 14px;padding:5px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035)}
+.spb-mode button{flex:1;border:0;border-radius:10px;padding:10px 12px;background:transparent;color:var(--muted);font-weight:800;cursor:pointer}
+.spb-mode button.active{background:linear-gradient(135deg,#f4c85c,#c58d20);color:#171006;box-shadow:0 8px 24px rgba(218,166,43,.2)}
+.spb-shell{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:14px;align-items:start}
+.spb-panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));padding:16px;box-shadow:0 16px 42px rgba(0,0,0,.14)}
+.spb-panel h2,.spb-panel h3{margin:0;color:var(--gold2)}
+.spb-sub{margin:5px 0 14px;color:var(--muted);font-size:.76rem;line-height:1.55}
+.spb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.spb-field{min-width:0}.spb-field.full{grid-column:1/-1}
+.spb-field label{display:block;margin:0 0 5px;color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.02em}
+.spb-field input,.spb-field select,.spb-field textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:rgba(8,7,14,.52);color:var(--ink);padding:9px 10px;font:inherit;font-size:.79rem;outline:none}
+.spb-field textarea{min-height:76px;resize:vertical}.spb-field input:focus,.spb-field select:focus,.spb-field textarea:focus{border-color:rgba(240,185,60,.78);box-shadow:0 0 0 3px rgba(240,185,60,.1)}
+.spb-field.missing input,.spb-field.missing select,.spb-field.missing textarea{border-color:#ff6f74;background:rgba(126,25,32,.14)}
+.spb-section{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.spb-section-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}.spb-section-head h3{font-size:.88rem}.spb-section-head span{font-size:.66rem;color:var(--muted)}
+.spb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.spb-tab{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--muted);padding:7px 12px;font-weight:850;cursor:pointer}.spb-tab.active{border-color:var(--gold2);color:#1a1205;background:var(--gold2)}
+.spb-actions{display:flex;gap:8px;flex-wrap:wrap}.spb-btn{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.055);color:var(--ink);padding:9px 12px;font-weight:800;cursor:pointer}.spb-btn.gold{border:0;background:linear-gradient(135deg,#ffd873,#d89d2a);color:#201705}.spb-btn.danger{color:#ff9a9a;border-color:rgba(255,111,116,.35)}.spb-btn:disabled{opacity:.38;cursor:not-allowed}
+.spb-option-card{display:none}.spb-option-card.active{display:block}
+.spb-device-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:8px;align-items:end}.spb-device-row+.spb-device-row{margin-top:9px}
+.spb-device-thumb{width:58px;height:42px;object-fit:contain;border-radius:7px;background:#fff;display:none}.spb-device-thumb[src]{display:block}
+.spb-custom{margin:10px 0;padding:12px;border:1px dashed rgba(240,185,60,.35);border-radius:12px;background:rgba(240,185,60,.04)}
+.spb-check{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted)}.spb-check input{accent-color:#eab33b}
+.spb-pages{display:grid;gap:7px}.spb-page{display:grid;grid-template-columns:auto 38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}.spb-page small{color:var(--muted)}.spb-page-actions{display:flex;gap:4px}.spb-page-actions button{width:29px;height:29px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer}
+.spb-preview{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}.spb-preview-grid{display:grid;gap:11px}.spb-slide{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101010}.spb-slide img{display:block;width:100%;height:auto}.spb-slide figcaption{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;color:var(--muted);font-size:.66rem}.spb-slide.is-hidden{display:none}
+.spb-summary{margin:0 0 12px;padding:10px;border-radius:11px;background:rgba(255,255,255,.035);font-size:.71rem;line-height:1.55}.spb-summary b{color:var(--gold2)}
+.spb-checks{margin:0;padding:0;list-style:none;display:grid;gap:6px}.spb-checks li{border-radius:9px;padding:8px 10px;font-size:.7rem;background:rgba(255,255,255,.035);border:1px solid var(--line)}.spb-checks li.bad{color:#ffabab;border-color:rgba(255,111,116,.35);background:rgba(126,25,32,.12)}.spb-checks li.good{color:#72dfa2;border-color:rgba(76,208,138,.3)}
+.spb-status{margin-top:10px;min-height:22px;color:var(--muted);font-size:.72rem;line-height:1.5}.spb-autosave{margin-left:auto;color:#72dfa2;font-size:.66rem}.spb-lock{font-size:.62rem;color:var(--gold2)}
+.spb-file{padding:9px;border:1px dashed var(--line);border-radius:10px}.spb-file input{min-height:auto;border:0;padding:0;background:none}
+.spb-notice{margin:0 0 14px;padding:11px 13px;border:1px solid rgba(240,185,60,.4);border-radius:12px;background:rgba(240,185,60,.08);color:#ffe3a0;font-size:.75rem;line-height:1.55}
+.spb-template-import{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:11px;border:1px dashed rgba(240,185,60,.35);border-radius:12px;background:rgba(255,255,255,.025)}.spb-template-import input{width:100%;color:var(--muted);font-size:.72rem}.spb-template-state{grid-column:1/-1;color:var(--muted);font-size:.68rem;line-height:1.45}
+@media(max-width:900px){.spb-shell{grid-template-columns:1fr}.spb-preview{position:static;max-height:none}.spb-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#spbRoot{margin-left:-2px;margin-right:-2px}.spb-panel{padding:12px;border-radius:14px}.spb-grid{grid-template-columns:1fr}.spb-field.full{grid-column:auto}.spb-device-row{grid-template-columns:1fr}.spb-preview-grid{grid-template-columns:1fr}.spb-actions .spb-btn{flex:1}.spb-mode button{font-size:.7rem;padding:9px 6px}.spb-template-import{grid-template-columns:1fr}}
