@@ -863,3 +863,11 @@ body.v90-command #v41ToolSheet .v41-sheet-grid button:hover{border-color:rgba(24
 .v92-sign-editor-actions button{border:1px solid rgba(153,203,255,.35);border-radius:11px;background:rgba(130,180,255,.11);color:#eef6ff;padding:11px 15px;font:inherit;font-size:.8rem;font-weight:850;cursor:pointer}
 .v92-sign-editor-actions [data-v94-use]{border-color:transparent;background:linear-gradient(135deg,#fff0a4,#f3bd4d);color:#231705}
 @media(max-width:760px){.v92-sign-editor{padding:10px}.v92-sign-editor-card{padding:22px 15px;border-radius:18px}.v92-sign-editor-surface{padding:10px}.v92-sign-editor-surface canvas{height:220px}.v92-sign-editor-actions{display:grid;grid-template-columns:1fr 1fr}.v92-sign-editor-actions button{width:100%}.v92-sign-editor-actions [data-v94-use]{grid-column:1/-1}}
+
+/* V95.5: The approval preview is a true-size mock of the PDF signature slot.
+   It no longer shows a wide writing canvas that cannot exist in the official PDF. */
+.v92-sign-preview-paper{display:block;height:116px;padding:24px 30px}
+.v92-sign-preview-paper span{position:absolute;left:30px;bottom:34px}
+.v92-sign-preview-paper i{left:126px;right:auto;bottom:40px;width:144px}
+.v92-sign-preview-paper img{left:126px;bottom:44px;width:110px;max-width:none;height:46px}
+@media(max-width:760px){.v92-sign-preview-paper{height:108px;padding:18px;font-size:15px}.v92-sign-preview-paper span{left:18px;bottom:29px}.v92-sign-preview-paper i{left:99px;bottom:34px;width:144px;max-width:calc(100% - 121px)}.v92-sign-preview-paper img{left:99px;bottom:38px;width:110px;max-width:calc(100% - 121px);height:46px}}

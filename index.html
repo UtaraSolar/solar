@@ -3874,7 +3874,9 @@ async function decorateAgreementPageForSalesSignature(page){
   });
   const image=document.createElement('img');image.alt='Sales signature';image.src=src;
   image.draggable=false;
-  image.style.cssText='position:absolute;left:0;bottom:2px;width:144px;height:60px;max-width:144px;object-fit:contain;object-position:left bottom;z-index:1;';
+  /* Keep ink natural-sized. Filling the entire 144px official line made
+     tightly cropped handwriting look artificially enlarged in the PDF. */
+  image.style.cssText='position:absolute;left:0;bottom:4px;width:110px;height:46px;max-width:110px;object-fit:contain;object-position:left bottom;z-index:1;';
   line.append(image);page.dataset.v92SalesSigned='1';
   try{ if(image.decode)await image.decode(); else await new Promise(resolve=>{image.onload=resolve;image.onerror=resolve}); }catch(e){}
   return image;
@@ -4359,7 +4361,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js?v=20260831-126',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=20260831-127',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */
@@ -12455,7 +12457,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260831-126"></script>
+<script src="v41-shell.js?v=20260831-127"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
