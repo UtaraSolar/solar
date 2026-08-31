@@ -4358,7 +4358,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=20260831-123',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */
@@ -12428,7 +12428,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260831-122"></script>
+<script src="v41-shell.js?v=20260831-123"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
