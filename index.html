@@ -1263,15 +1263,13 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
     <p style="margin:4px 0 4px 16px;text-align:justify;">A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.</p>
     <p style="margin:12px 0 4px;"><b>${cableNo} Wiring AC cable</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">Note : The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.</p>
+    <h3 style="font-size:16px;margin:24px 0 10px;">5. GENERAL PROVISIONS</h3>
+    <p style="margin:4px 0;text-align:justify;">Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.</p>
   </div>`;
 
-  // ---- Page 5: General + NDA ----
+  // ---- Page 5: Non-disclosure + Customer responsibilities ----
   const p5 = `
-  <h3 style="font-size:16px;margin:4px 0 10px;">5. GENERAL PROVISIONS</h3>
-  <div style="margin-left:26px;font-size:13px;">
-    <p style="margin:4px 0;text-align:justify;">Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.</p>
-  </div>
-  <h3 style="font-size:16px;margin:20px 0 10px;">6. NON-DISCLOSURE</h3>
+  <h3 style="font-size:16px;margin:4px 0 10px;">6. NON-DISCLOSURE</h3>
   <div style="margin-left:26px;font-size:13px;">
     <p style="margin:4px 0;"><b>a. Confidentiality Obligation</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">Both parties agree to keep all information related to this contract and the installation project confidential. This includes, but not limited to, pricing details, design specifications, installation methods, technical data, and any other proprietary or sensitive information shared during the course of this agreement.</p>
@@ -4358,7 +4356,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js?v=20260831-125',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=20260831-126',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */
@@ -12454,7 +12452,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260831-125"></script>
+<script src="v41-shell.js?v=20260831-126"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12550,23 +12548,24 @@ let t=0;
       [TERMS.panelWarranty,html(v.panelWarranty)],['*This warranty is void if the installation site is within 1 km from the shore.',''],['Mounting Structure: 10 Years',html(v.mounting)],[TERMS.leak,html(v.leak)],[TERMS.cable,html(v.cable)],[TERMS.general,html(v.general)],[TERMS.nda1,html(v.nda1)],[TERMS.nda2,html(v.nda2)],[TERMS.other,html(v.other)]
     ];
     pairs.forEach(([a,b])=>{if(a&&htmlText.includes(a))htmlText=htmlText.split(a).join(b)});
-    /* Payment options follow the same rule as the timeline: replace the
-       complete source block. Updating only its heading left every original
-       option behind, which made the output repeat the list. */
-    const paymentBlock=/(<h3[^>]*>2\. PAYMENT TERMS \(CONTINUED\)<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>3\. INSTALLATION TIMELINE<\/h3>)/;
-    htmlText=htmlText.replace(paymentBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.paymentOptions)+'</div>');
-    /* Timeline must be replaced as one block. Replacing only the first line
-       used to leave the original rows below it, so the PDF showed the
-       installation schedule twice whenever the editable-terms layer ran. */
-    const timelineBlock=/(<h3[^>]*>3\. INSTALLATION TIMELINE<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>4\. WARRANTY<\/h3>)/;
-    htmlText=htmlText.replace(timelineBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.timeline)+'</div>');
+    /* Replace editable sections inside their own PDF page only. Earlier raw
+       string regexes could search past the page wrapper and collapse pages
+       3-6 into one export when a section heading moved to another page. */
+    const replaceSectionBody=(source,title,body)=>{
+      const host=document.createElement('div');
+      host.innerHTML=source;
+      const heading=[...host.querySelectorAll('h3')].find(node=>node.textContent.trim()===title);
+      const section=heading?.nextElementSibling;
+      if(section && section.tagName==='DIV') section.innerHTML=body;
+      return host.innerHTML;
+    };
+    htmlText=replaceSectionBody(htmlText,'2. PAYMENT TERMS (CONTINUED)',html(v.paymentOptions));
+    htmlText=replaceSectionBody(htmlText,'3. INSTALLATION TIMELINE',html(v.timeline));
     const workA='In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>\n    <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b>';
     if(htmlText.includes(workA))htmlText=htmlText.replace(workA,html(v.workmanship));
-    /* Customer responsibilities also need one block replacement. Leaving the
-       original b/c paragraph shells after inserting editable multi-line text
-       produced blank rows in the generated PDF. */
-    const respBlock=/(<h3[^>]*>7\. CUSTOMER RESPONSIBILITIES<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>8\. OTHER TERMS &amp; CONDITIONS<\/h3>)/;
-    htmlText=htmlText.replace(respBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.resp)+'</div>');
+    /* One body replaces all three responsibility lines, so blank rows cannot
+       survive after customised text is applied. */
+    htmlText=replaceSectionBody(htmlText,'7. CUSTOMER RESPONSIBILITIES',html(v.resp));
     return htmlText;
   }
   const basePrint=window.buildPrintHTML;
