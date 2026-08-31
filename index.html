@@ -3861,8 +3861,19 @@ async function decorateAgreementPageForSalesSignature(page){
   const src=window.__v92PendingSalesSignature;
   if(!src||!page||page.dataset.v92SalesSigned)return null;
   const line=page.querySelector('.ag-sales-sign-line');if(!line)return null;
+  /* Reserve one identical signing zone for both columns before adding ink.
+     This keeps the original company/client rows aligned in a signed PDF as
+     well as an unsigned one, instead of letting the sales image overlap the
+     company title on narrow/mobile renders. */
+  page.querySelectorAll('.ag-sign-line').forEach(signLine=>{
+    signLine.style.width='144px';
+    signLine.style.height='62px';
+    signLine.style.verticalAlign='bottom';
+    signLine.style.overflow='visible';
+  });
   const image=document.createElement('img');image.alt='Sales signature';image.src=src;
-  image.style.cssText='position:absolute;left:-3px;bottom:2px;width:154px;height:58px;object-fit:contain;object-position:left bottom;z-index:1;';
+  image.draggable=false;
+  image.style.cssText='position:absolute;left:0;bottom:2px;width:144px;height:60px;max-width:144px;object-fit:contain;object-position:left bottom;z-index:1;';
   line.append(image);page.dataset.v92SalesSigned='1';
   try{ if(image.decode)await image.decode(); else await new Promise(resolve=>{image.onload=resolve;image.onerror=resolve}); }catch(e){}
   return image;
@@ -8310,7 +8321,7 @@ if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); apply
 /* Screen-only paper treatment: exported Word/PDF stays exactly as generated. */
 #v28Pages .pdfPage{filter:brightness(.86) contrast(1.12) saturate(.88);}
 #livePreviewToggle:active{ transform:scale(.97); }
-#livePreviewStatus{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;border:1px solid rgba(77,208,138,.34);border-radius:999px;background:rgba(77,208,138,.08);color:#9ce3bb;font-size:.72rem;font-weight:700;animation:v28PreviewStatusIn .22s ease-out;}#livePreviewStatus button{border:0;border-radius:999px;padding:5px 9px;background:rgba(77,208,138,.18);color:#c8ffe1;font:800 .7rem inherit;cursor:pointer;}#livePreviewStatus button:hover{background:rgba(77,208,138,.29);}@keyframes v28PreviewStatusIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#livePreviewStatus{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;border:1px solid rgba(77,208,138,.34);border-radius:999px;background:rgba(77,208,138,.08);color:#9ce3bb;font-size:.72rem;font-weight:700;animation:v28PreviewStatusIn .22s ease-out;}#livePreviewStatus[hidden]{display:none!important;}#livePreviewStatus button{border:0;border-radius:999px;padding:5px 9px;background:rgba(77,208,138,.18);color:#c8ffe1;font:800 .7rem inherit;cursor:pointer;}#livePreviewStatus button:hover{background:rgba(77,208,138,.29);}@keyframes v28PreviewStatusIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
 <script id="v28js">
 (function(){
@@ -8459,6 +8470,8 @@ function mount(){
     updatePreviewStatus();
     if(splitActive){ lastSig=''; renderLivePreview(); }
   });
+  updateToggleLabel();
+  updatePreviewStatus();
 }
 const _applyL=window.applyLang;
 if(typeof _applyL==='function'){ window.applyLang=function(l){ _applyL(l); updateToggleLabel(); updatePreviewStatus(); if(splitActive) renderLivePreview(); }; }
@@ -8537,7 +8550,8 @@ function ensureNav(){
   $('wizNext').addEventListener('click', ()=>goStep(curStep+1));
 }
 
-function renderStep(){
+function renderStep(options){
+  options=options||{};
   WIZARD_STEPS.forEach((s,i)=>{
     const on = i===curStep;
     s.ids.forEach(id=>{ const el=$(id); if(el) el.style.display = on ? '' : 'none'; });
@@ -8549,7 +8563,7 @@ function renderStep(){
   if(next) next.textContent = (curStep===WIZARD_STEPS.length-1 ? (isEn()?'Done':'完成') : (isEn()?'Next':'下一步')+' ›');
   const firstId = WIZARD_STEPS[curStep].ids[0];
   const el = $(firstId);
-  if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
+  if(options.scroll!==false && el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 const STEP_REQUIRED = {
@@ -8564,7 +8578,12 @@ function checkStepFilled(i){
 }
 function goStep(i, opts){
   opts = opts || {};
-  if(i<0 || i>=WIZARD_STEPS.length) return;
+  if(i>=WIZARD_STEPS.length){
+    setWizardActive(false);
+    $('wizardToggle')?.focus();
+    return;
+  }
+  if(i<0) return;
   // 往前走时，软提醒当前步是否有关键字段没填（不硬拦，提醒一次，再点一次就放行）
   if(i>curStep && !opts.force){
     const missing = checkStepFilled(curStep);
@@ -8597,6 +8616,7 @@ function showNudge(text){
 window.__wizNotifyFilled = function(n){
   if(!wizardActive || !n) return;
   const toast=document.createElement('div');
+  toast.className='v29-wizard-toast';
   toast.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1300;cursor:pointer;'+
     'background:linear-gradient(135deg,#f0b93c,#d99b18);color:#241a05;padding:11px 18px;border-radius:999px;'+
     'font-size:.82rem;font-weight:700;box-shadow:0 10px 30px rgba(240,185,60,.4);max-width:88vw;text-align:center;';
@@ -8610,30 +8630,37 @@ function showAll(){
   allStepIds().forEach(id=>{ const el=$(id); if(el) el.style.display=''; });
 }
 
+function setWizardActive(active){
+  wizardActive=!!active;
+  if(wizardActive){
+    ensureNav();
+    $('wizardNav')?.classList.add('show');
+    curStep=0;
+    renderStep({scroll:false});
+  }else{
+    $('wizardNav')?.classList.remove('show');
+    showAll();
+    if(nudgeEl){ nudgeEl.remove(); nudgeEl=null; }
+    document.querySelectorAll('.v29-wizard-toast').forEach(el=>el.remove());
+  }
+  updateWizardToggleLabel();
+}
+
 function updateWizardToggleLabel(){
   const txt=$('wizardToggleTxt');
   if(txt) txt.textContent = wizardActive
     ? (isEn()?'Turn off step-by-step guide':'关闭分步引导填写')
     : (isEn()?'Turn on step-by-step guide':'开启分步引导填写');
+  const btn=$('wizardToggle');
+  if(btn) btn.setAttribute('aria-pressed',wizardActive?'true':'false');
 }
 
 function mount(){
   const btn=$('wizardToggle');
   if(!btn || btn.dataset.v29Bound) return;
   btn.dataset.v29Bound='1';
-  btn.addEventListener('click', ()=>{
-    wizardActive=!wizardActive;
-    if(wizardActive){
-      ensureNav();
-      $('wizardNav') && $('wizardNav').classList.add('show');
-      curStep=0;
-      renderStep();
-    }else{
-      $('wizardNav') && $('wizardNav').classList.remove('show');
-      showAll();
-    }
-    updateWizardToggleLabel();
-  });
+  btn.addEventListener('click', ()=>setWizardActive(!wizardActive));
+  updateWizardToggleLabel();
 }
 const _applyL29=window.applyLang;
 if(typeof _applyL29==='function'){
@@ -8642,7 +8669,7 @@ if(typeof _applyL29==='function'){
     updateWizardToggleLabel();
     const pills=document.querySelectorAll('#wizPills .wiz-pill');
     pills.forEach((b,i)=>{ b.textContent = isEn()? WIZARD_STEPS[i].en : WIZARD_STEPS[i].cn; });
-    if(wizardActive) renderStep();
+    if(wizardActive) renderStep({scroll:false});
   };
 }
 let tries29=0;
@@ -12401,7 +12428,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260829-121"></script>
+<script src="v41-shell.js?v=20260831-122"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12494,15 +12521,26 @@ let t=0;
       [TERMS.pay1.replace('5%','<b>5%</b>'),html(v.pay1)],[TERMS.pay2.replace('45%','<b>45%</b>'),html(v.pay2)],[TERMS.pay3.replace('50%','<b>50%</b>'),html(v.pay3)],
       [TERMS.late1.replace('1.0% per month','<b>late payment interest of 1.0% per month</b>').replace('the Company reserves the right to impose a <b>late payment interest of 1.0% per month</b>','the Company reserves the right to impose a <b>late payment interest of 1.0% per month</b>'),html(v.late1)],
       ['Notwithstanding the above, late payment interest may be waived at the Company’s sole discretion in the event of special circumstances, subject to prior written approval by the Company.',html(v.late2)],[TERMS.late3,html(v.late3)],
-      ['Available payment options:</p>','Available payment options:<br>'+html(v.paymentOptions.replace('Available payment options:\n',''))+'</p>'],
-      ['<p style="margin:4px 0;">i. SEDA approval: <b>3-6 weeks</b></p>',html(v.timeline)],
       [TERMS.panelWarranty,html(v.panelWarranty)],['*This warranty is void if the installation site is within 1 km from the shore.',''],['Mounting Structure: 10 Years',html(v.mounting)],[TERMS.leak,html(v.leak)],[TERMS.cable,html(v.cable)],[TERMS.general,html(v.general)],[TERMS.nda1,html(v.nda1)],[TERMS.nda2,html(v.nda2)],[TERMS.other,html(v.other)]
     ];
     pairs.forEach(([a,b])=>{if(a&&htmlText.includes(a))htmlText=htmlText.split(a).join(b)});
+    /* Payment options follow the same rule as the timeline: replace the
+       complete source block. Updating only its heading left every original
+       option behind, which made the output repeat the list. */
+    const paymentBlock=/(<h3[^>]*>2\. PAYMENT TERMS \(CONTINUED\)<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>3\. INSTALLATION TIMELINE<\/h3>)/;
+    htmlText=htmlText.replace(paymentBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.paymentOptions)+'</div>');
+    /* Timeline must be replaced as one block. Replacing only the first line
+       used to leave the original rows below it, so the PDF showed the
+       installation schedule twice whenever the editable-terms layer ran. */
+    const timelineBlock=/(<h3[^>]*>3\. INSTALLATION TIMELINE<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>4\. WARRANTY<\/h3>)/;
+    htmlText=htmlText.replace(timelineBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.timeline)+'</div>');
     const workA='In the event of a solar system issue, the company will provide a free inspection by qualified technicians. If the problem is determined to be related to panel defects or performance, all associated costs, including transportation, skylift rental, and labor, will be fully covered under the warranty.</p>\n    <p style="margin:8px 0 4px 16px;text-align:justify;"><b>*After the workmanship warranty expires, any repair related to the solar system will have its labor costs and transportation fees, such as Skylift, borne by the solar system owner.</b>';
     if(htmlText.includes(workA))htmlText=htmlText.replace(workA,html(v.workmanship));
-    const resp=['a. Ensure that the installation site meets the necessary conditions, including power connection, roof structure, Wi-Fi, etc.','b. Complete the payment by the agreed-upon time.','c. Comply with the relevant regulations of the power company and government, such as ATAP requirement.'];
-    if(resp.every(x=>htmlText.includes(x))){htmlText=htmlText.replace(resp[0],html(v.resp)).replace(resp[1],'').replace(resp[2],'')}
+    /* Customer responsibilities also need one block replacement. Leaving the
+       original b/c paragraph shells after inserting editable multi-line text
+       produced blank rows in the generated PDF. */
+    const respBlock=/(<h3[^>]*>7\. CUSTOMER RESPONSIBILITIES<\/h3>\s*)<div style="margin-left:26px;font-size:13px;">[\s\S]*?<\/div>(?=\s*<h3[^>]*>8\. OTHER TERMS &amp; CONDITIONS<\/h3>)/;
+    htmlText=htmlText.replace(respBlock,(_all,heading)=>heading+'<div style="margin-left:26px;font-size:13px;">'+html(v.resp)+'</div>');
     return htmlText;
   }
   const basePrint=window.buildPrintHTML;
