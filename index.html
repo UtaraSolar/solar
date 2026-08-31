@@ -8627,7 +8627,19 @@ window.__wizNotifyFilled = function(n){
 };
 
 function showAll(){
-  allStepIds().forEach(id=>{ const el=$(id); if(el) el.style.display=''; });
+  allStepIds().forEach(id=>{
+    const el=$(id); if(!el) return;
+    // 引导关闭时必须彻底还原卡片。只清空 display 不足以处理
+    // 旧路径或浏览器恢复过程留下的 hidden / visibility 状态。
+    el.hidden=false;
+    el.style.removeProperty('display');
+    el.style.removeProperty('visibility');
+    el.style.removeProperty('opacity');
+  });
+}
+
+function restoreAgreementForm(){
+  if(!wizardActive) showAll();
 }
 
 function setWizardActive(active){
@@ -8660,6 +8672,8 @@ function mount(){
   if(!btn || btn.dataset.v29Bound) return;
   btn.dataset.v29Bound='1';
   btn.addEventListener('click', ()=>setWizardActive(!wizardActive));
+  // 首次载入或浏览器从页面缓存恢复时，默认一定是完整表单。
+  restoreAgreementForm();
   updateWizardToggleLabel();
 }
 const _applyL29=window.applyLang;
@@ -8676,6 +8690,18 @@ let tries29=0;
 (function boot(){
   if(!$('wizardToggle')){ if(tries29++<40) return setTimeout(boot,300); return; }
   mount();
+  // v2go 会被后续模块多次包装。这里保留一个最小的路由钩子：
+  // 每次进入协议页，若引导未开启，就消除先前步骤留下的隐藏状态。
+  const previousRoute=window.v2go;
+  if(typeof previousRoute==='function'&&!previousRoute.__v95AgreementRestore){
+    const routed=function(key){
+      const result=previousRoute.apply(this,arguments);
+      if(key==='t1') requestAnimationFrame(restoreAgreementForm);
+      return result;
+    };
+    routed.__v95AgreementRestore=true;
+    window.v2go=routed;
+  }
 })();
 })();
 </script>
