@@ -1263,29 +1263,32 @@ function buildPrintHTML(d, agreeDate, clientDate, priceStr){
     <p style="margin:4px 0 4px 16px;text-align:justify;">A 1 year warranty is provided for any leaks that may occur after installation. The installation team is committed to ensuring that the entire system, including the panels and inverter, is properly installed and in excellent condition before the project is deemed complete.</p>
     <p style="margin:12px 0 4px;"><b>${cableNo} Wiring AC cable</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">Note : The solar system package includes up to 15 meters of AC cable. Any AC cable exceeding 15 meters will be subject to additional charges.</p>
-    <h3 style="font-size:16px;margin:24px 0 10px;">5. GENERAL PROVISIONS</h3>
-    <p style="margin:4px 0;text-align:justify;">Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.</p>
   </div>`;
 
-  // ---- Page 5: Non-disclosure + Customer responsibilities ----
+  // ---- Page 5: General provisions + Non-disclosure ----
   const p5 = `
-  <h3 style="font-size:16px;margin:4px 0 10px;">6. NON-DISCLOSURE</h3>
+  <h3 style="font-size:16px;margin:4px 0 10px;">5. GENERAL PROVISIONS</h3>
+  <div style="margin-left:26px;font-size:13px;">
+    <p style="margin:4px 0;text-align:justify;">Only standard installations apply in the use of PVC casing/trunking and PVC piping. Extra charges would be applied if requesting conceal, wiring, or any other special demands.</p>
+  </div>
+  <h3 style="font-size:16px;margin:20px 0 10px;">6. NON-DISCLOSURE</h3>
   <div style="margin-left:26px;font-size:13px;">
     <p style="margin:4px 0;"><b>a. Confidentiality Obligation</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">Both parties agree to keep all information related to this contract and the installation project confidential. This includes, but not limited to, pricing details, design specifications, installation methods, technical data, and any other proprietary or sensitive information shared during the course of this agreement.</p>
     <p style="margin:10px 0 4px;"><b>b. Restricted Use of Information</b></p>
     <p style="margin:4px 0 4px 16px;text-align:justify;">The confidential information disclosed by either party shall only be used for the purpose of fulfilling the terms and obligations outlined in this contract. Such information shall not be disclosed to any third party without prior written consent from the other party, except as required by law.</p>
   </div>
-  <h3 style="font-size:16px;margin:20px 0 10px;">7. CUSTOMER RESPONSIBILITIES</h3>
+  </div>`;
+
+  // ---- Page 6: Customer responsibilities + Terms + Signature ----
+  const p6 = `
+  <h3 style="font-size:16px;margin:4px 0 10px;">7. CUSTOMER RESPONSIBILITIES</h3>
   <div style="margin-left:26px;font-size:13px;">
     <p style="margin:4px 0;">a. Ensure that the installation site meets the necessary conditions, including power connection, roof structure, Wi-Fi, etc.</p>
     <p style="margin:8px 0;">b. Complete the payment by the agreed-upon time.</p>
     <p style="margin:8px 0;">c. Comply with the relevant regulations of the power company and government, such as ATAP requirement.</p>
-  </div>`;
-
-  // ---- Page 6: Terms + Signature ----
-  const p6 = `
-  <h3 style="font-size:16px;margin:4px 0 10px;">8. OTHER TERMS &amp; CONDITIONS</h3>
+  </div>
+  <h3 style="font-size:16px;margin:20px 0 10px;">8. OTHER TERMS &amp; CONDITIONS</h3>
   <div style="margin-left:26px;font-size:13px;">
     <p style="margin:4px 0;">a. Both parties must strictly adhere to the agreed terms, and any changes must be mutually agreed upon and documented in writing.</p>
   </div>
