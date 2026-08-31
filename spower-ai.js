@@ -41,6 +41,7 @@
   let lastMeta={feature:'',redactions:0,blocked:false,at:0};
   let selectedCardId='';
   let panelHistory=[];
+  let panelBusy=false;
 
   function can(feature){
     const allowed=POLICY[feature]||POLICY.general;
@@ -254,12 +255,21 @@
     const box=$('aiPanelChat');if(!box)return null;const d=document.createElement('div');d.className='ai-b '+(kind==='me'?'me':'bot');const span=document.createElement('span');if(html)span.innerHTML=html;else span.textContent=text;d.appendChild(span);box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
   }
   function thinkingSteps(){return lang()==='en'?[['Reading your request','Making sense of the task'],['Checking the safe context','Keeping sensitive details local'],['Shaping a useful answer','Almost there…']]:[['正在理解你的问题','先抓住真正要处理的事'],['正在检查安全边界','敏感资料会留在本机'],['正在整理有用答案','快好了…']];}
+  function setPanelBusy(value){
+    panelBusy=!!value;const panel=$('aiPanel'),send=$('aiPanelSend');
+    panel?.classList.toggle('spai-busy',panelBusy);panel?.setAttribute('aria-busy',String(panelBusy));
+    if(send){send.disabled=panelBusy;send.setAttribute('aria-busy',String(panelBusy));send.setAttribute('aria-label',panelBusy?(lang()==='en'?'Waiting for AI response':'正在等待 AI 回复'):(lang()==='en'?'Send':'发送'));}
+  }
   function appendThinking(){
     const steps=thinkingSteps();
-    const bubble=appendMessage('bot','',`<div class="spai-thinking" aria-live="polite"><span class="spai-thinking-sun" aria-hidden="true"><i></i><i></i><i></i></span><div><b>${esc(steps[0][0])}</b><small>${esc(steps[0][1])}</small></div></div>`);
-    let index=0;
-    const timer=setInterval(()=>{if(!bubble?.isConnected)return clearInterval(timer);index=(index+1)%steps.length;const title=bubble.querySelector('b'),detail=bubble.querySelector('small');if(title)title.textContent=steps[index][0];if(detail)detail.textContent=steps[index][1]},1650);
-    return {bubble,stop:()=>clearInterval(timer)};
+    const bubble=appendMessage('bot','',`<div class="spai-thinking" role="status" aria-live="polite"><span class="spai-thinking-sun" aria-hidden="true"><i></i><i></i><i></i></span><div><b>${esc(steps[0][0])}</b><small>${esc(steps[0][1])}</small><em>${lang()==='en'?'Working…':'处理中…'}</em></div></div>`);
+    const started=now();let index=0;setPanelBusy(true);
+    const timer=setInterval(()=>{if(!bubble?.isConnected){clearInterval(timer);setPanelBusy(false);return}index=(index+1)%steps.length;const title=bubble.querySelector('b'),detail=bubble.querySelector('small'),elapsed=bubble.querySelector('em'),secs=Math.max(1,Math.round((now()-started)/1000));if(title)title.textContent=steps[index][0];if(detail)detail.textContent=steps[index][1];if(elapsed)elapsed.textContent=lang()==='en'?secs+'s · you can keep reading':'已用 '+secs+' 秒 · 可继续查看工作';},1650);
+    return {bubble,stop:()=>{clearInterval(timer);setPanelBusy(false)}};
+  }
+  function replyError(error){
+    if(error?.code==='ROLE_DENIED')return error.message;
+    return lang()==='en'?'The reply did not complete. Your draft stays on this device — please retry.':'这次回复没有完成。你的内容仍留在本机，请稍后重试。';
   }
   function welcomeText(){const en=lang()==='en';return role()==='guest'?(en?'Sign in to use the internal business copilot. Public tools remain available from the home page.':'请先登录再使用内部业务副驾驶；公开工具仍可从首页进入。'):(en?'I can prioritise today, check the current workspace and prepare safe drafts. Tell me what you want to move forward.':'我可以整理今日重点、检查当前工作和起草安全话术。告诉我，你想先推进哪一件事？')}
   function resetAssistantSession(){panelHistory=[];selectedCardId='';const box=$('aiPanelChat');if(box){box.replaceChildren();const welcome=appendMessage('bot',welcomeText());if(welcome)welcome.dataset.spaiWelcome='1'}paintContext()}
@@ -301,17 +311,18 @@
   }
   async function draftForCard(card){
     if(!can('draft')){appendMessage('bot',lang()==='en'?'Your role cannot generate customer messages.':'你的身份不能生成客户话术。');return}
+    if(panelBusy)return;
     const c=safeDraftContext(card),thinking=appendThinking(),wait=thinking.bubble;
     try{
       const text=await ask([{role:'user',content:`Create a friendly Malaysian solar follow-up message for this context: ${JSON.stringify(c)}. Return three clearly labelled versions: Bahasa Malaysia, English, Chinese. Each under 80 words. Do not use a customer name, phone, address, exact internal price or unsupported promise.`}],{feature:'draft'});
-      thinking.stop();wait.querySelector('span').textContent=text;const btn=document.createElement('button');btn.className='spai-copy';btn.textContent=lang()==='en'?'Copy':'复制';btn.onclick=async()=>{try{await navigator.clipboard.writeText(text);btn.textContent=lang()==='en'?'Copied':'已复制'}catch(e){}};wait.querySelector('span').append(document.createElement('br'),btn);
-    }catch(e){thinking.stop();wait.querySelector('span').textContent='❌ '+e.message}
+      thinking.stop();wait.classList.add('spai-answer-ready');wait.querySelector('span').textContent=text;const btn=document.createElement('button');btn.className='spai-copy';btn.textContent=lang()==='en'?'Copy':'复制';btn.onclick=async()=>{try{await navigator.clipboard.writeText(text);btn.textContent=lang()==='en'?'Copied':'已复制'}catch(e){}};wait.querySelector('span').append(document.createElement('br'),btn);
+    }catch(e){thinking.stop();wait.classList.add('spai-answer-error');wait.querySelector('span').textContent='❌ '+replyError(e)}
   }
   async function askPanel(){
     const inp=$('aiPanelIn'),q=String(inp?.value||'').trim();if(!q)return;inp.value='';appendMessage('me',q);const thinking=appendThinking(),wait=thinking.bubble;
-    try{panelHistory.push({role:'user',content:q});const text=await ask(panelHistory.slice(-8),{feature:'general'});panelHistory.push({role:'assistant',content:text});thinking.stop();wait.querySelector('span').textContent=text}catch(e){thinking.stop();wait.querySelector('span').textContent='❌ '+e.message}
+    try{panelHistory.push({role:'user',content:q});const text=await ask(panelHistory.slice(-8),{feature:'general'});panelHistory.push({role:'assistant',content:text});thinking.stop();wait.classList.add('spai-answer-ready');wait.querySelector('span').textContent=text}catch(e){thinking.stop();wait.classList.add('spai-answer-error');wait.querySelector('span').textContent='❌ '+replyError(e);if(inp){inp.value=q;inp.focus()}}
   }
-  function submitPanel(){const q=String($('aiPanelIn')?.value||'').trim();if(q&&window.looksLikeSpowerAiCommand?.(q)&&typeof window.runSpowerAiCommand==='function')return window.runSpowerAiCommand();return askPanel()}
+  function submitPanel(){if(panelBusy)return;const q=String($('aiPanelIn')?.value||'').trim();if(q&&window.looksLikeSpowerAiCommand?.(q)&&typeof window.runSpowerAiCommand==='function')return window.runSpowerAiCommand();return askPanel()}
 
   function bindCardContext(){document.addEventListener('click',e=>{const card=e.target.closest?.('.kb-card[data-id]');if(card){selectedCardId=card.dataset.id||'';paintContext()}},true)}
   function movePanelForRoute(){
@@ -346,7 +357,12 @@
     const isolateQuick=()=>quick.querySelectorAll('.sg-launch,#sgLaunchBtn').forEach(el=>el.remove());isolateQuick();new MutationObserver(isolateQuick).observe(quick,{childList:true,subtree:true});
     const newRow=row.cloneNode(true);row.replaceWith(newRow);newRow.querySelector('#aiPanelIn').placeholder=lang()==='en'?'Ask about the current work…':'问当前工作，敏感资料会先脱敏…';newRow.querySelector('#aiPanelSend').textContent='➤';
     quick.querySelector('[data-spai-tab="today"]').onclick=showToday;quick.querySelector('[data-spai-tab="work"]').onclick=showWork;quick.querySelector('[data-spai-tab="ask"]').onclick=()=>newRow.querySelector('#aiPanelIn').focus();quick.querySelector('[data-spai-tab="tools"]').onclick=showTools;
-    newRow.querySelector('#aiPanelSend').onclick=submitPanel;newRow.querySelector('#aiPanelIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitPanel()}};
+    const panelInput=newRow.querySelector('#aiPanelIn');
+    newRow.querySelector('#aiPanelSend').onclick=submitPanel;panelInput.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitPanel()}};
+    const settleInput=()=>setTimeout(()=>panel.classList.remove('spai-input-focus'),160);
+    panelInput.addEventListener('focus',()=>{panel.classList.add('spai-input-focus');requestAnimationFrame(()=>panelInput.scrollIntoView({block:'nearest',behavior:'smooth'}))});panelInput.addEventListener('blur',settleInput);
+    const viewport=window.visualViewport;
+    if(viewport&&!panel.dataset.spaiViewport){panel.dataset.spaiViewport='1';const syncKeyboard=()=>{const gap=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop);panel.style.setProperty('--spai-keyboard-offset',gap+'px')};viewport.addEventListener('resize',syncKeyboard);viewport.addEventListener('scroll',syncKeyboard);syncKeyboard();}
     panel.querySelector('#aiPanelX').onclick=()=>{panel.classList.add('v2-hide');if(route()==='t3')window.v2go?.('home')};$('spAiExpand').onclick=()=>window.v2go?.('t3');$('spAiMode').onclick=()=>setActionMode(actionMode()==='confirm'?'suggest':'confirm');paintMode();paintContext();
     if(!$('aiPanelChat')?.childElementCount){const welcome=appendMessage('bot',welcomeText());if(welcome)welcome.dataset.spaiWelcome='1'}
     return true;
