@@ -5,6 +5,8 @@ const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'internal-site');
 const files = [
   'index.html',
+  'ag-template-20260903.js',
+  'ag-official-preview.js',
   'v41-shell.css',
   'v41-shell.js',
   'spower-ai.css',
@@ -27,3 +29,4 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await Promise.all(files.map((file) => cp(resolve(root, file), resolve(output, file), { recursive: true })));
 console.log(`Prepared ${files.length} internal-site assets.`);
+
