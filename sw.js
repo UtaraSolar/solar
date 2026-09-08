@@ -1,7 +1,8 @@
 /* Spower V41 PWA shell. Public adviser intentionally has no worker or internal cache. */
-const CACHE='spower-v96-ag-20260903-v134';
+const CACHE='spower-v96-01-ag-pdf-v135';
 const SHELL=['./','./index.html','./ag-template-20260903.js?v=20260904-1','./ag-official-preview.js?v=20260907-1','./v41-shell.css?v=20260901-128','./v41-shell.js?v=20260907-130','./spower-ai.css?v=20260901-125','./spower-ai.js?v=20260901-124','./spower-proposal-builder.css?v=20260829-121','./spower-proposal-builder.js?v=20260829-121','./vendor/weui.min.css','./vendor/weui.min.js','./vendor/gsap.min.js','./vendor/jszip.min.js?v=3.10.1','./manifest.json','./icon-192.png','./icon-512.png','./spower-user-guide.pdf'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
+const PDF_ASSETS=['./ag-pdf-template.js?v=20260907-1','./ag-pdf-export.js?v=20260907-1','./vendor/pdf-lib.min.js?v=1.17.1','./vendor/fontkit.umd.min.js?v=1.1.1','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs','./v41-shell.js?v=20260908-131'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...SHELL,...PDF_ASSETS])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).then(response=>response).catch(()=>caches.match('./index.html')));return}if(url.origin===location.origin||/cdnjs|gstatic|jsdelivr|unpkg|puter/.test(url.host)){event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response.ok&&response.type!=='opaque')caches.open(CACHE).then(cache=>cache.put(event.request,response.clone()));return response})))}});
 
