@@ -1,0 +1,105 @@
+/* Official fixed-layout PDF: customer data stays on this device. */
+(function(){
+  let previewUrl='';
+  let previewRun=0,previewDocument=null;
+  window.showAgPdfPreview=async function(blob){
+    let dialog=document.getElementById('agPdfDialog');
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.id='agPdfDialog';
+      dialog.style.cssText='width:min(1100px,94vw);height:90dvh;padding:16px;border:1px solid #546373;border-radius:16px;background:#101923;color:#fff;';
+      dialog.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><strong style="flex:1">官方 PDF · Official PDF</strong><a id="agPdfSave" style="color:#ffda76" download="Solar_Installation_Agreement.pdf">下载 / Download</a><button type="button">关闭 / Close</button></div><iframe title="Official agreement PDF" style="width:100%;height:calc(100% - 52px);border:0;background:white"></iframe>';
+      dialog.querySelector('button').onclick=()=>dialog.close();
+      dialog.addEventListener('close',()=>{previewRun++;previewDocument?.destroy();previewDocument=null;URL.revokeObjectURL(previewUrl);previewUrl='';});
+      document.body.append(dialog);
+    }
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    previewUrl=URL.createObjectURL(blob);
+    const oldFrame=dialog.querySelector('iframe');
+    if(oldFrame){const pages=document.createElement('div');pages.id='agPdfPages';pages.style.cssText='height:calc(100% - 72px);overflow:auto;background:#68717b;';oldFrame.replaceWith(pages);}
+    dialog.querySelector('a').href=previewUrl;
+    dialog.showModal();
+    const run=++previewRun,container=dialog.querySelector('#agPdfPages');
+    container.textContent='正在载入 PDF / Loading PDF…';
+    try{
+      const pdfjs=await import('./vendor/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',document.baseURI).href;
+      const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise;
+      if(run!==previewRun){await pdf.destroy();return;}
+      previewDocument?.destroy();previewDocument=pdf;container.replaceChildren();
+      for(let n=1;n<=pdf.numPages;n++){
+        if(run!==previewRun)return;
+        const page=await pdf.getPage(n),base=page.getViewport({scale:1});
+        const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','PDF page '+n);
+        const cssWidth=Math.max(200,container.clientWidth-16),ratio=Math.min(devicePixelRatio||1,2);
+        const viewport=page.getViewport({scale:cssWidth/base.width*ratio});
+        canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+        canvas.style.cssText='display:block;width:calc(100% - 16px);height:auto;margin:8px;background:white;';container.append(canvas);
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      }
+      container.dataset.ready='true';
+    }catch(error){if(run===previewRun)container.textContent='预览加载失败，请下载查看 / Preview unavailable. Download the PDF to review. '+error.message;}
+  };
+  async function fontBytes(doc,name){
+    const {PDFName,PDFDict,PDFArray,decodePDFRawStream}=PDFLib;
+    const resources=doc.getPages()[0].node.Resources();
+    const fonts=resources.lookup(PDFName.of('Font'),PDFDict);
+    let font=fonts.lookup(PDFName.of(name),PDFDict);
+    const descendants=font.lookupMaybe(PDFName.of('DescendantFonts'),PDFArray);
+    if(descendants)font=descendants.lookup(0,PDFDict);
+    const descriptor=font.lookup(PDFName.of('FontDescriptor'),PDFDict);
+    const stream=descriptor.lookup(PDFName.of('FontFile2'));
+    return decodePDFRawStream(stream).decode();
+  }
+  function wrap(value,font,size,width){
+    const lines=[];
+    for(const paragraph of String(value).split(/\r?\n/)){
+      let line='';
+      for(const word of paragraph.split(/\s+/).filter(Boolean)){
+        const next=line?line+' '+word:word;
+        if(line&&font.widthOfTextAtSize(next,size)>width){lines.push(line);line=word;}else line=next;
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+  window.buildAgOfficialPdf=async function(values){
+    const template=window.__AG_PDF_TEMPLATE__;
+    if(!template||!window.PDFLib||!window.fontkit)throw new Error('PDF 组件尚未就绪，请刷新 / Reload to load the PDF components.');
+    const doc=await PDFLib.PDFDocument.load(template.pdf);
+    doc.registerFontkit(fontkit);
+    const regular=await doc.embedFont(await fontBytes(doc,'AGRegular'),{subset:true});
+    const bold=await doc.embedFont(await fontBytes(doc,'AGBold'),{subset:true});
+    const supported=new Set(regular.getCharacterSet());
+    for(const [key,value] of Object.entries(values)){
+      if([...String(value??'')].some(c=>!/[\r\n\t]/.test(c)&&!supported.has(c.codePointAt(0))))
+        throw new Error(key+' 含原版字体不支持的文字，请使用原版支持的英文填写 / Unsupported characters in this field.');
+    }
+    for(const slot of template.slots){
+      if(slot.paragraph===280){
+        const page=doc.getPages()[slot.page],size=slot.size;
+        const prefix=slot.text.split('{{SYSPRICE}}')[0].trimEnd();
+        const amount=String(values.SYSPRICE??'');
+        const tail=amount+' only';
+        if(regular.widthOfTextAtSize(prefix,size)>slot.width||bold.widthOfTextAtSize(tail,size)>slot.width)
+          throw new Error('总价超出原版填写区域 / Total price exceeds the original field area.');
+        const y=page.getHeight()-slot.baseline;
+        page.drawText(prefix,{x:slot.x,y,size,font:regular});
+        page.drawText(tail,{x:slot.x,y:y-14.64,size,font:bold});
+        const start=slot.x+bold.widthOfTextAtSize(amount+' ',size);
+        page.drawLine({start:{x:start,y:y-16},end:{x:start+bold.widthOfTextAtSize('only',size),y:y-16},thickness:.6});
+        continue;
+      }
+      const text=slot.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>String(values[key]??''));
+      const font=slot.bold?bold:regular;
+      let size=slot.size,lines=wrap(text,font,size,slot.width);
+      const fits=()=>lines.length<=slot.maxLines&&lines.every(line=>font.widthOfTextAtSize(line,size)<=slot.width);
+      while(!fits()&&size>10){size=Math.max(10,size-.25);lines=wrap(text,font,size,slot.width);}
+      if(!fits())throw new Error('第 '+(slot.page+1)+' 页 '+slot.text.replace(/[{}]/g,'')+' 内容过长，请精简 / Text exceeds the original field area.');
+      const page=doc.getPages()[slot.page];
+      lines.forEach((line,i)=>page.drawText(line,{x:slot.x,y:page.getHeight()-slot.baseline-i*14.64,size,font,color:PDFLib.rgb(0,0,0)}));
+    }
+    doc.setTitle('Solar Installation Agreement');
+    doc.setSubject('Official agreement 03.09.2026');
+    return new Blob([await doc.save()],{type:'application/pdf'});
+  };
+})();

@@ -7,6 +7,8 @@ const files = [
   'index.html',
   'ag-template-20260903.js',
   'ag-official-preview.js',
+  'ag-pdf-template.js',
+  'ag-pdf-export.js',
   'v41-shell.css',
   'v41-shell.js',
   'spower-ai.css',
