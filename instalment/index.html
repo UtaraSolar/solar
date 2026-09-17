@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d82335"><title>SPOWER | Instalment Calculator</title><meta name="description" content="Calculate monthly credit card instalments with SPOWER. English and Chinese, with bank plans or custom rates. No sign-in needed."><link rel="icon" href="../spower-logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20260917-1"><script src="app.js?v=20260917-1" defer></script></head>
+<body><main>
+<header><span class="brand"><span class="brand-mark" aria-hidden="true">÷</span>SPOWER</span><div class="languages" aria-label="Language / 语言"><button id="en" type="button" aria-pressed="true">English</button><button id="zh" type="button" aria-pressed="false">中文</button></div></header>
+<h1 data-i18n="title">Instalment calculator</h1><p class="intro" data-i18n="intro">Your amount. Your payment plan.</p>
+<div class="calculator"><section class="inputs">
+<label for="amount" data-i18n="amount">Purchase amount</label><div class="amount-field"><span>RM</span><input id="amount" type="text" inputmode="decimal" value="30,000" autocomplete="off" aria-describedby="amount-error"></div><p id="amount-error" class="error" hidden></p>
+<label for="bank" data-i18n="bank">Bank / plan</label><select id="bank"></select>
+<fieldset id="preset"><legend data-i18n="term">Payment term</legend><div id="terms" class="terms"></div></fieldset>
+<div id="custom" hidden><div class="custom-grid"><div><label for="custom-months" data-i18n="customMonths">Number of months</label><input id="custom-months" type="text" inputmode="numeric" value="60" aria-describedby="custom-error"></div><div><label for="custom-rate" data-i18n="customRate">One-time rate (%)</label><input id="custom-rate" type="text" inputmode="decimal" value="7.2" aria-describedby="custom-error"></div></div><p class="custom-note" data-i18n="customNote">Custom figures are estimates, not an available bank offer.</p><p id="custom-error" class="error" hidden></p></div>
+<p class="rate-note"><span data-i18n="rate">One-time processing rate</span><strong id="rate">7.2%</strong></p>
+</section><section class="result" aria-live="polite" aria-atomic="true">
+<div class="result-top" data-i18n="estimate">YOUR MONTHLY ESTIMATE</div><div class="monthly"><span class="currency">RM</span><strong id="monthly">539</strong><span class="per" data-i18n="per">/ month</span></div><p class="plan" id="plan"></p>
+<div class="breakdown"><div><span data-i18n="amount">Purchase amount</span><strong id="base"></strong></div><div><span data-i18n="fee">Processing charge</span><strong id="fee"></strong></div><div class="total"><span data-i18n="total">Total card payment</span><strong id="total"></strong></div></div><p class="rounding" data-i18n="rounding">Amounts are rounded to the nearest RM. Actual payments may include cents.</p>
+</section></div>
+<div class="share-row"><button id="share" type="button" data-i18n="share">Copy link with this plan</button><span id="share-status" role="status"></span><input id="share-fallback" type="text" readonly hidden aria-label="Share link / 分享链接"></div>
+<details><summary data-i18n="how">How is this calculated?</summary><p data-i18n="equation">Monthly payment = purchase amount ÷ (1 − processing rate) ÷ number of months.</p><p id="formula"></p><p data-i18n="oneTime">The processing rate is a one-time charge, not an annual interest rate.</p></details>
+<footer data-i18n="footer">Estimates use the supplied bank rate schedule. Confirm final rates and plan availability before payment.</footer>
+</main></body></html>
