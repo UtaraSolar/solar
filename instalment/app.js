@@ -1,5 +1,6 @@
 'use strict';
-// Rates transcribed from the user-supplied instalment processing charge schedule.
+// Rates: ALL MERCHANT PROCESSING FEE 22.07.26.pdf (user supplied).
+// Corrected values beside crossed-out entries are used. Existing bank indices stay stable.
 const banks = [
   {name:'Hong Leong Bank',rates:{6:3.5,12:3.8,24:4.5,36:5.2,48:6.2,60:7.2}},
   {name:'Public Bank',rates:{12:3,24:4.5,36:6.2,48:8,60:9.5}},
@@ -12,12 +13,13 @@ const banks = [
   {name:'Alliance Bank',rates:{6:2.5,12:3,24:4,36:5,60:12.88}},
   {name:'RHB Bank',rates:{6:3.6,12:4.8,24:7}},
   {name:'BSN',rates:{6:3.6,12:4.8,24:7}},
-  {name:'HSBC',rates:{6:3,12:4,18:5,24:6,36:8.5,48:11,60:13.5}}
+  {name:'HSBC',rates:{6:3.3,12:4.3,18:5.3,24:6.3,36:8.8,48:11.3,60:13.8}},
+  ...['Alliance Bank','HSBC','AmBank','UOB'].map(name=>({name:name+' (alternate / 替代方案)',rates:{6:3.6,12:4.8,24:7}}))
 ];
 const $=id=>document.getElementById(id);
 const copy={
- en:{title:'Instalment calculator',intro:'Your amount. Your payment plan.',amount:'Purchase amount',bank:'Bank / plan',term:'Payment term',customMonths:'Number of months',customRate:'One-time rate (%)',customNote:'Custom figures are estimates, not an available bank offer.',rate:'One-time processing rate',estimate:'YOUR MONTHLY ESTIMATE',per:'/ month',fee:'Processing charge',total:'Total card payment',rounding:'Amounts are rounded to the nearest RM. Actual payments may include cents.',share:'Copy link with this plan',how:'How is this calculated?',equation:'Monthly payment = purchase amount ÷ (1 − processing rate) ÷ number of months.',oneTime:'The processing rate is a one-time charge, not an annual interest rate.',footer:'Estimates use the supplied bank rate schedule. Confirm final rates and plan availability before payment.',custom:'Custom plan',months:'months',amountError:'Enter RM 0.01–99,999,999, with no more than 2 decimal places.',customError:'Use 1–120 whole months and a rate from 0% to below 100% (up to 2 decimal places).',copied:'Link copied. Ready to share.',manual:'Select and copy the link below.',invalid:'Enter valid figures to see your calculation.'},
- zh:{title:'信用卡分期计算器',intro:'输入金额，轻松算出每月付款。',amount:'购买金额',bank:'银行／方案',term:'分期期数',customMonths:'期数（月）',customRate:'一次性手续费率（%）',customNote:'自定义结果仅供估算，不代表银行提供该方案。',rate:'一次性手续费率',estimate:'预计每月付款',per:'/ 月',fee:'手续费金额',total:'总刷卡金额',rounding:'金额四舍五入至整数 RM；实际扣款可能包含小数。',share:'复制当前方案链接',how:'如何计算？',equation:'每月付款 = 购买金额 ÷（1 − 手续费率）÷ 分期期数。',oneTime:'此费率是一次性手续费率，并非年利率。',footer:'预设费率依据所提供的银行分期表。付款前请确认最终费率及可用方案。',custom:'自定义方案',months:'个月',amountError:'请输入 RM 0.01–99,999,999，最多保留两位小数。',customError:'期数须为 1–120 的整数；费率须为 0% 至低于 100%，最多保留两位小数。',copied:'链接已复制，可以发给顾客。',manual:'请选择并复制下方链接。',invalid:'请输入有效金额及参数以查看计算过程。'}
+ en:{title:'Instalment calculator',intro:'Your amount. Your payment plan.',amount:'Purchase amount',bank:'Bank / plan',term:'Payment term',customMonths:'Number of months',customRate:'One-time rate (%)',customNote:'Custom figures are estimates, not an available bank offer.',rate:'One-time processing rate',estimate:'YOUR MONTHLY ESTIMATE',per:'/ month',fee:'Processing charge',total:'Total card payment',rounding:'Amounts are rounded to the nearest RM. Actual payments may include cents.',share:'Copy link with this plan',how:'How is this calculated?',equation:'Monthly payment = purchase amount ÷ (1 − processing rate) ÷ number of months.',oneTime:'The processing rate is a one-time charge, not an annual interest rate.',footer:'Rates follow the supplied schedule dated 22 July 2026. Alternate plans follow its separate 6 / 12 / 24-month table. Confirm final rates and plan availability before payment.',custom:'Custom plan',months:'months',amountError:'Enter RM 0.01–99,999,999, with no more than 2 decimal places.',customError:'Use 1–120 whole months and a rate from 0% to below 100% (up to 2 decimal places).',copied:'Link copied. Ready to share.',manual:'Select and copy the link below.',invalid:'Enter valid figures to see your calculation.'},
+ zh:{title:'信用卡分期计算器',intro:'输入金额，轻松算出每月付款。',amount:'购买金额',bank:'银行／方案',term:'分期期数',customMonths:'期数（月）',customRate:'一次性手续费率（%）',customNote:'自定义结果仅供估算，不代表银行提供该方案。',rate:'一次性手续费率',estimate:'预计每月付款',per:'/ 月',fee:'手续费金额',total:'总刷卡金额',rounding:'金额四舍五入至整数 RM；实际扣款可能包含小数。',share:'复制当前方案链接',how:'如何计算？',equation:'每月付款 = 购买金额 ÷（1 − 手续费率）÷ 分期期数。',oneTime:'此费率是一次性手续费率，并非年利率。',footer:'费率依据 2026 年 7 月 22 日收费表；替代方案对应表内另列的 6／12／24 个月方案。付款前请确认最终费率及可用方案。',custom:'自定义方案',months:'个月',amountError:'请输入 RM 0.01–99,999,999，最多保留两位小数。',customError:'期数须为 1–120 的整数；费率须为 0% 至低于 100%，最多保留两位小数。',copied:'链接已复制，可以发给顾客。',manual:'请选择并复制下方链接。',invalid:'请输入有效金额及参数以查看计算过程。'}
 };
 const params=new URLSearchParams(location.search);
 let lang=params.get('lang')==='zh'?'zh':'en',months=60;
@@ -47,7 +49,7 @@ function setLanguage(value){lang=value;document.documentElement.lang=lang==='zh'
 function shareURL(){const p=plan(),url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('lang',lang);url.searchParams.set('amount',String(parseAmount($('amount').value)));url.searchParams.set('bank',$('bank').value);url.searchParams.set('months',String(p.term));if(p.custom)url.searchParams.set('rate',String(p.rate));return url.href;}
 for(const [i,bank] of banks.entries()){const option=document.createElement('option');option.value=String(i);option.textContent=bank.name;$('bank').append(option);}
 const customOption=document.createElement('option');customOption.value='custom';customOption.textContent=copy[lang].custom;$('bank').append(customOption);
-const bankParam=params.get('bank');if(bankParam==='custom'||/^(?:[0-9]|1[01])$/.test(bankParam??''))$('bank').value=bankParam;
+const bankParam=params.get('bank');if(bankParam==='custom'||(/^(?:0|[1-9]\d*)$/.test(bankParam??'')&&Number(bankParam)<banks.length))$('bank').value=bankParam;
 if(params.has('amount'))$('amount').value=params.get('amount');
 if($('bank').value==='custom'){if(params.has('months'))$('custom-months').value=params.get('months');if(params.has('rate'))$('custom-rate').value=params.get('rate');}
 else if(params.has('months')){const n=Number(params.get('months'));if(Object.hasOwn(banks[Number($('bank').value)].rates,n))months=n;}
