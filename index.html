@@ -33,8 +33,10 @@
 <title>SPOWER SOLAR · 内部工作台</title>
 <!-- V86 interaction foundation / V86 交互基础：WeUI 提供原生反馈，GSAP 驱动轻量动效。 -->
 <link rel="stylesheet" href="vendor/weui.min.css">
-<link rel="stylesheet" href="v41-shell.css?v=20260831-127">
-<link rel="stylesheet" href="spower-ai.css?v=20260901-125">
+<link rel="stylesheet" href="v41-shell.css?v=20260908-168">
+<link rel="stylesheet" href="spower-ai.css?v=20260908-168">
+<link rel="stylesheet" href="spower-command.css?v=20260908-168">
+<link rel="stylesheet" href="spower-auth.css?v=20260908-168">
 <link rel="stylesheet" href="spower-proposal-builder.css?v=20260829-121">
 <script src="vendor/jszip.min.js?v=3.10.1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
@@ -55,6 +57,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
 <script src="https://js.puter.com/v2/"></script>
 <style>
   :root{
@@ -305,8 +308,9 @@ RM36,000"></textarea>
     <h2 data-i18n="custTitle">客户资料</h2>
     <div class="row">
       <div class="field">
-        <label>Invoice Number</label>
-        <input id="invoiceNo" placeholder="QT2607/001">
+        <label for="invoiceNo">Invoice Number（选填）</label>
+        <input id="invoiceNo" placeholder="SP2609/001" aria-describedby="agInvoiceHint">
+        <small class="hint" id="agInvoiceHint">还未开单可留空，不影响生成；正式发送前请确认是否需要补填。</small>
       </div>
       <div class="field">
         <label>Date of Agreement</label>
@@ -432,50 +436,6 @@ RM36,000"></textarea>
     <div class="hint">03.09.2026 完整版协议：正式签署人须使用公司批准的 Branch Manager / Leader 名单；Sales 可准备文件，但不能自行替换授权签署人。</div>
   </div>
 
-  <div class="card" id="companyCard">
-    <details id="companyInfoDetails">
-      <summary style="cursor:pointer;font-weight:700;color:var(--accent2);">🏢 公司抬头信息（Letterhead）— 一般无需修改，仅在信息更新时调整</summary>
-      <div class="row" style="margin-top:12px;">
-        <div class="field">
-          <label>Company Name</label>
-          <input id="coName" placeholder="SUN POWER INDUSTRIES SDN BHD">
-        </div>
-        <div class="field">
-          <label>Registration No.</label>
-          <input id="coReg" placeholder="202301036661 (1530584-U)">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>Address Line 1</label>
-          <input id="coAddr1" placeholder="NO.10, JALAN INDUSTRI SERI JURU,">
-        </div>
-        <div class="field">
-          <label>Address Line 2</label>
-          <input id="coAddr2" placeholder="TAMAN INDUSTRI SERI JURU,">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>Address Line 3</label>
-          <input id="coAddr3" placeholder="14100 SIMPANG AMPAT, PULAU PINANG.">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>Tel</label>
-          <input id="coTel" placeholder="010-467 3040">
-        </div>
-        <div class="field">
-          <label>Email</label>
-          <input id="coEmail" placeholder="sunpowerind123@gmail.com">
-        </div>
-      </div>
-      <div class="hint" style="margin-top:4px;">💡 留空会自动使用默认信息；改动会保存在本机，仅影响你自己生成的文件。</div>
-      <button type="button" id="coResetBtn" class="smallbtn" style="margin-top:8px;">↺ 恢复默认抬头信息</button>
-    </details>
-  </div>
-
   <div id="tab1GenRow">
     <details class="hint" style="margin-bottom:14px;padding:12px;border:1px solid #59616a;border-radius:12px;">
       <summary>原版黄色填写项 · Official editable fields</summary>
@@ -490,8 +450,8 @@ RM36,000"></textarea>
       <button class="genbtn" id="agOfficialPdfPreviewBtn" style="flex:1 1 160px;" type="button">预览 PDF / Preview</button>
       <button class="genbtn" id="pdfBtn" style="display:none;flex:1;background:linear-gradient(135deg,#b8842a,var(--accent));" data-i18n="genPdf">🧾 生成 PDF</button>
     </div>
-    <div class="hint" style="margin-top:9px;">填写资料后可直接下载官方 Word 或 PDF。PDF 预览与下载使用同一份文件，保留原版 18 页布局。</div>
-    <div class="hint" style="text-align:center;margin-top:8px;">PDF uses the official 18-page layout. Check all details before sending or signing.</div>
+    <div id="agExportHint" class="hint" style="margin-top:9px;">填写资料后可直接下载官方 Word 或 PDF。PDF 预览与下载使用同一份文件，保留原版 18 页布局。</div>
+    <div id="agReviewHint" class="hint" style="text-align:center;margin-top:8px;">发送或签署前，请核对所有填写资料。</div>
     <div class="status" id="status"></div>
     <p class="note">Word／PDF 在本机生成，导出过程不会上传客户资料。草稿仅保存在当前浏览器，换设备或清除浏览器数据后不会保留。请检查下载成品后再发送。Exports are generated on this device; review the downloaded document before sending.</p>
   </div>
@@ -658,7 +618,7 @@ RM36,000"></textarea>
 <script src="vendor/pdf-lib.min.js?v=1.17.1"></script>
 <script src="vendor/fontkit.umd.min.js?v=1.1.1"></script>
 <script src="ag-pdf-template.js?v=20260907-1"></script>
-<script src="ag-pdf-export.js?v=20260907-1"></script>
+<script src="ag-pdf-export.js?v=20260923-1"></script>
 <script>window.__AG_FULL_20260903__=true;</script>
 <script>
 // 团队密码入口已移除；员工使用 Firebase 帐号登录客户中心。
@@ -689,11 +649,13 @@ const DEFAULT_COMPANY = {
 };
 async function loadCompanyInfo(){
   for(const k of Object.keys(DEFAULT_COMPANY)){
+    const input=document.getElementById(k);
+    if(!input)continue; // Official AG letterhead comes from its template, not a form.
     try{
       const res = await store.get('pref:'+k);
-      document.getElementById(k).value = (res && res.value) ? res.value : DEFAULT_COMPANY[k];
+      input.value = (res && res.value) ? res.value : DEFAULT_COMPANY[k];
     }catch(e){
-      document.getElementById(k).value = DEFAULT_COMPANY[k];
+      input.value = DEFAULT_COMPANY[k];
     }
   }
 }
@@ -705,7 +667,7 @@ Object.keys(DEFAULT_COMPANY).forEach(k=>{
   const el = document.getElementById(k);
   if(el) el.addEventListener('blur', ()=>saveCompanyField(k));
 });
-document.getElementById('coResetBtn').addEventListener('click', async ()=>{
+document.getElementById('coResetBtn')?.addEventListener('click', async ()=>{
   for(const k of Object.keys(DEFAULT_COMPANY)){
     document.getElementById(k).value = DEFAULT_COMPANY[k];
     try{ await store.set('pref:'+k, DEFAULT_COMPANY[k]); }catch(e){}
@@ -795,8 +757,8 @@ function setType(t){
   document.getElementById('btnMicro').classList.toggle('active', t==='micro');
   document.getElementById('pcsField').style.display = t==='micro' ? 'block' : 'none';
   document.getElementById('lblInverter').textContent = t==='micro'
-    ? 'Inverter Brand & Model (e.g. 2 Unit DS3-H & 3 Unit DS3D-H)'
-    : 'Inverter Brand & Model';
+    ? BI('微型逆变器品牌与型号','Microinverter Brand & Model')
+    : BI('逆变器品牌与型号','Inverter Brand & Model');
 }
 
 function fmtDate(iso){
@@ -906,7 +868,7 @@ function parsePastedText(text){
   const isQuotation = /QUOTATION/i.test(text);
 
   // ---- Invoice number ----
-  let m = text.match(/\b(QT\s?\d{4}\s*\/\s*\d+)/i);
+  let m = text.match(/\b(SP\s?\d{4}\s*[/.]\s*\d+)/i) || text.match(/\b(QT\s?\d{4}\s*\/\s*\d+)/i);
   if(m) result.invoiceNo = m[1].replace(/\s+/g,'');
 
   // ---- Date (quotation: 08/06/2026) ----
@@ -1511,7 +1473,7 @@ async function generate(format){
   const btn=document.getElementById('genBtn'),status=document.getElementById('status');
   if(btn.disabled) return false;
   const d=getFormData();
-  const required=[['invoiceNo','Invoice Number'],['agreeDate','Date of Agreement'],['custName','Customer Name'],
+  const required=[['agreeDate','Date of Agreement'],['custName','Customer Name'],
     ['icNo','IC / Company Registration No.'],['address','Installation Address'],['sysSize','System Size'],
     ['sysPrice','System Price'],['panelModel','Solar Panel'],['panelQty','Panel Quantity'],
     ['inverterModel','Inverter'],['salesName','Company Authorised Signer'],['companySignerTitle','Signer Title']];
@@ -1519,7 +1481,7 @@ async function generate(format){
   if(d.systemType==='micro') required.push(['pcsModel','PCS Model']);
   const missing=required.filter(([id])=>!document.getElementById(id)?.value.trim());
   if(missing.length){
-    status.textContent=BI('请先补齐：','Complete first: ')+missing.map(x=>x[1]).join(' / ');
+    status.textContent=BI('请先补齐：','Complete first: ')+missing.map(x=>window.agFieldName?.(x[0],x[1])||x[1]).join(' / ');
     const input=document.getElementById(missing[0][0]);
     const step={custCard:1,sysCard:2,signCard:3}[input?.closest('.card')?.id];
     if(document.getElementById('wizardNav')?.classList.contains('show')&&step!==undefined)document.querySelector('#wizPills [data-step="'+step+'"]')?.click();
@@ -1539,7 +1501,7 @@ async function generate(format){
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     const safeName=(d.custName||'Customer').replace(/[^A-Za-z0-9]+/g,'_');
     saveAs(blob,safeName+'_Solar_Installation_Agreement.docx');
-    status.textContent=BI('✓ 官方 Word 已生成，请在 Word 中检查及另存为 PDF。','✓ Official Word generated. Review it in Word and save as PDF.');
+    status.textContent=BI('✓ 官方 Word 已生成，请核对后再发送；也可直接下载 PDF。','✓ Official Word generated. Review before sending; direct PDF download is also available.');
     return true;
   }catch(e){
     status.textContent=BI('生成失败：','Generation failed: ')+(e.message||e);return false;
@@ -1996,6 +1958,7 @@ function applyLang(lang){
   document.querySelectorAll('.std-model-en').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
   document.getElementById('langBtn').textContent = lang === 'cn' ? 'EN' : '中文';
   try{ store.set('pref:lang', lang); }catch(e){}
+  window.applyAgLanguage?.(lang);
 }
 document.getElementById('langBtn').addEventListener('click', () => {
   applyLang(curLang === 'cn' ? 'en' : 'cn');
@@ -2666,26 +2629,43 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 
   <!-- 登录 / 注册 -->
   <div id="kbAuth" class="kb-authbox v2-hide">
-    <div class="kb-card-ui">
-      <div class="kb-tabsw">
-        <button id="kbSwLogin" class="on">登录 Login</button>
-        <button id="kbSwReg">邀请码注册 Register</button>
+    <section class="sp-auth-stage" aria-labelledby="spAuthTitle">
+      <div class="sp-auth-story">
+        <div class="sp-auth-brand"><img src="spower-logo.svg" alt="SPOWER Solar"><div><strong>SPOWER SOLAR</strong><small>INTERNAL SYSTEM</small></div></div>
+        <p class="sp-auth-kicker">Sales operations · One secure workspace</p>
+        <h1 id="spAuthTitle">聚焦运营门户<span>Focused Operations Portal</span></h1>
+        <p class="sp-auth-lede">客户、报价、安装与团队协作集中在同一工作台。每一次更新都清晰、可追踪，并由授权成员确认。</p>
+        <div class="sp-auth-trust" aria-label="平台特点">
+          <article><b>01</b><strong>云端同步</strong><small>安全切换电脑与手机，资料持续可用。</small></article>
+          <article><b>02</b><strong>权限隔离</strong><small>工具按账号权限开放，不提升受限权限。</small></article>
+          <article><b>03</b><strong>客户隐私</strong><small>敏感资料仅供内部业务流程使用。</small></article>
+        </div>
       </div>
-      <div id="kbLoginForm">
-        <input id="kbLoginEmail" class="kb-input" type="email" placeholder="Email 邮箱" autocomplete="username">
-        <input id="kbLoginPw" class="kb-input" type="password" placeholder="Password 密码" autocomplete="current-password">
-        <button id="kbLoginBtn" class="kb-btn red" style="width:100%;padding:11px;">登录 Login</button>
-        <p style="margin:10px 0 0;"><a id="kbForgot" style="font-size:.72rem;color:var(--muted);cursor:pointer;text-decoration:underline;">忘记密码？发送重置邮件 Forgot password</a></p>
+      <div class="sp-auth-console">
+        <div class="sp-auth-panel">
+          <div class="sp-auth-panel-head"><div><p class="sp-auth-console-kicker">Internal Access</p><h2>进入工作台</h2><p>使用公司账号继续</p></div><span class="sp-auth-badge">V1.1</span></div>
+      <div class="kb-tabsw" role="tablist" aria-label="账号入口">
+        <button id="kbSwLogin" class="on" type="button" role="tab" aria-controls="kbLoginForm">登录 Login</button>
+        <button id="kbSwReg" type="button" role="tab" aria-controls="kbRegForm">邀请码注册</button>
       </div>
-      <div id="kbRegForm" class="v2-hide">
-        <input id="kbRegCode" class="kb-input" placeholder="邀请码 Invite code（向管理员索取）">
-        <input id="kbRegEmail" class="kb-input" type="email" placeholder="Email 邮箱" autocomplete="username">
-        <input id="kbRegPw" class="kb-input" type="password" placeholder="设置密码 (至少6位) Password" autocomplete="new-password">
-        <button id="kbRegBtn" class="kb-btn gold" style="width:100%;padding:11px;">注册 Register</button>
-        <p class="kb-note" style="margin-top:8px;">注册后请牢记密码；忘记可自助邮件重置，无需找管理员。</p>
+      <div id="kbLoginForm" role="tabpanel" aria-labelledby="kbSwLogin">
+        <label class="sp-auth-field"><span>Email 邮箱</span><div class="sp-auth-input-wrap"><input id="kbLoginEmail" class="kb-input" type="email" placeholder="name@spower.com" autocomplete="username"></div></label>
+        <label class="sp-auth-field"><span>Password 密码</span><div class="sp-auth-input-wrap"><input id="kbLoginPw" class="kb-input" type="password" placeholder="输入密码" autocomplete="current-password"><button id="kbLoginReveal" class="sp-auth-reveal" type="button" aria-label="显示密码">显示</button></div></label>
+        <button id="kbLoginBtn" class="kb-btn sp-auth-submit" type="button">进入工作台 →</button>
+        <p class="sp-auth-forgot"><a id="kbForgot">忘记密码？发送重置邮件</a></p>
       </div>
-      <p id="kbAuthMsg" class="kb-note" style="min-height:1.2em;color:#ff9a9a;margin-top:10px;"></p>
-    </div>
+      <div id="kbRegForm" class="v2-hide" role="tabpanel" aria-labelledby="kbSwReg">
+        <label class="sp-auth-field"><span>Invite Code 邀请码</span><div class="sp-auth-input-wrap"><input id="kbRegCode" class="kb-input" placeholder="向管理员索取邀请码"></div></label>
+        <label class="sp-auth-field"><span>Email 邮箱</span><div class="sp-auth-input-wrap"><input id="kbRegEmail" class="kb-input" type="email" placeholder="name@spower.com" autocomplete="username"></div></label>
+        <label class="sp-auth-field"><span>Set Password 设置密码</span><div class="sp-auth-input-wrap"><input id="kbRegPw" class="kb-input" type="password" placeholder="至少 6 位" autocomplete="new-password"><button id="kbRegReveal" class="sp-auth-reveal" type="button" aria-label="显示密码">显示</button></div></label>
+        <button id="kbRegBtn" class="kb-btn sp-auth-submit" type="button">创建账号 →</button>
+        <p class="kb-note" style="margin-top:10px;">注册后可通过邮箱自助重置密码。</p>
+      </div>
+      <p id="kbAuthMsg" class="kb-note" aria-live="polite" style="min-height:1.2em;color:#ff9a9a;margin-top:14px;"></p>
+      <div class="sp-auth-foot"><span>SPOWER · INTERNAL ONLY</span><span>Protected workspace</span></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- 主看板区（登录后显示） -->
@@ -2939,6 +2919,8 @@ document.getElementById('cccParseBtn').addEventListener('click', () => {
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Register this before route-specific setup so the Tools entry always works, even when a legacy route stops later initialisation.
+window.openSalesProfile=()=>showSalesProfile(false);
 
 /* ---------------- 阶段定义（9 列） ---------------- */
 const STAGES = [
@@ -3135,7 +3117,7 @@ $('kbRegBtn').addEventListener('click', async ()=>{
     const uid = cred.user.uid;
     const batch = db.batch();
     batch.set(db.collection('users').doc(uid), {
-      email: em, displayName:'', branch:'', role:'sales', active:true,
+      email: em, displayName:'', phone:'', branch:'', role:'sales', active:true,
       inviteCode: code, createdAt: Date.now()
     });
     batch.update(db.collection('invites').doc(code), {used:true, usedBy:uid, usedAt:Date.now()});
@@ -3195,10 +3177,11 @@ async function onAuthChange(user){
   }, ()=>{});
   $('kbMain').classList.remove('v2-hide');
   renderWho();
-  if(window.__v4Welcome) setTimeout(()=>window.__v4Welcome((MEDOC&&MEDOC.displayName)||ME.email), 350);
-  if(!MEDOC || !MEDOC.displayName) showOnboard();
+  const needsProfile=!MEDOC || !MEDOC.displayName || !MEDOC.phone;
+  if(!needsProfile && window.__v4Welcome) setTimeout(()=>window.__v4Welcome((MEDOC&&MEDOC.displayName)||ME.email), 350);
+  if(needsProfile) setTimeout(()=>showSalesProfile(true),420);
   updateFabVisibility();
-  showCoachOnce();
+  if(!needsProfile) showCoachOnce();
 }
 let unsubGrantMeta=null, unsubGrantBranches={}; // {branch: unsubFn}
 let _mainCards=[], _grantCards={}; // {branch: [cards]}
@@ -3255,34 +3238,46 @@ function renderWho(){
 $('kbLogoutBtn').addEventListener('click', ()=>auth && auth.signOut());
 
 /* ---------------- 首次登录引导 onboarding ---------------- */
-function showOnboard(){
+function showSalesProfile(required){
+  required=!!required;
   openModal(`
-    <h3>👋 欢迎加入！先设置一下</h3>
-    <div class="frow"><label class="kb-lbl">你的显示名（排行榜/卡片上显示）Display name</label>
-      <input id="obName" class="kb-input" placeholder="e.g. Ah Wei"></div>
+    <h3>${required?'👋 欢迎加入！先完成个人资料':'👤 我的资料'}</h3>
+    <p class="kb-note">姓名会显示在客户负责人、排行榜与团队协作中；电话号码仅用于公司联系资料，可稍后再次修改。</p>
+    <div class="frow"><label class="kb-lbl">显示姓名 Display name *</label>
+      <input id="obName" class="kb-input" maxlength="50" autocomplete="name" placeholder="e.g. Ah Wei" value="${esc((MEDOC&&MEDOC.displayName)||'')}"></div>
+    <div class="frow"><label class="kb-lbl">电话号码 Phone number *</label>
+      <input id="obPhone" class="kb-input" inputmode="tel" autocomplete="tel" placeholder="e.g. 60123456789" value="${esc((MEDOC&&MEDOC.phone)||'')}"></div>
     <div class="frow"><label class="kb-lbl">所属分行 Branch（可打缩写：kdh / png / kl / jb…）</label>
-      <input id="obBranch" class="kb-input" placeholder="e.g. kdh"></div>
+      <input id="obBranch" class="kb-input" placeholder="e.g. kdh" value="${esc((MEDOC&&MEDOC.branch)||'')}"></div>
     <p id="obPrev" class="kb-note"></p>
-    <button id="obSave" class="kb-btn gold" style="width:100%;padding:11px;">保存 Save</button>
-  `, {noClose:true});
+    <button id="obSave" class="kb-btn gold" style="width:100%;padding:11px;">保存个人资料 Save profile</button>
+  `, {noClose:required});
+  if(required){
+    const requiredModal=$('kbModalOv');
+    if(requiredModal){requiredModal.dataset.profileRequired='1';document.body.appendChild(requiredModal);document.body.classList.add('spb-modal-open');requiredModal.style.opacity='1';}
+  }
   $('obBranch').addEventListener('input', ()=>{
     const n = normalizeBranch($('obBranch').value);
     $('obPrev').textContent = n ? ('将保存为：'+n) : '';
   });
   $('obSave').addEventListener('click', async ()=>{
     const nm = $('obName').value.trim();
-    if(!nm){ $('obPrev').textContent='显示名要填哦'; return; }
+    const phone = $('obPhone').value.replace(/\D/g,'');
+    if(!nm){ $('obPrev').textContent='请填写显示姓名'; return; }
+    if(!/^\d{8,15}$/.test(phone)){ $('obPrev').textContent='请填写 8–15 位有效电话号码'; return; }
     const br = normalizeBranch($('obBranch').value);
     try{
-      await db.collection('users').doc(ME.uid).set({displayName:nm, branch:br}, {merge:true});
-      MEDOC = Object.assign({}, MEDOC||{}, {displayName:nm, branch:br, active:true});
-      closeModal(); renderWho();
+      await db.collection('users').doc(ME.uid).set({displayName:nm, phone:phone, branch:br, profileCompletedAt:Date.now()}, {merge:true});
+      MEDOC = Object.assign({}, MEDOC||{}, {displayName:nm, phone:phone, branch:br});
+      closeModal(true); document.body.classList.remove('spb-modal-open'); renderWho();
     }catch(e){ $('obPrev').textContent = fbErr(e); }
   });
 }
+function showOnboard(){ showSalesProfile(true); }
 
 /* ---------------- 通用弹窗 ---------------- */
 function openModal(html, opt){
+  if($('kbModalOv')?.dataset.profileRequired==='1')return;
   opt = opt||{};
   closeModal();
   const ov = document.createElement('div');
@@ -3294,7 +3289,7 @@ function openModal(html, opt){
     ov.addEventListener('click', e=>{ if(e.target===ov) closeModal(); });
   }
 }
-function closeModal(){ const ov=$('kbModalOv'); if(ov) ov.remove(); }
+function closeModal(force){ const ov=$('kbModalOv'); if(ov&&ov.dataset.profileRequired==='1'&&!force) return; if(ov) ov.remove(); }
 
 /* ---------------- 首次使用教练式提示 ---------------- */
 function showCoachOnce(){
@@ -3657,7 +3652,11 @@ function openCardModal(c){
   const del=$('cmDel');
   if(del) del.addEventListener('click', ()=>{
     const ask=window.v41Confirm?window.v41Confirm({icon:'×',title:'删除客户卡片？',description:'删除后无法恢复。若只是暂时不跟进，建议使用归档。',action:'删除'}):Promise.resolve(confirm('确定删除这张卡片？（一般建议用归档，删除不可恢复）'));
-    ask.then(ok=>{if(ok){db.collection('kanban_cards').doc(c.id).delete().catch(e=>alert(fbErr(e)));closeModal();}});
+    ask.then(async ok=>{if(!ok)return;try{
+      const cardRef=db.collection('kanban_cards').doc(c.id),digits=phoneDigits(c.phone||''),indexRef=digits?db.collection('phone_index').doc(digits):null;
+      await db.runTransaction(async tx=>{let indexSnap=null;if(indexRef)indexSnap=await tx.get(indexRef);tx.delete(cardRef);if(indexSnap?.exists&&indexSnap.data()?.cardId===c.id)tx.delete(indexRef)});
+      closeModal();
+    }catch(e){alert(fbErr(e))}});
   });
 }
 
@@ -4484,7 +4483,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js?v=20260908-135',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=20260923-17001',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */
@@ -12587,7 +12586,8 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="v41-shell.js?v=20260917-instalment-1"></script>
+<script src="ag-ui.js?v=20260923-1"></script>
+<script src="v41-shell.js?v=20260923-17001"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12778,7 +12778,7 @@ let t=0;
     page.innerHTML='';
     wrap.appendChild(page);updatePageCopy(page);return page;
   }
-  function updatePageCopy(page){return page;}
+  function updatePageCopy(page){const s=document.getElementById('v42SizingStudioPanel');if(!s)return page;const t=copy[active()];const set=(q,text)=>{const n=s.querySelector(q);if(n&&n.textContent!==text)n.textContent=text};set('.v42-sizing-kicker',t.k);set('.v42-sizing-top h2',t.title);set('.v42-sizing-top p',t.sub);set('.v42-sizing-quote',t.quote+' →');s.querySelectorAll('.v42-sizing-step').forEach((b,i)=>{const row=t.steps[i];if(!row)return;const title=b.querySelector('b'),sub=b.querySelector('small');if(title)title.textContent=row[1];if(sub)sub.textContent=row[2]});return page;}
   function showPage(){const page=ensurePage();document.body.classList.add('v42-sizing-open');document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));if(page){page.classList.remove('active');void page.offsetWidth;page.classList.add('active')}return page}
   function mount(){
     const page=ensurePage(),grid=document.getElementById('qToolsGrid');if(!page||document.getElementById('v42SizingStudioPanel'))return;
@@ -12880,8 +12880,9 @@ let t=0;
 })();
 </script>
 <!-- V94: unified privacy-aware AI gateway loads last so every retained module uses the same guard. -->
-<script src="spower-ai.js?v=20260901-124"></script>
+<script src="spower-ai.js?v=20260908-168"></script>
+<script src="spower-command.js?v=20260921-170"></script>
+<script src="spower-auth.js?v=20260908-168"></script>
 <script src="spower-proposal-builder.js?v=20260829-121"></script>
-</body>
+<link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script></body>
 </html>
-
