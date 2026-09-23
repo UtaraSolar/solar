@@ -18,6 +18,6 @@
 
 ## Release discipline
 
-Build with `node scripts/build-internal-site.mjs`. Deploy only its `internal-site/` output, never an older independent package. Commit restored source and AG fixes together; compare origin/main before merge and verify production asset hashes afterwards. No QA mock or qa-artifacts files belong in the output.
+Build with `node scripts/build-internal-site.mjs`. Deploy only its `internal-site/` output, never an older independent package. Commit restored source and AG fixes together; compare origin/main before merge and verify production asset hashes afterwards using `node scripts/verify-internal-release.mjs <deployment-url>/`. This compares exact committed bytes with the Git-built deployment and checks that the local tested build differs only by Windows line endings where applicable. No QA mock or qa-artifacts files belong in the output.
 
 Do not deploy custom clause editing until both outputs use edited content and pagination has been verified. The independent AG route is not implemented in this release.
