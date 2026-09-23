@@ -6,7 +6,7 @@
 - Recovered UI: release 170, https://87771a07.spower-internal.pages.dev (2026-09-21).
 - All 57 recovered-package files matched the immutable deployment before merge. The source package was previously deployed independently and absent from Git main, explaining why a later Git-based release lost that UI.
 - Three-way merge against 0ed9108: preserved current AG edits, combined update notes, and reconciled asset/cache versions. instalment/ is byte-for-byte unchanged from current main. Official Word/PDF template files are unchanged.
-- New cache: spower-flow-20260923-17001. Changed shell and PDF/UI assets have new query versions. Build now includes every restored flow/auth/customer-workspace asset.
+- New cache: spower-flow-20260923-17001b. Changed shell and PDF/UI assets have new query versions. Build now includes every restored flow/auth/customer-workspace asset. Final live verification found duplicated precache requests inherited from release 170; deduplicating the combined shell/PDF list fixes worker installation rather than silently leaving the previous cache active.
 
 ## Verification
 
