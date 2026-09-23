@@ -1,0 +1,120 @@
+/* Customer workspace presentation. Existing business handlers remain owners. */
+html body.flow169.flow170{--spc-bg:#061a1c;--spc-panel:#0b2226;--spc-panel-2:#102d30;--spc-line:#29494b;--spc-muted:#a3b9b8;--spc-text:#f5f2e7;--spc-gold:#f4ce69}
+html body.flow169.flow170:has(#kbTab.active){background:#061a1c!important}
+html body.flow169.flow170:has(#kbTab.active) .wrap{width:calc(100% - 64px)!important;max-width:1440px!important;padding:20px 0 50px!important}
+html body.flow169.flow170:has(#kbTab.active) .flow-slogan,html body.flow169.flow170 #kbTab>.v41-tool-intro{display:none!important}
+html body.flow169.flow170 #kbTab,html body.flow169.flow170 #kbMain{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body.flow169.flow170 #spcShell{background:#061a1c!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;min-height:0!important}
+html body.flow169.flow170 #kbModalX{min-width:44px!important;min-height:44px!important}
+html body.flow169.flow170 #spcShell .spc-commandbar{display:grid!important;grid-template-columns:170px 170px 140px minmax(130px,1fr) 150px 116px!important;grid-template-rows:52px 46px!important;gap:12px!important;padding:0 0 18px!important;background:transparent!important;border-bottom:0!important}
+html body.flow169.flow170 .spc-title{grid-row:1!important;grid-column:1/4!important;gap:12px!important}
+html body.flow169.flow170 .spc-title small{display:none!important}
+html body.flow169.flow170 .spc-title b{font-size:28px!important;letter-spacing:.01em!important}
+html body.flow169.flow170 #spcShell [data-spc=import]{grid-row:1!important;grid-column:4!important;justify-self:end;min-width:146px}
+html body.flow169.flow170 #spcShell [data-spc=new]{grid-row:1!important;grid-column:5!important}
+html body.flow169.flow170 #spcToolsBtn{grid-row:1!important;grid-column:6!important}
+html body.flow169.flow170 #spcBranch{grid-row:2!important;grid-column:1!important}
+html body.flow169.flow170 #spcSales{grid-row:2!important;grid-column:2!important}
+html body.flow169.flow170 #spcMine{display:flex!important;grid-row:2!important;grid-column:3!important}
+html body.flow169.flow170 .spc-search{grid-row:2!important;grid-column:4/-1!important}
+html body.flow169.flow170 .spc-commandbar :is(select,button,.spc-search){height:46px!important;min-height:46px!important;white-space:nowrap!important;min-width:0;border:1px solid #29494b!important;border-radius:7px!important;background:#0b2226!important;color:#f5f2e7!important;font-size:14px!important;box-shadow:none!important}
+html body.flow169.flow170 .spc-search input{background:transparent!important;font-size:14px!important;min-width:0!important}
+html body.flow169.flow170 .spc-commandbar [data-spc=new]{background:#f4ce69!important;border-color:#f4ce69!important;color:#14231f!important}
+html body.flow169.flow170 .spc-commandbar [data-spc=import]{border-color:#69ccb1!important;color:#8ee3cd!important}
+html body.flow169.flow170 #spcMetrics{background:#0b2226!important;border:1px solid #29494b!important;border-radius:8px!important;margin-bottom:12px;min-height:68px!important}
+html body.flow169.flow170 #spcMetrics>div{min-height:66px!important;align-items:center!important}
+html body.flow169.flow170 #spcMetrics small{font-size:13px!important;color:#a3b9b8!important}
+html body.flow169.flow170 #spcMetrics b{font-size:26px!important;color:#f4ce69!important}
+html body.flow169.flow170 #flowStageFilter{border-bottom:1px solid #29494b;margin-bottom:12px}
+html body.flow169.flow170 #flowStageFilter summary{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;width:fit-content;cursor:pointer;color:#b9ceca;font-size:13px;list-style:none}
+html body.flow169.flow170 #flowStageFilter summary::-webkit-details-marker{display:none}
+html body.flow169.flow170 #spcStages{display:flex!important;flex-wrap:wrap!important;gap:6px;padding:10px!important;border:0!important;background:#0b2226!important;overflow:visible!important}
+html body.flow169.flow170 #spcStages .spc-stage-head{display:none!important}
+html body.flow169.flow170 #spcStages .spc-stage{width:auto!important;display:flex!important;gap:9px!important;min-height:40px!important;background:transparent!important}
+html body.flow169.flow170 #spcStages .spc-stage.on{background:#233c32!important;color:#f4ce69!important}
+html body.flow169.flow170 #spcStages .spc-manage{width:auto!important;margin:0!important}
+html body.flow169.flow170 #spcShell .spc-workspace{display:grid!important;grid-template-columns:minmax(0,1fr) 350px!important;gap:16px!important;min-height:0!important;align-items:start}
+html body.flow169.flow170 #spcShell .spc-center{background:transparent!important;min-width:0!important}
+html body.flow169.flow170 .spc-viewbar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:0 0 12px!important;min-height:0!important;border:0!important}
+html body.flow169.flow170 .spc-viewbar>div:first-child{order:2}
+html body.flow169.flow170 #spcViewEyebrow{display:none!important}
+html body.flow169.flow170 #spcViewTitle{font-size:16px!important;line-height:1.4!important;margin:0!important;color:#a3b9b8!important}
+html body.flow169.flow170 .spc-view-switch{display:flex!important;width:100%!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
+html body.flow169.flow170 .spc-view-switch button{min-height:44px!important;padding:10px 18px!important;border:1px solid #29494b!important;border-radius:7px 7px 0 0!important;background:#0b2226!important;font-size:14px!important;white-space:nowrap!important;color:#b9ceca!important}
+html body.flow169.flow170 .spc-view-switch button.on{background:#23372c!important;border-bottom-color:#f4ce69!important;color:#f4ce69!important}
+html body.flow169.flow170 .spc-list{border:1px solid #29494b!important;border-radius:8px!important;margin-bottom:12px!important;overflow:hidden}
+html body.flow169.flow170 .spc-list>header{background:#102d30!important;min-height:36px!important;padding:0 14px!important}
+html body.flow169.flow170 .spc-table-head{display:none!important}
+html body.flow169.flow170 #spcShell .spc-row{grid-template-columns:14px minmax(150px,1.6fr) minmax(95px,1fr) minmax(60px,.65fr) minmax(95px,.9fr) 12px!important;gap:10px!important;padding:12px 14px!important;min-height:76px!important;background:#071e21!important;border-top:1px solid #203e40!important;box-shadow:none!important;border-radius:0!important;animation:none!important}
+html body.flow169.flow170 #spcShell .spc-row .spc-contact{display:none!important}
+html body.flow169.flow170 #spcShell .spc-row .spc-owner,html body.flow169.flow170 #spcShell .spc-row .spc-follow{display:flex!important}
+html body.flow169.flow170 #spcShell .spc-row.on{background:#28362a!important;box-shadow:inset 3px 0 #f4ce69!important}
+html body.flow169.flow170 #spcShell .spc-row:hover{background:#163735!important}
+html body.flow169.flow170 #spcShell .spc-row b{font-size:14px!important}
+html body.flow169.flow170 #spcShell .spc-row small{font-size:12px!important;color:#a3b9b8!important}
+html body.flow169.flow170 #spcShell .spc-stage-pill{font-size:12px!important;border-color:#345e56!important;background:#13332e!important;padding:5px 8px!important}
+html body.flow169.flow170 #spcShell .spc-owner i{display:none!important}
+html body.flow169.flow170 #spcDetail{background:#0b2226!important;border:1px solid #29494b!important;border-radius:8px!important;padding:20px!important;position:sticky!important;top:100px!important;max-height:calc(100dvh - 120px);overflow:auto!important}
+html body.flow169.flow170 .spc-detail h2{font-size:24px!important;line-height:1.25!important;margin:14px 0 8px!important}
+html body.flow169.flow170 .spc-detail-contact{font-size:13px!important;color:#a3b9b8!important;overflow-wrap:anywhere}
+html body.flow169.flow170 .spc-detail-facts{display:grid!important;grid-template-columns:1fr!important;border:0!important;background:transparent!important;margin:16px 0!important}
+html body.flow169.flow170 .spc-detail-facts>div{display:grid!important;grid-template-columns:90px minmax(0,1fr);gap:12px;background:transparent!important;border-bottom:1px solid #29494b!important;padding:10px 0!important}
+html body.flow169.flow170 .spc-detail-facts small{font-size:12px!important;color:#a3b9b8!important}
+html body.flow169.flow170 .spc-detail-facts b{font-size:13px!important;margin:0!important;white-space:normal!important}
+html body.flow169.flow170 .spc-next,html body.flow169.flow170 .spc-primary,html body.flow169.flow170 .spc-secondary,html body.flow169.flow170 .spc-recent{padding:12px 0!important;border-color:#29494b!important}
+html body.flow169.flow170 .spc-primary button{min-height:46px!important;font-size:15px!important}
+html body.flow169.flow170 .spc-detail-content{display:flex;flex-direction:column}
+html body.flow169.flow170 .spc-detail-content>*{order:5}
+html body.flow169.flow170 .spc-detail-top{order:0}
+html body.flow169.flow170 .spc-detail-content>h2{order:1}
+html body.flow169.flow170 .spc-detail-contact{order:2}
+html body.flow169.flow170 .spc-primary{order:3;margin-top:12px}
+html body.flow169.flow170 .spc-primary>small{display:none}
+html body.flow169.flow170 .spc-primary>div{margin-top:0!important}
+html body.flow169.flow170 .spc-detail-facts{order:4}
+html body.flow169.flow170 .spc-confirm{background:transparent!important;border:0!important;padding:8px 0 14px!important}
+html body.flow169.flow170 .spc-confirm p,html body.flow169.flow170 .spc-next p{font-size:12px!important;line-height:1.6!important;color:#a3b9b8!important}
+html body.flow169.flow170 .spc-secondary button{min-height:40px!important;background:#102d30!important;border-color:#29494b!important;font-size:12px!important}
+html body.flow169.flow170 .spc-archive-hint{background:#0b2226!important;color:#a3b9b8!important;font-size:13px!important}
+html body.flow169.flow170.spc-pipeline #spcShell .spc-workspace{display:block!important}
+html body.flow169.flow170.v16-compact #spcShell .spc-row{min-height:52px!important;padding-block:6px!important}
+html body.flow169.flow170 #spcShell :is(button,summary,input,select):focus-visible{outline:2px solid #8ee3cd!important;outline-offset:3px}
+@media(min-width:821px){html body.flow169.flow170 #spcShell button{transition:background-color .18s,border-color .18s,box-shadow .18s!important}html body.flow169.flow170 .spc-commandbar button:hover{box-shadow:0 5px 18px #0004!important}}
+@media(max-width:1180px) and (min-width:821px){html body.flow169.flow170 #spcShell .spc-workspace{grid-template-columns:minmax(0,1fr) 300px!important}html body.flow169.flow170 #spcShell .spc-row{grid-template-columns:12px minmax(100px,1.4fr) minmax(80px,1fr) minmax(85px,1fr) 12px!important}html body.flow169.flow170 #spcShell .spc-row .spc-owner{display:none!important}html body.flow169.flow170 #spcShell .spc-commandbar{grid-template-columns:140px 140px 125px minmax(110px,1fr) 130px 96px!important}html body.flow169.flow170 .spc-view-switch button{padding:10px!important;font-size:12px!important}}
+@media(min-width:821px) and (max-width:999px){
+ html body.flow169.flow170 #spcShell .spc-commandbar{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
+ html body.flow169.flow170 #spcShell [data-spc=import]{min-width:0!important;justify-self:stretch}
+ html body.flow169.flow170 .spc-commandbar :is(select,button){padding-inline:8px!important;font-size:13px!important}
+}
+@media(max-width:820px){
+ html body.flow169.flow170 #spcShell{transform:none!important;animation:none!important}
+ html body.flow169.flow170:has(#kbTab.active) .wrap{width:100%!important;padding:16px 14px 90px!important;box-sizing:border-box}
+ html body.flow169.flow170 #spcShell .spc-commandbar{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:auto 46px 46px 46px!important;gap:10px!important}
+ html body.flow169.flow170 .spc-title{grid-column:1/5!important;grid-row:1!important}
+ html body.flow169.flow170 .spc-title b{font-size:22px!important;white-space:normal!important;overflow:visible!important;line-height:1.25!important}
+ html body.flow169.flow170 #spcToolsBtn{grid-column:5/7!important;grid-row:1!important;justify-self:end;min-width:88px}
+ html body.flow169.flow170 .spc-search{grid-column:1/-1!important;grid-row:2!important}
+ html body.flow169.flow170 #spcBranch{grid-column:1/3!important;grid-row:3!important}
+ html body.flow169.flow170 #spcSales{grid-column:3/5!important;grid-row:3!important}
+ html body.flow169.flow170 #spcShell [data-spc=import]{grid-column:1/4!important;grid-row:4!important;justify-self:stretch;min-width:0}
+ html body.flow169.flow170 #spcShell [data-spc=new]{grid-column:4/7!important;grid-row:4!important}
+ html body.flow169.flow170 #spcMine{grid-column:5/7!important;grid-row:3!important;justify-self:stretch;gap:4px!important;padding-inline:4px!important;font-size:12px!important;white-space:normal!important}
+ html body.flow169.flow170 .spc-commandbar select{padding-inline:7px!important;font-size:12px!important}
+ html body.flow169.flow170 #spcMetrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important;min-height:56px!important}
+ html body.flow169.flow170 #spcMetrics>div{min-width:0!important;min-height:54px!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:6px 5px!important}
+ html body.flow169.flow170 #spcMetrics small{display:block!important;min-width:0!important;width:100%!important;font-size:11px!important;text-align:center;white-space:normal!important;overflow-wrap:anywhere;max-width:100%;line-height:1.2!important}
+ html body.flow169.flow170 #spcMetrics b{font-size:22px!important}
+ html body.flow169.flow170 #spcShell .spc-workspace{display:block!important}
+ html body.flow169.flow170 .spc-view-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important;gap:4px!important}
+ html body.flow169.flow170 .spc-view-switch button{border-radius:7px!important;padding:10px 2px!important;font-size:12px!important;min-width:0!important}
+ html body.flow169.flow170 #spcShell .spc-row{grid-template-columns:12px minmax(0,1fr) 100px 10px!important;gap:8px!important;padding:12px 10px!important;min-height:76px!important}
+ html body.flow169.flow170 #spcShell .spc-row .spc-owner,html body.flow169.flow170 #spcShell .spc-row .spc-stage-pill{display:none!important}
+ html body.flow169.flow170 #spcShell .spc-row b{font-size:13px!important}
+ html body.flow169.flow170 #spcDetail{position:fixed!important;inset:0!important;max-height:100dvh!important;border:0!important;border-radius:0!important;padding:22px 18px 92px!important;visibility:hidden;transform:translateY(100%);z-index:6000!important}
+ html body.flow169.flow170 #spcDetail.mobile-open{visibility:visible;transform:none}
+ html body.flow169.flow170 #spcDetail .spc-detail-close{min-width:44px!important;min-height:44px!important;border-radius:8px!important;right:16px;top:14px}
+ html body.flow169.flow170:has(#spcDetail.mobile-open){overflow:hidden!important}
+ html body.flow169.flow170:has(#spcDetail.mobile-open) #aiFab{visibility:hidden!important}
+ html body.flow169.flow170:has(#spcDetail.mobile-open) :is(.topbar,#botNav){visibility:hidden!important;pointer-events:none!important}
+}
+@media(prefers-reduced-motion:reduce){html body.flow169.flow170 #spcShell,html body.flow169.flow170 #spcShell *{animation:none!important;transition:none!important}}

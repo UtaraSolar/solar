@@ -3,6 +3,7 @@
   let previewUrl='';
   let previewRun=0,previewDocument=null;
   window.showAgPdfPreview=async function(blob){
+    const en=typeof curLang!=='undefined'&&curLang==='en';
     let dialog=document.getElementById('agPdfDialog');
     if(!dialog){
       dialog=document.createElement('dialog');dialog.id='agPdfDialog';
@@ -13,13 +14,16 @@
       document.body.append(dialog);
     }
     if(previewUrl)URL.revokeObjectURL(previewUrl);
+    dialog.querySelector('strong').textContent=en?'Official PDF':'官方 PDF';
+    dialog.querySelector('a').textContent=en?'Download':'下载';
+    dialog.querySelector('button').textContent=en?'Close':'关闭';
     previewUrl=URL.createObjectURL(blob);
     const oldFrame=dialog.querySelector('iframe');
     if(oldFrame){const pages=document.createElement('div');pages.id='agPdfPages';pages.style.cssText='height:calc(100% - 72px);overflow:auto;background:#68717b;';oldFrame.replaceWith(pages);}
     dialog.querySelector('a').href=previewUrl;
     dialog.showModal();
     const run=++previewRun,container=dialog.querySelector('#agPdfPages');
-    container.textContent='正在载入 PDF / Loading PDF…';
+    container.textContent=en?'Loading PDF…':'正在载入 PDF…';
     try{
       const pdfjs=await import('./vendor/pdf.min.mjs');
       pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',document.baseURI).href;
