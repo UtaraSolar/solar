@@ -6,6 +6,11 @@ const output = resolve(root, 'internal-site');
 const files = [
   'index.html',
   'instalment',
+  'agreement',
+  'ag-core.js',
+  'ag-validation.js',
+  'ag-equipment.js',
+  'ag-clauses.js',
   'ag-template-20260903.js',
   'ag-official-preview.js',
   'ag-pdf-template.js',

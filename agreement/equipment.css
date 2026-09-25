@@ -1,0 +1,16 @@
+.field>label{font-size:13px;color:#d2dbe4}
+.capacity-advice{border-left:2px solid var(--mint);padding:10px 14px;background:#17372c33;border-radius:0 10px 10px 0;font-size:13px}
+.capacity-advice small{display:block;line-height:1.65}
+.capacity-advice button{align-self:flex-start;padding:6px 10px;font-size:12px}
+.capacity-advice.capacity-warning{border-color:var(--gold);background:#49371133}
+.sales-reminder{font-size:12px;line-height:1.75;border-top:1px solid var(--line);padding-top:14px;color:#e3c894}
+.top-actions{flex-shrink:0}
+.top-actions .badge,#language{white-space:nowrap}
+@media(max-width:700px){
+ .topbar{padding:0 12px;gap:8px}
+ .brand{font-size:14px;letter-spacing:1px}
+ .brand span{font-size:8px;letter-spacing:1px}
+ .top-actions{gap:6px}
+ .top-actions button{font-size:12px;padding:9px 10px}
+ .top-actions .badge{font-size:9px;padding:4px 7px}
+}

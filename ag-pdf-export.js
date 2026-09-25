@@ -1,8 +1,9 @@
 /* Official fixed-layout PDF: customer data stays on this device. */
 (function(){
+  const assetBase=new URL('.',document.currentScript.src);
   let previewUrl='';
   let previewRun=0,previewDocument=null;
-  window.showAgPdfPreview=async function(blob){
+  window.showAgPdfPreview=async function(blob,options={}){
     const en=typeof curLang!=='undefined'&&curLang==='en';
     let dialog=document.getElementById('agPdfDialog');
     if(!dialog){
@@ -14,7 +15,8 @@
       document.body.append(dialog);
     }
     if(previewUrl)URL.revokeObjectURL(previewUrl);
-    dialog.querySelector('strong').textContent=en?'Official PDF':'官方 PDF';
+    dialog.querySelector('strong').textContent=options.review?(en?'Custom review draft · Not for signature':'自定义审核稿 · 不可签署'):(en?'Official PDF':'官方 PDF');
+    dialog.querySelector('a').download=options.filename||'Solar_Installation_Agreement.pdf';
     dialog.querySelector('a').textContent=en?'Download':'下载';
     dialog.querySelector('button').textContent=en?'Close':'关闭';
     previewUrl=URL.createObjectURL(blob);
@@ -23,10 +25,11 @@
     dialog.querySelector('a').href=previewUrl;
     dialog.showModal();
     const run=++previewRun,container=dialog.querySelector('#agPdfPages');
+    delete container.dataset.ready;
     container.textContent=en?'Loading PDF…':'正在载入 PDF…';
     try{
       const pdfjs=await import('./vendor/pdf.min.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',document.baseURI).href;
+      pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',assetBase).href;
       const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise;
       if(run!==previewRun){await pdf.destroy();return;}
       previewDocument?.destroy();previewDocument=pdf;container.replaceChildren();
