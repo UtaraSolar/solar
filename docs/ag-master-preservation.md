@@ -38,8 +38,10 @@ No production deployment or master publication is authorised by a test-branch bu
 This static project currently has no DOCX-to-PDF service. Local Microsoft Word COM can verify development fixtures but does not provide online conversion for colleagues' phones.
 Choose an approved, access-controlled Word-compatible conversion service (with explicit customer-data handling/retention and cost approval), or deliver DOCX first and let staff export PDF in Word. Never send agreements to an arbitrary free conversion endpoint.
 
-## Current work retained, not released
+## 170.03 implementation
 
-The standalone bilingual form, shared validation/fill engine, local draft handling, clause comparison/reset and original export tests are retained.
-The hand-laid flowing PDF experiment is held behind a disabled feature gate and must not be called an exact company-master output.
+The standalone bilingual form, shared validation/fill engine, local draft handling, clause comparison/reset and original exports are retained.
+Custom Word export patches only visible text tokens inside the existing DOCX package, preserving runs, properties, paragraph/table structure and unrelated ZIP parts. All text sections including Schedule I are editable. A paragraph containing form variables becomes an explicit text override; the UI warns that later form changes do not update that overridden paragraph. Reset reconnects it to form data.
+Entry and export confirmations require user acknowledgement and company-authorised review. This is not automated legal approval. Custom PDF and preview stay disabled; staff review Word and save PDF in Word. The old hand-laid PDF experiment is excluded from the deployment.
+Local checks and PDF text extraction do not use AI or upload documents. Scanned PDFs explicitly fall back to manual/main-site OCR. Invoice remains optional; capacity differences are advisory with rounding tolerance, never forced.
 Template import, shared master storage, authorised publish/rollback and audit logging are not implemented yet.

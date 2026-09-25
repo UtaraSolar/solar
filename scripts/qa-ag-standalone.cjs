@@ -88,10 +88,24 @@ const values={invoiceNo:'',agreeDateIso:'2026-09-24',custName:'QA CUSTOMER',icNo
   const modelPdf=page.waitForEvent('download');await page.locator('#downloadPdf').click();await(await modelPdf).saveAs(path.join(out,'standalone-models-'+width+'.pdf'));
   for(const id of ['panelModel','inverterModel']){await page.locator('#'+id+'Picker').selectOption('custom');await page.locator('#'+id).fill(values[id]);}
   await page.locator('#batteryModelPicker').selectOption('none');
-  await page.locator('[data-step="3"]').click();await page.locator('#clauseSection').selectOption({label:'2. PAYMENT'});
+  page.removeAllListeners('dialog');let entryMessage='';page.once('dialog',d=>{entryMessage=d.message();return d.dismiss();});
+  await page.locator('[data-step="3"]').click();assert.equal(await page.locator('[data-panel="3"]').isVisible(),false);assert.match(entryMessage,/responsible/);
+  page.on('dialog',d=>d.accept());await page.locator('[data-step="3"]').click();await page.locator('#clauseSection').selectOption({label:'SCHEDULE I'});
+  assert.equal(await page.locator('#clauses textarea').count(),await page.locator('#clauses article').count(),'Schedule must all be editable');
+  const dynamic=page.locator('#clauses article').filter({hasText:'This paragraph includes form data'}).first();
+  assert.ok(await dynamic.count());assert.doesNotMatch(await dynamic.locator('textarea').inputValue(),/\{\{/);
+  await page.locator('#clauseSection').selectOption({label:'2. PAYMENT'});
   const clause=page.locator('#clauses textarea').first();await clause.fill('QA CUSTOM TERMS\nOnly for this test customer.');
-  assert.equal(await page.locator('#downloadPdf').isDisabled(),true);assert.equal(await page.locator('#downloadWord').isDisabled(),true);
-  assert.match(await page.locator('#exportGuard').innerText(),/master-preserving|master/i);
+  assert.equal(await page.locator('#downloadPdf').isDisabled(),true);assert.equal(await page.locator('#downloadWord').isDisabled(),false);
+  assert.match(await page.locator('#exportGuard').innerText(),/Custom enabled/);
+  let cancelledDownloads=0;const countDownload=()=>cancelledDownloads++;page.on('download',countDownload);
+  page.removeAllListeners('dialog');let exportMessage='';page.on('dialog',d=>{exportMessage=d.message();return /changed paragraphs/.test(d.message())?d.dismiss():d.accept();});
+  await page.locator('#downloadWord').click();await page.waitForTimeout(250);assert.match(exportMessage,/company authorisation/);assert.equal(cancelledDownloads,0);page.removeListener('download',countDownload);
+  page.removeAllListeners('dialog');page.on('dialog',d=>d.accept());
+  const customDownload=page.waitForEvent('download');await page.locator('#downloadWord').click();
+  const customPath=path.join(out,'custom-ui-'+width+'.docx');await(await customDownload).saveAs(customPath);
+  const customZip=await JSZip.loadAsync(fs.readFileSync(customPath)),customXml=await customZip.file('word/document.xml').async('string');
+  assert.ok(customXml.includes('QA CUSTOM TERMS'));assert.ok(!customXml.includes('NOT FOR SIGNATURE'));
   await page.locator('#reviewChanges').click();assert.match(await page.locator('#changesList').innerText(),/QA CUSTOM TERMS/);await page.locator('#closeChanges').click();
   await page.locator('#saveDraft').click();
   const draftDownload=page.waitForEvent('download');await page.locator('#exportDraft').click();const draftPath=path.join(out,'standalone-draft-'+width+'.json');await(await draftDownload).saveAs(draftPath);
