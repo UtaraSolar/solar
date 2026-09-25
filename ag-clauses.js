@@ -12,7 +12,7 @@
         const text=[...p.getElementsByTagNameNS(NS,'*')].map(t=>t.localName==='t'?t.textContent:t.localName==='tab'?'\t':t.localName==='br'&&t.getAttributeNS(NS,'type')!=='page'?'\n':'').join('');
         if(/^\d+\.\s+[A-Z]/.test(text)||text==='SCHEDULE I'||text==='RECITALS')section=text;
         if(index===218)section='Signing / 签署';
-        return {id:'p'+index,index,text,section,editable:!!text.trim()&&!text.includes('{{')&&index>=24};
+        return {id:'p'+index,index,text,section,editable:!!text.trim(),fields:[...text.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1])};
       }).filter(p=>p.text.trim());
     })();
     return promise;
