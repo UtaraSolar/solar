@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>SPOWER · AG Beta</title>
+  <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./equipment.css">
+  <script defer src="../vendor/jszip.min.js"></script>
+  <script defer src="../vendor/pdf-lib.min.js"></script>
+  <script defer src="../vendor/fontkit.umd.min.js"></script>
+  <script defer src="../ag-template-20260903.js"></script>
+  <script defer src="../ag-pdf-template.js"></script>
+  <script defer src="../ag-pdf-export.js"></script>
+  <script defer src="../ag-core.js"></script>
+  <script defer src="../ag-validation.js"></script>
+  <script defer src="../ag-equipment.js"></script>
+  <script defer src="../ag-clauses.js"></script>
+  <script defer src="./workspace.js"></script>
+</head>
+<body>
+  <header class="topbar"><a href="../#t1" class="brand">SPOWER <span>AG WORKSPACE</span></a><div class="top-actions"><span class="badge">BETA</span><button id="language" type="button">EN</button></div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow" data-cn="协议与文件 · 独立工作台" data-en="AGREEMENTS · STANDALONE WORKSPACE"></p><h1 data-cn="把协议，准备好。" data-en="Your agreement. Ready."></h1><p data-cn="不用进入主站，也能填写、核对与生成协议。资料仅在本机处理。" data-en="Prepare, review and generate agreements without entering the main site. Data stays on this device."></p></div><div class="template-stamp"><small data-cn="公司原版" data-en="COMPANY TEMPLATE"></small><strong>03.09.2026</strong><span data-cn="Word + 18 页 PDF" data-en="Word + 18-page PDF"></span></div></section>
+    <aside class="beta-note" data-cn="Beta 独立测试入口：公司原版可预览及导出，主站原有工具保留。自定义条款仅可编辑、对照与保存，暂不支持导出；母版上传尚未开放。发送客户前必须核对每页成品。" data-en="Independent Beta test entry: original-template export is available; existing main-site tools remain. Custom clauses support editing, comparison and saving only, not export. Template uploads are not yet available. Review every output page before sending to a customer."></aside>
+    <div class="workspace">
+      <nav class="steps" aria-label="Agreement sections"><button type="button" data-step="0"><span>01</span><b data-cn="客户资料" data-en="Customer"></b></button><button type="button" data-step="1"><span>02</span><b data-cn="系统配置" data-en="System"></b></button><button type="button" data-step="2"><span>03</span><b data-cn="签署与见证" data-en="Signing"></b></button><button type="button" data-step="3"><span>04</span><b data-cn="条款实验室" data-en="Clause lab"></b></button><div class="nav-footer"><button type="button" id="newDraft" data-cn="＋ 新客户草稿" data-en="＋ New customer"></button><button type="button" id="loadDraft" data-cn="打开本机草稿" data-en="Open saved draft"></button><button type="button" id="saveDraft" data-cn="保存本机草稿" data-en="Save on this device"></button><button type="button" id="exportDraft" data-cn="导出草稿文件" data-en="Export draft file"></button><button type="button" id="importDraft" data-cn="导入草稿文件" data-en="Import draft file"></button><input id="draftFile" type="file" accept=".json,application/json" hidden></div></nav>
+      <section class="editor">
+        <form id="agForm" novalidate><div class="panel" data-panel="0"><div class="section-heading"><p>01 / CUSTOMER</p><h2 data-cn="这份协议，属于谁？" data-en="Who is this agreement for?"></h2></div><details class="import-box"><summary data-cn="粘贴 Checklist / SP 单据识别" data-en="Paste Checklist / SP document"></summary><textarea id="pasteText" rows="5" aria-label="Checklist / SP text"></textarea><button type="button" id="parseText" data-cn="识别并核对" data-en="Extract and review"></button><p class="muted" data-cn="只提取到表单，不保存原始文本；请逐项核对。截图 OCR 暂请使用主站入口。" data-en="Extracted fields only; source text is not saved. Review every field. Screenshot OCR remains in the main-site tool."></p></details><div class="fields" id="customerFields"></div></div>
+        <div class="panel" data-panel="1" hidden><div class="section-heading"><p>02 / SYSTEM</p><h2 data-cn="配置清楚，文件一致。" data-en="One system. Consistent details."></h2></div><div class="fields" id="systemFields"></div><p class="muted" data-cn="金额填写现有测算／报价结果；这里不会重新计算价格。无电池时留空即可。" data-en="Use the amount from the existing calculator or quotation. This tool does not calculate prices. Leave battery details blank if not included."></p></div>
+        <div class="panel" data-panel="2" hidden><div class="section-heading"><p>03 / SIGNING</p><h2 data-cn="签署人，不等于销售姓名。" data-en="The authorised signer matters."></h2></div><p class="muted" data-cn="按公司要求填写授权签署人、职位及双方见证人。未获授权请勿代填为公司签署人。" data-en="Enter the company-authorised signer, their title and both witnesses as required by your company."></p><div class="fields" id="signerFields"></div></div>
+        <div class="panel" data-panel="3" hidden><div class="section-heading"><p>04 / CLAUSE LAB</p><h2 data-cn="只改这一位客户的版本。" data-en="Changes for this customer only."></h2></div><p class="muted" data-cn="原版不覆盖。客户和设备字段请在前面填写；英文合同正文不会随界面语言自动翻译。自定义改动暂只保存为草稿；后续直接通过公司 Word 母版生成，不重新绘制协议。请保留编号并核对条款引用。" data-en="The original is never overwritten. Edit customer and system fields in earlier steps. UI language does not translate the legal text. Custom changes are currently saved as drafts only. Future output must render the original company DOCX, not redraw it. Preserve numbering and review references."></p><div class="clause-tools"><label><span data-cn="章节" data-en="Section"></span><select id="clauseSection"></select></label><button id="reviewChanges" type="button" data-cn="查看改动" data-en="Review changes"></button><button id="resetChanges" type="button" data-cn="全部恢复原文" data-en="Reset all changes"></button></div><div id="clauses"></div></div></form>
+        <div class="step-footer"><button type="button" id="previous" data-cn="← 上一步" data-en="← Previous"></button><span id="stepLabel"></span><button type="button" id="next" data-cn="下一步 →" data-en="Next →"></button></div>
+      </section>
+      <aside class="summary"><p class="eyebrow" data-cn="生成前核对" data-en="BEFORE EXPORT"></p><h2 id="summaryName"></h2><dl><div><dt data-cn="版本" data-en="Version"></dt><dd id="summaryMode"></dd></div><div><dt data-cn="待填必填项" data-en="Required fields left"></dt><dd id="missingCount"></dd></div><div><dt data-cn="条款改动" data-en="Clause changes"></dt><dd id="changeCount"></dd></div></dl><p class="muted" data-cn="单号可以留空。预览直接显示生成的 PDF，下载使用同一份文件。" data-en="Invoice number is optional. Preview displays the generated PDF; its download is the same file."></p><div class="export-actions"><button type="button" class="primary" id="previewPdf" data-cn="预览 PDF" data-en="Preview PDF"></button><button type="button" id="downloadPdf" data-cn="下载 PDF" data-en="Download PDF"></button><button type="button" id="downloadWord" data-cn="下载 Word" data-en="Download Word"></button></div><p id="exportGuard" class="guard" hidden></p><p id="status" role="status" aria-live="polite"></p></aside>
+    </div>
+  </main>
+  <dialog id="changesDialog"><div class="dialog-head"><h2 data-cn="本次客户改动" data-en="Changes for this customer"></h2><button id="closeChanges" type="button" data-cn="关闭" data-en="Close"></button></div><p class="muted" data-cn="编辑不代表公司批准。此清单随草稿保存；不会自动影响其他客户。" data-en="Editing is not company approval. Changes belong to this draft and never apply automatically to other customers."></p><div id="changesList"></div></dialog>
+</body></html>
