@@ -1,6 +1,6 @@
 # AG 170.05 release verification
 
-Status on 2026-09-27: preview deployed; production NOT updated.
+Status on 2026-09-27: preview verified; user explicitly authorised production release after supplying a downloaded original PDF for inspection. Deployment completion is tracked separately.
 
 Preview: https://8114dfda.spower-internal.pages.dev/agreement/
 Code commit: 6853a06, isolated from production 98d4f44. No staging AI configuration, quotation/calculator code, company DOCX master or original PDF template changes.
@@ -15,9 +15,11 @@ Code commit: 6853a06, isolated from production 98d4f44. No staging AI configurat
 - Prior 390 px mobile tests covered confirmation sizing and 19-page preview. Short desktop windows now allow independent scrolling of the export sidebar.
 - Beta label/test banner removed, bilingual responsibility and layout notices added, update notes included.
 
-## Release gate still open
+## Download evidence and release decision
 
-Fresh download events did not complete in the current in-app browser, on both localhost and the deployed HTTPS preview. No new downloaded file was observed. This is NOT recorded as a download pass. User has been asked to verify the deployed preview download in Chrome. Keep production unchanged until actual download/open is confirmed.
+Fresh automated download events did not complete in the current in-app browser, on both localhost and the deployed HTTPS preview. This is NOT recorded as an automated download pass. The user subsequently supplied an actual downloaded original PDF: all 18 pages rendered, no text exceeded the page bounds, and pages 3-15 and 18 were pixel-identical to the bundled master. Its custom-clause export was not established by this file; custom evidence remains the previously downloaded and inspected short/long samples. The user then explicitly requested release of the current version. Preserve this distinction in release claims.
+
+The user confirmed keeping the supplied battery `KW` text. The parser already preserves the source unit and does not silently convert it.
 
 The localhost server had also stopped after session interruption; its failed PDF-module load was not a product regression and the deployed preview loaded all 18 original pages successfully.
 
