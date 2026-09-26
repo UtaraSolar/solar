@@ -9,7 +9,7 @@ function fmtAgreementLongDate(iso){
   return `${day}${suffix} day of ${months[month-1]}, ${year}`;
 }
 
-function parsePastedText(text){
+function parseLegacyText(text){
   text = text.replace(/：/g, ':').replace(/\r/g,'');
   const lines = text.split('\n');
   const get = (label) => {
@@ -173,6 +173,99 @@ function parsePastedText(text){
   return result;
 }
 
+// Local, deterministic extraction. No price calculation, catalogue substitution,
+// network request or persistence. Conflicting totals stay unfilled for review.
+function parseDetailed(source){
+ if(typeof source!=='string'||source.length>200000)throw Error('Text exceeds 200,000 characters / 文字超过 200,000 字符');
+ const input=source.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/：/g,':').replace(/[–—]/g,'-').replace(/\*\*/g,'');
+ const lines=input.split('\n').map(s=>s.trim()),fields=parseLegacyText(input),warnings=[],contacts={};
+ const warn=(cn,en)=>warnings.push({cn,en});
+ const separator=s=>!s||/^[-_=]{3,}$/.test(s);
+ const fieldLabel=/^(?:name|customer(?: name)?|nric|ic(?: no\.?)?|hp(?: no\.?)?|phone|tel(?:ephone)?|e-?mail|(?:installation |billing |ic )?address|invoice(?: number| no\.?)?|date|姓名|地址|电话|邮箱)\s*:/i;
+ const equipmentStart=s=>/^(?:solar\s+(?:panel|system)|panel\b|inverter\b|battery\b|pcs\b|model\s*:|longi\b|trina\b|jinko\b|ja\s*solar\b|deye\b|sungrow\b|dyness\b|powerbrick\b|ap\s*systems?\b|rm\s*\d|(?:grand|sub)?\s*total\b|system\s+(?:size|price)|system\s*capacity)/i.test(s);
+ const label=(pattern)=>{
+  const re=new RegExp('^(?:'+pattern+')[ \\t]*:[ \\t]*(.*)$','i');
+  for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(!m)continue;if(m[1])return m[1];
+   const next=lines.slice(i+1).find(s=>s&&!/^[-_=]{3,}$/.test(s));return next&&!fieldLabel.test(next)&&!equipmentStart(next)?next:'';
+  }return '';
+ };
+ const name=label('name|customer(?: name)?|顾客姓名|客户姓名|姓名');if(name)fields.custName=name.toUpperCase();
+ const ic=label('nric|ic(?: no\\.?)?|registration(?: no\\.?)?|身份证|公司注册号');if(ic)fields.icNo=ic;
+ const phone=label('hp(?: no\\.?)?|phone(?: no\\.?)?|mobile|tel(?:ephone)?|电话');if(phone)contacts.phone=phone;
+ const email=label('e-?mail|邮箱').replace(/\[([^\]]+)\]\(mailto:[^)]+\)/i,'$1');if(email)contacts.email=email;
+ const invoice=label('invoice(?: number| no\\.?)?|sp(?: no\\.?)?|单号');if(invoice)fields.invoiceNo=invoice;
+ let addressIndex=lines.findIndex(s=>/^(?:installation address|安装地址)\s*:/i.test(s));
+ if(addressIndex<0)addressIndex=lines.findIndex(s=>/^(?:address|地址)\s*:/i.test(s));
+ if(addressIndex>=0){
+  const parts=[],first=lines[addressIndex].replace(/^[^:]+:\s*/,'');if(first)parts.push(first);
+  for(let i=addressIndex+1;i<lines.length;i++){
+   const s=lines[i];if(separator(s)){if(parts.length)break;else continue;}
+   if(fieldLabel.test(s)||equipmentStart(s)||/\b\d+(?:\.\d+)?\s*(?:kwp|kwh)\b/i.test(s))break;
+   parts.push(s);if(parts.length>=8)break;
+  }
+  if(parts.length)fields.address=parts.join('\n');else delete fields.address;
+ }
+ const date=label('date|agreement date|日期');
+ if(date){const m=date.match(/^(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}))$/);
+  if(m){const y=+(m[1]||m[6]),mo=+(m[2]||m[5]),d=+(m[3]||m[4]),v=new Date(Date.UTC(y,mo-1,d));
+   if(v.getUTCFullYear()===y&&v.getUTCMonth()===mo-1&&v.getUTCDate()===d)fields.agreeDateIso=[y,String(mo).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+   else{delete fields.agreeDateIso;warn('日期无效，请手动核对。','Invalid date; check manually.');}
+  }
+ }
+ const sizes=[...new Set([...input.matchAll(/\b(\d+(?:\.\d+)?)\s*kwp\b/gi)].map(m=>Number(m[1])).filter(n=>n>0&&n<=10000))];
+ if(sizes.length===1)fields.sysSize=sizes[0]+' KWP';
+ else if(sizes.length>1){delete fields.sysSize;warn('出现多个系统容量，请选择本次方案。','Multiple system capacities found; choose the intended system.');}
+ const panelLine=lines.find(s=>/\b(?:LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b/i.test(s)&&/\b\d{2,4}\s*wp?\b/i.test(s));
+ if(panelLine){
+  const m=panelLine.match(/\b(LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b(.*)/i),w=m[2].match(/\b(\d{2,4})\s*wp?\b/i);
+  const before=m[2].slice(0,w.index).replace(/\bsolar\b/ig,'').replace(/[():]/g,' ').trim();
+  fields.panelModel=m[1].toUpperCase()+(before?' '+before:'')+' '+w[1]+'W';
+  const q=panelLine.match(/\b(\d+)\s*(?:pcs?|panels?)\b/i);if(q)fields.panelQty=q[1]+' PCS';
+ }
+ const panelCount=label('number of panels|panel (?:qty|quantity)|太阳能板数量');
+ if(panelCount&&/^\d+\s*(?:pcs?|panels?)?$/i.test(panelCount))fields.panelQty=parseInt(panelCount,10)+' PCS';
+ if(!fields.panelQty){const q=lines.find(s=>/^\d+\s*(?:pcs?|panels?)\s*(?:solar panels?)?$/i.test(s));if(q)fields.panelQty=parseInt(q,10)+' PCS';}
+ const invIndex=lines.findIndex(s=>/\binverter\b|逆变器/i.test(s));
+ if(invIndex>=0){
+  const block=[];for(let i=invIndex;i<Math.min(lines.length,invIndex+7);i++){if(i>invIndex&&(fieldLabel.test(lines[i])||/^(?:DYNESS|BATTERY|POWERBRICK|PCS\b|RM\s*\d|(?:GRAND|SUB)?\s*TOTAL)/i.test(lines[i])))break;if(lines[i])block.push(lines[i]);}
+  const joined=block.join(' '),brand=joined.match(/\b(DEYE|SUNGROW|GROWATT|HUAWEI|GOODWE|SOLIS|AP\s*SYSTEMS?|ENPHASE)\b/i)?.[1];
+  const code=joined.match(/\b(?:SUN-[A-Z0-9-]+|SUN2000-[A-Z0-9-]+|MG\d+[A-Z0-9-]*|SH\d+[A-Z0-9.-]*|DS\d+[A-Z0-9-]*|QT\d+[A-Z0-9-]*|IQ\d+[A-Z0-9-]*)\b/i)?.[0];
+  fields.systemType=/micro|微逆/i.test(joined)?'micro':'hybrid';
+  if(code)fields.inverterModel=(brand?brand.toUpperCase()+' ':'')+code.toUpperCase();
+  else{const model=block.find(s=>/^model\s*:/i.test(s))?.replace(/^model\s*:\s*/i,'');
+   const genericOnly=/^(?:(?:DEYE|SUNGROW|HYBRID|INVERTER|MICRO)\s*)+$/i;
+   fields.inverterModel=model&&!genericOnly.test(model)?(brand&&!model.toUpperCase().includes(brand.toUpperCase())?brand.toUpperCase()+' ':'')+model:lines[invIndex].replace(/^(?:inverter brand and model|inverter|逆变器)\s*:\s*/i,'');
+   warn('逆变器完整型号未能确认，请核对型号标签。','Full inverter model could not be confirmed; check its label.');
+  }
+ }
+ const noBattery=lines.some(s=>/^(?:no\s+battery|without\s+battery|battery\s*:\s*(?:none|not included)|无电池)$/i.test(s));
+ const bi=lines.findIndex(s=>/\bDYNESS\b|^battery(?:\b|\s*:)|^电池/i.test(s)&&!/no battery|without battery/i.test(s));
+ if(noBattery){fields.batteryModel='';fields.batteryQty='';}
+ else if(bi>=0){
+  const block=[];for(let i=bi;i<Math.min(lines.length,bi+5);i++){if(i>bi&&(fieldLabel.test(lines[i])||/^(?:RM\s*\d|(?:GRAND|SUB)?\s*TOTAL|INVERTER|DEYE|SUNGROW)/i.test(lines[i])))break;if(!separator(lines[i]))block.push(lines[i]);}
+  const joined=block.join(' '),brand=joined.match(/\bDYNESS\b/i)?.[0],capacity=joined.match(/\b(\d+(?:\.\d+)?)\s*(kwh|kw)\b/i),qty=joined.match(/(?:\bx\s*|×\s*)?(\d+)\s*units?\b/i);
+  let model=block.find(s=>/^model\s*:/i.test(s))?.replace(/^model\s*:\s*/i,'')||lines[bi].replace(/^battery(?: brand(?: and model)?)?\s*:\s*/i,'');
+  model=model.replace(/(?:\bx\s*|×\s*)?\d+\s*units?\b/ig,'').trim();
+  const prefix=(brand&&!/\bDYNESS\b/i.test(model)?'Dyness ':'')+(capacity&&!/\b\d+(?:\.\d+)?\s*kw(?:h)?\b/i.test(model)?capacity[1]+' '+capacity[2]+' ':'');
+  fields.batteryModel=(prefix+model).replace(/\s+/g,' ').trim();delete fields.batteryQty;if(qty)fields.batteryQty=parseInt(qty[1],10)+' UNIT';
+  if(capacity&&capacity[2].toLowerCase()==='kw')warn('电池原文写的是 kW，未擅自改成 kWh；请核对容量单位。','Battery source uses kW. It was not silently changed to kWh; verify the capacity unit.');
+  if(!qty)warn('检测到电池，但未确认数量，请手动填写。','Battery detected but quantity was not confirmed; enter it manually.');
+ }
+ // Prefer payable/grand total over subtotal or individual equipment prices.
+ const amount=s=>{const match=s.match(/(?:RM\s*)?(\d[\d,]*(?:\.\d{1,2})?)/i);if(!match)return null;let v=match[1].replace(/,(\d{2})$/,'.$1');return /^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(v)&&Number(v.replace(/,/g,''))>0?v:null;};
+ const pickAmount=re=>lines.filter(s=>re.test(s)).map(s=>amount(s.replace(re,''))).filter(Boolean);
+ const payable=pickAmount(/^(?:grand\s*total|total\s*(?:amount|payable|price)|合计|总价)\s*[:=-]?\s*/i);
+ const totals=payable.length?payable:pickAmount(/^total\s*[:=-]?\s*/i);
+ const standalone=lines.filter(s=>/^RM\s*\d[\d,.]*\s*$/i.test(s)).map(amount).filter(Boolean);
+ const sub=pickAmount(/^sub\s*total\s*[:=-]?\s*/i);
+ const choices=[...new Set((totals.length?totals:standalone.length?standalone:sub).map(s=>Number(s.replace(/,/g,''))))];
+ if(choices.length===1)fields.sysPrice=choices[0].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ else if(choices.length>1){delete fields.sysPrice;warn('出现多个金额，未自动选择，请核对最终总价。','Multiple amounts found; no amount was chosen. Check the final total.');}
+ else if((input.match(/\bRM\s*\d/gi)||[]).length>1||lines.some(s=>/^(?:amount\s*(?:due|payable)|balance|deposit|订金|余款)\b/i.test(s))){delete fields.sysPrice;warn('未确认合约总价，订金或余额不能当作总价，请手动核对。','Contract total was not confirmed. A deposit or balance is not the total; verify it manually.');}
+ return {fields,contacts,warnings};
+}
+function parsePastedText(text){return parseDetailed(text).fields;}
+
 function xmlEscape(s){
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
@@ -213,5 +306,5 @@ function agOfficialValues(d){
   };
   return map;
 }
-window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,date:fmtAgreementLongDate});
+window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate});
 })();

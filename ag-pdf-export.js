@@ -15,7 +15,7 @@
       document.body.append(dialog);
     }
     if(previewUrl)URL.revokeObjectURL(previewUrl);
-    dialog.querySelector('strong').textContent=options.review?(en?'Custom review draft · Not for signature':'自定义审核稿 · 不可签署'):(en?'Official PDF':'官方 PDF');
+    dialog.querySelector('strong').textContent=options.custom?(en?'Custom PDF · Browser pagination':'自定义 PDF · 网页分页'):options.review?(en?'Custom review draft · Not for signature':'自定义审核稿 · 不可签署'):(en?'Official PDF':'官方 PDF');
     dialog.querySelector('a').download=options.filename||'Solar_Installation_Agreement.pdf';
     dialog.querySelector('a').textContent=en?'Download':'下载';
     dialog.querySelector('button').textContent=en?'Close':'关闭';
@@ -57,6 +57,8 @@
     const stream=descriptor.lookup(PDFName.of('FontFile2'));
     return decodePDFRawStream(stream).decode();
   }
+  // Shared font reader; custom pagination does not alter the official renderer.
+  window.AGOfficialPdfFonts=Object.freeze({bytes:fontBytes});
   function wrap(value,font,size,width){
     const lines=[];
     for(const paragraph of String(value).split(/\r?\n/)){
