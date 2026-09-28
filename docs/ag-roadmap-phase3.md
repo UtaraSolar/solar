@@ -2,6 +2,9 @@
 
 ## Production rollout preparation — 2026-09-28
 
+- First Pages rollout `350ce82c` (source `aa09733`) matched all 83 built assets. Post-deploy browser testing caught a production-only CSP omission: the AI host was missing from connect-src, so the browser correctly blocked requests before consent. Added the exact production host (no wildcard), a regression assertion and diagnostic capture; no consent bypass or data transmission occurred in the failed test.
+- User requested adding Trina TSM-NEG21C.20 (740W) without deleting (720W). Added to both AG catalogs, versioned the catalog request and retained manual capacity/pricing. Local desktop/mobile tests passed: both presets present, language toggle preserves 740W, 16 panels suggest 11.84 without forcing it, and downloaded Word/PDF use the chosen model. Existing original/custom flows passed again.
+
 - User authorised production deployment. Latest Pages baseline `6e62a095-dd5e-4435-8e89-2f857d3f8cb4`, source `2341524`, is the rollback target. Ten critical production files matched that Git baseline, including both master assets, generation code and instalment page; origin/main also matched before this release.
 - Production Worker `spower-ai-gateway` and D1 `spower-ai-quota` are separate from staging. Migration 0001/0002 applied, secret provisioned through stdin (not recorded), exact production origin only. User-approved initial policy: extraction on, no login required, not paused. Staging policy/usage were not reset.
 - Production gateway smoke passed: public status/CORS, anonymous admin denial, foreign-origin denial, one real synthetic equipment extraction requiring review. No customer identity was sent. `qa-artifacts/phase3/production-gateway.json` records evidence; quota reservation is retained.

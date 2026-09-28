@@ -6,6 +6,7 @@
   panelModel:[
    'LONGi LR8-66HYD-655M (655W)',
    'LONGi LR8-66HGD-620M (620W)',
+   'Trina TSM-NEG21C.20 (740W)',
    'Trina TSM-NEG21C.20 (720W)'
   ],
   inverterModel:[
