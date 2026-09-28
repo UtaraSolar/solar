@@ -7,6 +7,7 @@ const files = [
   'index.html',
   'instalment',
   'agreement',
+  'ai-client',
   'ag-core.js',
   'ag-validation.js',
   'ag-equipment.js',
@@ -47,6 +48,9 @@ const files = [
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await Promise.all(files.map((file) => cp(resolve(root, file), resolve(output, file), { recursive: true })));
+// Publish browser UI modules only, never server source/configuration.
+await mkdir(resolve(output,'ai-service'),{recursive:true});
+await Promise.all(['status.mjs','dashboard.mjs','dashboard.css'].map(file=>cp(resolve(root,'ai-service',file),resolve(output,'ai-service',file))));
 console.log(`Prepared ${files.length} internal-site assets.`);
 
 

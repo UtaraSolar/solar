@@ -1,0 +1,1 @@
+{"name":"spower-ag-ai-gateway","private":true,"type":"module","scripts":{"check":"wrangler deploy --env staging --dry-run","types":"wrangler types --env staging"},"devDependencies":{"wrangler":"4.141.0"}}

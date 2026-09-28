@@ -278,10 +278,10 @@ RM36,000"></textarea>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:6px;">
       <button type="button" id="parseBtn" style="flex:1;padding:11px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;">⚡ 自动填入表单</button>
-      <label for="imgInput" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--accent);background:rgba(240,185,60,.1);color:var(--accent2);font-weight:700;cursor:pointer;text-align:center;font-size:.92rem;">📷 上传截图识别</label>
-      <input type="file" id="imgInput" accept="image/*" multiple style="display:none;">
+      <button type="button" id="ocrBtn" data-i18n="ocrBtn" disabled style="flex:1;opacity:.5;padding:11px;border-radius:9px;border:1px solid var(--accent);">📷 截图识别 · 维护中</button>
+      <input type="file" id="imgInput" accept="image/*" disabled multiple style="display:none;">
     </div>
-    <div class="hint" data-i18n="hintParse1">能读：Name / NRIC / Address / kWp / 面板型号数量 / Inverter(含Micro+PCS判断) / 电池型号数量 / 价格。也可以直接上传 Checklist/Invoice 截图，系统自动识别文字后填入（识别第一次会下载识别引擎，稍等十几秒）。Invoice Number 和日期还是要自己填。⚠️ 读不出的字段(面板/电池/Inverter)直接在下面表单手动填或改，生成前务必逐项检查。</div>
+    <div class="hint" data-i18n="hintParse1">能读：Name / NRIC / Address / kWp / 面板型号数量 / Inverter(含Micro+PCS判断) / 电池型号数量 / 价格。截图识别维护中，请复制单据文字后粘贴。Invoice Number 和日期还是要自己填。⚠️ 读不出的字段(面板/电池/Inverter)直接在下面表单手动填或改，生成前务必逐项检查。</div>
   </div>
 
   <div class="card" id="draftCard">
@@ -885,6 +885,8 @@ async function getOcrWorker(status){
   return ocrWorker;
 }
 async function ocrImages(files){
+  document.getElementById('status').textContent=BI('截图识别维护中，请复制单据文字后粘贴。','Image import is under maintenance. Copy and paste document text instead.');
+  return;
   const status = document.getElementById('status');
   try{
     const worker = await getOcrWorker(status);
@@ -1706,7 +1708,7 @@ const I18N = {
     tab1:'📄 安装协议', tab2:'⚡ CCC 负载表',
     mainTitle:'☀️ Solar Installation Agreement 生成器', mainSub:'填资料 → 一键生成 Spower 官方格式合同',
     pasteTitle:'📋 粘贴 CHECKLIST / INVOICE / QUOTATION 自动读取',
-    parseBtn:'⚡ 自动填入表单', ocrBtn:'📷 上传截图识别',
+    parseBtn:'⚡ 自动填入表单', ocrBtn:'📷 截图识别 · 维护中',
     draftTitle:'草稿', custTitle:'客户资料', sysTitle:'系统配置', signTitle:'签署资料',
     genWord:'📄 生成 Word (.docx)', genPdf:'🧾 生成 PDF',
     cccTitle:'⚡ CCC Load Profile 生成器', cccSub:'填资料 → 生成 TNB 格式负载表',
@@ -1718,13 +1720,13 @@ const I18N = {
     cccDateSL:'Date Start', cccDateEL:'Date End', cccInvTitle:'Inverter 配置',
     cccPatternL:'用途模式', cccPatRes:'🏠 Residential 家庭', cccPatCom:'🏢 Commercial 商业', cccPatInd:'🏭 Industrial 工业',
     cccPrevTitle:'预览', cccPrevHint:'点「生成预览」查看负载表', cccPrevBtn:'👁️ 生成预览',
-    cccExportBtn:'🌐 导出 HTML', cccInvHint:'超过 5kW inverter 需要 supply upgrade，负载表会自动保证每天至少一个时段 ≥8.0 kW 来支持申请。', cccDateSL:'Date Start (建议选星期五)', cccDateEL:'Date End (自动+3天)', hintParse1:'能读：Name / NRIC / Address / kWp / 面板型号数量 / Inverter(含Micro+PCS判断) / 电池型号数量 / 价格。也可以直接上传 Checklist/Invoice 截图，系统自动识别文字后填入。Invoice Number 和日期还是要自己填。⚠️ 读不出的字段直接手动填或改，生成前务必逐项检查。', hintDraft:'草稿只存在你自己这台设备上，别人看不到。改客户资料时先载入草稿，改完记得再保存一次。', hintPhaseType:'Hybrid：Sungrow / DEYE 一体式；Microinverter + PCS：APsystems 微逆 + 独立 PCS（保修条款会自动跟着换）', hintPdfWord:'💡 签约正式文件建议用 Word 版(100%原版格式)；PDF如有排版偏差,请用Word打开另存为PDF。', hintCccInv2:'超过 5kW inverter 需要 supply upgrade，负载表会自动保证每天至少一个时段 ≥8.0 kW 来支持申请。', hintPhaseWarn:'⚠️ 单相 inverter 超过 10kW 在现实中很少见(受限于电表安培数)，确认一下是不是应该选 Three Phase？', hintAiDisclaimer:'AI回答仅供参考,涉及报价/合同承诺以公司最新政策为准。', hintQtNote:'这份是给顾客看的报价单,不影响安装协议正式合同。生成前检查一遍产品名字和价格。'
+    cccExportBtn:'🌐 导出 HTML', cccInvHint:'超过 5kW inverter 需要 supply upgrade，负载表会自动保证每天至少一个时段 ≥8.0 kW 来支持申请。', cccDateSL:'Date Start (建议选星期五)', cccDateEL:'Date End (自动+3天)', hintParse1:'能读：Name / NRIC / Address / kWp / 面板型号数量 / Inverter(含Micro+PCS判断) / 电池型号数量 / 价格。截图识别维护中，请复制单据文字后粘贴。Invoice Number 和日期还是要自己填。⚠️ 读不出的字段直接手动填或改，生成前务必逐项检查。', hintDraft:'草稿只存在你自己这台设备上，别人看不到。改客户资料时先载入草稿，改完记得再保存一次。', hintPhaseType:'Hybrid：Sungrow / DEYE 一体式；Microinverter + PCS：APsystems 微逆 + 独立 PCS（保修条款会自动跟着换）', hintPdfWord:'💡 签约正式文件建议用 Word 版(100%原版格式)；PDF如有排版偏差,请用Word打开另存为PDF。', hintCccInv2:'超过 5kW inverter 需要 supply upgrade，负载表会自动保证每天至少一个时段 ≥8.0 kW 来支持申请。', hintPhaseWarn:'⚠️ 单相 inverter 超过 10kW 在现实中很少见(受限于电表安培数)，确认一下是不是应该选 Three Phase？', hintAiDisclaimer:'AI回答仅供参考,涉及报价/合同承诺以公司最新政策为准。', hintQtNote:'这份是给顾客看的报价单,不影响安装协议正式合同。生成前检查一遍产品名字和价格。'
   },
   en: {
     tab1:'📄 Agreement', tab2:'⚡ CCC Load Profile',
     mainTitle:'☀️ Solar Installation Agreement Generator', mainSub:'Fill in details → generate official Spower contract',
     pasteTitle:'📋 PASTE CHECKLIST / INVOICE / QUOTATION TO AUTO-READ',
-    parseBtn:'⚡ Auto-fill Form', ocrBtn:'📷 Upload Screenshot (OCR)',
+    parseBtn:'⚡ Auto-fill Form', ocrBtn:'📷 Image import · Maintenance',
     draftTitle:'Drafts', custTitle:'Customer Info', sysTitle:'System Config', signTitle:'Signing Info',
     genWord:'📄 Generate Word (.docx)', genPdf:'🧾 Generate PDF',
     cccTitle:'⚡ CCC Load Profile Generator', cccSub:'Fill in details → generate TNB-format load profile',
@@ -1736,7 +1738,7 @@ const I18N = {
     cccDateSL:'Date Start', cccDateEL:'Date End', cccInvTitle:'Inverter Config',
     cccPatternL:'Usage Pattern', cccPatRes:'🏠 Residential', cccPatCom:'🏢 Commercial', cccPatInd:'🏭 Industrial',
     cccPrevTitle:'Preview', cccPrevHint:'Click "Preview" to view the load table', cccPrevBtn:'👁️ Preview',
-    cccExportBtn:'🌐 Export HTML', cccInvHint:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot ≥8.0 kW per day to support the application.', cccDateSL:'Date Start (pick a Friday)', cccDateEL:'Date End (auto +3 days)', hintParse1:'Reads: Name / NRIC / Address / kWp / panel model & qty / Inverter (Micro+PCS detection) / battery model & qty / price. You can also upload Checklist/Invoice screenshots for OCR auto-fill. Invoice Number and date still need manual entry. \u26a0\ufe0f Fields it cannot read should be filled/edited manually -- always double check before generating.', hintDraft:'Drafts are saved only on your own device -- others cannot see them. Load the draft before editing, and save again after.', hintPhaseType:'Hybrid: Sungrow / DEYE all-in-one; Microinverter + PCS: APsystems micro-inverter + separate PCS (warranty clause switches automatically)', hintPdfWord:'\ud83d\udca1 For official signed documents, use the Word version (100% original format); if the PDF layout looks off, open the Word file and re-save as PDF.', hintCccInv2:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot \u22658.0 kW per day to support the application.', hintPhaseWarn:'\u26a0\ufe0f Single-phase inverters above 10kW are rare in practice (limited by meter amperage) -- check if this should be Three Phase instead.', hintAiDisclaimer:'AI answers are for reference only; pricing/contract commitments follow the company latest policy.', hintQtNote:'This quotation is for the customer only and does not affect the official Agreement. Double-check product names and prices before generating.'
+    cccExportBtn:'🌐 Export HTML', cccInvHint:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot ≥8.0 kW per day to support the application.', cccDateSL:'Date Start (pick a Friday)', cccDateEL:'Date End (auto +3 days)', hintParse1:'Reads: Name / NRIC / Address / kWp / panel model & qty / Inverter (Micro+PCS detection) / battery model & qty / price. Image import is under maintenance. Copy and paste document text instead. Invoice Number and date still need manual entry. \u26a0\ufe0f Fields it cannot read should be filled/edited manually -- always double check before generating.', hintDraft:'Drafts are saved only on your own device -- others cannot see them. Load the draft before editing, and save again after.', hintPhaseType:'Hybrid: Sungrow / DEYE all-in-one; Microinverter + PCS: APsystems micro-inverter + separate PCS (warranty clause switches automatically)', hintPdfWord:'\ud83d\udca1 For official signed documents, use the Word version (100% original format); if the PDF layout looks off, open the Word file and re-save as PDF.', hintCccInv2:'Inverters above 5kW need a supply upgrade; the profile guarantees at least one slot \u22658.0 kW per day to support the application.', hintPhaseWarn:'\u26a0\ufe0f Single-phase inverters above 10kW are rare in practice (limited by meter amperage) -- check if this should be Three Phase instead.', hintAiDisclaimer:'AI answers are for reference only; pricing/contract commitments follow the company latest policy.', hintQtNote:'This quotation is for the customer only and does not affect the official Agreement. Double-check product names and prices before generating.'
   }
 };
 var curLang = 'cn';   // 用 var：文件里有早于此行执行的初始化代码（如 ccRender()）会读到它，let 会因暂时性死区直接报错
@@ -3590,6 +3592,7 @@ async function openAdminModal(){
       <div style="display:flex;gap:8px;"><input id="adStale" class="kb-input" type="number" min="1" style="width:90px;" value="${Number(TEAM_SET.staleDays)||2}">
       <button id="adStaleSave" class="kb-btn">保存</button></div></div>
     <div class="frow"><label class="kb-lbl">🛠 系统维修 / System maintenance</label><p class="kb-note" style="margin:0 0 8px;">只限超级管理员。开启后，所有人会看到维护通知，直到你在这里恢复系统。</p><button id="adMaintenance" class="kb-btn red">🛠 打开维修控制</button></div>
+    ${window.openSpowerAIAdmin ? '<div class="frow"><button id="adAIControl" class="kb-btn gold">AI 用量与开关 / AI usage & controls</button></div>' : ''}
     <div class="frow"><label class="kb-lbl">团队成员 Team</label><div id="adUsers"></div></div>
   `);
   // 邀请码列表
@@ -3612,6 +3615,7 @@ async function openAdminModal(){
     $('adStaleSave').textContent='✅';
   });
   $('adMaintenance').addEventListener('click', ()=>window.openSpowerMaintenanceAdmin?.());
+  $('adAIControl')?.addEventListener('click',()=>window.openSpowerAIAdmin?.());
   renderAdminUsers();
 }
 function renderAdminUsers(){
@@ -12390,7 +12394,7 @@ let t=0;
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="ag-ui.js?v=20260923-1"></script>
-<script src="v41-shell.js?v=20260926-17005"></script>
+<script src="v41-shell.js?v=20260928-17006"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
   window.openSpowerRulesGuide=window.openSpowerRulesGuide||function(){
@@ -12687,5 +12691,8 @@ let t=0;
 <script src="spower-command.js?v=20260921-170"></script>
 <script src="spower-auth.js?v=20260908-168"></script>
 <script src="spower-proposal-builder.js?v=20260829-121"></script>
+<link rel="stylesheet" href="ai-service/dashboard.css?v=17006">
+<link rel="stylesheet" href="ai-client/client.css?v=17006">
+<script type="module" src="ai-client/main.mjs?v=17006"></script>
 <link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script></body>
 </html>

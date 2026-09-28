@@ -1,4 +1,7 @@
 .wrangler/
 internal-site/
 qa-artifacts/
+ai-service/node_modules/
+ai-service/.dev.vars*
+ai-service/worker-configuration.d.ts
 

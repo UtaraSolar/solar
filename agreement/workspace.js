@@ -26,6 +26,7 @@ const schema=[
  ['customerWitnessIc','signer','顾客见证人身份证号','Customer witness IC no.','text','']
 ];
 let step=0,changes={},clauses=[],dirty=false,busy=false,pdfCache=null;
+let revision=0,importFlow=null,lastOutput=null;
 const customModels=new Set();
 let reviewedData='';
 const reviewReminder=()=>tr('工具仅辅助填写，不代替销售核对。发送或签署前，请检查客户资料、设备型号及数量、系统容量、金额、付款条款及授权签署人，并逐页检查成品。销售人员须对自己核对确认后发出的资料负责；有疑问先向主管确认。','This tool assists preparation, not the sales review. Before sending or signing, check customer details, equipment and quantities, capacity, amounts, payment terms and authorised signers, and inspect every output page. Sales staff are responsible for the information they verify and send. Ask a supervisor if unsure.');
@@ -42,7 +43,7 @@ function data(){
  else d.batteryQty='';
  d.custName=d.custName.toUpperCase();return d;
 }
-function populate(d){customModels.clear();reviewedData='';customAcknowledged=false;for(const [id]of schema)$(id).value=String(d[id]??(id==='systemType'?'hybrid':''));}
+function populate(d){revision++;importFlow?.reset();lastOutput=null;customModels.clear();reviewedData='';customAcknowledged=false;for(const [id]of schema)$(id).value=String(d[id]??(id==='systemType'?'hybrid':''));}
 function snapshot(){return {format:'spower-ag-beta',version:1,template:'2026-09-03',savedAt:new Date().toISOString(),data:data(),changes};}
 function update(){
  syncEquipment();
@@ -62,8 +63,9 @@ function update(){
  $('batteryQty').required=!!$('batteryModel').value.trim();
  $('batteryQty').closest('label').hidden=!$('batteryModel').value.trim();
  $('pcsModel').required=$('systemType').value==='micro';
+ if($('checkSummary'))$('checkSummary').textContent=lastOutput?(lastOutput.state==='match'?tr('最新成品文字核对通过；版面仍需逐页检查。','Latest output text checks passed; review page layout before sending.'):tr('成品存在未核实内容，请打开三方核对。','Some output text is unverified. Open the cross-check.')):tr('成品核对：生成后检查实际 Word / PDF。','Output check: checks the actual Word / PDF after generation.');
 }
-function invalidate(){dirty=true;pdfCache=null;$('status').textContent='';update();}
+function invalidate(){revision++;dirty=true;reviewedData='';lastOutput=null;pdfCache=null;$('status').textContent='';update();}
 function syncEquipment(){
  for(const [id,models]of Object.entries(AGEquipment)){
   const picker=$(id+'Picker');if(!picker)continue;
@@ -145,12 +147,15 @@ async function exportAgreement(format){
  }
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.agreeDateIso)){notice('请填写有效的协议日期。','Enter a valid agreement date.');return;}
  const reviewKey=JSON.stringify(d);
+ const differences=AGCrossCheck.sourceRows(importFlow?.getSnapshot(),d).filter(r=>r.state!=='match').map(r=>({title:schema.find(s=>s[0]===r.field)?.[curLang==='en'?3:2]||r.field,before:tr('粘贴识别：','Copied source: ')+r.source,after:tr('本次采用表单：','Use current form: ')+r.form}));
+ const ruleWarnings=AGLocalCheck.inspect(d,Object.keys(edits).length).filter(i=>i.level==='warning').map(i=>i[curLang]).join('\n');
  if(!custom&&reviewedData!==reviewKey){
-  if(!await AGConfirm.ask({title:tr('生成前核对','Review before generation'),message:reviewReminder(),acknowledgement:tr('我会逐页核对成品后才发送。','I will review every output page before sending.'),confirmLabel:tr('继续生成','Generate'),cancelLabel:tr('取消','Cancel')})){notice('已取消生成，请先核对资料。','Generation cancelled. Review the details first.');return;}
+  if(!await AGConfirm.ask({title:tr('生成前核对','Review before generation'),message:reviewReminder()+(ruleWarnings?'\n\n'+ruleWarnings:''),items:differences,acknowledgement:tr('我已核对提示和差异，确认采用当前表单，并会逐页核对成品后才发送。','I reviewed the notices and differences, confirm the current form values, and will review every output page before sending.'),confirmLabel:tr('继续生成','Generate'),cancelLabel:tr('取消','Cancel')})){notice('已取消生成，请先核对资料。','Generation cancelled. Review the details first.');return;}
   reviewedData=reviewKey;
  }
  if(custom){
   const items=clauses.filter(c=>Object.hasOwn(edits,c.id)).map(c=>({title:c.section+' · '+(c.index+1),before:tr('原文：\n','Original:\n')+clauseOriginal(c),after:tr('修改后：\n','Edited:\n')+(edits[c.id]||tr('（删除内容）','(Removed text)'))}));
+  items.push(...differences);
   if(!await AGConfirm.ask({title:tr('第一次确认 · 核对改动','Confirmation 1 of 2 · Review changes'),message:tr('请核对本次 '+items.length+' 段改动。这里只影响当前客户，不会更新公司母版。','Review the '+items.length+' changed paragraphs. These affect this customer only, not the company master.'),items,acknowledgement:tr('我已逐项核对以上改动。','I have reviewed each change above.'),confirmLabel:tr('下一步','Continue'),cancelLabel:tr('返回修改','Back to editing')})){notice('已取消生成，没有下载文件。','Generation cancelled. No file was downloaded.');return;}
   const layoutNotice=format==='word'?tr('将生成保留公司 Word 排版设置的自定义 Word；较长文字仍可能自然增加页数。','Custom Word retains company Word layout settings; longer text can still add pages.'):tr('将免费在本机生成自定义 PDF。它会重新分页，页数、间距可能与公司 Word 不同，较长内容可能增加页数。需要公司 Word 排版请取消并选择 Word。','A custom PDF will be generated free on this device. Browser pagination, page count and spacing may differ from Word; longer text can add pages. Cancel and choose Word if you need company Word formatting.');
   if(!await AGConfirm.ask({title:tr('第二次确认 · 使用前检查','Confirmation 2 of 2 · Final check'),message:customReminder()+'\n\n'+layoutNotice,acknowledgement:tr('我确认本次修改符合客户约定与公司要求，理解上述排版说明，并会核对成品后才发送，由我对确认发出的内容负责。','I confirm these changes match the customer agreement and company requirements, understand the layout notice, and will review the output before sending. I take responsibility for the content I confirm and send.'),confirmLabel:tr('确认并生成','Confirm & generate'),cancelLabel:tr('取消','Cancel')})){notice('已取消生成，没有下载文件。','Generation cancelled. No file was downloaded.');return;}
@@ -159,18 +164,28 @@ async function exportAgreement(format){
  busy=true;update();notice('正在本机生成，请稍候…','Generating on this device…');
  try{
    const name=(d.custName||'Customer').replace(/[^A-Za-z0-9]+/g,'_')+'_Solar_Installation_Agreement';
+   const verify=async report=>{
+    if(reviewKey!==JSON.stringify(data())||JSON.stringify(edits)!==JSON.stringify(changes))throw Error(tr('资料在生成期间变化，请重新生成。','Details changed during generation. Generate again.'));
+    lastOutput=report;
+    if(report.state!=='match')throw Error(tr('成品文字未通过核对，已暂停下载。请打开三方核对查看。','Output text checks did not pass. Download paused; open the cross-check for details.'));
+   };
    if(custom&&format==='word'){
      const zip=await AGCustomWord.packageFor(d,edits);
+     await verify(await AGCrossCheck.word(zip,d,edits));
      download(await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name+'_Custom.docx');
    }else if(custom){
      const key=JSON.stringify({d,edits});
      if(!pdfCache||pdfCache.key!==key){const generated=await AGCustomPdf.build(d,edits);pdfCache={key,blob:generated.pdf,pages:generated.pages};}
+     if(!pdfCache.check)pdfCache.check=await AGCrossCheck.pdf(pdfCache.blob,d,edits);
+     await verify(pdfCache.check);
      if(format==='preview')await showAgPdfPreview(pdfCache.blob,{filename:name+'_Custom.pdf',custom:true});else download(pdfCache.blob,name+'_Custom.pdf');
    }else if(format==='word'){
-     const zip=await AGCore.word(d);download(await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name+'.docx');
+     const zip=await AGCore.word(d);await verify(await AGCrossCheck.word(zip,d));download(await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name+'.docx');
    }else{
      const key=JSON.stringify(d);
      if(!pdfCache||pdfCache.key!==key)pdfCache={key,blob:await buildAgOfficialPdf(AGCore.values(d))};
+     if(!pdfCache.check)pdfCache.check=await AGCrossCheck.pdf(pdfCache.blob,d);
+     await verify(pdfCache.check);
      if(format==='preview')await showAgPdfPreview(pdfCache.blob,{filename:name+'.pdf'});else download(pdfCache.blob,name+'.pdf');
    }
    if(custom)notice(format==='word'?'已生成自定义 Word，请逐页核对后再发送。':'已生成自定义 PDF（'+pdfCache.pages+' 页），请核对条款、编号及分页后再发送。',format==='word'?'Custom Word generated. Review every page before sending.':'Custom PDF generated ('+pdfCache.pages+' pages). Review clauses, numbering and pagination before sending.');
@@ -216,36 +231,37 @@ async function restore(raw){
  populate(d);changes=nextChanges;dirty=false;pdfCache=null;go(0);language();notice('草稿已载入，请核对签署人及条款。','Draft loaded. Review the signer and clause changes.');
 }
 function initialise(){
- const checkButton=text('button',tr('检查资料（本机）','Check details (local)'));checkButton.type='button';checkButton.id='checkDetails';checkButton.dataset.cn='检查资料（本机）';checkButton.dataset.en='Check details (local)';
+ const checkButton=text('button',tr('三方核对','Cross-check'));checkButton.type='button';checkButton.id='checkDetails';checkButton.dataset.cn='三方核对';checkButton.dataset.en='Cross-check';
  document.querySelector('.export-actions').prepend(checkButton);
  checkButton.onclick=()=>{
   $('changesDialog').querySelector('h2').textContent=tr('资料检查','Detail checks');
   const issues=AGLocalCheck.inspect(data(),Object.keys(changes).length),host=$('changesList');host.replaceChildren(text('strong',tr('本机规则检查 · 不是 AI 审批','Local rule check · not AI approval')));
+  const source=importFlow?.getSnapshot();
+  host.append(text('h3',tr('粘贴资料 ↔ 当前表单','Copied details ↔ current form')));
+  if(!source)host.append(text('p',tr('本次页面没有已确认的粘贴来源，来源一侧无法核对。仍可手动填写和生成。','No confirmed pasted source in this session. Source comparison is unavailable; manual entry and generation remain available.')));
+  else for(const row of AGCrossCheck.sourceRows(source,data())){
+   const field=schema.find(s=>s[0]===row.field),block=text('article','','check-row');
+   block.append(text('strong',(row.state==='match'?'✓ ': '⚠ ')+(field?.[curLang==='en'?3:2]||row.field)),text('p',tr('来源：','Source: ')+row.source),text('p',tr('表单：','Form: ')+row.form));host.append(block);
+  }
+  host.append(text('h3',tr('当前表单 ↔ 最新成品','Current form ↔ latest output')));
+  if(!lastOutput)host.append(text('p',tr('尚未生成当前资料的成品，或资料已修改；生成时自动核对实际文件。','No output for the current details, or details have changed. The actual file is checked during generation.')));
+  else{
+   host.append(text('p',lastOutput.format.toUpperCase()+' · '+(lastOutput.state==='match'?tr('文字核对通过','Text checks passed'):tr('有内容未核实','Content unverified'))+' · '+lastOutput.checked+tr(' 段',' paragraphs')+(lastOutput.pages?' · '+lastOutput.pages+tr(' 页',' pages'):'')));
+   for(const error of lastOutput.errors)host.append(text('p','⚠ '+error.field+' · '+tr('生成内容与确认资料未能匹配，请核对或反馈。','Generated content could not be matched to confirmed details. Please review or report it.')));
+   host.append(text('p',tr('自动核对检查文字，不代替分页、签名位置及完整版面的人工检查。','Automatic checks compare text. Page layout, signature placement and the complete document still need visual review.'),'muted'));
+  }
+  host.append(text('h3',tr('填写提示','Form checks')));
   for(const issue of issues){const field=schema.find(s=>s[0]===issue.field);host.append(text('p',(issue.level==='required'?'🔴 ':issue.level==='warning'?'⚠️ ':'ℹ️ ')+(field?field[curLang==='en'?3:2]+': ':'')+issue[curLang]));}
   if(!issues.some(i=>i.level!=='info'))host.append(text('p',tr('本次基础检查未发现需提示的差异；不代表合同或设备配置已获批准。仍须人工逐页核对。','No differences flagged by these basic checks. This is not approval of the contract or equipment configuration. Review every page manually.')));
   $('changesDialog').showModal();
  };
- const pdfLabel=text('button',tr('读取 PDF 单据（本机）','Read PDF document (local)'));pdfLabel.type='button';pdfLabel.id='importPdf';pdfLabel.dataset.cn='读取 PDF 单据（本机）';pdfLabel.dataset.en='Read PDF document (local)';
- const pdfInput=document.createElement('input');pdfInput.type='file';pdfInput.accept='.pdf,application/pdf';pdfInput.hidden=true;pdfInput.id='importPdfFile';
- $('parseText').after(pdfLabel,pdfInput);pdfLabel.onclick=()=>pdfInput.click();
- pdfInput.onchange=async()=>{
-  const file=pdfInput.files[0];if(!file)return;let task,doc;
-  try{
-   if(file.size>15*1024*1024)throw Error(tr('PDF 超过 15 MB，请缩小后再试。','PDF exceeds 15 MB. Use a smaller file.'));
-   pdfLabel.disabled=true;notice('正在本机读取 PDF；文件不会上传。','Reading PDF locally. The file is not uploaded.');
-   const pdfjs=await import('../vendor/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.min.mjs',location.href).href;
-   task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});doc=await task.promise;
-   if(doc.numPages>30)throw Error(tr('仅支持最多 30 页的单据。','Documents up to 30 pages are supported.'));
-   let source='';for(let n=1;n<=doc.numPages;n++){const content=await(await doc.getPage(n)).getTextContent();source+=content.items.map(item=>item.str+(item.hasEOL?'\n':' ')).join('')+'\n';if(source.length>200000)throw Error(tr('单据文字过多，请分开读取。','Too much text. Split the document.'));}
-   if(!source.trim())throw Error(tr('这是扫描 PDF，暂不支持本机 OCR。请手动填写或使用主站 OCR。','Scanned PDF: local OCR is not available. Enter details manually or use main-site OCR.'));
-   $('pasteText').value=source;notice('已读取文字，请核对提取结果；无法识别的字段需手动填写。','Text read. Review extracted results; enter unrecognised fields manually.');$('parseText').click();
-  }catch(e){$('status').textContent=tr('读取失败：','Read failed: ')+e.message;}
-  finally{if(task)await task.destroy();pdfLabel.disabled=false;pdfInput.value='';}
- };
+ const pdfLabel=text('button',tr('PDF / 截图识别 · 维护中','PDF / image import · Maintenance'));pdfLabel.type='button';pdfLabel.id='importPdf';pdfLabel.disabled=true;pdfLabel.dataset.cn='PDF / 截图识别 · 维护中';pdfLabel.dataset.en='PDF / image import · Maintenance';
+ $('parseText').after(pdfLabel);
+ const checkSummary=text('p','','muted');checkSummary.id='checkSummary';document.querySelector('.export-actions').after(checkSummary);
  const releaseButton=text('button','更新说明');releaseButton.id='betaUpdates';releaseButton.type='button';releaseButton.dataset.cn='更新说明';releaseButton.dataset.en='Updates';
  document.querySelector('.top-actions').prepend(releaseButton);
  const reminder=text('p',reviewReminder(),'sales-reminder');reminder.id='salesReminder';document.querySelector('.export-actions').before(reminder);
- releaseButton.onclick=()=>{$('changesList').replaceChildren(text('strong','170.05 · 2026-09-25'),text('p',tr('移除黄色测试说明及 AG Beta 标记。自定义 PDF 免费在本机生成、预览和下载，页数及间距可能变化；需保留公司 Word 排版请选择 Word。自定义导出需核对改动、确认使用责任两次主动勾选，取消不生成。改进多行 Invoice 识别，支持分开的逆变器型号、电池型号与数量、金额优先级和单位提示；识别结果确认后才填入。公司母版、原版 PDF 和报价计算不变。','Removed the yellow test notice and AG Beta labels. Custom PDF generation, preview and download are free and local; pagination and spacing may change. Choose Word to retain company Word formatting. Custom exports require two unchecked confirmations; cancelling generates nothing. Improved multiline Invoice extraction, split inverter models, battery models and quantities, total priority and unit notices; results are applied only after review. The company master, original PDF and quotation calculations are unchanged.')));$('changesDialog').showModal();};
+ releaseButton.onclick=()=>{$('changesDialog').querySelector('h2').textContent=tr('更新说明','Updates');$('changesList').replaceChildren(text('strong','170.06 · Phase 1–3'),text('p',tr('粘贴 Quotation / Invoice 后可逐项选择填入，并显示原文依据。新增粘贴资料、当前表单、实际 Word/PDF 的三方文字核对。可选 AI 整理不规则设备文字，发送前确认，返回后逐项选择；超管可管理开关及用量。PDF／截图导入维护中。原版母版、可编辑容量、选填 SP 单号及自定义双重确认保留。','Paste a quotation / invoice, review source evidence and choose fields to apply. Cross-check copied details, the current form and actual Word/PDF text. Optional AI organises irregular equipment text with consent and per-field review; Super Admin controls availability and gateway usage. PDF/image import is under maintenance. Company templates, editable capacity, optional SP number and two custom-export confirmations remain.')));$('changesDialog').showModal();};
  const clearSaved=text('button',tr('删除本机草稿','Delete saved draft'));clearSaved.type='button';clearSaved.id='deleteDraft';clearSaved.dataset.cn='删除本机草稿';clearSaved.dataset.en='Delete saved draft';
  clearSaved.onclick=()=>{if(confirm(tr('删除本机保存的草稿？此操作无法撤销，当前表单不会清空。','Delete the saved draft? This cannot be undone. The current form stays unchanged.'))){try{localStorage.removeItem(draftKey);notice('已删除本机草稿；当前表单仍保留。','Saved draft deleted; the current form is unchanged.');}catch{notice('无法访问本机存储。','Local storage is unavailable.');}}};
  document.querySelector('.nav-footer').append(clearSaved);
@@ -267,20 +283,7 @@ function initialise(){
  $('previous').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
  $('language').onclick=()=>{curLang=curLang==='en'?'cn':'en';$('status').textContent='';language();};
  $('previewPdf').onclick=()=>exportAgreement('preview');$('downloadPdf').onclick=()=>exportAgreement('pdf');$('downloadWord').onclick=()=>exportAgreement('word');
- $('parseText').onclick=async()=>{
-   let result;try{result=AGCore.parseDetailed($('pasteText').value);}catch(e){$('status').textContent=e.message;return;}
-   const parsed=result.fields;
-   const found=Object.entries(parsed).filter(([id])=>schema.some(s=>s[0]===id));
-   if(!found.length){notice('未识别到字段，请手动填写。','No fields found. Enter the details manually.');return;}
-   const labels=found.map(([id,v])=>({title:schema.find(s=>s[0]===id)[curLang==='en'?3:2],before:tr('当前：','Current: ')+($(id).value||tr('（空）','(blank)')),after:tr('识别：','Extracted: ')+(v||tr('（无／清空）','(none / clear)'))}));
-   const contactLines=Object.entries(result.contacts).map(([key,v])=>(key==='phone'?tr('电话：','Phone: '):tr('邮箱：','Email: '))+v);
-   const explanation=tr('仅在本机识别，未上传。确认后才填入以下字段，其余资料保持不变。','Extracted locally, not uploaded. Only these fields will be applied after confirmation; others stay unchanged.')+
-    (result.warnings.length?'\n\n'+result.warnings.map(w=>w[curLang]).join('\n'):'')+
-    (contactLines.length?'\n\n'+tr('另外识别到（母版没有对应位置，不填入协议或保存到草稿）：\n','Also detected (not inserted into the agreement or saved in drafts because the master has no matching fields):\n')+contactLines.join('\n'):'');
-   if(await AGConfirm.ask({title:tr('核对识别结果','Review extracted details'),message:explanation,items:labels,acknowledgement:tr('我已核对识别内容及提示。','I have checked the extracted details and notices.'),confirmLabel:tr('确认填入','Apply details'),cancelLabel:tr('取消','Cancel')})){
-     for(const [id,v]of found)$(id).value=v;$('pasteText').value='';invalidate();notice('已填入识别字段，请逐项核对。','Extracted fields applied. Review each field.');
-   }
- };
+ importFlow=AGImportFlow.mount({schema,getData:data,getVersion:()=>revision,tr,notice,apply:values=>{for(const [id,value]of Object.entries(values))$(id).value=value;invalidate();}});
  $('newDraft').onclick=()=>{if(!confirm(tr('清空当前客户和自定义条款，开始新草稿？请先保存需要的资料。','Clear this customer and all clause changes? Save anything you need first.')))return;populate({});changes={};$('pasteText').value='';dirty=false;pdfCache=null;go(0);language();notice('新草稿不会沿用上一位客户的条款。','New draft started without previous-customer changes.');};
  $('saveDraft').onclick=()=>{try{const old=JSON.parse(localStorage.getItem(draftKey)||'null');if(old?.data?.custName&&old.data.custName!==data().custName&&!confirm(tr('这会替换本机保存的另一位客户草稿。已导出备份并继续？','This replaces a different customer’s saved draft. Have you exported a backup and want to continue?')))return;localStorage.setItem(draftKey,JSON.stringify(snapshot()));dirty=false;notice('已保存本机草稿。共享设备使用后请删除，或导出草稿文件。','Draft saved on this device. Delete it after use on shared devices, or export a draft file.');}catch{notice('无法写入本机，请使用导出草稿文件。','Local saving is unavailable. Export a draft file instead.');}};
  $('loadDraft').onclick=async()=>{try{const raw=localStorage.getItem(draftKey);if(!raw){notice('没有已保存的草稿。','No saved draft.');return;}await restore(JSON.parse(raw));}catch(e){$('status').textContent=e.message;}};
