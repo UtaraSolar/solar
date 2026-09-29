@@ -1,5 +1,14 @@
 # AG Phase 1–3 review build — 2026-09-27
 
+## Production acceptance complete — 2026-09-29
+
+- Corrected release deployed as `32f27f69-2741-4b9e-a24f-47994125b31e`; Git source `e6f3b29` was pushed by fast-forward to origin/main. Git-triggered production deployment `29d56ea2-9404-4ab7-b2da-80f498b63093` carries the same release. All 83 build files matched after normalising Windows/Git text line endings; binary assets matched byte-for-byte. No content drift found.
+- Repeated the production browser suite after Git deployment: both 1440px and 390px passed with zero page errors. Actual original/custom Word/PDF downloads, preview-byte equality, input/output corruption checks, bilingual flow, 740W selection/export, source reset, consent/cancel and unavailable-AI fallback passed. AI calls in this suite are mocked and do not consume production quota.
+- Production real-provider smoke returned a grounded human-review response. In the signed-in Chrome session, Super Admin statistics loaded real production counts with no error console logs; no policy or role changes were saved. The real AG equipment-text consent dialog was verified after the CSP fix, followed by one synthetic equipment-only request. The tab was no longer available at final follow-up, so do not claim a second visual inspection of that request's returned dialog.
+- Downloaded 740W PDFs contain the expected model on page 17, retain 18 pages and render identically across desktop/mobile on every page. Schedule I was visually inspected for clipping/overlap. The company Word/PDF master assets, generation core, fixed PDF export and instalment tool have no diff from the prior production baseline.
+- Production AI metadata readback: 3 succeeded requests / 1800 conservative units on UTC 2026-09-28; this is gateway-wide usage, not all necessarily this audit and not actual Cloudflare neuron billing. Defaults remain extraction on, login not required, not paused. No quota reset, paid fallback or customer write was performed.
+- Public update notes contain 170.06 and the 740W addition; 720W is retained. Final artifacts: `qa-artifacts/phase3/production-report.json`, `production-assets.json`, `production-gateway.json`, `740w-1440.pdf`, `740w-390.pdf`. Existing rollback baseline is retained.
+
 ## Production rollout preparation — 2026-09-28
 
 - First Pages rollout `350ce82c` (source `aa09733`) matched all 83 built assets. Post-deploy browser testing caught a production-only CSP omission: the AI host was missing from connect-src, so the browser correctly blocked requests before consent. Added the exact production host (no wildcard), a regression assertion and diagnostic capture; no consent bypass or data transmission occurred in the failed test.
