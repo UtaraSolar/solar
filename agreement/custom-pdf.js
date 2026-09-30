@@ -62,7 +62,11 @@
    const zip=await AGCustomWord.packageFor(data,edits),body=await zip.file('word/document.xml').async('string'),blocks=model(body,await zip.file('word/numbering.xml').async('string'));
    const changedCover=Object.keys(edits).some(id=>Number(id.slice(1))<24);
    const {PDFDocument,rgb,degrees}=PDFLib;
-   const original=await PDFDocument.load(await(await buildAgOfficialPdf(AGCore.values(data))).arrayBuffer());
+   // Only the unchanged cover is copied. Do not force reflowing Schedule I values
+   // through the discarded fixed-page slots (long commercial models may not fit).
+   const values=AGCore.values(data),coverValues=Object.fromEntries(Object.keys(values).map(k=>[k,'']));
+   if(!changedCover)for(const slot of window.__AG_PDF_TEMPLATE__.slots.filter(s=>s.paragraph<24))for(const m of slot.text.matchAll(/\{\{(\w+)\}\}/g))coverValues[m[1]]=values[m[1]];
+   const original=await PDFDocument.load(await(await buildAgOfficialPdf(coverValues)).arrayBuffer());
    const doc=await PDFDocument.create();doc.registerFontkit(fontkit);
    const fonts={regular:await doc.embedFont(await AGOfficialPdfFonts.bytes(original,'AGRegular'),{subset:true}),bold:await doc.embedFont(await AGOfficialPdfFonts.bytes(original,'AGBold'),{subset:true})};
    const allowed=new Set(fonts.regular.getCharacterSet());

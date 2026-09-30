@@ -26,7 +26,7 @@ async function download(page,id,file,confirmations=0){const pending=page.waitFor
   });
   await page.goto(base+'/agreement/',{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#clauseSection').options.length>10);
   assert.equal(await page.locator('#importPdf').isDisabled(),true);assert.equal(await page.locator('#importPdfFile').count(),0);
-  await page.locator('.import-box summary').click();await page.locator('#pasteText').fill(source);await page.locator('#parseText').click();
+  await page.locator('.import-box:has(#pasteText) summary').click();await page.locator('#pasteText').fill(source);await page.locator('#parseText').click();
   assert.equal(await page.locator('#importApply').isDisabled(),true);await page.locator('#agImportReview').getByRole('button',{name:'取消',exact:true}).click();assert.equal(await page.locator('#custName').inputValue(),'');
   await page.locator('#parseText').click();assert.match(await page.locator('#agImportReview').innerText(),/原文依据/);await page.locator('#importAcknowledge').check();await page.locator('#importApply').click();
   assert.equal(await page.locator('#custName').inputValue(),'QA PHASE CUSTOMER');assert.equal(await page.locator('#pasteText').inputValue(),'');assert.equal(await page.locator('#batteryQty').inputValue(),'2 UNIT');assert.match(await page.locator('#batteryModel').inputValue(),/KW/);

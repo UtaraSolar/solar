@@ -15,6 +15,9 @@
   for(const [name,ic]of [['companyWitness','companyWitnessIc'],['customerWitness','customerWitnessIc']])if(!!String(d[name]||'').trim()!==!!String(d[ic]||'').trim())add('warning',name,'见证人姓名与身份证资料未填写完整。','Witness name and identification details are incomplete.');
   if(!d.invoiceNo)add('info','invoiceNo','SP 单号留空（允许），发送前按公司流程核对。','SP number is blank (allowed); check company requirements before sending.');
   if(!d.batteryModel)add('info','batteryModel','未包含电池，请确认这是本次方案。','No battery included; confirm this is the intended system.');
+  for(const field of ['inverterQty','hybridQty','pcsQty','sbduQty','rsdQty'])if(d[field]&&!(Number.isInteger(number(d[field]))&&number(d[field])>0))add('warning',field,'附加设备数量应为正整数，请核对。','Check additional equipment quantity: expected a positive whole number.');
+  for(const field of ['pcsAmount','sbduAmount','rsdAmount'])if(d[field]&&!(number(d[field])>=0))add('warning',field,'设备金额格式不明确，请核对；不会计入系统总价。','Check the equipment amount format. It is not added to the system total.');
+  for(const prefix of ['hybrid','pcs','sbdu','rsd'])if(d[prefix+'Model']&&!d[prefix+'Qty']&&!(prefix==='pcs'&&d.systemType==='micro'))add('warning',prefix+'Qty','已填写附加设备型号但没有数量，请核对。','An additional equipment model has no quantity. Please review.');
   if(changedCount)add('warning','clauses',`有 ${changedCount} 段自定义文字。覆盖段落可能与表单不同；须核对重复资料、付款比例、编号及引用，系统没有审核法律效力。`,`${changedCount} custom paragraphs. Overrides may differ from form data. Review repeated details, payment percentages, numbering and references. Legal validity has not been assessed.`);
   return issues;
  }

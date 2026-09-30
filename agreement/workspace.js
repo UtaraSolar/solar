@@ -15,7 +15,8 @@ const schema=[
  ['panelQty','system','太阳能板数量','Number of panels','text','16 PCS',true],
  ['systemType','system','逆变器类型','Inverter type','select',''],
  ['inverterModel','system','逆变器品牌与型号','Inverter brand and model','text','',true],
- ['pcsModel','system','PCS 型号（微逆必填）','PCS model (required for microinverter)','text',''],
+ ['pcsModel','commercial','PCS 型号（微逆必填，其他类型选填）','PCS model (required for micro; optional otherwise)','text',''],
+ ...AGCommercial.schema,
  ['batteryModel','system','电池品牌与型号（无电池留空）','Battery brand / model (blank if none)','text',''],
  ['batteryQty','system','电池数量','Number of batteries','text',''],
  ['salesName','signer','公司授权签署人','Company authorised signer','text','',true],
@@ -45,12 +46,13 @@ function data(){
 }
 function populate(d){revision++;importFlow?.reset();lastOutput=null;customModels.clear();reviewedData='';customAcknowledged=false;for(const [id]of schema)$(id).value=String(d[id]??(id==='systemType'?'hybrid':''));}
 function snapshot(){return {format:'spower-ag-beta',version:1,template:'2026-09-03',savedAt:new Date().toISOString(),data:data(),changes};}
+function effectiveEdits(d=data()){return AGCommercial.effectiveEdits(d,changes,clauses);}
 function update(){
  syncEquipment();
  updateCapacity();
  if($('salesReminder'))$('salesReminder').textContent=reviewReminder();
  $('summaryName').textContent=$('custName').value||tr('新客户协议','New agreement');
- const count=Object.keys(changes).length;
+ const extra=AGCommercial.extraLines(data()),count=Object.keys(changes).length+(extra.length?1:0);
  $('summaryMode').textContent=count?tr('自定义草稿','Custom draft'):tr('公司原版','Company original');
  $('missingCount').textContent=AGValidation.missing(data()).length;
  $('changeCount').textContent=count;
@@ -59,7 +61,8 @@ function update(){
  for(const id of ['previewPdf','downloadPdf'])$(id).disabled=busy;
  $('downloadWord').disabled=busy;
  $('downloadWord').textContent=count?tr('下载自定义 Word','Download Custom Word'):tr('下载 Word','Download Word');
- $('pcsModel').closest('label').hidden=$('systemType').value!=='micro';
+ if(extra.length||$('systemType').value==='micro')$('commercialSection').open=true;
+ $('commercialSummary').textContent=extra.join('\n');
  $('batteryQty').required=!!$('batteryModel').value.trim();
  $('batteryQty').closest('label').hidden=!$('batteryModel').value.trim();
  $('pcsModel').required=$('systemType').value==='micro';
@@ -128,7 +131,7 @@ function language(){
  document.documentElement.lang=curLang==='en'?'en':'zh-CN';
  document.querySelectorAll('[data-cn][data-en]').forEach(el=>el.textContent=el.dataset[curLang]);
  $('language').textContent=curLang==='en'?'中文':'EN';
- const options=$('systemType').options;options[0].textContent=tr('混合逆变器','Hybrid inverter');options[1].textContent=tr('微逆 + PCS','Microinverter + PCS');
+ const options=$('systemType').options;options[0].textContent=tr('混合逆变器','Hybrid inverter');options[1].textContent=tr('微逆 + PCS','Microinverter + PCS');options[2].textContent=tr('组串逆变器（String / On-grid）','String / On-grid inverter');
  $('icAddress').placeholder=tr('留空则使用安装地址','Leave blank to use installation address');
  update();renderClauses();
 }
@@ -136,11 +139,11 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 function notice(cn,en){$('status').textContent=tr(cn,en);}
 async function exportAgreement(format){
  if(busy)return;
- const edits={...changes},custom=Object.keys(edits).length>0;
+ let edits;try{edits=effectiveEdits();}catch(e){$('status').textContent=e.message;return;}const custom=Object.keys(edits).length>0;
  const d=data(),missing=AGValidation.missing(d);
  schema.forEach(([id])=>$(id).removeAttribute('aria-invalid'));
  if(missing.length){
-   const id=missing[0],field=schema.find(s=>s[0]===id);go({customer:0,system:1,signer:2}[field[1]]);
+   const id=missing[0],field=schema.find(s=>s[0]===id);go({customer:0,system:1,commercial:1,signer:2}[field[1]]);
    if(AGEquipment[id]){customModels.add(id);syncEquipment();}
    $(id).setAttribute('aria-invalid','true');$(id).focus();
    notice('请补齐：'+missing.map(k=>schema.find(s=>s[0]===k)[2]).join('、'),'Complete: '+missing.map(k=>schema.find(s=>s[0]===k)[3]).join(', '));return;
@@ -160,12 +163,12 @@ async function exportAgreement(format){
   const layoutNotice=format==='word'?tr('将生成保留公司 Word 排版设置的自定义 Word；较长文字仍可能自然增加页数。','Custom Word retains company Word layout settings; longer text can still add pages.'):tr('将免费在本机生成自定义 PDF。它会重新分页，页数、间距可能与公司 Word 不同，较长内容可能增加页数。需要公司 Word 排版请取消并选择 Word。','A custom PDF will be generated free on this device. Browser pagination, page count and spacing may differ from Word; longer text can add pages. Cancel and choose Word if you need company Word formatting.');
   if(!await AGConfirm.ask({title:tr('第二次确认 · 使用前检查','Confirmation 2 of 2 · Final check'),message:customReminder()+'\n\n'+layoutNotice,acknowledgement:tr('我确认本次修改符合客户约定与公司要求，理解上述排版说明，并会核对成品后才发送，由我对确认发出的内容负责。','I confirm these changes match the customer agreement and company requirements, understand the layout notice, and will review the output before sending. I take responsibility for the content I confirm and send.'),confirmLabel:tr('确认并生成','Confirm & generate'),cancelLabel:tr('取消','Cancel')})){notice('已取消生成，没有下载文件。','Generation cancelled. No file was downloaded.');return;}
  }
- if(reviewKey!==JSON.stringify(data())||JSON.stringify(edits)!==JSON.stringify(changes)){notice('资料已变化，请重新核对确认。','Details changed. Please review and confirm again.');return;}
+ if(reviewKey!==JSON.stringify(data())||JSON.stringify(edits)!==JSON.stringify(effectiveEdits())){notice('资料已变化，请重新核对确认。','Details changed. Please review and confirm again.');return;}
  busy=true;update();notice('正在本机生成，请稍候…','Generating on this device…');
  try{
    const name=(d.custName||'Customer').replace(/[^A-Za-z0-9]+/g,'_')+'_Solar_Installation_Agreement';
    const verify=async report=>{
-    if(reviewKey!==JSON.stringify(data())||JSON.stringify(edits)!==JSON.stringify(changes))throw Error(tr('资料在生成期间变化，请重新生成。','Details changed during generation. Generate again.'));
+    if(reviewKey!==JSON.stringify(data())||JSON.stringify(edits)!==JSON.stringify(effectiveEdits()))throw Error(tr('资料在生成期间变化，请重新生成。','Details changed during generation. Generate again.'));
     lastOutput=report;
     if(report.state!=='match')throw Error(tr('成品文字未通过核对，已暂停下载。请打开三方核对查看。','Output text checks did not pass. Download paused; open the cross-check for details.'));
    };
@@ -214,10 +217,11 @@ function clauseOriginal(c){return c.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>AGCor
 function review(){
  $('changesDialog').querySelector('h2').textContent=tr('本次客户改动','Changes for this customer');
  const host=$('changesList');host.replaceChildren();
- for(const c of clauses.filter(c=>Object.hasOwn(changes,c.id))){
-   const item=text('article','','change');item.append(text('strong',c.section+' · '+(c.index+1)),text('p',tr('原文：\n','Original:\n')+clauseOriginal(c)),text('p',tr('修改后：\n','Edited:\n')+(changes[c.id]||tr('（删除内容）','(Removed text)'))));host.append(item);
+ const edits=effectiveEdits();
+ for(const c of clauses.filter(c=>Object.hasOwn(edits,c.id))){
+   const item=text('article','','change');item.append(text('strong',c.section+' · '+(c.index+1)),text('p',tr('原文：\n','Original:\n')+clauseOriginal(c)),text('p',tr('修改后：\n','Edited:\n')+(edits[c.id]||tr('（删除内容）','(Removed text)'))));host.append(item);
  }
- if(!Object.keys(changes).length)host.append(text('p',tr('未修改任何条款。','No clause changes.')));
+ if(!Object.keys(edits).length)host.append(text('p',tr('未修改任何条款。','No clause changes.')));
  $('changesDialog').showModal();
 }
 async function restore(raw){
@@ -225,7 +229,7 @@ async function restore(raw){
  if(!raw.data||typeof raw.data!=='object'||Array.isArray(raw.data))throw Error('Invalid draft data');
  const d={};
  for(const [id]of schema){const v=raw.data[id]??'';if(typeof v!=='string'||v.length>10000)throw Error('Invalid field: '+id);d[id]=v;}
- if(!['hybrid','micro'].includes(d.systemType))throw Error('Invalid inverter type');
+ if(!['hybrid','micro','string'].includes(d.systemType))throw Error('Invalid inverter type');
  const nextChanges=await AGClauses.clean(raw.changes??{});
  if(!confirm(tr('载入将替换当前表单和条款草稿，是否继续？','Replace the current form and clause draft?')))return;
  populate(d);changes=nextChanges;dirty=false;pdfCache=null;go(0);language();notice('草稿已载入，请核对签署人及条款。','Draft loaded. Review the signer and clause changes.');
@@ -262,15 +266,21 @@ function initialise(){
  document.querySelector('.top-actions').prepend(releaseButton);
  const reminder=text('p',reviewReminder(),'sales-reminder');reminder.id='salesReminder';document.querySelector('.export-actions').before(reminder);
  releaseButton.onclick=()=>{$('changesDialog').querySelector('h2').textContent=tr('更新说明','Updates');$('changesList').replaceChildren(text('strong','170.06 · Phase 1–3'),text('p',tr('粘贴 Quotation / Invoice 后可逐项选择填入，并显示原文依据。新增粘贴资料、当前表单、实际 Word/PDF 的三方文字核对。可选 AI 整理不规则设备文字，发送前确认，返回后逐项选择；超管可管理开关及用量。PDF／截图导入维护中。原版母版、可编辑容量、选填 SP 单号及自定义双重确认保留。','Paste a quotation / invoice, review source evidence and choose fields to apply. Cross-check copied details, the current form and actual Word/PDF text. Optional AI organises irregular equipment text with consent and per-field review; Super Admin controls availability and gateway usage. PDF/image import is under maintenance. Company templates, editable capacity, optional SP number and two custom-export confirmations remain.')));$('changesDialog').showModal();};
+ releaseButton.addEventListener('click',()=>{$('changesList').prepend(text('strong','170.07 · '+tr('工厂／店屋附加设备','Factory / shoplot equipment')),text('p',tr('可填写主逆变器数量、额外 Hybrid、PCS、SBDU、RSD 的型号、数量与选填金额。粘贴商业报价后逐项核对；空白与 X 不视为设备，RSD 数量不会变成电池数量。附加内容写入本次 Schedule I，导出前双重确认。金额不改合约总价，发送前逐页检查。','Enter main inverter quantity and additional hybrid, PCS, SBDU and RSD models, quantities and optional amounts. Review imported quote values. Blank and X rows are not equipment, and RSD quantity does not become battery quantity. Additions go to this customer’s Schedule I with two export confirmations. Amounts do not change the contract total; review every page.')));});
  const clearSaved=text('button',tr('删除本机草稿','Delete saved draft'));clearSaved.type='button';clearSaved.id='deleteDraft';clearSaved.dataset.cn='删除本机草稿';clearSaved.dataset.en='Delete saved draft';
  clearSaved.onclick=()=>{if(confirm(tr('删除本机保存的草稿？此操作无法撤销，当前表单不会清空。','Delete the saved draft? This cannot be undone. The current form stays unchanged.'))){try{localStorage.removeItem(draftKey);notice('已删除本机草稿；当前表单仍保留。','Saved draft deleted; the current form is unchanged.');}catch{notice('无法访问本机存储。','Local storage is unavailable.');}}};
  document.querySelector('.nav-footer').append(clearSaved);
+ const commercial=document.createElement('details');commercial.id='commercialSection';commercial.className='import-box';
+ const commercialTitle=text('summary','');commercialTitle.dataset.cn='工厂／店屋附加设备（选填）';commercialTitle.dataset.en='Factory / shoplot additional equipment (optional)';
+ const commercialHelp=text('p','','muted');commercialHelp.dataset.cn='主逆变器仍在上方填写；同时有另一台 Hybrid String Inverter 才填写下方额外型号。附加资料会补入本次 Schedule I，导出 Word／PDF 前双重确认；页数可能增加。不填写则沿用原版。金额只记录，不会累加或改动系统总价。';commercialHelp.dataset.en='Enter the main inverter above. Use the additional hybrid field only when both are included. Extras are added to this customer’s Schedule I with two export confirmations; pages may increase. Leave blank for the original. Amounts are recorded only and do not change the system total.';
+ const commercialFields=text('div','','fields');commercialFields.id='commercialFields';const commercialSummary=text('p','','muted');commercialSummary.id='commercialSummary';commercialSummary.style.whiteSpace='pre-wrap';
+ commercial.append(commercialTitle,commercialHelp,commercialFields,commercialSummary);$('systemFields').after(commercial);
  for(const [id,group,cn,en,type,placeholder,required]of schema){
    const equipment=!!AGEquipment[id];
    const label=document.createElement(equipment?'div':'label');label.className='field'+(type==='textarea'||equipment?' wide':'');
    const span=text(equipment?'label':'span',cn+(required?' *':''));if(equipment)span.htmlFor=id;span.dataset.cn=cn+(required?' *':'');span.dataset.en=en+(required?' *':'');label.append(span);
    const input=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');input.id=id;input.name=id;input.autocomplete='off';input.required=!!required;
-   if(type==='select'){for(const value of ['hybrid','micro']){const o=text('option',value);o.value=value;input.append(o);}}
+   if(type==='select'){for(const value of ['hybrid','micro','string']){const o=text('option',value);o.value=value;input.append(o);}}
    else if(type!=='textarea')input.type=type;
    input.placeholder=placeholder;label.append(input);$(group+'Fields').append(label);
    if(equipment)equipmentPicker(id,label);

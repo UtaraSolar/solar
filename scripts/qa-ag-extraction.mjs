@@ -6,7 +6,7 @@ import {extractInput,extractOutput,EXTRACT_TOKENS,EXTRACT_UNITS} from '../ai-ser
 import {createGateway} from '../ai-service/worker.mjs';
 import {QuotaStore} from '../ai-service/quota.mjs';
 let passed=0;const check=async(name,fn)=>{await fn();passed++;console.log('PASS',name);};
-const context={window:{}};for(const file of ['ag-core.js','agreement/import-model.js']){vm.runInNewContext(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),context);context.AGCore=context.window.AGCore;}
+const context={window:{}};for(const file of ['ag-core.js','agreement/commercial.js','agreement/import-model.js']){vm.runInNewContext(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),context);Object.assign(context,context.window);}
 const imp=context.window.AGImportModel;
 await check('duplicate customer values need an explicit choice',()=>{const p=imp.parse('Name: FIRST TEST\nName: SECOND TEST');assert.equal(p.fields.custName,undefined);assert.equal(p.conflicts.custName.length,2);});
 await check('source units and quantities compare without silently changing capacity',()=>{assert.equal(imp.equal('batteryQty','2','2 UNIT'),true);assert.equal(imp.equal('sysSize','9.915','9.92'),false);assert.equal(imp.equal('panelQty','12','2'),false);});

@@ -215,7 +215,9 @@ function parseDetailed(source){
  const sizes=[...new Set([...input.matchAll(/\b(\d+(?:\.\d+)?)\s*kwp\b/gi)].map(m=>Number(m[1])).filter(n=>n>0&&n<=10000))];
  if(sizes.length===1)fields.sysSize=sizes[0]+' KWP';
  else if(sizes.length>1){delete fields.sysSize;warn('出现多个系统容量，请选择本次方案。','Multiple system capacities found; choose the intended system.');}
- const panelLine=lines.find(s=>/\b(?:LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b/i.test(s)&&/\b\d{2,4}\s*wp?\b/i.test(s));
+ const panelIndex=lines.findIndex(s=>/\b(?:LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b/i.test(s));
+ let panelLine=lines.find(s=>/\b(?:LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b/i.test(s)&&/\b\d{2,4}\s*wp?\b/i.test(s));
+ if(!panelLine&&panelIndex>=0){const adjacent=[];for(let i=panelIndex;i<Math.min(lines.length,panelIndex+4);i++){if(i>panelIndex&&/inverter|battery|power control|SBDU|RSD|^RM/i.test(lines[i]))break;adjacent.push(lines[i]);}const joined=adjacent.join(' ');if(/\b\d{2,4}\s*wp?\b/i.test(joined))panelLine=joined;}
  if(panelLine){
   const m=panelLine.match(/\b(LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b(.*)/i),w=m[2].match(/\b(\d{2,4})\s*wp?\b/i);
   const before=m[2].slice(0,w.index).replace(/\bsolar\b/ig,'').replace(/[():]/g,' ').trim();
@@ -229,7 +231,7 @@ function parseDetailed(source){
  if(invIndex>=0){
   const block=[];for(let i=invIndex;i<Math.min(lines.length,invIndex+7);i++){if(i>invIndex&&(fieldLabel.test(lines[i])||/^(?:DYNESS|BATTERY|POWERBRICK|PCS\b|RM\s*\d|(?:GRAND|SUB)?\s*TOTAL)/i.test(lines[i])))break;if(lines[i])block.push(lines[i]);}
   const joined=block.join(' '),brand=joined.match(/\b(DEYE|SUNGROW|GROWATT|HUAWEI|GOODWE|SOLIS|AP\s*SYSTEMS?|ENPHASE)\b/i)?.[1];
-  const code=joined.match(/\b(?:SUN-[A-Z0-9-]+|SUN2000-[A-Z0-9-]+|MG\d+[A-Z0-9-]*|SH\d+[A-Z0-9.-]*|DS\d+[A-Z0-9-]*|QT\d+[A-Z0-9-]*|IQ\d+[A-Z0-9-]*)\b/i)?.[0];
+  const code=joined.match(/\b(?:SUN-[A-Z0-9-]+|SUN2000-[A-Z0-9-]+|MG\d+[A-Z0-9-]*|S[HG]\d+[A-Z0-9.-]*|DS\d+[A-Z0-9-]*|QT\d+[A-Z0-9-]*|IQ\d+[A-Z0-9-]*)\b/i)?.[0];
   fields.systemType=/micro|微逆/i.test(joined)?'micro':'hybrid';
   if(code)fields.inverterModel=(brand?brand.toUpperCase()+' ':'')+code.toUpperCase();
   else{const model=block.find(s=>/^model\s*:/i.test(s))?.replace(/^model\s*:\s*/i,'');
@@ -242,14 +244,15 @@ function parseDetailed(source){
  const bi=lines.findIndex(s=>/\bDYNESS\b|^battery(?:\b|\s*:)|^电池/i.test(s)&&!/no battery|without battery/i.test(s));
  if(noBattery){fields.batteryModel='';fields.batteryQty='';}
  else if(bi>=0){
-  const block=[];for(let i=bi;i<Math.min(lines.length,bi+5);i++){if(i>bi&&(fieldLabel.test(lines[i])||/^(?:RM\s*\d|(?:GRAND|SUB)?\s*TOTAL|INVERTER|DEYE|SUNGROW)/i.test(lines[i])))break;if(!separator(lines[i]))block.push(lines[i]);}
+  const block=[];for(let i=bi;i<Math.min(lines.length,bi+5);i++){if(i>bi&&(fieldLabel.test(lines[i])||/^(?:\d+[.)]?\s*)?(?:RM\s*\d|(?:GRAND|SUB)?\s*TOTAL|INVERTER|DEYE|SUNGROW|POWER\s+CONTROL|PCS\b|SBDU|RAPID\s+SHUTDOWN|RSD\b)/i.test(lines[i])))break;if(!separator(lines[i]))block.push(lines[i]);}
   const joined=block.join(' '),brand=joined.match(/\bDYNESS\b/i)?.[0],capacity=joined.match(/\b(\d+(?:\.\d+)?)\s*(kwh|kw)\b/i),qty=joined.match(/(?:\bx\s*|×\s*)?(\d+)\s*units?\b/i);
   let model=block.find(s=>/^model\s*:/i.test(s))?.replace(/^model\s*:\s*/i,'')||lines[bi].replace(/^battery(?: brand(?: and model)?)?\s*:\s*/i,'');
   model=model.replace(/(?:\bx\s*|×\s*)?\d+\s*units?\b/ig,'').trim();
   const prefix=(brand&&!/\bDYNESS\b/i.test(model)?'Dyness ':'')+(capacity&&!/\b\d+(?:\.\d+)?\s*kw(?:h)?\b/i.test(model)?capacity[1]+' '+capacity[2]+' ':'');
   fields.batteryModel=(prefix+model).replace(/\s+/g,' ').trim();delete fields.batteryQty;if(qty)fields.batteryQty=parseInt(qty[1],10)+' UNIT';
   if(capacity&&capacity[2].toLowerCase()==='kw')warn('电池原文写的是 kW，未擅自改成 kWh；请核对容量单位。','Battery source uses kW. It was not silently changed to kWh; verify the capacity unit.');
-  if(!qty)warn('检测到电池，但未确认数量，请手动填写。','Battery detected but quantity was not confirmed; enter it manually.');
+  if(!brand&&!capacity&&/^battery(?:\s+energy\s+storage\s+system)?\s*[:()\s-]*$/i.test(joined.replace(/^battery\s*:\s*/i,''))){fields.batteryModel='';fields.batteryQty='';}
+  else if(!qty)warn('检测到电池，但未确认数量，请手动填写。','Battery detected but quantity was not confirmed; enter it manually.');
  }
  // Prefer payable/grand total over subtotal or individual equipment prices.
  const amount=s=>{const match=s.match(/(?:RM\s*)?(\d[\d,]*(?:\.\d{1,2})?)/i);if(!match)return null;let v=match[1].replace(/,(\d{2})$/,'.$1');return /^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(v)&&Number(v.replace(/,/g,''))>0?v:null;};

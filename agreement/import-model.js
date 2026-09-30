@@ -13,11 +13,12 @@
  function parse(source){
   if(typeof source!=='string'||source.length>200000)throw Error('文字过长 / Text too long');
   const prepared=source.replace(/：/g,':').replace(/\t+/g,' ').replace(/\s+(?=(?:NRIC|HP No|Email|Address|Invoice Number|Panel Qty|Grand Total)\s*:)/gi,'\n');
-  const result=AGCore.parseDetailed(prepared),lines=prepared.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const result=AGCommercial.extract(prepared,AGCore.parseDetailed(prepared)),lines=prepared.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const evidence={},conflicts={};
   for(const [id,value]of Object.entries(result.fields)){
    const direct=lines.filter(s=>norm(value).length>2&&norm(s).includes(norm(value)));
-   evidence[id]=(direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');
+   const commercialPattern=id.startsWith('rsd')?/rapid shutdown|\bRSD\b/i:id.startsWith('sbdu')?/SBDU/i:id.startsWith('pcs')?/power control|\bPCS\b/i:id.startsWith('hybrid')?/hybrid.*inverter/i:id==='inverterQty'?/inverter/i:null;
+   evidence[id]=(commercialPattern?lines.filter(s=>commercialPattern.test(s)):direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');
   }
   const labels={custName:'name|customer name|姓名|客户姓名|顾客姓名',icNo:'nric|ic(?: no\\.?)?|registration(?: no\\.?)?|身份证',invoiceNo:'invoice(?: number| no\\.?)?|sp(?: no\\.?)?|单号',panelQty:'number of panels|panel (?:qty|quantity)|太阳能板数量'};
   for(const [id,label]of Object.entries(labels)){
