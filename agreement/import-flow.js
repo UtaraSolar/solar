@@ -27,6 +27,7 @@
      picker.onchange=()=>{evidence.textContent=choices[Number(picker.value)].evidence||'';check.checked=true;};
      row.append(picker,node('small',tr('原文依据','Source evidence')),evidence);dialog.append(row);rows.push({id,check,picker,choices});
     }
+    if(!Object.hasOwn(result.fields,'sysPrice'))dialog.append(node('p',tr('本次未识别到可确认的总价。现有总价不会被改动，请确认它仍适用于本次报价：','No confirmed total was identified. The current total stays unchanged; confirm it applies to this quotation: ')+(getData().sysPrice||tr('（空，请手动填写）','(blank; enter manually)')),'guard'));
     for(const warning of result.warnings)dialog.append(node('p',warning[document.documentElement.lang==='en'?'en':'cn'],'guard'));
     if(Object.keys(result.contacts).length)dialog.append(node('p',tr('电话与邮箱已识别，母版没有对应位置，不填入协议或草稿。','Phone/email detected. The master has no matching fields; they are not inserted into the agreement or draft.'),'muted'));
     if(!rows.length)dialog.append(node('p',tr('没有可确认的字段，请手动填写或尝试 AI 设备整理。','No fields available. Enter them manually or try AI equipment extraction.')));
@@ -63,3 +64,4 @@
   refreshCopy();return {getSnapshot:()=>snapshot,reset(){snapshot=null;lastSource='';document.getElementById('agImportReview')?.close();refreshCopy();}};
  }});
 })();
+

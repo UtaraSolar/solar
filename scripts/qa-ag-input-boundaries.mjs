@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const c={window:{}};
+for(const p of ['ag-core.js','agreement/commercial.js','agreement/import-model.js','ag-validation.js','agreement/local-check.js']){vm.runInNewContext(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),c);Object.assign(c,c.window);}
+const parse=s=>c.AGImportModel.parse(s),base='String Inverter: Sungrow SG15T-CN';
+let count=0;const check=(name,fn)=>{fn();count++;console.log('PASS',name);};
+for(const q of ['1.5','-2','- 2','+2','1/2','2-3','1 002','0','one'])check('reject complete quantity '+q,()=>{const r=parse(`${base} ${q} Unit\nRSD QA ${q} Unit RM 1980\nGrand Total: RM 50,000`);assert.equal(r.fields.inverterQty,undefined);assert.ok(!r.fields.rsdQty);assert.ok(r.warnings.length);});
+for(const money of ['50,000','50000','50 000.00','50.000,00','50,000,00','50\u00a0000.00'])check('complete amount '+money,()=>assert.equal(parse(`Grand Total: RM ${money}`).fields.sysPrice,'50,000.00'));
+for(const money of ['50.000','50,00,0','5000,000','50,000.001','-50000','50 00.00','50,000 or RM 40,000'])check('ambiguous amount '+money,()=>{const r=parse(`Grand Total: RM ${money}\nRM 30,000`);assert.equal(r.fields.sysPrice,undefined);assert.ok(r.warnings.length);});
+check('split total and named system price',()=>{for(const label of ['Grand Total:','System Price:','总价：'])assert.equal(parse(`${base} 1 Unit RM 30,000\n${label}\nRM 50,000`).fields.sysPrice,'50,000.00');});
+check('accessory or hybrid price never becomes total',()=>{for(const line of ['PCS QA 2 Unit','Hybrid String Inverter: DEYE SUN-12K-SG05LP3-EU-SM2 1 Unit','SBDU200 2 Unit','RSD QA 2 Unit'])assert.equal(parse(line+' RM 30,000').fields.sysPrice,undefined);});
+check('split model and evidence retains suffix',()=>{const r=parse('String Inverter: Sungrow SG15T-\nCN\n1 Unit\nGrand Total: RM 50,000');assert.equal(r.fields.inverterModel,'SUNGROW SG15T-CN');assert.match(r.evidence.inverterQty,/CN\n1 Unit/);});
+check('multiple panel rows require review',()=>{const r=parse('LONGI LR8 655W 22 pcs\nTRINA TSM 600W 10 pcs\nGrand Total: RM 50,000');assert.equal(r.fields.panelModel,undefined);assert.equal(r.fields.panelQty,undefined);assert.match(r.warnings.map(w=>w.en).join(' '),/Multiple panel/);});
+check('multiple string rows do not select first',()=>{const r=parse(`${base} 1 Unit\nString Inverter: Sungrow SG20T-CN 1 Unit\nGrand Total: RM 50,000`);assert.equal(r.fields.inverterModel,undefined);assert.equal(r.fields.inverterQty,undefined);assert.ok(r.warnings.length);});
+check('invalid battery and panel quantities not salvaged',()=>{assert.equal(parse('Dyness 16.076 kWh x 1.5 unit').fields.batteryQty,undefined);assert.equal(parse('LONGI 655W -2 PCS').fields.panelQty,undefined);});
+check('invalid optional amounts not salvaged',()=>{const r=parse('RSD QA 12 Unit RM 1.980\nGrand Total: RM 50,000');assert.ok(!r.fields.rsdAmount);assert.equal(r.fields.rsdQty,'12 UNIT');});
+check('manual malformed amounts warned',()=>assert.ok(c.AGLocalCheck.inspect({sysPrice:'50,00,0',rsdAmount:'50.000'}).filter(i=>['sysPrice','rsdAmount'].includes(i.field)).length===2));
+check('split accessory amounts and other SBDU models',()=>{const r=parse('SBDU300 2 Unit\nRM 1 980.00\nGrand Total: RM 50,000');assert.equal(r.fields.sbduModel,'SBDU300');assert.equal(r.fields.sbduAmount,'1980');});
+check('blank PCS catalogue preserves residential inline total',()=>assert.equal(parse('DEYE Hybrid Inverter\nModel: SUN-8K-SG05LP3-EU-SM2\nPCS (xxxxx) X Unit\nRM 30,000').fields.sysPrice,'30,000.00'));
+check('mixed micro and string require manual mapping',()=>{const r=parse('APsystems Micro Inverter\nModel: DS3-L\nString Inverter: Sungrow SG15T-CN 1 Unit\nGrand Total: RM 50,000');assert.equal(r.fields.inverterModel,undefined);assert.match(r.warnings.map(w=>w.en).join(' '),/Mixed micro/);});
+console.log(`PASS ${count} input boundary checks`);
