@@ -12,7 +12,7 @@ Work in progress; not deployed. Company templates and document engines are uncha
 
 ## Verified locally
 
-- Real Chrome at 1440 and 390 widths: searchable PDF page selection, real browser OCR, cancellation/no premature form writes, explicit field selection, final values, no external requests and no horizontal overflow.
+- Real Chrome at 1440 and 390 widths: searchable PDF page selection, real browser OCR, cancellation/no premature form writes, explicit field selection, final values, no external requests and no horizontal overflow. Added rotation, cancellation while OCR starts, malformed PDF/retry and OCR script network-failure recovery tests; all pass.
 - 41 input boundary checks pass.
 - Existing release browser regression passed residential original Word/PDF, no battery, long custom export, draft restore, bilingual switching and preview/download byte identity.
 - Commercial regression passed actual Word/PDF downloads, both custom confirmations, preview/download byte identity, bilingual switching and 1440/390 layouts.
@@ -21,7 +21,7 @@ Work in progress; not deployed. Company templates and document engines are uncha
 
 ## Pending release gates
 
-Malformed/encrypted files, cancellation during worker loading, low-resolution/rotated OCR, physical mobile memory and deployment/CSP checks. Catalog expansion is a separate next step. Do not claim full production acceptance or perfect OCR.
+Encrypted files, low-resolution OCR accuracy, physical mobile memory and deployment/CSP checks. Rotation operation is tested, but arbitrary rotated-text accuracy is not guaranteed. Engine loading has a 30-second deadline; recognition has a 90-second deadline. Catalog expansion is a separate next step. Do not claim full production acceptance or perfect OCR.
 
 ## Asset provenance
 

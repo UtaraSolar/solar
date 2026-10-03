@@ -31,7 +31,7 @@
    const setBusy=value=>{running=value;pageSelect.disabled=rotate.disabled=extract.disabled=ocr.disabled=value;next.disabled=value||!output.value.trim();};
    const tell=value=>{if(alive())status.textContent=value;};
    const clearText=()=>{pageText='';output.value='';next.disabled=true;};
-   async function cleanup(){if(closed)return;closed=true;generation++;clearTimeout(timer);try{renderTask?.cancel();}catch{}try{await worker?.terminate();}catch{}worker=null;try{await task?.destroy();}catch{}bitmap?.close?.();if(url)URL.revokeObjectURL(url);canvas.width=canvas.height=0;output.value='';dialog.remove();if(current===dialog)current=null;}
+   async function cleanup(){if(closed)return;closed=true;generation++;clearTimeout(timer);dialog.remove();if(current===dialog)current=null;try{renderTask?.cancel();}catch{}try{await worker?.terminate();}catch{}worker=null;try{await task?.destroy();}catch{}bitmap?.close?.();if(url)URL.revokeObjectURL(url);canvas.width=canvas.height=0;output.value='';}
    dialog.addEventListener('close',cleanup,{once:true});cancel.onclick=()=>dialog.close();
    async function render(){
     if(!alive()||running)return;clearText();setBusy(true);const run=++generation;
@@ -41,7 +41,7 @@
      tell(tr('原图已准备。PDF 优先提取文字；扫描件或截图可选择本机 OCR。','Image ready. Extract PDF text first; use local OCR for scans or screenshots.'));
     }catch(e){if(alive())tell(tr('读取失败：','Read failed: ')+e.message);}finally{if(alive()){setBusy(false);extract.disabled=!pdf;}}
    }
-   pageSelect.onchange=render;rotate.onclick=()=>{angle=(angle+90)%360;render();};
+   pageSelect.onchange=render;rotate.onclick=()=>{angle=(angle+90)%360;render();};rotate.id='agFileRotate';
    extract.onclick=()=>{output.value=pageText;next.disabled=!pageText.trim();tell(pageText.trim().length<60?tr('文字层较少，可能是扫描页；请选择本机 OCR，并核对原图。','Sparse text layer; this may be a scan. Use local OCR and compare the image.'):tr('文字已提取。表格列可能需要手动重排；请核对后继续。','Text extracted. Table columns may need manual rearrangement; review before continuing.'));};
    output.oninput=()=>next.disabled=running||!output.value.trim();
    ocr.onclick=async()=>{
@@ -49,10 +49,12 @@
     if(!confirm(tr('免费本机识别：首次需下载识别资源，不上传文件。识别结果不是准确保证，必须核对原图。继续？','Free local OCR: the first use downloads recognition assets, not your file. Results may be wrong and require image review. Continue?')))return;
     setBusy(true);tell(tr('正在准备本机识别…可随时关闭取消。','Preparing local OCR… close to cancel.'));
     try{
-     if(!window.Tesseract){await new Promise((resolve,reject)=>{const script=el('script');script.src=new URL('../vendor/ocr/tesseract.min.js',document.baseURI).href;script.onload=resolve;script.onerror=()=>reject(Error('OCR assets unavailable'));document.head.append(script);});}
+     if(!window.Tesseract){await new Promise((resolve,reject)=>{const script=el('script');const deadline=setTimeout(()=>{script.remove();reject(Error(tr('识别资源加载超时，请检查网络后重试。','OCR assets timed out. Check the connection and retry.')));},15000);script.src=new URL('../vendor/ocr/tesseract.min.js',document.baseURI).href;script.onload=()=>{clearTimeout(deadline);resolve();};script.onerror=()=>{clearTimeout(deadline);script.remove();reject(Error(tr('识别资源不可用，请重试或手动填写。','OCR assets unavailable. Retry or enter manually.')));};document.head.append(script);});}
      if(!alive())return;
      const base=new URL('../vendor/ocr/',document.baseURI).href;
-     worker=await Tesseract.createWorker('eng+chi_sim',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang/',workerBlobURL:false,cacheMethod:'none',logger:m=>{if(alive()&&m.progress)tell(tr('本机识别中 ','Local OCR ')+Math.round(m.progress*100)+'%');}});
+     let abandoned=false;const loading=Tesseract.createWorker('eng+chi_sim',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang/',workerBlobURL:false,cacheMethod:'none',logger:m=>{if(alive()&&m.progress)tell(tr('本机识别中 ','Local OCR ')+Math.round(m.progress*100)+'%');}});
+     loading.then(w=>{if(abandoned||!alive())w.terminate().catch(()=>{});},()=>{});
+     try{worker=await Promise.race([loading,new Promise((_,reject)=>{timer=setTimeout(()=>{abandoned=true;reject(Error(tr('识别引擎准备超时，请检查网络后重试。','OCR engine preparation timed out. Check the connection and retry.')));},30000);})]);}finally{clearTimeout(timer);}
      if(!alive()){await worker.terminate();worker=null;return;}
      const result=await Promise.race([worker.recognize(canvas),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(tr('识别超时，请裁切图片或使用复制粘贴。','OCR timed out. Crop the image or use copy/paste.'))),90000);})]);if(!alive())return;
      output.value=result.data.text.slice(0,200000);tell(tr('识别完成，可信度仅供参考：','OCR complete; indicative confidence: ')+Math.round(result.data.confidence)+'%. '+tr('请逐项对照原图，低清晰度、表格及型号可能识别错误。','Compare every field against the image. Low resolution, tables and model codes may be misread.'));
