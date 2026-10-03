@@ -85,10 +85,16 @@ function syncEquipment(){
 function equipmentPicker(id,container){
  const picker=document.createElement('select');picker.id=id+'Picker';
  const option=(value,cn,en)=>{const o=text('option',cn);o.value=value;o.dataset.cn=cn;o.dataset.en=en;picker.append(o);};
- option('','选择主站常用型号…','Choose a main-site model…');
+ option('','选择品牌／型号…','Choose brand / model…');
  picker.options[0].disabled=true;
  if(id==='batteryModel')option('none','无电池','No battery');
- for(const value of AGEquipment[id])option(value,value,value);
+ const groups=new Map();
+ for(const value of AGEquipment[id]){
+  const entry=window.AGCatalog?.entries.find(e=>e.value===value);
+  const key=entry?entry.brand+' · '+entry.type:value.split(' ')[0];
+  if(!groups.has(key)){const group=document.createElement('optgroup');group.label=key;if(entry){group.dataset.catalogType=entry.type;group.dataset.catalogBrand=entry.brand;}groups.set(key,group);picker.append(group);}
+  const item=text('option',value);item.value=value;groups.get(key).append(item);
+ }
  option('custom','自定义／手动填写','Custom / enter manually');
  picker.onchange=()=>{
   const selected=picker.value;if(!selected)return;
@@ -130,6 +136,7 @@ async function go(n){
 function language(){
  document.documentElement.lang=curLang==='en'?'en':'zh-CN';
  document.querySelectorAll('[data-cn][data-en]').forEach(el=>el.textContent=el.dataset[curLang]);
+ document.querySelectorAll('optgroup[data-catalog-type]').forEach(el=>{const labels={micro:['微型逆变器','Microinverter'],string:['并网／组串','String / On-grid'],hybrid:['混合逆变器','Hybrid'],battery:['电池','Battery'],pcs:['储能变流器','PCS']};const pair=labels[el.dataset.catalogType];el.label=el.dataset.catalogBrand+' · '+(pair?tr(...pair):el.dataset.catalogType);});
  $('language').textContent=curLang==='en'?'中文':'EN';
  const options=$('systemType').options;options[0].textContent=tr('混合逆变器','Hybrid inverter');options[1].textContent=tr('微逆 + PCS','Microinverter + PCS');options[2].textContent=tr('组串逆变器（String / On-grid）','String / On-grid inverter');
  $('icAddress').placeholder=tr('留空则使用安装地址','Leave blank to use installation address');
@@ -297,6 +304,7 @@ function initialise(){
  importFlow=AGImportFlow.mount({schema,getData:data,getVersion:()=>revision,tr,notice,apply:values=>{for(const [id,value]of Object.entries(values))$(id).value=value;invalidate();}});
  AGFileImport.mount({button:pdfLabel,tr,getVersion:()=>revision,review:(source,result)=>importFlow.review(source,result)});
  releaseButton.addEventListener('click',()=>{$('changesList').prepend(text('strong','170.09 · '+tr('PDF／截图本机导入','Local PDF / image import')),text('p',tr('先选报价页并查看原图；PDF 文字层优先提取，扫描页及截图可使用免费本机中英文 OCR。文字可修正，仍须逐项确认后填入。文件不上传、不调用 AI、不进入草稿。请核对型号、数量、金额和表格列；识别不代表准确保证或公司批准。','Choose the quotation page and view the source. Extract PDF text first, or use free local English/Chinese OCR for scans and images. Edit text and confirm fields before applying. Files are not uploaded, sent to AI or saved in drafts. Review models, quantities, amounts and table columns; extraction is not a correctness guarantee or company approval.')));});
+ releaseButton.addEventListener('click',()=>{$('changesList').prepend(text('strong','170.10 · '+tr('完整设备目录与识别','Equipment catalog and exact matching')),text('p',tr('补齐目录中的逆变器、电池及 PCS，按品牌和类型选择，并保留自定义输入。支持型号拆行、大小写及数量单独成行；重复或有歧义资料请人工确认。兼容说明中的电池须核实规格。设备金额不会当成系统总价，仍需核对后填入。','Adds catalog inverters, batteries and PCS grouped by brand/type, with custom input retained. Exact matching supports split model codes, case differences and separate quantity lines. Review duplicate or ambiguous data manually. Verify specifications for compatibility-only battery references. Equipment amounts are not the system total. Confirm fields before applying.')));});
  $('newDraft').onclick=()=>{if(!confirm(tr('清空当前客户和自定义条款，开始新草稿？请先保存需要的资料。','Clear this customer and all clause changes? Save anything you need first.')))return;populate({});changes={};$('pasteText').value='';dirty=false;pdfCache=null;go(0);language();notice('新草稿不会沿用上一位客户的条款。','New draft started without previous-customer changes.');};
  $('saveDraft').onclick=()=>{try{const old=JSON.parse(localStorage.getItem(draftKey)||'null');if(old?.data?.custName&&old.data.custName!==data().custName&&!confirm(tr('这会替换本机保存的另一位客户草稿。已导出备份并继续？','This replaces a different customer’s saved draft. Have you exported a backup and want to continue?')))return;localStorage.setItem(draftKey,JSON.stringify(snapshot()));dirty=false;notice('已保存本机草稿。共享设备使用后请删除，或导出草稿文件。','Draft saved on this device. Delete it after use on shared devices, or export a draft file.');}catch{notice('无法写入本机，请使用导出草稿文件。','Local saving is unavailable. Export a draft file instead.');}};
  $('loadDraft').onclick=async()=>{try{const raw=localStorage.getItem(draftKey);if(!raw){notice('没有已保存的草稿。','No saved draft.');return;}await restore(JSON.parse(raw));}catch(e){$('status').textContent=e.message;}};

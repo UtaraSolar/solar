@@ -13,10 +13,11 @@
  function parse(source){
   if(typeof source!=='string'||source.length>200000)throw Error('文字过长 / Text too long');
   const prepared=source.replace(/：/g,':').replace(/\t+/g,' ').replace(/\s+(?=(?:NRIC|HP No|Email|Address|Invoice Number|Panel Qty|Grand Total)\s*:)/gi,'\n');
-  const result=AGCommercial.extract(prepared,AGCore.parseDetailed(prepared)),lines=prepared.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  let result=AGCommercial.extract(prepared,AGCore.parseDetailed(prepared));if(window.AGCatalog)result=AGCatalog.enrich(prepared,result);const lines=prepared.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const evidence={},conflicts={};
   const sourceBlocks=pattern=>lines.flatMap((s,i)=>{if(!pattern.test(s))return [];const block=[s];for(let j=i+1;j<Math.min(lines.length,i+7);j++){if(/^(?:string\s+inverter|hybrid\s+string|solar\s+(?:inverter|pv)|battery\b|dyness\b|power\s+control|PCS\b|SBDU|RSD\b|rapid\s+shutdown|(?:grand\s*)?total|system\s*price|name\s*:|address\s*:)/i.test(lines[j]))break;block.push(lines[j]);if(/^RM\b/i.test(lines[j]))break;}return block;}).slice(0,12).join('\n');
   for(const [id,value]of Object.entries(result.fields)){
+   if(result.catalogEvidence?.[id]){evidence[id]=result.catalogEvidence[id];continue;}
    const direct=lines.filter(s=>norm(value).length>2&&norm(s).includes(norm(value)));
    const commercialPattern=id.startsWith('rsd')?/rapid shutdown|\bRSD\b/i:id.startsWith('sbdu')?/SBDU/i:id.startsWith('pcs')?/power control|\bPCS\b/i:id.startsWith('hybrid')?/hybrid.*inverter/i:id==='inverterQty'?/inverter/i:null;
    evidence[id]=commercialPattern?sourceBlocks(commercialPattern):(direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');

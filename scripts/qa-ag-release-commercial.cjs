@@ -24,6 +24,9 @@ async function download(page,id,file){const pending=page.waitForEvent('download'
  try{for(const width of [1440,390]){
   const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   await page.goto((process.env.AG_QA_BASE||'http://127.0.0.1:18744')+'/agreement/',{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#clauseSection').options.length>10);
+  const catalogChecks=await page.evaluate(()=>{
+   let checked=0;for(const entry of AGCatalog.entries){const picker=document.getElementById(entry.field+'Picker');if(!picker||![...picker.options].some(o=>o.value===entry.value))throw Error('Missing catalog option '+entry.code);picker.value=entry.value;picker.dispatchEvent(new Event('change',{bubbles:true}));if(document.getElementById(entry.field).value!==entry.value)throw Error('Selection mismatch '+entry.code);checked++;}return checked;
+  });assert.equal(catalogChecks,114);await page.locator('#newDraft').click();await page.locator('#agreeDateIso').fill('2026-10-04');
   await page.locator('.import-box:has(#pasteText) summary').click();await page.locator('#pasteText').fill(source);await page.locator('#parseText').click();
   assert.equal(await page.locator('[data-field="rsdQty"]').count(),1);assert.equal(await page.locator('[data-field="sbduQty"]').count(),1);
   await page.locator('#importAcknowledge').check();await page.locator('#importApply').click();
@@ -32,7 +35,7 @@ async function download(page,id,file){const pending=page.waitForEvent('download'
   // Screenshot example: download both actual outputs; no test price used as source total.
   await download(page,'downloadWord','sample-'+width+'.docx');await download(page,'downloadPdf','sample-'+width+'.pdf');
   await page.locator('[data-step="1"]').click();
-  for(const [id,value]of Object.entries({hybridModel:'DEYE SUN-12K-SG05LP3-EU-SM2',hybridQty:'1',pcsModel:'QA PCS MODEL',pcsQty:'2',pcsAmount:'500',sbduModel:'SBDU200',sbduQty:'3',sbduAmount:'600',rsdModel:'QA-RSD-01',equipmentNotes:'QA additional monitoring device, 1 UNIT.'}))await page.locator('#'+id).fill(value);
+  for(const [id,value]of Object.entries({hybridModel:'DEYE SUN-12K-SG05LP3-EU-SM2',hybridQty:'1',pcsModel:'QA PCS MODEL',pcsQty:'2',pcsAmount:'500',sbduModel:'SBDU200',sbduQty:'3',sbduAmount:'600',rsdModel:'QA-RSD-01',equipmentNotes:'QA additional monitoring device, 1 UNIT.'})){if(await page.locator('#'+id+'Picker').count())await page.locator('#'+id+'Picker').selectOption('custom');await page.locator('#'+id).fill(value);}
   assert.equal(await page.locator('#sysPrice').inputValue(),'50,000.00');
   await page.locator('#language').click();assert.match(await page.locator('#commercialSection summary').innerText(),/Factory/);assert.equal(await page.locator('#rsdQty').inputValue(),'11 UNIT');
   await page.screenshot({path:path.join(out,'form-'+width+'.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
