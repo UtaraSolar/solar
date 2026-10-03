@@ -620,7 +620,7 @@ RM36,000"></textarea>
 <script src="vendor/fontkit.umd.min.js?v=1.1.1"></script>
 <script src="ag-pdf-template.js?v=20260907-1"></script>
 <script src="ag-pdf-export.js?v=20260925-17002"></script>
-<script src="ag-core.js?v=17005"></script>
+<script src="ag-core.js?v=17008"></script>
 <script src="ag-validation.js?v=beta-20260924"></script>
 <script>window.__AG_FULL_20260903__=true;</script>
 <script>
@@ -855,17 +855,7 @@ function applyParsed(p){
   s('invoiceNo',p.invoiceNo); s('agreeDate',p.agreeDateIso);
   if(p.systemType) setType(p.systemType);
 }
-document.getElementById('parseBtn').addEventListener('click', () => {
-  const text = document.getElementById('pasteArea').value;
-  const status = document.getElementById('status');
-  if(!text.trim()){ status.textContent = BI('先把文字贴进去','Paste some text first'); return; }
-  const parsed = parsePastedText(text);
-  const gotFields = Object.keys(parsed).length;
-  if(gotFields === 0){ status.textContent = BI('没读到任何字段，格式可能不一样，手动填一下','No fields recognized — format may differ, please fill manually'); return; }
-  applyParsed(parsed);
-  status.textContent = BI(`✅ 自动填入了 ${gotFields} 项，检查一下再生成`, `✅ Auto-filled ${gotFields} field(s) — please review before generating`);
-  if(window.__wizNotifyFilled) window.__wizNotifyFilled(gotFields);
-});
+// AG input writes only after review in ag-main-import.js.
 
 // ---- Image OCR (Tesseract.js) ----
 let ocrWorker = null;
@@ -4291,7 +4281,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js?v=20260924-ag-beta01',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=17008',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */
@@ -12394,7 +12384,7 @@ let t=0;
 <!-- Kept before the shell so legacy routes can progressively use the same interaction layer. / 必须在壳层前加载，旧路由才可渐进共用。 -->
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
-<script src="ag-ui.js?v=20260923-1"></script>
+<script src="ag-ui.js?v=17008"></script>
 <script src="v41-shell.js?v=20260930-17007"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */
@@ -12695,5 +12685,6 @@ let t=0;
 <link rel="stylesheet" href="ai-service/dashboard.css?v=17006">
 <link rel="stylesheet" href="ai-client/client.css?v=17006">
 <script type="module" src="ai-client/main.mjs?v=17006"></script>
-<link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script></body>
+<link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script><link rel="stylesheet" href="ag-main-import.css?v=17008"><script src="agreement/commercial.js?v=17008"></script><script src="agreement/import-model.js?v=17008"></script><script src="agreement/import-flow.js?v=17008"></script><script src="ag-main-import.js?v=17008"></script></body>
 </html>
+

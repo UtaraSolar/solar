@@ -15,10 +15,11 @@
   const prepared=source.replace(/：/g,':').replace(/\t+/g,' ').replace(/\s+(?=(?:NRIC|HP No|Email|Address|Invoice Number|Panel Qty|Grand Total)\s*:)/gi,'\n');
   const result=AGCommercial.extract(prepared,AGCore.parseDetailed(prepared)),lines=prepared.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const evidence={},conflicts={};
+  const sourceBlocks=pattern=>lines.flatMap((s,i)=>{if(!pattern.test(s))return [];const block=[s];for(let j=i+1;j<Math.min(lines.length,i+7);j++){if(/^(?:string\s+inverter|hybrid\s+string|solar\s+(?:inverter|pv)|battery\b|dyness\b|power\s+control|PCS\b|SBDU|RSD\b|rapid\s+shutdown|(?:grand\s*)?total|system\s*price|name\s*:|address\s*:)/i.test(lines[j]))break;block.push(lines[j]);if(/^RM\b/i.test(lines[j]))break;}return block;}).slice(0,12).join('\n');
   for(const [id,value]of Object.entries(result.fields)){
    const direct=lines.filter(s=>norm(value).length>2&&norm(s).includes(norm(value)));
    const commercialPattern=id.startsWith('rsd')?/rapid shutdown|\bRSD\b/i:id.startsWith('sbdu')?/SBDU/i:id.startsWith('pcs')?/power control|\bPCS\b/i:id.startsWith('hybrid')?/hybrid.*inverter/i:id==='inverterQty'?/inverter/i:null;
-   evidence[id]=(commercialPattern?lines.filter(s=>commercialPattern.test(s)):direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');
+   evidence[id]=commercialPattern?sourceBlocks(commercialPattern):(direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');
   }
   const labels={custName:'name|customer name|姓名|客户姓名|顾客姓名',icNo:'nric|ic(?: no\\.?)?|registration(?: no\\.?)?|身份证',invoiceNo:'invoice(?: number| no\\.?)?|sp(?: no\\.?)?|单号',panelQty:'number of panels|panel (?:qty|quantity)|太阳能板数量'};
   for(const [id,label]of Object.entries(labels)){

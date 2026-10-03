@@ -173,11 +173,26 @@ function parseLegacyText(text){
   return result;
 }
 
+// Accept complete values only. Never salvage an integer or price from a suffix.
+function parseAmount(value){
+ let s=String(value??'').trim().replace(/^RM\s*/i,'').replace(/\u00a0|\u202f/g,' ');
+ if(/^\d{1,3}(?: +\d{3})+(?:\.\d{1,2})?$/.test(s))s=s.replace(/ /g,'');
+ else if(/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(?:,\d{3})+,\d{2}$/.test(s))s=s.replace(/,(\d{2})$/,'.$1');
+ else if(/^\d+,\d{2}$/.test(s))s=s.replace(',','.');
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s))return null;
+ const n=Number(s.replace(/,/g,''));return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER/100?n:null;
+}
+function quantityTokens(value){
+ return [...String(value).replace(/[−–—]/g,'-').matchAll(/(?:^|[\s(=:×])(?:x\s*)?([+-]?[ \t]*\d[\d.,/]*(?:[ \t]+\d[\d.,/]*)*(?:\s*-\s*\d+)?|x+)\s*(?:units?|pcs?|panels?)\b/gi)].map(m=>{const raw=m[1].trim();return {raw,value:/^\d+$/.test(raw)&&Number.isSafeInteger(Number(raw))&&Number(raw)>0?Number(raw):null};});
+}
+function joinModelLines(value){return String(value).replace(/([A-Z0-9]-)[ \t]*\r?\n[ \t]*([A-Z0-9]+(?:[-.][A-Z0-9]+)*)(?=\s|$)/gi,'$1$2');}
+
 // Local, deterministic extraction. No price calculation, catalogue substitution,
 // network request or persistence. Conflicting totals stay unfilled for review.
 function parseDetailed(source){
  if(typeof source!=='string'||source.length>200000)throw Error('Text exceeds 200,000 characters / 文字超过 200,000 字符');
- const input=source.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/：/g,':').replace(/[–—]/g,'-').replace(/\*\*/g,'');
+ const input=joinModelLines(source).replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/：/g,':').replace(/[–—]/g,'-').replace(/\*\*/g,'');
  const lines=input.split('\n').map(s=>s.trim()),fields=parseLegacyText(input),warnings=[],contacts={};
  const warn=(cn,en)=>warnings.push({cn,en});
  const separator=s=>!s||/^[-_=]{3,}$/.test(s);
@@ -222,7 +237,7 @@ function parseDetailed(source){
   const m=panelLine.match(/\b(LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b(.*)/i),w=m[2].match(/\b(\d{2,4})\s*wp?\b/i);
   const before=m[2].slice(0,w.index).replace(/\bsolar\b/ig,'').replace(/[():]/g,' ').trim();
   fields.panelModel=m[1].toUpperCase()+(before?' '+before:'')+' '+w[1]+'W';
-  const q=panelLine.match(/\b(\d+)\s*(?:pcs?|panels?)\b/i);if(q)fields.panelQty=q[1]+' PCS';
+  const q=quantityTokens(panelLine);if(q.length===1&&q[0].value)fields.panelQty=q[0].value+' PCS';
  }
  const panelCount=label('number of panels|panel (?:qty|quantity)|太阳能板数量');
  if(panelCount&&/^\d+\s*(?:pcs?|panels?)?$/i.test(panelCount))fields.panelQty=parseInt(panelCount,10)+' PCS';
@@ -245,27 +260,46 @@ function parseDetailed(source){
  if(noBattery){fields.batteryModel='';fields.batteryQty='';}
  else if(bi>=0){
   const block=[];for(let i=bi;i<Math.min(lines.length,bi+5);i++){if(i>bi&&(fieldLabel.test(lines[i])||/^(?:\d+[.)]?\s*)?(?:RM\s*\d|(?:GRAND|SUB)?\s*TOTAL|INVERTER|DEYE|SUNGROW|POWER\s+CONTROL|PCS\b|SBDU|RAPID\s+SHUTDOWN|RSD\b)/i.test(lines[i])))break;if(!separator(lines[i]))block.push(lines[i]);}
-  const joined=block.join(' '),brand=joined.match(/\bDYNESS\b/i)?.[0],capacity=joined.match(/\b(\d+(?:\.\d+)?)\s*(kwh|kw)\b/i),qty=joined.match(/(?:\bx\s*|×\s*)?(\d+)\s*units?\b/i);
+  const joined=block.join(' '),brand=joined.match(/\bDYNESS\b/i)?.[0],capacity=joined.match(/\b(\d+(?:\.\d+)?)\s*(kwh|kw)\b/i),qty=quantityTokens(joined);
   let model=block.find(s=>/^model\s*:/i.test(s))?.replace(/^model\s*:\s*/i,'')||lines[bi].replace(/^battery(?: brand(?: and model)?)?\s*:\s*/i,'');
-  model=model.replace(/(?:\bx\s*|×\s*)?\d+\s*units?\b/ig,'').trim();
+  model=model.replace(/(?:^|[\s(=:×])(?:x\s*)?(?:[+-]?[ \t]*\d[\d.,/]*(?:[ \t]+\d[\d.,/]*)*(?:\s*-\s*\d+)?|x+)\s*units?\b/ig,' ').trim();
   const prefix=(brand&&!/\bDYNESS\b/i.test(model)?'Dyness ':'')+(capacity&&!/\b\d+(?:\.\d+)?\s*kw(?:h)?\b/i.test(model)?capacity[1]+' '+capacity[2]+' ':'');
-  fields.batteryModel=(prefix+model).replace(/\s+/g,' ').trim();delete fields.batteryQty;if(qty)fields.batteryQty=parseInt(qty[1],10)+' UNIT';
+  fields.batteryModel=(prefix+model).replace(/\s+/g,' ').trim();delete fields.batteryQty;if(qty.length===1&&qty[0].value)fields.batteryQty=qty[0].value+' UNIT';
   if(capacity&&capacity[2].toLowerCase()==='kw')warn('电池原文写的是 kW，未擅自改成 kWh；请核对容量单位。','Battery source uses kW. It was not silently changed to kWh; verify the capacity unit.');
   if(!brand&&!capacity&&/^battery(?:\s+energy\s+storage\s+system)?\s*[:()\s-]*$/i.test(joined.replace(/^battery\s*:\s*/i,''))){fields.batteryModel='';fields.batteryQty='';}
-  else if(!qty)warn('检测到电池，但未确认数量，请手动填写。','Battery detected but quantity was not confirmed; enter it manually.');
+  else if(!fields.batteryQty)warn('检测到电池，但未确认数量，请手动填写。','Battery detected but quantity was not confirmed; enter it manually.');
  }
- // Prefer payable/grand total over subtotal or individual equipment prices.
- const amount=s=>{const match=s.match(/(?:RM\s*)?(\d[\d,]*(?:\.\d{1,2})?)/i);if(!match)return null;let v=match[1].replace(/,(\d{2})$/,'.$1');return /^\d+(?:,\d{3})*(?:\.\d{1,2})?$/.test(v)&&Number(v.replace(/,/g,''))>0?v:null;};
- const pickAmount=re=>lines.filter(s=>re.test(s)).map(s=>amount(s.replace(re,''))).filter(Boolean);
- const payable=pickAmount(/^(?:grand\s*total|total\s*(?:amount|payable|price)|合计|总价)\s*[:=-]?\s*/i);
- const totals=payable.length?payable:pickAmount(/^total\s*[:=-]?\s*/i);
- const standalone=lines.filter(s=>/^RM\s*\d[\d,.]*\s*$/i.test(s)).map(amount).filter(Boolean);
- const sub=pickAmount(/^sub\s*total\s*[:=-]?\s*/i);
- const choices=[...new Set((totals.length?totals:standalone.length?standalone:sub).map(s=>Number(s.replace(/,/g,''))))];
- if(choices.length===1)fields.sysPrice=choices[0].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
- else if(choices.length>1){delete fields.sysPrice;warn('出现多个金额，未自动选择，请核对最终总价。','Multiple amounts found; no amount was chosen. Check the final total.');}
- else if((input.match(/\bRM\s*\d/gi)||[]).length>1||lines.some(s=>/^(?:amount\s*(?:due|payable)|balance|deposit|订金|余款)\b/i.test(s))){delete fields.sysPrice;warn('未确认合约总价，订金或余额不能当作总价，请手动核对。','Contract total was not confirmed. A deposit or balance is not the total; verify it manually.');}
- return {fields,contacts,warnings};
+ // Multiple panel rows cannot be represented by a single model/quantity pair.
+ const panelRows=lines.filter(s=>/\b(?:LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b/i.test(s));
+ if(panelRows.length>1){delete fields.panelModel;delete fields.panelQty;warn('出现多行太阳能板资料，请人工确认型号与总数量，不会自动只选第一款。','Multiple panel rows found; confirm models and total quantity manually. The first row was not selected.');}
+ const batteryRows=lines.filter(s=>/^(?:DYNESS\b|POWERBRICK\b|BATTERY(?:\s+(?:BRAND|ENERGY))?\b|电池)/i.test(s)&&!/^(?:battery|电池)\s*[:\s]*$/i.test(s));
+ if(batteryRows.length>1){delete fields.batteryModel;delete fields.batteryQty;warn('出现多行电池资料，请人工确认型号与数量，未自动选择第一款。','Multiple battery rows found; confirm models and quantities manually. The first row was not selected.');}
+ for(const [field,block]of [['panelQty',panelLine||'']]){
+  const tokens=quantityTokens(block);
+  if(tokens.length>1||tokens.some(t=>t.value===null&&!/^x+$/i.test(t.raw))){delete fields[field];warn('数量格式不明确，未自动填入：'+field,'Invalid or ambiguous quantity; not imported: '+field);}
+ }
+ // Prefer explicit contract totals. A malformed total never falls back to equipment prices.
+ const totalLabel=/^(?:grand\s*total|total\s*(?:amount|payable|price)?|system\s*price|合计|总价)(?:\s*\(\s*(?:SST|tax|税)\s*(?:included|inclusive|已含)?\s*\))?\s*[:=-]?\s*/i;
+ const subLabel=/^sub\s*total\s*[:=-]?\s*/i;
+ const readAmounts=re=>lines.flatMap((s,i)=>{
+  if(!re.test(s))return [];let raw=s.replace(re,'').trim();
+  if(!raw||/^RM$/i.test(raw)){const following=lines.slice(i+1).filter(s=>s);raw=following[0]||'';if(/^RM$/i.test(raw))raw='RM '+(following[1]||'');}
+  return [{raw,value:parseAmount(raw)}];
+ });
+ const totals=readAmounts(totalLabel),standalone=lines.filter(s=>/^RM\s*[+-]?\d/i.test(s)).map(raw=>({raw,value:parseAmount(raw)})),sub=readAmounts(subLabel);
+ const selected=totals.length?totals:standalone.length?standalone:sub;
+ const choices=[...new Set(selected.map(a=>a.value).filter(n=>n!==null&&n>0))];
+ delete fields.sysPrice;
+ if(selected.some(a=>a.value===null||a.value<=0))warn('金额格式不明确，未自动填入总价，请核对完整金额。','Invalid or ambiguous amount format; no contract total imported. Check the complete amount.');
+ else if(choices.length===1)fields.sysPrice=choices[0].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ else if(choices.length>1)warn('出现多个金额，未自动选择，请核对最终总价。','Multiple amounts found; no amount was chosen. Check the final total.');
+ else if((input.match(/\bRM\s*\d/gi)||[]).length===1&&!lines.some(s=>/^(?:amount\s*(?:due|payable)|balance|deposit|订金|余款)\b/i.test(s))){
+  // Keep legacy residential inline totals only when the complete amount is valid.
+  const raw=input.match(/\bRM\s*([^\n]+)/i)?.[1],n=parseAmount(raw);if(n>0)fields.sysPrice=n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ }
+ if(!fields.sysPrice&&/\bRM|total|总价|合计/i.test(input)&&!warnings.some(w=>/amount format|Multiple amounts/.test(w.en)))warn('未确认合约总价，订金或余额不能当作总价，请手动核对。','Contract total was not confirmed. A deposit or balance is not the total; verify it manually.');
+ const explicitTotal=totals.length>0&&!!fields.sysPrice;
+ return {fields,contacts,warnings,explicitTotal};
 }
 function parsePastedText(text){return parseDetailed(text).fields;}
 
@@ -309,5 +343,5 @@ function agOfficialValues(d){
   };
   return map;
 }
-window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate});
+window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
 })();
