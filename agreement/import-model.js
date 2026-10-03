@@ -50,4 +50,3 @@
  }
  window.AGImportModel=Object.freeze({parse,equal,equipmentExcerpt});
 })();
-

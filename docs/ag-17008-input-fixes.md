@@ -16,12 +16,12 @@ Base: main d2e57a998f7a6ee2a28e912ebccb8d0bb7a17710 (commercial release 73bb33d 
 
 - `node scripts/qa-ag-import.mjs`: existing residential/local extraction fixtures pass.
 - `node scripts/qa-ag-commercial.mjs`: existing commercial and mixed-equipment fixtures pass.
-- `node scripts/qa-ag-input-boundaries.mjs`: 33 added boundary checks pass.
+- `node scripts/qa-ag-input-boundaries.mjs`: 41 boundary checks pass, including identical Panel rows, repeated battery/generic inverter rows, Unicode minus, separate RM/amount lines, inline equipment prices and explicit SST-inclusive totals.
 - `node scripts/qa-ag-input-review.cjs` (jsdom dependency): acknowledgment required, no writes before confirmation, missing-total reminder/preservation, cancellation and stale-review rejection pass.
 - `node --experimental-vm-modules scripts/qa-ag-input-exports.cjs` (jsdom, jszip, pdf-lib and @napi-rs/canvas dependencies): real DOCX and PDF files pass the application's Word/PDF content checks. Mixed equipment produces 17 PDF pages; long unbroken model text plus edited clauses and notes produces 18 pages. All extracted text lies within page bounds. Every page was reviewed as contact sheets, with a full-size review of the long equipment page. No PDF renderer or company master change was required.
 - `git diff --check` and JavaScript syntax checks pass.
 
-These are synthetic local tests, not real-browser download or mobile-layout tests. No browser was installed in the environment; Chromium installation failed because downloaded archives were invalid. UI assertions use jsdom, and PDF generation/content checks use the actual application engines under Node. Browser PDF.js required Node-only Uint8Array hex API shims, recorded in the verification script; these do not change production code.
+The initial 33-check run used jsdom/Node because a browser download failed. The release continuation now also uses actual headless Chromium. `scripts/qa-ag-release-browser.cjs` covers desktop/mobile, Chinese/English, residential and no-battery cases, real original/custom downloads, previews, drafts and long customer-specific text. `scripts/qa-ag-release-commercial.cjs` covers real commercial Word/PDF downloads, String plus Hybrid, PCS/SBDU/RSD, both export cancellations and preview/download byte identity at both widths. See `docs/ag-17008-release-qa.md` for evidence and remaining limits. The Node-only hex API shims remain confined to the original Node verification script.
 
 ## Remaining boundaries
 

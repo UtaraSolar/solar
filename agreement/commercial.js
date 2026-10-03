@@ -23,7 +23,7 @@
  function extract(source,result){
   const lines=AGCore.joinModelLines(source).replace(/：/g,':').replace(/[–—]/g,'-').split(/\r?\n/).map(s=>s.trim().replace(/^(?:\d+[.)]\s+|[•·]\s*)/,''));
   const f=result.fields;
-  const blockAt=(i)=>{const b=[lines[i]];for(let j=i+1;j<Math.min(lines.length,i+7);j++){if(/^RM\s*[\dX]/i.test(lines[j])){b.push(lines[j]);break;}if(header.test(lines[j]))break;if(lines[j])b.push(lines[j]);}return b.join(' ');};
+  const blockAt=(i)=>{const b=[lines[i]];for(let j=i+1;j<Math.min(lines.length,i+7);j++){if(/^RM(?:\s*[\dX]|\s*$)/i.test(lines[j])){b.push(lines[j]);if(/^RM\s*$/i.test(lines[j])){const next=lines.slice(j+1).find(s=>s);if(next&&!header.test(next))b.push(next);}break;}if(header.test(lines[j]))break;if(lines[j])b.push(lines[j]);}return b.join(' ');};
   const pick=re=>{const indexes=lines.flatMap((s,i)=>re.test(s)?[i]:[]);if(indexes.length>1){result.warnings.push({cn:'同类设备出现多行，请人工确认，未自动选第一行。',en:'Multiple rows for the same equipment type; confirm manually. The first row was not selected.'});return '';}return indexes.length?blockAt(indexes[0]):'';};
   const units=s=>{const t=AGCore.quantityTokens(s);if((!t.length&&/\b(?:units?|pcs?)\b/i.test(s))||t.some(x=>x.value===null&&!/^x+$/i.test(x.raw))||t.length>1){result.warnings.push({cn:'设备数量格式不明确，未自动填入，请核对。',en:'Invalid or ambiguous equipment quantity; not imported. Verify manually.'});return undefined;}return t[0]?.value?String(t[0].value):undefined;};
   const price=s=>{const raw=s.match(/\bRM\s*(.*)$/i)?.[1];if(!raw||/^x+$/i.test(raw))return undefined;const n=AGCore.amount(raw);if(n===null){result.warnings.push({cn:'附加设备金额格式不明确，未自动填入，请核对。',en:'Invalid or ambiguous accessory amount; not imported. Verify manually.'});return undefined;}return n.toLocaleString('en-US',{maximumFractionDigits:2,useGrouping:false});};
@@ -54,9 +54,12 @@
   if(hybrid){if(string){f.hybridModel=hybrid.model;if(hybrid.quantity)f.hybridQty=qty(hybrid.quantity);}else{f.inverterModel=hybrid.model;f.systemType='hybrid';if(hybrid.quantity)f.inverterQty=qty(hybrid.quantity);}}
   if(!string&&!hybrid){const b=pick(/^(?:(?:DEYE|SUNGROW|APSYSTEMS)\s+)?(?:hybrid\s+|micro\s+)?inverter\b/i);const n=units(b);if(n)f.inverterQty=qty(n);}
   for(const [re,keys]of [[/^string\s+inverter\b/i,['inverterModel','inverterQty']],[/^hybrid\s+string\s+inverter\b/i,string?['hybridModel','hybridQty']:['inverterModel','inverterQty']]])if(lines.filter(s=>re.test(s)).length>1)for(const key of keys)delete f[key];
+  const genericInverters=lines.filter(s=>/^(?:(?:DEYE|SUNGROW|APSYSTEMS|ENPHASE|HUAWEI|GROWATT|SOLIS|GOODWE)\s+)?(?:hybrid\s+|micro\s+)?inverter\b/i.test(s));
+  if(genericInverters.length>1){delete f.inverterModel;delete f.inverterQty;result.warnings.push({cn:'出现多行逆变器资料，请人工确认，未自动选择第一款。',en:'Multiple inverter rows found; confirm manually. The first row was not selected.'});}
   if(string||hybrid)result.warnings=result.warnings.filter(w=>!w.en.startsWith('Full inverter model'));
   const commercial=['pcs','sbdu','rsd'].some(prefix=>lines.filter(s=>new RegExp(prefix==='pcs'?'^(?:PCS\\b|power\\s+control\\s+system)':prefix==='rsd'?'^(?:RSD\\b|rapid\\s+shutdown)':'^SBDU','i').test(s)).length>1)||lines.some(s=>/^(?:string\s+inverter|hybrid\s+string\s+inverter)/i.test(s))||['pcs','sbdu','rsd'].some(prefix=>!(prefix==='pcs'&&f.systemType==='micro'&&!f.pcsQty&&!f.pcsAmount)&&['Model','Qty','Amount'].some(suffix=>meaningful(f[prefix+suffix])));
-  if(commercial&&!result.explicitTotal){
+  const inlineEquipmentPrice=lines.some(s=>/\bRM\s*\d/i.test(s)&&/inverter|panel|battery|dyness|powerbrick|longi|trina|jinko|PCS\b|SBDU|RSD\b/i.test(s));
+  if((commercial||inlineEquipmentPrice)&&!result.explicitTotal){
    delete f.sysPrice;
    result.warnings.push({cn:'商业单据未找到明确总价；设备单价和附加设备金额不会自动当成合约总价，请手动核对。',en:'No explicit commercial total found. Equipment and accessory amounts are not the contract total; verify manually.'});
   }

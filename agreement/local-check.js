@@ -23,4 +23,3 @@
  }
  window.AGLocalCheck=Object.freeze({inspect});
 })();
-

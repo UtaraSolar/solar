@@ -16,7 +16,7 @@
     '#agInvoiceHint':['还未开单可留空，不影响生成；正式发送前请确认是否需要补填。','Not issued yet? Leave blank to generate. Confirm whether it must be added before sending.'],
     '#agOfficialPdfBtn':['📄 下载官方 PDF','📄 Download official PDF'],
     '#agOfficialPdfPreviewBtn':['预览 PDF','Preview PDF'],
-    '#parseBtn':['⚡ 自动填入表单','⚡ Auto-fill form'],
+    '#parseBtn':['⚡ 识别并核对表单','⚡ Extract & review form'],
     'label[for="imgInput"]':['📷 上传截图识别','📷 Read screenshots'],
     '#saveDraftBtn':['💾 保存','💾 Save'], '#delDraftBtn':['🗑️ 删除','🗑️ Delete'],
     '#draftSelect option[value=""]':['-- 选择客户 --','-- Select customer --'],
@@ -57,3 +57,4 @@
   };
   window.applyAgLanguage(typeof curLang==='undefined'?'cn':curLang);
 })();
+
