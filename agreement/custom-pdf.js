@@ -78,6 +78,14 @@
    const newPage=()=>{if(doc.getPageCount()>100)throw Error('Draft exceeds 100 pages');page=doc.addPage([W,H]);y=M;};
    newPage();
    function layout(p,width){
+     const equipment=/^(?:System Size|System Price|Solar Panel Brand and Model|Number of Solar Panels|Inverter Brand and Model|Battery Brand and Model|Number of Battery|Number of Inverters|Additional Hybrid String Inverter|Power Control System \(PCS\)|SBDU|Rapid Shutdown Device \(RSD\))\s*:/;
+     const match=p.text.match(equipment);
+     if(match&&width>300&&!p.equipmentColumns){
+       const label=match[0].replace(/\s*:$/,'').trim(),value=p.text.slice(match[0].length).trim(),column=180;
+       const labelLines=layout({...p,runs:[{text:label,bold:false}],left:0,hanging:0,align:'left',equipmentColumns:true},column-8);
+       const valueLines=layout({...p,runs:[{text:value,bold:false}],left:0,hanging:0,align:'left',equipmentColumns:true},width-column-12);
+       return Array.from({length:Math.max(labelLines.length,valueLines.length)},(_,i)=>({height:LINE,align:'left',pieces:[...(labelLines[i]?.pieces||[]),...(i===0?[{text:':',bold:false,x:column-6,width:3,font:fonts.regular}]:[]),...(valueLines[i]?.pieces||[]).map(piece=>({...piece,x:piece.x+column+6}))]}));
+     }
      const lines=[];let line=[],x=Math.max(0,p.left-p.hanging),first=true;
      const push=()=>{lines.push({pieces:line,height:LINE,align:p.align});line=[];first=false;x=Math.min(p.left,width-40);};
      for(const run of p.runs){
@@ -128,7 +136,10 @@
          if(p.after>0)lines.push({pieces:[],height:Math.min(7,p.after)});return lines;
        }));
        const rowHeight=Math.max(...cells.map(lines=>lines.reduce((sum,line)=>sum+line.height,0)))+2*padding;
-       if(rowHeight<=BOTTOM-M&&y+rowHeight>BOTTOM)newPage();
+       const paymentRow=row.some(paras=>paras.some(p=>/PAYMENT AMOUNT\s*&\s*PAYMENT TERMS/.test(p.text)));
+       // The master's long payment row may span the two Schedule I pages.
+       // Do not move the whole row and strand the warranty rows on a third page.
+       if(!paymentRow&&rowHeight<=BOTTOM-M&&y+rowHeight>BOTTOM)newPage();
        const offsets=cells.map(()=>0);let remaining=true;
        while(remaining){
          if(y+LINE+2*padding>BOTTOM)newPage();

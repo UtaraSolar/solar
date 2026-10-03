@@ -12,7 +12,8 @@
  async function expected(data,edits){
   const zip=await JSZip.loadAsync(Uint8Array.from(atob(window.__TPL_B64__),c=>c.charCodeAt(0)));
   const original=paragraphs(xml(await zip.file('word/document.xml').async('string'))),values=AGCore.values(data);
-  return original.map((p,i)=>({id:'p'+i,fields:[...p.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]),text:Object.hasOwn(edits,'p'+i)?edits['p'+i]:p.replace(/\{\{(\w+)\}\}/g,(_,k)=>values[k]??'')}));
+  const extras=window.AGCommercial?.extraLines(data)||[],suffix='\n'+extras.join('\n');
+  return original.map((p,i)=>({id:'p'+i,fields:[...p.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]),text:Object.hasOwn(edits,'p'+i)?edits['p'+i]:p.replace(/\{\{(\w+)\}\}/g,(_,k)=>values[k]??'')})).flatMap(row=>extras.length&&row.fields.includes('INVERTER')&&row.text.endsWith(suffix)?[{...row,text:row.text.slice(0,-suffix.length)},...extras.map(text=>({...row,text}))]:[row]);
  }
  async function word(zip,data,edits={}){
   const actual=paragraphs(xml(await zip.file('word/document.xml').async('string'))),rows=await expected(data,edits);

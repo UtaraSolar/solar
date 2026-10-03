@@ -44,7 +44,7 @@
   const changes=await AGClauses.clean(rawChanges),zip=await AGCore.word(data);
   if(!Object.keys(changes).length)return zip;
   let index=-1;const applied=new Set();
-  const body=(await zip.file('word/document.xml').async('string')).replace(/<w:p\b[^>]*\/>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,paragraph=>{
+  let body=(await zip.file('word/document.xml').async('string')).replace(/<w:p\b[^>]*\/>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,paragraph=>{
    const id='p'+(++index);if(!Object.hasOwn(changes,id))return paragraph;
    applied.add(id);return patchParagraph(paragraph,changes[id]);
   });
@@ -53,6 +53,28 @@
    const p=paragraphs[Number(id.slice(1))];
    const actual=[...p.getElementsByTagNameNS(NS,'*')].map(n=>n.localName==='t'?n.textContent:n.localName==='tab'?'\t':n.localName==='br'&&!['page','column'].includes(n.getAttributeNS(NS,'type'))?'\n':'').join('');
    if(!applied.has(id)||actual!==expected)throw Error('Custom clause did not match the requested edit: '+id);
+  }
+  // Split only the generated commercial suffix; never leave these lines inside
+  // the inverter's justified paragraph. Original runs and custom text are retained.
+  const extra=window.AGCommercial?.extraLines(data)||[];
+  if(extra.length){
+   const entries=await AGClauses.entries(),target=entries.find(p=>p.section==='SCHEDULE I'&&p.fields.includes('INVERTER'));
+   const suffix='\n'+extra.join('\n');let ordinal=-1;
+   body=body.replace(/<w:p\b[^>]*\/>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,p=>{
+    if('p'+(++ordinal)!==target?.id)return p;
+    const before=[...p.matchAll(token)].map(m=>visible(m[0])).join('');if(!before.endsWith(suffix))throw Error('Commercial equipment suffix mismatch');
+    const original=patchParagraph(p,before.slice(0,-suffix.length));
+    const pr=(p.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)?.[0]||'<w:pPr/>').replace(/<w:jc\b[^>]*\/>/,'<w:jc w:val="left"/>');
+    return original+extra.map(line=>'<w:p>'+pr+'<w:r><w:t xml:space="preserve">'+escape(line)+'</w:t></w:r></w:p>').join('');
+   });
+   let schedule=false;
+   body=body.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,p=>{
+    const before=[...p.matchAll(token)].map(m=>visible(m[0])).join('');if(before==='SCHEDULE I')schedule=true;
+    if(!schedule||!/^(?:System Size|System Price|Solar Panel Brand and Model|Number of Solar Panels|Inverter Brand and Model|Battery Brand and Model|Number of Battery|Number of Inverters|Additional Hybrid String Inverter|Power Control System \(PCS\)|SBDU|Rapid Shutdown Device \(RSD\))\s*:/.test(before))return p;
+    const aligned=patchParagraph(p,before.replace(/^(.*?)\s*:\s*/,'$1\t:\t'));
+    const properties='<w:tabs><w:tab w:val="left" w:pos="3480"/><w:tab w:val="left" w:pos="3720"/></w:tabs><w:ind w:left="3720" w:hanging="3720"/><w:jc w:val="left"/>';
+    return aligned.replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/,(_,pr)=>'<w:pPr>'+pr.replace(/<w:tabs>[\s\S]*?<\/w:tabs>|<w:ind\b[^>]*\/>|<w:jc\b[^>]*\/>/g,'')+properties+'</w:pPr>');
+   });
   }
   zip.file('word/document.xml',body);return zip;
  }
