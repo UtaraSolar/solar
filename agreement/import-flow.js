@@ -21,7 +21,7 @@
      if(Object.hasOwn(result.fields,id))choices.push({value:result.fields[id],evidence:result.evidence[id],origin:'local'});
      for(const value of result.conflicts[id]||[])choices.push({value,evidence:result.evidence[id],origin:'conflict'});
      for(const item of suggestions.filter(s=>s.field===id))if(!choices.some(c=>AGImportModel.equal(id,c.value,item.value)))choices.push({value:item.value,evidence:item.evidence,origin:'ai'});
-     const row=node('article','','import-row'),top=node('label','','import-row-heading'),check=node('input');check.type='checkbox';check.dataset.field=id;check.checked=choices[0]?.origin==='local';
+     const row=node('article','','import-row'),top=node('label','','import-row-heading'),check=node('input');check.type='checkbox';check.dataset.field=id;check.checked=!result.fileSource&&choices[0]?.origin==='local';
      top.append(check,node('strong',label(id)));row.append(top,node('p',tr('当前：','Current: ')+(getData()[id]||tr('（空）','(blank)'))));
      const picker=node('select');picker.setAttribute('aria-label',label(id));
      choices.forEach((c,i)=>{const opt=node('option',(c.origin==='ai'?'AI · ':c.origin==='conflict'?tr('待选择 · ','Choose · '):tr('本机 · ','Local · '))+(c.value||tr('无／清空','None / clear')));opt.value=String(i);picker.append(opt);});
@@ -63,6 +63,6 @@
    }catch(e){status.textContent=e.message;}finally{working=false;ai.disabled=false;}
   };
   const observer=new MutationObserver(()=>{document.getElementById('agImportReview')?.close();refreshCopy();});observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  refreshCopy();return {getSnapshot:()=>snapshot,reset(){snapshot=null;lastSource='';document.getElementById('agImportReview')?.close();refreshCopy();}};
+  refreshCopy();return {review,getSnapshot:()=>snapshot,reset(){snapshot=null;lastSource='';document.getElementById('agImportReview')?.close();refreshCopy();}};
  }});
 })();

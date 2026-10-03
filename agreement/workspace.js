@@ -259,7 +259,7 @@ function initialise(){
   if(!issues.some(i=>i.level!=='info'))host.append(text('p',tr('本次基础检查未发现需提示的差异；不代表合同或设备配置已获批准。仍须人工逐页核对。','No differences flagged by these basic checks. This is not approval of the contract or equipment configuration. Review every page manually.')));
   $('changesDialog').showModal();
  };
- const pdfLabel=text('button',tr('PDF / 截图识别 · 维护中','PDF / image import · Maintenance'));pdfLabel.type='button';pdfLabel.id='importPdf';pdfLabel.disabled=true;pdfLabel.dataset.cn='PDF / 截图识别 · 维护中';pdfLabel.dataset.en='PDF / image import · Maintenance';
+ const pdfLabel=text('button',tr('导入 PDF / 截图','Import PDF / screenshot'));pdfLabel.type='button';pdfLabel.id='importPdf';pdfLabel.dataset.cn='导入 PDF / 截图';pdfLabel.dataset.en='Import PDF / screenshot';
  $('parseText').after(pdfLabel);
  const checkSummary=text('p','','muted');checkSummary.id='checkSummary';document.querySelector('.export-actions').after(checkSummary);
  const releaseButton=text('button','更新说明');releaseButton.id='betaUpdates';releaseButton.type='button';releaseButton.dataset.cn='更新说明';releaseButton.dataset.en='Updates';
@@ -295,6 +295,8 @@ function initialise(){
  $('language').onclick=()=>{curLang=curLang==='en'?'cn':'en';$('status').textContent='';language();};
  $('previewPdf').onclick=()=>exportAgreement('preview');$('downloadPdf').onclick=()=>exportAgreement('pdf');$('downloadWord').onclick=()=>exportAgreement('word');
  importFlow=AGImportFlow.mount({schema,getData:data,getVersion:()=>revision,tr,notice,apply:values=>{for(const [id,value]of Object.entries(values))$(id).value=value;invalidate();}});
+ AGFileImport.mount({button:pdfLabel,tr,getVersion:()=>revision,review:(source,result)=>importFlow.review(source,result)});
+ releaseButton.addEventListener('click',()=>{$('changesList').prepend(text('strong','170.09 · '+tr('PDF／截图本机导入','Local PDF / image import')),text('p',tr('先选报价页并查看原图；PDF 文字层优先提取，扫描页及截图可使用免费本机中英文 OCR。文字可修正，仍须逐项确认后填入。文件不上传、不调用 AI、不进入草稿。请核对型号、数量、金额和表格列；识别不代表准确保证或公司批准。','Choose the quotation page and view the source. Extract PDF text first, or use free local English/Chinese OCR for scans and images. Edit text and confirm fields before applying. Files are not uploaded, sent to AI or saved in drafts. Review models, quantities, amounts and table columns; extraction is not a correctness guarantee or company approval.')));});
  $('newDraft').onclick=()=>{if(!confirm(tr('清空当前客户和自定义条款，开始新草稿？请先保存需要的资料。','Clear this customer and all clause changes? Save anything you need first.')))return;populate({});changes={};$('pasteText').value='';dirty=false;pdfCache=null;go(0);language();notice('新草稿不会沿用上一位客户的条款。','New draft started without previous-customer changes.');};
  $('saveDraft').onclick=()=>{try{const old=JSON.parse(localStorage.getItem(draftKey)||'null');if(old?.data?.custName&&old.data.custName!==data().custName&&!confirm(tr('这会替换本机保存的另一位客户草稿。已导出备份并继续？','This replaces a different customer’s saved draft. Have you exported a backup and want to continue?')))return;localStorage.setItem(draftKey,JSON.stringify(snapshot()));dirty=false;notice('已保存本机草稿。共享设备使用后请删除，或导出草稿文件。','Draft saved on this device. Delete it after use on shared devices, or export a draft file.');}catch{notice('无法写入本机，请使用导出草稿文件。','Local saving is unavailable. Export a draft file instead.');}};
  $('loadDraft').onclick=async()=>{try{const raw=localStorage.getItem(draftKey);if(!raw){notice('没有已保存的草稿。','No saved draft.');return;}await restore(JSON.parse(raw));}catch(e){$('status').textContent=e.message;}};

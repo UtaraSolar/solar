@@ -4,9 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-ai-gateway-staging.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-ai-gateway-staging.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>SPOWER · Agreement</title>
   <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./file-import.css?v=17009">
   <link rel="stylesheet" href="./equipment.css">
   <link rel="stylesheet" href="./import-flow.css?v=17006">
   <link rel="stylesheet" href="../ai-client/client.css?v=17006">
@@ -28,8 +29,9 @@
   <script defer src="./commercial.js?v=17008"></script>
   <script defer src="./import-model.js?v=17008"></script>
   <script defer src="./cross-check.js?v=17006"></script>
-  <script defer src="./import-flow.js?v=17008"></script>
-  <script defer src="./workspace.js?v=17008"></script>
+  <script defer src="./import-flow.js?v=17009"></script>
+  <script defer src="./file-import.js?v=17009"></script>
+  <script defer src="./workspace.js?v=17009"></script>
 </head>
 <body>
   <header class="topbar"><a href="../#t1" class="brand">SPOWER <span>AG WORKSPACE</span></a><div class="top-actions"><button id="language" type="button">EN</button></div></header>
@@ -38,7 +40,7 @@
     <div class="workspace">
       <nav class="steps" aria-label="Agreement sections"><button type="button" data-step="0"><span>01</span><b data-cn="客户资料" data-en="Customer"></b></button><button type="button" data-step="1"><span>02</span><b data-cn="系统配置" data-en="System"></b></button><button type="button" data-step="2"><span>03</span><b data-cn="签署与见证" data-en="Signing"></b></button><button type="button" data-step="3"><span>04</span><b data-cn="自定义条款" data-en="Custom clauses"></b></button><div class="nav-footer"><button type="button" id="newDraft" data-cn="＋ 新客户草稿" data-en="＋ New customer"></button><button type="button" id="loadDraft" data-cn="打开本机草稿" data-en="Open saved draft"></button><button type="button" id="saveDraft" data-cn="保存本机草稿" data-en="Save on this device"></button><button type="button" id="exportDraft" data-cn="导出草稿文件" data-en="Export draft file"></button><button type="button" id="importDraft" data-cn="导入草稿文件" data-en="Import draft file"></button><input id="draftFile" type="file" accept=".json,application/json" hidden></div></nav>
       <section class="editor">
-        <form id="agForm" novalidate><div class="panel" data-panel="0"><div class="section-heading"><p>01 / CUSTOMER</p><h2 data-cn="这份协议，属于谁？" data-en="Who is this agreement for?"></h2></div><details class="import-box"><summary data-cn="粘贴 Quotation / Invoice" data-en="Paste Quotation / Invoice"></summary><textarea id="pasteText" rows="5" aria-label="Checklist / SP text"></textarea><button type="button" id="parseText" data-cn="识别并核对" data-en="Extract and review"></button><p class="muted" data-cn="复制单据文字后粘贴，先核对再填入。原文不会保存到草稿；PDF／截图导入维护中。" data-en="Paste copied document text, review, then apply. Source text is not saved in drafts. PDF/image import is under maintenance."></p></details><div class="fields" id="customerFields"></div></div>
+<form id="agForm" novalidate><div class="panel" data-panel="0"><div class="section-heading"><p>01 / CUSTOMER</p><h2 data-cn="这份协议，属于谁？" data-en="Who is this agreement for?"></h2></div><details class="import-box"><summary data-cn="粘贴 Quotation / Invoice" data-en="Paste Quotation / Invoice"></summary><textarea id="pasteText" rows="5" aria-label="Checklist / SP text"></textarea><button type="button" id="parseText" data-cn="识别并核对" data-en="Extract and review"></button><p class="muted" data-cn="复制单据文字后粘贴，先核对再填入。原文不会保存到草稿。PDF／截图可在本机识别，须对照原图核对后填入。" data-en="Paste copied document text, review, then apply. Source text is not saved in drafts. PDF/image extraction is local; compare the original image before applying."></p></details><div class="fields" id="customerFields"></div></div>
         <div class="panel" data-panel="1" hidden><div class="section-heading"><p>02 / SYSTEM</p><h2 data-cn="配置清楚，文件一致。" data-en="One system. Consistent details."></h2></div><div class="fields" id="systemFields"></div><p class="muted" data-cn="金额填写现有测算／报价结果；这里不会重新计算价格。无电池时留空即可。" data-en="Use the amount from the existing calculator or quotation. This tool does not calculate prices. Leave battery details blank if not included."></p></div>
         <div class="panel" data-panel="2" hidden><div class="section-heading"><p>03 / SIGNING</p><h2 data-cn="签署人，不等于销售姓名。" data-en="The authorised signer matters."></h2></div><p class="muted" data-cn="按公司要求填写授权签署人、职位及双方见证人。未获授权请勿代填为公司签署人。" data-en="Enter the company-authorised signer, their title and both witnesses as required by your company."></p><div class="fields" id="signerFields"></div></div>
         <div class="panel" data-panel="3" hidden><div class="section-heading"><p>04 / CUSTOM CLAUSES</p><h2 data-cn="只改这一位客户的版本。" data-en="Changes for this customer only."></h2></div>
