@@ -17,6 +17,8 @@ const files = [
   'ag-pdf-template.js',
   'ag-pdf-export.js',
   'ag-ui.js',
+  'ag-main-import.js',
+  'ag-main-import.css',
   'flow-board.css',
   'flow-board.js',
   'flow-shell.css',

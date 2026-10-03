@@ -1,6 +1,6 @@
 # AG 170.09 local PDF and image import
 
-Work in progress; not deployed. Company templates and document engines are unchanged.
+Preview deployed at https://b164dd18.spower-internal.pages.dev/agreement/ (alias ag-file-import-17009). Production not changed. Company templates and document engines are unchanged.
 
 ## Implemented
 
@@ -21,7 +21,9 @@ Work in progress; not deployed. Company templates and document engines are uncha
 
 ## Pending release gates
 
-Encrypted files, low-resolution OCR accuracy, physical mobile memory and deployment/CSP checks. Rotation operation is tested, but arbitrary rotated-text accuracy is not guaranteed. Engine loading has a 30-second deadline; recognition has a 90-second deadline. Catalog expansion is a separate next step. Do not claim full production acceptance or perfect OCR.
+Preview Chrome checks at 1440/390 passed real same-origin OCR/CSP, encrypted PDF rejection, 12 MB rejection, malformed images/PDFs and retry, 101-page rejection, injected engine-preparation timeout, running cancellation, resource failure recovery and explicit field confirmation. Preview commercial Word/PDF regressions passed both widths and preview/download equality. No external service requests were made by file extraction. Build now includes the existing main import adapter JS/CSS that the previous build list omitted.
+
+Physical Android/iOS memory and browser differences cannot be verified here. Low-resolution/rotated OCR accuracy is not guaranteed; field review remains mandatory. Engine loading has a 30-second deadline; recognition has a 90-second deadline. Catalog expansion is a separate next step. No claim of perfect OCR or exhaustive physical-device testing.
 
 ## Asset provenance
 
