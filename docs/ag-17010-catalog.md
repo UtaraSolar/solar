@@ -15,4 +15,5 @@ Validation on 2026-10-04:
 - Rendered last two pages of representative commercial custom and original PDFs inspected. Custom browser pagination remains disclosed; original output remains 18 pages.
 
 Preview: https://a45997a9.spower-internal.pages.dev/agreement/
+Deployed verification: full commercial browser suite (including every catalog picker value) passed at 1440/390; full residential suite passed both widths/languages, actual downloads and byte-identical previews. Main entry smoke returned no page errors.
 Production has not been replaced. OCR accuracy remains dependent on image quality and must be reviewed; this release does not claim arbitrary input or OCR is always correct.
