@@ -27,7 +27,11 @@ The emergency main form now requires explicit import acknowledgment. When import
 
 AG extraction/review/workspace scripts use version 17008. Main adapter and its styles use 17008. Main worker registration/cache moves to `spower-ag-17008-20261004`, retaining its existing network-first navigation and agreement exclusion. Standalone does not install a new worker. Live preview/production checks are recorded below only after deployment succeeds.
 
-Status: local verification complete; repository merge and production verification pending.
+Status: published. Functional merge commit: `b156c0ac3dcd0c1798da8fa3f388526e28242f9b`. Cloudflare Pages reported a successful production deployment (`83c6810c`). The tested branch preview was https://4facdc90.spower-internal.pages.dev at `b9ab1782c9639e12e20fa33096f108c3283b8de1`.
+
+The preview passed actual desktop/mobile commercial Word/PDF downloads, both confirmations/cancellations, bilingual switching, draft restore, no runtime errors/overflow and preview/download byte identity. Production https://spower-internal.pages.dev/agreement/ and the main entry returned the new version; downloaded HTML/script/cache markers match 17008. Main emergency link: https://spower-internal.pages.dev/#t1 .
+
+The user explicitly assigned post-release reinspection to their dedicated reviewer and defined this round complete after publishing. No full production acceptance, real permission testing or physical-device acceptance is claimed. The live worker file/version was checked; full worker installation/offline behavior was not accepted in this environment. This documentation-only publication record is synced to main; it does not change the verified application files.
 
 ## Limits
 
