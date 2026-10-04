@@ -325,3 +325,13 @@ function initialise(){
 initialise();
 const equipmentGuidance=text('p',AGGuidance.equipment(data(),curLang==='en'),'muted');equipmentGuidance.id='equipmentGuidance';equipmentGuidance.setAttribute('role','note');$('systemFields').after(equipmentGuidance);
 const dateGuidance=text('small','','muted');dateGuidance.id='dateGuidance';$('agreeDateIso').after(dateGuidance);update();
+// Reading aid is accessible without entering custom editing or confirming changes.
+const explainButton=text('button',tr('条款解释','Clause explanations'));explainButton.id='clauseExplanations';explainButton.type='button';explainButton.dataset.cn='条款解释';explainButton.dataset.en='Clause explanations';explainButton.style.marginBottom='16px';document.querySelector('.workspace').before(explainButton);
+explainButton.onclick=()=>{
+ const dialog=document.createElement('dialog');dialog.id='clauseExplanationDialog';dialog.setAttribute('aria-label',tr('条款解释','Clause explanations'));
+ const head=text('div','','dialog-head'),close=text('button',tr('关闭','Close'));close.type='button';close.onclick=()=>dialog.close();head.append(text('h2',tr('条款解释 · 中文 / English','Clause explanations · 中文 / English')),close);dialog.append(head);
+ dialog.append(text('p',tr('只读说明，不会改动或写入协议。请选择下面章节；改过的章节须重新核对。','Read-only notes never change or enter the agreement. Open a section below; edited sections require a fresh review.')));
+ if(!clauses.length)dialog.append(text('p',tr('条款正在加载，请稍后重新打开。','Clauses are loading. Reopen shortly.')));
+ for(const section of new Set(clauses.map(c=>c.section))){const item=document.createElement('details');item.className='clause';const changed=clauses.some(c=>c.section===section&&Object.hasOwn(changes,c.id));item.append(text('summary',section),text('p',AGGuidance.section(section,changed,false)),text('p',AGGuidance.section(section,changed,true)));dialog.append(item);}
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();close.focus();
+};
