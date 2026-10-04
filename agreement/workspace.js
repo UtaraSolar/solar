@@ -50,6 +50,8 @@ function effectiveEdits(d=data()){return AGCommercial.effectiveEdits(d,changes,c
 function update(){
  syncEquipment();
  updateCapacity();
+ if($('dateGuidance'))$('dateGuidance').textContent=tr('输入框外观跟随浏览器地区设置；协议日期为：','The input display follows browser locale; agreement date: ')+($('agreeDateIso').value?AGCore.date($('agreeDateIso').value):tr('尚未填写','not entered'));
+ if($('equipmentGuidance'))$('equipmentGuidance').textContent=AGGuidance.equipment(data(),curLang==='en');
  if($('salesReminder'))$('salesReminder').textContent=reviewReminder();
  $('summaryName').textContent=$('custName').value||tr('新客户协议','New agreement');
  const extra=AGCommercial.extraLines(data()),count=Object.keys(changes).length+(extra.length?1:0);
@@ -209,6 +211,7 @@ async function exportAgreement(format){
 function renderClauses(){
  const section=$('clauseSection').value,list=clauses.filter(c=>c.section===section);
  $('clauses').replaceChildren();
+ const guide=text('aside',AGGuidance.section(section,list.some(c=>Object.hasOwn(changes,c.id)),curLang==='en'),'muted');guide.id='clauseGuidance';guide.setAttribute('role','note');$('clauses').append(guide);
  for(const c of list){
    const block=document.createElement('article');block.className='clause'+(Object.hasOwn(changes,c.id)?' changed':'');block.dataset.clause=c.id;
    const head=text('div','', 'clause-head');head.append(text('strong',tr('段落 ','Paragraph ')+(c.index+1)));
@@ -216,7 +219,7 @@ function renderClauses(){
      const reset=text('button',tr('恢复原文','Reset'));reset.type='button';reset.onclick=()=>{delete changes[c.id];invalidate();renderClauses();};head.append(reset);block.append(head);
      const baseline=clauseOriginal(c);
      const input=document.createElement('textarea');input.value=changes[c.id]??baseline;input.maxLength=20000;input.setAttribute('aria-label',c.section+' / '+(c.index+1));
-     input.oninput=()=>{if(input.value===baseline)delete changes[c.id];else changes[c.id]=input.value;block.classList.toggle('changed',Object.hasOwn(changes,c.id));invalidate();};block.append(input);
+     input.oninput=()=>{if(input.value===baseline)delete changes[c.id];else changes[c.id]=input.value;block.classList.toggle('changed',Object.hasOwn(changes,c.id));invalidate();guide.textContent=AGGuidance.section(section,list.some(c=>Object.hasOwn(changes,c.id)),curLang==='en');};block.append(input);
      if(c.fields?.length)block.append(text('small',tr('此段包含表单资料。直接修改后会优先采用本段文字；后续修改表单不会更新这个覆盖段落。请核对重复资料，恢复原文可重新关联表单。','This paragraph includes form data. Editing overrides it; later form changes will not update the overridden paragraph. Check repeated details. Reset to reconnect it to the form.')));
      const original=document.createElement('details');original.append(text('summary',tr('查看公司原文（按当前表单填入）','Company original (current form values)')),text('p',baseline));block.append(original);
    }else{block.append(head,text('p',c.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>AGCore.values(data())[key]||'['+key+']')),text('small',tr('此段由前面的表单字段填写，避免重复资料不一致。','This paragraph uses the form fields to keep repeated details consistent.')));}
@@ -320,3 +323,5 @@ function initialise(){
  AGClauses.entries().then(list=>{clauses=list;for(const s of new Set(list.map(c=>c.section))){const o=text('option',s);o.value=s;$('clauseSection').append(o);}renderClauses();}).catch(e=>{$('clauses').textContent=e.message;});
 }
 initialise();
+const equipmentGuidance=text('p',AGGuidance.equipment(data(),curLang==='en'),'muted');equipmentGuidance.id='equipmentGuidance';equipmentGuidance.setAttribute('role','note');$('systemFields').after(equipmentGuidance);
+const dateGuidance=text('small','','muted');dateGuidance.id='dateGuidance';$('agreeDateIso').after(dateGuidance);update();
