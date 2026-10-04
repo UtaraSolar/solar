@@ -69,12 +69,15 @@ function update(){
  if($('checkSummary'))$('checkSummary').textContent=lastOutput?(lastOutput.state==='match'?tr('最新成品文字核对通过；版面仍需逐页检查。','Latest output text checks passed; review page layout before sending.'):tr('成品存在未核实内容，请打开三方核对。','Some output text is unverified. Open the cross-check.')):tr('成品核对：生成后检查实际 Word / PDF。','Output check: checks the actual Word / PDF after generation.');
 }
 function invalidate(){revision++;dirty=true;reviewedData='';lastOutput=null;pdfCache=null;$('status').textContent='';update();}
+// Preset specifications are picker hints, not agreement model text.
+function equipmentModelText(id,value){return /^(?:inverterModel|hybridModel)$/.test(id)?value.replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+HV)?\)\s*$/i,''):value;}
 function syncEquipment(){
  for(const [id,models]of Object.entries(AGEquipment)){
   const picker=$(id+'Picker');if(!picker)continue;
   const value=$(id).value.trim();
-  const custom=customModels.has(id)||(!!value&&!models.includes(value));
-  picker.value=custom?'custom':models.includes(value)?value:id==='batteryModel'?'none':'';
+  const preset=models.find(m=>m===value||equipmentModelText(id,m)===value);
+  const custom=customModels.has(id)||(!!value&&!preset);
+  picker.value=custom?'custom':preset|| (id==='batteryModel'?'none':'');
   $(id).hidden=!custom;
   $(id+'Hint').hidden=!custom;
   $(id).closest('.field').querySelector('label').htmlFor=custom?id:picker.id;
@@ -93,14 +96,14 @@ function equipmentPicker(id,container){
   const entry=window.AGCatalog?.entries.find(e=>e.value===value);
   const key=entry?entry.brand+' · '+entry.type:value.split(' ')[0];
   if(!groups.has(key)){const group=document.createElement('optgroup');group.label=key;if(entry){group.dataset.catalogType=entry.type;group.dataset.catalogBrand=entry.brand;}groups.set(key,group);picker.append(group);}
-  const item=text('option',value);item.value=value;groups.get(key).append(item);
+  const item=text('option',entry?.label||value);item.value=value;groups.get(key).append(item);
  }
  option('custom','自定义／手动填写','Custom / enter manually');
  picker.onchange=()=>{
   const selected=picker.value;if(!selected)return;
   if(selected==='custom')customModels.add(id);else customModels.delete(id);
   if(selected==='none'){$(id).value='';$('batteryQty').value='';}
-  else if(selected!=='custom')$(id).value=selected;
+  else if(selected!=='custom')$(id).value=equipmentModelText(id,selected);
   invalidate();
   if(selected==='custom'){picker.value='custom';$(id).focus();}
  };

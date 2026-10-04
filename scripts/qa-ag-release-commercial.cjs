@@ -26,7 +26,7 @@ async function download(page,id,file){const pending=page.waitForEvent('download'
   await page.goto((process.env.AG_QA_BASE||'http://127.0.0.1:18744')+'/agreement/',{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#clauseSection').options.length>10);
   const catalogChecks=await page.evaluate(()=>{
    let checked=0;for(const entry of AGCatalog.entries){const picker=document.getElementById(entry.field+'Picker');if(!picker||![...picker.options].some(o=>o.value===entry.value))throw Error('Missing catalog option '+entry.code);picker.value=entry.value;picker.dispatchEvent(new Event('change',{bubbles:true}));if(document.getElementById(entry.field).value!==entry.value)throw Error('Selection mismatch '+entry.code);checked++;}return checked;
-  });assert.equal(catalogChecks,114);await page.locator('#newDraft').click();await page.locator('#agreeDateIso').fill('2026-10-04');
+  });assert.equal(catalogChecks,117);await page.locator('#newDraft').click();await page.locator('#agreeDateIso').fill('2026-10-04');
   await page.locator('.import-box:has(#pasteText) summary').click();await page.locator('#pasteText').fill(source);await page.locator('#parseText').click();
   assert.equal(await page.locator('[data-field="rsdQty"]').count(),1);assert.equal(await page.locator('[data-field="sbduQty"]').count(),1);
   await page.locator('#importAcknowledge').check();await page.locator('#importApply').click();

@@ -10,6 +10,7 @@ const cases=[
  {id:'factory-mixed',body:'59.2 kWp\nTrina TSM-NEG21C.20 (740W) 80 PCS\nString Inverter Sungrow SG50CX 1 Unit\nHybrid String Inverter DEYE SUN-25K-SG01HP3-EU-AM2 2 Unit\nPCS APstorage ELT-12 1 Unit\nSBDU200 1 Unit RM 800\nRSD QA-RSD-01 40 Unit RM 4000\nBattery Energy Storage System - ( )\nGrand Total including SST: RM 180,000',price:'180,000.00',qty:'80 PCS',model:'SG50CX',battery:'',pcs:'1 UNIT',hybrid:'2 UNIT'}
 ];
 cases.push({...cases[3],id:'factory-mixed-battery',body:cases[3].body.replace('Battery Energy Storage System - ( )','Dyness STACK314 8 Unit'),battery:'8 UNIT'});
+for(const code of ['SUN-5K-SG04LP1-EU-SM2','SUN-8K-SG05LP1-EU-SM2','SUN-10K-SG02LP1-EU-AM3'])cases.push({...cases[0],id:'legacy-'+code,body:cases[0].body.replace('SUN-12K-SG05LP3-EU-SM2',code),model:code});
 async function confirm(page){await page.locator('#agConfirm').waitFor();const dialog=await page.locator('#agConfirm').elementHandle();await page.locator('#agConfirmCheck').check();await page.locator('#agConfirmAccept').click();await page.waitForFunction(el=>!el.isConnected,dialog);}
 (async()=>{if(!process.env.AG_QA_BASE)await new Promise(r=>server.listen(18748,'127.0.0.1',r));const browser=await chromium.launch({headless:true,executablePath:process.env.AG_QA_BROWSER});const report=[];try{
  for(const width of [1440,390])for(const sample of cases.filter(c=>!process.env.QA_CASE||c.id===process.env.QA_CASE)){

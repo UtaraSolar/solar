@@ -14,6 +14,9 @@
  add('inverterModel','Huawei','string',seq('3,4,5,6,8,10',n=>'SUN2000-'+n+'KTL-M1'),'41');
  add('inverterModel','Sungrow','hybrid',seq('5,6,8,10',n=>'MG'+n+'RL'),'42–43');
  add('inverterModel','Sungrow','hybrid',seq('10,12,15',n=>'MG'+n+'TL'),'44');
+ // User-supplied legacy single-phase LV models. Prices are intentionally excluded.
+ add('inverterModel','DEYE','hybrid',['SUN-5K-SG04LP1-EU-SM2','SUN-8K-SG05LP1-EU-SM2','SUN-10K-SG02LP1-EU-AM3'],'User supplied');
+ entries.filter(e=>e.brand==='DEYE'&&/LP1-/.test(e.code)).forEach(e=>{e.label=e.value+' ('+e.code.match(/^SUN-(\d+)K/)[1]+'kW, Single Phase LV)';});
  add('inverterModel','DEYE','hybrid',seq('3,4,5,6,8,10,12,14,15,16,18,20',n=>'SUN-'+n+'K-SG05LP3-EU-SM2'),'45–46');
  add('inverterModel','DEYE','hybrid',seq('5,6,8,10,12,15,20,25',n=>'SUN-'+n+'K-SG01HP3-EU-AM2'),'47');
  add('inverterModel','DEYE','hybrid',seq('29.9,30,35',n=>'SUN-'+n+'K-SG01HP3-EU-BM3').concat(seq('40,50',n=>'SUN-'+n+'K-SG01HP3-EU-BM4')),'48');
@@ -31,7 +34,8 @@
  const capacities={'PowerBrick Plus':'16.076 kWh','STACK314':'16.076 kWh per B5114 module','B5114':'16.076 kWh','ES-BOX12':'5.12 kWh','ES-BOX12 PRO':'7.68 kWh','ES-BOX12 PLUS':'10.24 kWh','ES-BOX12 MAX':'14.34 kWh','ES-BOX12 MAX+':'16.08 kWh','ES-BOX36':'5.12 kWh','ES-BOX36 PLUS':'10.24 kWh','ES-BOX36 MAX':'14.34 kWh','ES-BOX36 MAX+':'16.08 kWh'};
  entries.forEach(e=>{if(capacities[e.code])e.value+=' ('+capacities[e.code]+')';});
  entries.forEach(e=>{const previous=(AGEquipment[e.field]||[]).find(value=>value.includes(e.code));if(previous)e.value=previous;});
- const lists={...AGEquipment};for(const field of ['inverterModel','batteryModel','pcsModel'])lists[field]=Object.freeze([...new Set([...(lists[field]||[]),...entries.filter(e=>e.field===field).map(e=>e.value)])]);
+ entries.filter(e=>e.field==='inverterModel').forEach(e=>{e.label??=e.value;e.value=e.value.replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+(?:HV|LV))?\)\s*$/i,'');});
+ const lists={...AGEquipment};for(const field of ['inverterModel','batteryModel','pcsModel'])lists[field]=Object.freeze([...new Set([...(lists[field]||[]).filter(value=>!entries.some(e=>e.field===field&&e.label===value)),...entries.filter(e=>e.field===field).map(e=>e.value)])]);
  lists.hybridModel=Object.freeze(entries.filter(e=>e.type==='hybrid').map(e=>e.value));window.AGEquipment=Object.freeze(lists);
  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const pattern=e=>new RegExp('(^|[^A-Z0-9])('+escape(e.code).replace(/ /g,'[ \\t]+').replace(/-/g,'[ \\t]*-[ \\t\\r\\n]*')+')(?=$|[^A-Z0-9.+-])','gi');
