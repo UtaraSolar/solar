@@ -60,7 +60,7 @@
    const e=hit.entry,start=source.lastIndexOf('\n',hit.index)+1,next=source.indexOf('\n',hit.end),end=next<0?source.length:next;
    let block=source.slice(start,end);const after=source.slice(end+1).split('\n').find(s=>s.trim());if(after&&/^\s*(?:(?:qty|quantity)\s*[:：]\s*)?(?:x\s*)?[+\-\d][\d.,/ \t-]*\s*(?:units?|pcs?)\s*$/i.test(after))block+='\n'+after;
    result.fields[field]=e.value;if(field==='inverterModel')result.fields.systemType=e.type;
-   if(field==='batteryModel'&&e.code==='PowerBrick Plus'){const capacity=source.slice(Math.max(0,start-80),end).match(/\b16\.076\s*(?:kwh|kw)\b/i);if(capacity)result.fields[field]=e.brand+' '+capacity[0]+' '+e.code;}
+   if(field==='batteryModel'&&e.code==='PowerBrick Plus'){const capacity=source.slice(Math.max(0,start-80),end).match(/\b16\.076\s*(?:kwh|kw)\b/i);if(capacity)result.fields[field]=e.brand+' '+capacity[0]+' '+e.code;const voltage=source.slice(hit.end,end).match(/^\s*\((LV|HV)\)/i);if(voltage)result.fields[field]+=' ('+voltage[1].toUpperCase()+')';}
    if(e.code==='MBL120'||e.code==='MBL160')result.warnings.push({cn:'此型号仅在目录兼容说明中出现，请核实实际电池规格。',en:'This model appears only in catalog compatibility notes. Verify actual battery specifications.'});
    const qtyField=field==='hybridModel'?'hybridQty':field==='batteryModel'?'batteryQty':field==='pcsModel'?'pcsQty':'inverterQty',q=AGCore.quantityTokens(block);
    delete result.fields[qtyField];if(q.length===1&&q[0].value)result.fields[qtyField]=q[0].value+' UNIT';

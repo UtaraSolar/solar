@@ -279,7 +279,7 @@ function parseDetailed(source){
   if(tokens.length>1||tokens.some(t=>t.value===null&&!/^x+$/i.test(t.raw))){delete fields[field];warn('数量格式不明确，未自动填入：'+field,'Invalid or ambiguous quantity; not imported: '+field);}
  }
  // Prefer explicit contract totals. A malformed total never falls back to equipment prices.
- const totalLabel=/^(?:grand\s*total|total\s*(?:amount|payable|price)?|system\s*price|合计|总价)(?:\s*\(\s*(?:SST|tax|税)\s*(?:included|inclusive|已含)?\s*\))?\s*[:=-]?\s*/i;
+const totalLabel=/^(?:grand\s*total|total\s*(?:amount|payable|price)?|system\s*price|合计|总价)(?:\s*\(\s*(?:SST|tax|税)\s*(?:included|inclusive|已含)?\s*\)|\s+(?:including|inclusive\s+of)\s+(?:SST|tax))?\s*[:=-]?\s*/i;
  const subLabel=/^sub\s*total\s*[:=-]?\s*/i;
  const readAmounts=re=>lines.flatMap((s,i)=>{
   if(!re.test(s))return [];let raw=s.replace(re,'').trim();

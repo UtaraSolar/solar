@@ -87,7 +87,8 @@
   const lines=extraLines(d);if(!lines.length)return {...changes};
   const target=clauses.find(c=>c.section==='SCHEDULE I'&&c.text.includes('{{INVERTER}}'));
   if(!target)throw Error('Schedule I equipment field unavailable. Reload before exporting / 设备栏未加载，请刷新后生成。');
-  const original=target.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>AGCore.values(d)[key]||'');
+  const values=AGCore.values(d.systemType==='micro'&&meaningful(d.pcsQty)?{...d,pcsModel:''}:d);
+  const original=target.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>values[key]||'');
   return {...changes,[target.id]:(changes[target.id]??original)+'\n'+lines.join('\n')};
  }
  window.AGCommercial=Object.freeze({schema,extract,extraLines,effectiveEdits,qty,meaningful});
