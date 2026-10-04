@@ -15,7 +15,7 @@ Battery:
 Battery Energy Storage System - ( )
 Power Control System - (xxxxx) X Unit
 SBDU200 X Unit RM X
-Rapid Shutdown Device (RSD) 11 Unit RM 1980
+Rapid Shutdown Device (RSD): AP RSD-D-20(TS4) 11 Unit RM 1980
 Grand Total: RM 50,000`;
 async function confirm(page){await page.locator('#agConfirm').waitFor();const dialog=await page.locator('#agConfirm').elementHandle();await page.locator('#agConfirmCheck').check();await page.locator('#agConfirmAccept').click();await page.waitForFunction(el=>!el.isConnected,dialog);}
 async function download(page,id,file){const pending=page.waitForEvent('download',{timeout:60000});pending.catch(()=>{});try{await page.locator('#'+id).click();await confirm(page);await confirm(page);const dl=await pending;await dl.saveAs(path.join(out,file));assert.match(await page.locator('#checkSummary').innerText(),/passed|通过/);console.log('Downloaded',file);}catch(e){console.log('EXPORT ERROR',file,await page.locator('#status').innerText(),await page.locator('#agConfirm').textContent().catch(()=>''));await page.screenshot({path:path.join(out,'export-failure.png'),fullPage:true});throw e;}}

@@ -18,7 +18,7 @@
  ];
  const meaningful=s=>!!String(s||'').trim()&&!/^(?:x+|[-_().\s]+|n\/?a|none|not included)$/i.test(String(s).trim());
  const qty=s=>{const m=String(s||'').trim().match(/^(\d+)\s*(?:units?|pcs?)?$/i);return m?Number(m[1])+' UNIT':String(s||'').trim();};
- const cleanModel=s=>s.replace(/\bRM\b.*$/i,'').replace(/(?:^|[\s(=:×])(?:x\s*)?(?:[+-]?[ \t]*\d[\d.,/]*(?:[ \t]+\d[\d.,/]*)*(?:\s*-\s*\d+)?|x+)\s*(?:units?|pcs?)\b/gi,' ').replace(/^[\s:()\-]+|[\s:()\-]+$/g,'').trim();
+ const cleanModel=s=>{let value=s.replace(/\bRM\b.*$/i,'').replace(/(?:^|[\s(=:×])(?:x\s*)?(?:[+-]?[ \t]*\d[\d.,/]*(?:[ \t]+\d[\d.,/]*)*(?:\s*-\s*\d+)?|x+)\s*(?:units?|pcs?)\b/gi,' ').replace(/^[\s:\-]+|[\s:\-]+$/g,'').trim();if(value.startsWith('(')&&value.endsWith(')'))value=value.slice(1,-1).trim();return /^[()\s]*$/.test(value)?'':value;};
  const header=/^(?:\d+[.)]?\s*)?(?:[•·-]\s*)?(?:solar\s+(?:pv\s+module|inverter)|(?:hybrid\s+)?string\s+inverter|(?:micro\s*)?inverter|battery|dyness\b|powerbrick\b|power\s+control\s+system|PCS\b|SBDU\w*\b|rapid\s+shutdown\s+device|RSD\b|CCC\b|CAS\b|PSS\b|(?:grand\s+)?total|system\s*price|合计|总价|RM\b)/i;
  function extract(source,result){
   const lines=AGCore.joinModelLines(source).replace(/：/g,':').replace(/[–—]/g,'-').split(/\r?\n/).map(s=>s.trim().replace(/^(?:\d+[.)]\s+|[•·]\s*)/,''));
@@ -71,10 +71,14 @@
   if(meaningful(d.inverterQty))out.push('Number of Inverters : '+qty(d.inverterQty));
   if(meaningful(d.hybridModel)||meaningful(d.hybridQty))out.push('Additional Hybrid String Inverter : '+(d.hybridModel||'')+(d.hybridQty?' | Qty: '+qty(d.hybridQty):''));
   for(const [prefix,label]of [['pcs','Power Control System (PCS)'],['sbdu','SBDU'],['rsd','Rapid Shutdown Device (RSD)']]){
-   const model=String(d[prefix+'Model']||'').trim(),quantity=String(d[prefix+'Qty']||'').trim(),amount=String(d[prefix+'Amount']||'').trim();
+   const model=String(d[prefix+'Model']||'').trim(),quantity=String(d[prefix+'Qty']||'').trim();
    // Existing micro + PCS text remains unchanged unless extra commercial detail is supplied.
-   if(prefix==='pcs'&&d.systemType==='micro'&&!quantity&&!amount)continue;
-   if([model,quantity,amount].some(meaningful))out.push(label+' : '+model+(quantity?' | Qty: '+qty(quantity):'')+(amount?' | Amount: RM '+amount.replace(/^RM\s*/i,''):''));
+   if(prefix==='pcs'&&d.systemType==='micro'&&!quantity)continue;
+   // The agreement records equipment and quantity, not quotation line amounts.
+   // Generic device labels are already present in the left column.
+   const generic=prefix==='rsd'?/^(?:Rapid Shutdown Device(?:\s*\(RSD\))?|RSD)$/i:prefix==='pcs'?/^(?:Power Control System(?:\s*\(PCS\))?|PCS)$/i:/^SBDU$/i;
+   const displayed=generic.test(model)?'':model;
+   if([model,quantity].some(meaningful))out.push(label+' : '+displayed+(quantity?(displayed?' | Qty: ':'Qty: ')+qty(quantity):''));
   }
   if(meaningful(d.equipmentNotes))out.push('Other equipment / notes : '+d.equipmentNotes.trim());
   return out;

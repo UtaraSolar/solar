@@ -38,7 +38,12 @@ assert.equal(mixed.batteryQty,'2 UNIT');assert.equal(mixed.hybridModel,'DEYE SUN
 assert.equal(mixed.pcsModel,'QA PCS');assert.equal(mixed.pcsQty,'3 UNIT');assert.equal(mixed.sbduModel,'SBDU200');assert.equal(mixed.sbduQty,'4 UNIT');assert.equal(mixed.rsdModel,'QA-RSD-01');assert.equal(mixed.sysPrice,'50,000.00');
 const clauses=[{id:'p99',section:'SCHEDULE I',text:'Inverter : {{INVERTER}}'}];
 const changes=context.AGCommercial.effectiveEdits(mixed,{},clauses);
-assert.match(changes.p99,/SBDU200/);assert.match(changes.p99,/Amount: RM 2160/);assert.match(changes.p99,/QA PCS/);
+assert.match(changes.p99,/SBDU200/);assert.doesNotMatch(changes.p99,/Amount: RM/);assert.match(changes.p99,/QA PCS/);
+assert.deepEqual(Array.from(context.AGCommercial.extraLines({rsdModel:'Rapid Shutdown Device (RSD)',rsdQty:'11',rsdAmount:'1980'})),['Rapid Shutdown Device (RSD) : Qty: 11 UNIT']);
+const namedSource='Rapid Shutdown Device (RSD): AP RSD-D-20(TS4) 11 Unit RM 1980';
+const named=context.AGCommercial.extract(namedSource,context.AGCore.parseDetailed(namedSource));
+assert.equal(named.fields.rsdModel,'AP RSD-D-20(TS4)');
+assert.deepEqual(Array.from(context.AGCommercial.extraLines(named.fields)),['Rapid Shutdown Device (RSD) : AP RSD-D-20(TS4) | Qty: 11 UNIT']);
 assert.equal(context.AGCommercial.effectiveEdits({...mixed,rsdQty:'22'}, {},clauses).p99.includes('Qty: 22 UNIT'),true);
 assert.deepEqual(JSON.parse(JSON.stringify(context.AGCommercial.effectiveEdits({systemType:'hybrid',inverterModel:'QA'},{},clauses))),{});
 assert.deepEqual(JSON.parse(JSON.stringify(context.AGCommercial.effectiveEdits({systemType:'micro',pcsModel:'QA PCS'},{},clauses))),{});
