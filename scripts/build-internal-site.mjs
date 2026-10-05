@@ -5,6 +5,13 @@ const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'internal-site');
 const files = [
   'index.html',
+  'quotation-centre.js',
+  'quotation-centre.css',
+  'quotation-language.js',
+  'quotation-template-editor.js',
+  'quotation-template-validation.js',
+  'spower-residential-engine.js',
+  'assets',
   'instalment',
   'agreement',
   'ai-client',

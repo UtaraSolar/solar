@@ -4040,7 +4040,7 @@ function qgAddPlan(){
       <div><label class="kb-lbl">面板品牌+瓦数</label><input class="kb-input" data-f="panel" list="qgPanelModels" placeholder="LONGi LR8-66HYD-655M (655W)"></div>
       <div><label class="kb-lbl">系统大小 kWp e.g. 6.15</label><input class="kb-input" data-f="kwp"></div>
       <div><label class="kb-lbl">逆变器型号+相数</label><input class="kb-input" data-f="inverter" list="qgInverterModels" placeholder="Sungrow MG5RL (5kW, Single Phase)"></div>
-      <div class="full"><label class="kb-lbl">电池（可空）</label><input class="kb-input" data-f="battery" list="qgBatteryModels" placeholder="Dyness 16.076 kWh PowerBrick SC"></div>
+      <div class="full"><label class="kb-lbl">电池（可空）</label><input class="kb-input" data-f="battery" list="qgBatteryModels" placeholder="Dyness PowerBrick Plus / GENIXGREEN ES-BOX12 MAX+"></div>
       <div class="full qg-model-note" data-model-note>建议从标准型号选择以统一格式；特殊型号可直接输入。</div>
       <div><label class="kb-lbl">每月省电 RM e.g. 380</label><input class="kb-input" data-f="saveM"></div>
       <div><label class="kb-lbl">每年省电 RM e.g. 4,560</label><input class="kb-input" data-f="saveY"></div>
@@ -11724,15 +11724,15 @@ const TARIFF_HIGH = {energy:0.3703, cap:0.0455, net:0.1285};   // Time!Z20:Z22 (
 const ST_THRESHOLD = 600;    // 超过600kWh的部分加8%服务税
 const ST_RATE = 1.08;
 const EXPORT_RATE = 0.3703;  // Time!F38  ATAP 余电回卖单价
-const SURIA_REBATE = 3000;   // Time!X26  政府 SuRIA 补贴
+// SuRIA is a post-installation TNB rebate; do not subtract it from quoted payback.
 const BESS_USABLE_PER_UNIT = 14.4;   // Time!P14  每台电池可用容量(90%)
 const BESS_NOMINAL_PER_UNIT = 16.076;// Time!L5   每台电池标称容量
 // 各峰值日照小时数对应的逐时发电曲线(占装机容量%)，来自 Time!D6:D17 的 IF 链
 const CURVES = {
-  '3.0':[3,11,20,42,72,55,35,28,18,12,5,1],
-  '3.2':[3,13,23,47,75,57,37,30,19,13,6,1],
-  '3.3':[4,14,25,50,75,58,38,31,20,14,7,1],
-  '3.5':[5,16,28,54,77,59,39,32,21,15,8,1],
+  '3.0':[3,11,24,49,72,51,32,25,15,12,5,1],
+  '3.2':[3,13,26,51,75,53,34,27,17,14,6,1],
+  '3.3':[4,14,27,52,75,55,35,29,18,13,7,1],
+  '3.5':[5,16,29,54,77,57,37,31,20,15,8,1],
   '3.7':[6,18,31,57,77,60,40,33,22,16,9,1],
 };
 function rateOf(t){ return ((t.energy + t.cap + t.net) * 1.016) + AFA; }
@@ -11752,7 +11752,7 @@ function billToKwh(bill, c={}){
   const rH=eff(((high.energy+high.cap+high.net)*1.016)+afa), kH=bill/rH;
   if(kL<=1500) return {kwh:kL, perKwh:rL, tier:'low'};
   if(kH>=1500) return {kwh:kH, perKwh:rH, tier:'high'};
-  return {kwh:kH, perKwh:rH, tier:'high'};
+  throw Error('Excel Time 两档反推均为空；请使用新版报价中心填写实际账单 kWh。');
 }
 
 function compute(o){
@@ -11777,11 +11777,15 @@ function compute(o){
   const daySelfUse = dailyGen - daySurplus;
   const bessNeed   = Math.abs([...Hday,...Hnight].filter(h=>h<0).reduce((a,b)=>a+b,0));
 
-  /* Time!O34 returns blank for an unbalanced system. We still show a conservative, physically capped estimate. */
-  const excelValid = battUsable<=daySurplus && daySurplus<=bessNeed;
+  /* Excel Time O34/O44 are alternative outputs. Neither may be silently fabricated. */
+  const atapValid = battUsable<=daySurplus && daySurplus<=bessNeed;
+  const selfValid = battUsable>=daySurplus && daySurplus<=bessNeed;
+  const excelValid = atapValid || selfValid;
+  if(!excelValid)throw Error('Excel Time O34/O44 均为空：配置过量，不能显示已验证节省或带入报价。');
   const battOffset = Math.min(battUsable,daySurplus);
   const atapDaily  = Math.max(0, dailyGen - daySelfUse - battOffset);
-  const atapMonth  = atapDaily*(c.exportRate??EXPORT_RATE)*30;
+  const chosenExportRate=b.tier==='low'?lowExport(c):highExport(c);
+  const atapMonth  = atapDaily*chosenExportRate*30;
   const offsetMonth= ((daySelfUse + battOffset)*30)*perKwh;
   const saveMonth  = atapMonth + offsetMonth;
   const saveYear   = saveMonth*12;
@@ -11796,12 +11800,14 @@ function compute(o){
   // 推荐片数：Excel N14 = (月用电/30/峰值小时)/单片kW
   const recPanels = Math.ceil((kwh/30/parseFloat(peakH))/panelKw);
 
-  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, calcValid:true, excelValid, exportRate:(c.exportRate??EXPORT_RATE), battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
+  return {kwh, perKwh, tier:b.tier, kwp, battUsable, battOffset, calcValid:true, excelValid, exportRate:chosenExportRate, battNominal:(c.bessNominal??BESS_NOMINAL_PER_UNIT)*bessUnits,
     dayHourUse, nightHourUse, dailyGen, daySurplus, daySelfUse, bessNeed,
     atapDaily, atapMonth, offsetMonth, saveMonth, saveYear, genMonth, billAfter,
     battTooBig, battTooSmall, battExports, recPanels};
 }
 
+function lowExport(c){return c.eLow??TARIFF_LOW.energy;}
+function highExport(c){return c.eHigh??TARIFF_HIGH.energy;}
 function fmt(n,d){ return Number(n).toLocaleString('en-MY',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
 
 let lastCalc=null;
@@ -11817,9 +11823,9 @@ function run(){
     panels: parseInt($('calcPanels').value)||0,
     panelW: parseFloat($('calcPanelW').value)||655,
     bessUnits: parseInt($('calcBess').value)||0,
-    dayRatio: (parseFloat($('calcDayPct').value)||30)/100,
+    dayRatio: Number($('calcDayPct').value)/100,
   };
-  const r = compute(o); lastCalc = {inp:o, res:r};
+  let r;try{r=compute(o);}catch(error){lastCalc=null;$('calcOut').innerHTML='';$('calcDetail').innerHTML='';$('calcMsg').textContent=error.message;$('calcApply')?.classList.add('v2-hide');$('calcPreviewBody')?.classList.add('v2-hide');return;} lastCalc = {inp:o, res:r};
   const E = EN();
 
   $('calcOut').innerHTML = `
@@ -11877,11 +11883,11 @@ function applyToQuote(){
   set('qpKwp', res.kwp.toFixed(2));
   set('qpBattKwh', res.battNominal.toFixed(3));
   set('qpGen', Math.round(res.genMonth));
-  set('qpSaveMo', Math.round(res.saveMonth));
-  set('qpSaveYr', Math.round(res.saveYear));
+  set('qpSaveMo', res.saveMonth.toFixed(2));
+  set('qpSaveYr', res.saveYear.toFixed(2));
   // 回本年数需要报价金额，有填才算
   const disc = parseFloat($('qpDiscount').value)||0;
-  if(disc>0 && res.saveYear>0) set('qpRoi', ((disc-SURIA_REBATE)/res.saveYear).toFixed(2));
+  if(disc>0 && res.saveYear>0) set('qpRoi', (disc/res.saveYear).toFixed(2));
   const f=$('qpdfForm'); if(f && f.classList.contains('v2-hide')) $('qpdfToggle').click();
   const m=$('calcApplyMsg');
   if(m){ m.textContent = EN()?'✓ Filled into the quotation form below':'✓ 已填入下方报价单表单'; setTimeout(()=>m.textContent='',3500); }
@@ -11988,6 +11994,7 @@ function applyLangCalc(){
 }
 const _a39=window.applyLang;
 if(typeof _a39==='function'){ window.applyLang=function(l){ _a39(l); try{ applyLangCalc(); }catch(e){} }; }
+document.getElementById('langBtn')?.addEventListener('click',()=>setTimeout(applyLangCalc,0));
 
 let t=0;
 (function boot(){
@@ -12053,9 +12060,9 @@ const F=(n,d=0)=>Number(n).toLocaleString('en-MY',{minimumFractionDigits:d,maxim
 
 /* ============ 1) 可自定义常量（存本机，改了立刻生效） ============ */
 const DEF = {
-  afa:0.0259, eLow:0.2703, eHigh:0.3703, cap:0.0455, net:0.1285,
+  afa:0.038, eLow:0.2703, eHigh:0.3703, cap:0.0455, net:0.1285,
   kwtbb:0.016, st:0.08, stThr:600, exportRate:0.3703, suria:3000,
-  bessUsable:14.4, bessNominal:16.076, discount:0.069, markup:0.85,
+  bessUsable:14.4, bessNominal:16.076, discount:0, markup:0.85,
 };
 function cfg(){
   try{
@@ -12068,8 +12075,9 @@ function cfg(){
   }catch(e){}
   return {...DEF};
 }
-function saveCfg(o){ try{ localStorage.setItem('spower_calc_cfg', JSON.stringify(o)); }catch(e){} }
+function saveCfg(o){ try{ localStorage.setItem('spower_calc_cfg', JSON.stringify(o)); window.dispatchEvent(new CustomEvent('spower-calculation-config',{detail:o})); }catch(e){} }
 window.__spCfg = cfg;   // 供 V39 计算器读取
+window.__spSaveCfg = saveCfg;
 
 /* ============ 2) 价格表（来自 Excel DEYE 655 / 620） ============ */
 const PRICE = {
@@ -12103,19 +12111,20 @@ function buildDetail(){
   const peakH=($('calcPeakH')||{}).value||'3.7';
   const panels=parseInt(($('calcPanels')||{}).value)||22;
   const panelW=parseFloat(($('calcPanelW')||{}).value)||655;
-  const bess=parseInt(($('calcBess')||{}).value)||2;
-  const dayR=(parseFloat(($('calcDayPct')||{}).value)||30)/100;
+  const bess=Number(($('calcBess')||{}).value??0);
+  const dayR=Number(($('calcDayPct')||{}).value??30)/100;
 
-  const rate=t=>((t+c.cap+c.net)*(1+c.kwtbb))+c.afa;
-  const eff=b=>{const k=bill/b,a=k-c.stThr;return (c.stThr*b+(a*b*(1+c.st)))/k;};
-  const rL=eff(rate(c.eLow)), kL=bill/rL, rH=eff(rate(c.eHigh)), kH=bill/rH;
-  const kwh=(kL<=1500)?kL:kH, perKwh=(kL<=1500)?rL:rH;
-
-  const CUR={'3.0':[3,11,20,42,72,55,35,28,18,12,5,1],'3.2':[3,13,23,47,75,57,37,30,19,13,6,1],
-    '3.3':[4,14,25,50,75,58,38,31,20,14,7,1],'3.5':[5,16,28,54,77,59,39,32,21,15,8,1],
-    '3.7':[6,18,31,57,77,60,40,33,22,16,9,1]};
-  const curve=CUR[peakH]||CUR['3.7'];
-  const kwp=panels*panelW/1000, batt=c.bessUsable*bess;
+  const engine=window.SpResidential;if(!engine){box.textContent='V24.2 engine unavailable';return;}
+  const config=structuredClone(engine.defaults);
+  config.afa=c.afa;config.batteryUsable=c.bessUsable;
+  Object.assign(config.tariff,{low:c.eLow,high:c.eHigh,capacity:c.cap,network:c.net,kwtbb:c.kwtbb,st:c.st,stThreshold:c.stThr});
+  let result;try{
+    result=engine.calculate({type:'hybrid',phase:1,panel:String(panelW),count:panels,batteries:bess,bill,dayShare:dayR,sun:Number(peakH)},config);
+    if(!result.excelParity.available)throw Error('Excel Time O34/O44 均为空，此配置不能显示已验证节省。');
+  }catch(error){box.textContent=error.message;return;}
+  const kwh=result.energy.kwh, perKwh=result.energy.effectiveRate;
+  const curve=config.curves[String(Number(peakH))];
+  const kwp=result.kwp, batt=result.batteryUsable*bess;
   const dU=(kwh*dayR)/30/12, nU=(kwh*(1-dayR))/30/12;
 
   const rows=[]; let bal=0;
@@ -12127,7 +12136,8 @@ function buildDetail(){
     const gen=pct/100*kwp;
     const use=isDay?dU:nU;
     const extra=gen-use;
-    bal=Math.min(batt, Math.max(0, bal+extra));
+    const candidate=bal+extra;bal=candidate>batt?batt:candidate<0.01?0:candidate;
+    if(i===0)bal=0; // Time!I6 is explicitly zero on Day 1.
     rows.push({t:H[i]+'–'+H[(i+1)%24], pct, gen, use, extra, bal, isDay});
   }
   const maxGen=Math.max(...rows.map(r=>r.gen),0.001);
@@ -12139,7 +12149,7 @@ function buildDetail(){
   const daySelf=dailyGen-daySurplus;
   const battOffset=Math.min(batt,daySurplus);
   const atapD=Math.max(0,dailyGen-daySelf-battOffset);
-  const saveM=atapD*c.exportRate*30 + ((daySelf+battOffset)*30)*perKwh;
+  const saveM=result.energy.saving;
 
   box.innerHTML=`
     <div class="cv-sum">
@@ -12232,12 +12242,11 @@ function buildCfg(){
         ${f('suria','SuRIA 补贴 (RM)','SuRIA rebate (RM)','100')}
         ${f('bessUsable','单台电池可用 (kWh)','Battery usable/unit','0.1')}
         ${f('bessNominal','单台电池标称 (kWh)','Battery nominal/unit','0.001')}
-        ${f('discount','Medaka 折扣','Medaka discount','0.001')}
-        ${f('markup','原价系数','List-price divisor','0.01')}
+        <p class="kb-note">6.9%旧优惠已停用；客户售价须手动确认。SuRIA安装后另按TNB实际rebate处理。</p>
       </div>
       <div class="cfg-note">${E
-        ?'Changes are saved on this device and apply immediately to the calculator and quotation calculator. “Restore defaults” returns to the current Excel V23.4 defaults.'
-        :'改动存在本机，立即对计算器和价格表生效。想还原成 Excel V23.5 的默认值，点下面的还原按钮。'}</div>
+        ?'Local tariff settings are shared with the quotation engine. Confirm the applicable monthly AFA before quoting. Restore defaults uses V24.2 reference values; SuRIA is a post-installation rebate.'
+        :'本机电价设置与报价引擎共享。报价前必须确认当月AFA；还原默认使用V24.2参考值。SuRIA是安装后返还。'}</div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="cfgReset" class="kb-btn" style="flex:1;">↺ ${E?'Restore defaults':'还原默认'}</button>
         <label class="kb-btn" style="flex:1;text-align:center;cursor:pointer;margin:0;">
@@ -12285,83 +12294,43 @@ function importXlsx(file){
 }
 
 function buildPrice(){
-  const box=$('prcPanel'); const c=cfg(), E=EN();
-  const cur=box.dataset.model||'655';
-  const P=PRICE[cur];
-  const panels=Math.max(0,parseInt(box.dataset.panels||$('calcPanels')?.value||20)||0);
-  const bess=Math.max(0,parseInt(box.dataset.bess||$('calcBess')?.value||0)||0);
-  const invKey=box.dataset.inv||`${P.inv[0].ph}|${P.inv[0].sz}`;
-  const inv=P.inv.find(x=>`${x.ph}|${x.sz}`===invKey)||P.inv[0];
-  const surchargeRule=panels===8?2000:(panels===10?1000:0);
-  /* V23.4 displays the small-system note but its published formulas do not add it automatically. */
-  const surcharge=(box.dataset.surcharge==='1')?surchargeRule:0;
-  const components=tierPrice(P.panelTier,panels)*panels + tierPrice(P.bessTier,bess)*bess + inv.cost + surcharge;
-  const base=Math.ceil(components/1000)*1000;
-  const quote85=base/c.markup, quote90=quote85*.9, final93=base*(1-c.discount);
-  const rowHtml=g=>{
-    const list=g.list, floor=Math.round(list*(1-c.discount)), orig=Math.round(list/c.markup);
-    return `<div class="prc-row" data-list="${list}" data-floor="${floor}" data-sz="${g.sz}">
-      <span class="prc-sz">${g.sz}</span>
-      <span><b style="font-size:.76rem;">${g.ph}</b>${g.note?` <span class="prc-inv">${g.note}</span>`:''}
-        <br><span class="prc-inv">${E?'Inverter cost':'逆变器'} RM${F(g.cost)}</span></span>
-      <span class="prc-list">RM ${F(list)}<br><span style="font-size:.62rem;color:var(--muted);">${E?'list':'原价'} ${F(orig)}</span></span>
-      <span class="prc-floor">RM ${F(floor)}<br><span style="font-size:.62rem;color:var(--muted);">${E?'floor':'底价'}</span></span>
-    </div>`;
-  };
+  const box=$('prcPanel'); if(!box)return; const E=EN(), engine=window.SpResidential;
+  if(!engine){box.innerHTML='<p>V24.2 calculation engine unavailable. Please reload.</p>';return;}
+  const cur=box.dataset.model||'655', panels=Math.max(0,parseInt(box.dataset.panels||$('calcPanels')?.value||20)||0), bess=Math.max(0,parseInt(box.dataset.bess||$('calcBess')?.value||0)||0);
+  const batteryModel=box.dataset.batteryModel||'dyness';
+  const devices=Object.entries(engine.defaults.devices), selected=devices.find(([id])=>id===box.dataset.inv)||devices[0], [device,inv]=selected;
+  let result;try{result=engine.calculate({type:'hybrid',phase:inv.phase,panel:cur,count:panels,batteries:bess,batteryModel,device});}catch(error){box.innerHTML='<p>'+error.message+'</p>';return;}
+  const floor=result.floor;
   box.innerHTML=`
     <div class="calc-sec">
-      <div style="display:flex;gap:7px;margin-bottom:11px;">
-        ${Object.keys(PRICE).map(k=>`<button class="kb-btn ${k===cur?'gold':''}" data-model="${k}" style="flex:1;">DEYE ${k}</button>`).join('')}
+      <h4>V24.2 · ${E?'System floor reference':'系统底价参考'}</h4>
+      <p class="kb-note">${E?'Ordinary installation, materials, transport and warranty included. Special site works are separate. No 6.9% discount or rounding.':'含普通安装、辅材、运输及保修；特殊现场另计。不再应用6.9%优惠或千元取整。'}</p>
+      <div style="display:flex;gap:7px">${['655','620'].map(k=>`<button class="kb-btn ${k===cur?'gold':''}" data-model="${k}">LONGi ${k==='655'?'LR8-66HYD-655M':'LR8-66HGD-620M'}</button>`).join('')}</div>
+      <div class="prc-calc-grid">
+        <div><label>${E?'Panels':'面板片数'}</label><input id="prcPanels" type="number" min="1" step="1" value="${panels}"></div>
+        <div><label>${E?'Battery quantity':'电池数量'}</label><input id="prcBess" type="number" min="0" step="1" value="${bess}"></div>
       </div>
-      <div class="prc-surcharge">
-        <b>${E?'⚠ Small-system surcharge (V23.4)':'⚠ 小系统加价规则（V23.4）'}</b>
-        <div>${E?'8-panel system: ':'8 片板系统：'}<b>+RM2,000</b></div>
-        <div>${E?'10-panel system: ':'10 片板系统：'}<b>+RM1,000</b></div>
-        <div>${E?'Above 10 panels: normal price, no surcharge':'10 片以上：正常价格，不加价'}</div>
-      </div>
-      <div class="prc-calc">
-        <h4>${E?'System quotation calculator':'系统报价测算'} · DEYE ${cur}</h4>
-        <div class="prc-calc-grid">
-          <div><label>${E?'Panels (pcs)':'面板数量（片）'}</label><input id="prcPanels" type="number" min="0" value="${panels}"></div>
-          <div><label>${E?'Battery units':'电池数量（台）'}</label><input id="prcBess" type="number" min="0" value="${bess}"></div>
-        </div>
-        ${surchargeRule?`<label class="prc-surcharge-toggle"><input id="prcSurcharge" type="checkbox" ${surcharge?'checked':''}>${E?`Apply small-system surcharge (+RM${F(surchargeRule)})`:`加上小系统费用（+RM${F(surchargeRule)}）`}</label>`:''}
-        <div class="prc-inverters">
-          ${P.inv.map(g=>{const key=`${g.ph}|${g.sz}`;return `<button type="button" class="prc-inv-pick ${key===`${inv.ph}|${inv.sz}`?'on':''}" data-inv="${key}">${g.sz}<br><span>${g.ph}</span></button>`;}).join('')}
-        </div>
-        <div class="prc-quote-result">
-          <div><small>${E?'Base package':'基础配套价'}</small><b>RM ${F(base)}</b></div>
-          <div><small>${E?'85% quotation':'85% 报价'}</small><b>RM ${F(quote85,2)}</b></div>
-          <div><small>${E?'90% quotation':'90% 报价'}</small><b>RM ${F(quote90,2)}</b></div>
-          <div><small>${E?'93.1% final':'93.1% 优惠价'}</small><b>RM ${F(final93)}</b></div>
-        </div>
-        <div class="prc-formula">${E?`(${panels} × RM${F(tierPrice(P.panelTier,panels))}) + inverter RM${F(inv.cost)} + (${bess} × RM${F(tierPrice(P.bessTier,bess))})${surcharge?` + small-system RM${F(surcharge)}`:''} → round up to RM1,000`:`(${panels} × RM${F(tierPrice(P.panelTier,panels))}) + 逆变器 RM${F(inv.cost)} + (${bess} × RM${F(tierPrice(P.bessTier,bess))})${surcharge?` + 小系统加价 RM${F(surcharge)}`:''} → 向上取整至 RM1,000`}</div>
-        <button type="button" class="prc-apply" id="prcApply" ${panels?'':'disabled'}>${E?'Use 93.1% final price in quotation':'选用 93.1% 优惠价，带入报价单'}</button>
-      </div>
-      <div class="prc-legend">
-        <div><i style="background:#c9a6ff"></i>${E?'<b>List</b> — the price you quote / negotiate with':'<b>报价</b> — 拿去跟客户谈的价钱'}</div>
-        <div><i style="background:#ffab5e"></i>${E?`<b>Floor</b> — list minus ${(c.discount*100).toFixed(1)}%; never go below this`:`<b>底价</b> — 报价扣 ${(c.discount*100).toFixed(1)}%，最低不能低过这个`}</div>
-        <div><i style="background:#7ab8ff"></i>${E?'<b>Inverter cost</b> — component cost only':'<b>逆变器</b> — 单逆变器成本'}</div>
-        <div><i style="background:#4dd08a"></i>${E?'<b>Size</b> — inverter capacity':'<b>型号</b> — 逆变器容量'}</div>
-        <div style="margin-top:6px;">${E?'Tap a row to fill it into the quotation below.':'点任意一行，价格会自动填进下方报价单。'}</div>
-      </div>
+      <label>${E?'Battery model':'电池型号'}</label><select id="prcBatteryModel"><option value="dyness" ${batteryModel==='dyness'?'selected':''}>Dyness PowerBrick Plus · 16.076 kWh</option><option value="genixgreen" ${batteryModel==='genixgreen'?'selected':''}>GENIXGREEN ES-BOX12 MAX+ · 16.08 kWh</option></select>
+      <div class="prc-inverters">${devices.map(([id,d])=>`<button type="button" class="prc-inv-pick ${id===device?'on':''}" data-inv="${id}">${d.label}<br>RM ${F(d.price)}</button>`).join('')}</div>
+      <div class="prc-quote-result"><div><small>${E?'Confirmed system floor':'系统底价'}</small><b>RM ${F(floor,2)}</b></div></div>
+      <div class="prc-formula">${panels} × RM ${F(engine.defaults.panels[cur])} + ${inv.label} RM ${F(result.parts.inverter)} + ${result.batteryLabel} ${bess} × RM ${F(result.batteryUnitPrice)} + ${E?'small system':'小系统加价'} RM ${F(result.parts.surcharge)}</div>
+      <p class="kb-note">1–9 ${E?'panels':'片'} +RM2,000；10 ${E?'panels':'片'} +RM1,000；11+ ${E?'panels':'片'} +RM0</p>
+      <label>${E?'Manually confirmed customer price (not below floor)':'手动确认客户售价（不得低于底价）'}</label>
+      <input id="prcSale" type="number" min="${floor}" step="0.01" placeholder="${E?'Enter confirmed customer price':'填写已确认客户售价'}">
+      <button type="button" class="prc-apply" id="prcApply" disabled>${E?'Use confirmed customer price':'带入已确认客户售价'}</button>
     </div>`;
-  box.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>{ box.dataset.model=b.dataset.model; buildPrice(); }));
-  ['prcPanels','prcBess'].forEach(id=>box.querySelector('#'+id)?.addEventListener('input',e=>{box.dataset[id==='prcPanels'?'panels':'bess']=e.target.value;buildPrice();}));
-  box.querySelector('#prcSurcharge')?.addEventListener('change',e=>{box.dataset.surcharge=e.target.checked?'1':'0';buildPrice();});
-  box.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener('click',()=>{box.dataset.inv=b.dataset.inv;buildPrice();}));
-  box.querySelector('#prcApply')?.addEventListener('click',()=>{
-    if(!panels)return;
-    const set=(id,v)=>{ const el=$(id); if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));} };
-    set('qpPanels',panels);
-    set('qpKwp',((panels*P.panelW)/1000).toFixed(2));
-    set('qpBattKwh',(bess*c.bessNominal).toFixed(3));
-    set('qpCash',quote85.toFixed(2));
-    set('qpDiscount',final93.toFixed(0));
-    const form=$('qpdfForm'); if(form&&form.classList.contains('v2-hide')) $('qpdfToggle').click();
-    document.body.classList.remove('v42-sizing-open'); window.v2go?.('qg');
-    setTimeout(()=>form?.scrollIntoView({behavior:'smooth',block:'start'}),180);
-  });
+  box.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{box.dataset.model=b.dataset.model;buildPrice();});
+  ['prcPanels','prcBess'].forEach(id=>box.querySelector('#'+id).addEventListener('input',e=>{box.dataset[id==='prcPanels'?'panels':'bess']=e.target.value;buildPrice();box.querySelector('#'+id)?.focus();}));
+  box.querySelector('#prcBatteryModel').onchange=e=>{box.dataset.batteryModel=e.target.value;buildPrice();};
+  box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{box.dataset.inv=b.dataset.inv;buildPrice();});
+  box.querySelector('#prcSale').oninput=e=>{box.querySelector('#prcApply').disabled=!e.target.value||!Number.isFinite(Number(e.target.value))||Number(e.target.value)<floor;};
+  box.querySelector('#prcApply').onclick=()=>{
+    const sale=Number(box.querySelector('#prcSale').value);if(!Number.isFinite(sale)||sale<floor)return;
+    const set=(id,value)=>{const el=$(id);if(el){el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));}};
+    set('qpPanels',panels);set('qpKwp',result.kwp.toFixed(3));set('qpBattKwh',(bess*result.batteryNominal).toFixed(3));set('qpCash',sale.toFixed(2));set('qpDiscount',sale.toFixed(2));
+    const form=$('qpdfForm');if(form?.classList.contains('v2-hide'))$('qpdfToggle').click();
+    document.body.classList.remove('v42-sizing-open');window.v2go?.('qg');setTimeout(()=>form?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+  };
 }
 
 const _a40=window.applyLang;
@@ -12685,6 +12654,12 @@ let t=0;
 <link rel="stylesheet" href="ai-service/dashboard.css?v=17006">
 <link rel="stylesheet" href="ai-client/client.css?v=17006">
 <script type="module" src="ai-client/main.mjs?v=17006"></script>
-<link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script><link rel="stylesheet" href="ag-main-import.css?v=17008"><script src="agreement/commercial.js?v=17008"></script><script src="agreement/import-model.js?v=17008"></script><script src="agreement/import-flow.js?v=17008"></script><script src="ag-main-import.js?v=17008"></script></body>
+<link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script>
+<link rel="stylesheet" href="ag-main-import.css?v=17008"><script src="agreement/commercial.js?v=17008"></script><script src="agreement/import-model.js?v=17008"></script><script src="agreement/import-flow.js?v=17008"></script><script src="ag-main-import.js?v=17008"></script>
+<link rel="stylesheet" href="quotation-centre.css?v=20261005-fix2">
+<script src="spower-residential-engine.js?v=residential-v242-20261002-6"></script>
+<script src="quotation-template-validation.js?v=20261005-fix2"></script>
+<script src="quotation-template-editor.js?v=20261005-fix2"></script>
+<script src="quotation-centre.js?v=20261005-fix2"></script>
+<script src="quotation-language.js?v=20261005-fix2"></script></body>
 </html>
-
