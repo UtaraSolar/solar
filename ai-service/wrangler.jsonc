@@ -31,7 +31,7 @@
         "FREE_PLAN_CONFIRMED":"true","AI_ENABLED":"true",
         "DAILY_UNITS":"2000","DAILY_REQUESTS":"8","CLIENT_PER_MINUTE":"2","CLIENT_PER_DAY":"6",
         "FIREBASE_PROJECT":"spower-crm","FIREBASE_WEB_API_KEY":"AIzaSyCLVRqhcxcMm8I9CswOvcUsDbKObfFjLOQ",
-        "ALLOWED_ORIGINS":"http://127.0.0.1:18741,http://127.0.0.1:18743,https://ag-phase3.spower-internal.pages.dev"
+        "ALLOWED_ORIGINS":"http://127.0.0.1:18741,http://127.0.0.1:18743,https://ag-phase3.spower-internal.pages.dev,https://ag-visits-17019.spower-internal.pages.dev"
       },
       "triggers":{"crons":["15 0 * * *"]},
       "observability":{"enabled":true,"logs":{"invocation_logs":false,"head_sampling_rate":0.1}}

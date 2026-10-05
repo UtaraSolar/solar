@@ -2,6 +2,7 @@ import { QuotaStore, dayWindow, classifyCloudflareError } from './quota.mjs';
 import { createQuotaControl } from './control-api.mjs';
 import { firebaseAuthenticator } from './firebase-auth.mjs';
 import { readJSON, reply } from './io.mjs';
+import { handleVisits, RETENTION } from './visits.mjs';
 import { MODEL, RESERVED_UNITS, MAX_OUTPUT_TOKENS, RESPONSE_FORMAT, reviewInput, reviewPrompt, reviewOutput, providerError } from './review.mjs';
 import { EXTRACT_UNITS, EXTRACT_TOKENS, EXTRACT_FORMAT, extractInput, extractPrompt, extractOutput } from './extract.mjs';
 
@@ -33,6 +34,8 @@ export function createGateway({ authenticate, now = Date.now } = {}) {
     try {
       const path = new URL(request.url).pathname;
       const auth = authenticate || firebaseAuthenticator({ projectId: env.FIREBASE_PROJECT, webApiKey: env.FIREBASE_WEB_API_KEY });
+      if (path === '/api/site/visit' || path === '/api/site/admin/visits')
+        return respond(await handleVisits(request,{env,allowed,authenticate:auth,now}));
       const extraction=path==='/api/ai/extract';
       if (path !== '/api/ai/review' && !extraction) {
         if (request.method === 'PUT' && !allowed) return reply({ error: 'forbidden_origin' }, 403);
@@ -89,5 +92,8 @@ export function createGateway({ authenticate, now = Date.now } = {}) {
 
 export default {
   fetch: createGateway(),
-  async scheduled(_event, env, ctx) { ctx.waitUntil(new QuotaStore(env.DB, quotaConfig(env)).prune()); },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(new QuotaStore(env.DB, quotaConfig(env)).prune());
+    ctx.waitUntil(env.DB.prepare('DELETE FROM site_visits WHERE created_at<?').bind(Date.now()-RETENTION).run());
+  },
 };

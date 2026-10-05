@@ -48,6 +48,7 @@ export function firebaseAuthenticator({ projectId, webApiKey, fetcher = fetch, n
     const admin = await get('admins', 'founder');
     // A successful empty/malformed response must not confer Super Admin.
     const adminName = `projects/${projectId}/databases/(default)/documents/admins/${claims.sub}`;
-    return { uid: claims.sub, active: true, superAdmin: admin?.name === adminName };
+    return { uid: claims.sub, active: true, superAdmin: admin?.name === adminName,
+      ...(typeof account.displayName==='string' ? {displayName:account.displayName.slice(0,100)} : {}) };
   };
 }
