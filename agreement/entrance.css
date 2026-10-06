@@ -3,12 +3,14 @@
 body > header{animation:agEntrance .3s ease-out both}
 body > main{animation:agEntrance .42s ease-out both}
 button:active{transform:translateY(1px)}
-#agMaintenance{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#09121cf5;color:#eef3f8;padding:24px;text-align:center}
+#agMaintenance{position:fixed;bottom:18px;right:18px;left:18px;z-index:1200;max-width:640px;margin:auto;background:#101e2b;color:#eef3f8;padding:18px;box-sizing:border-box;border:1px solid #a1813f;border-radius:16px;box-shadow:0 8px 32px #0006;max-height:45vh;overflow:auto}
 #agMaintenance[hidden]{display:none}
-#agMaintenance > div{max-width:520px}
+#agMaintenance > div{max-width:100%}
+#agMaintenance h2{font-size:20px;margin:0 0 8px}
+#agMaintenance button{padding:10px 14px;border:1px solid #a1813f;border-radius:9px;color:inherit;background:#172b3e;margin:6px 8px 0 0;min-height:44px}
 #agMaintenance p{line-height:1.7;overflow-wrap:anywhere}
 #agMaintenance a{display:inline-block;margin-top:16px;color:#f0c46a;padding:12px 20px;border:1px solid #a1813f;border-radius:12px}
-.maintenance-gear{font-size:48px;color:#f0c46a}
+.maintenance-gear{font-size:24px;color:#f0c46a;float:right}
 #maintenanceAdminDialog{z-index:2147483647;width:min(520px,90vw);max-height:85vh;overflow:auto;background:#101e2b;color:#eef3f8;border:1px solid #a1813f;border-radius:18px;padding:24px}
 #maintenanceAdminDialog select,#maintenanceAdminDialog textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;background:#09121c;color:inherit;border:1px solid #5f7080;border-radius:8px}
 #maintenanceAdminDialog button{padding:10px 16px;margin-right:8px}
