@@ -1,6 +1,13 @@
 /* Small entrance motion, including mobile; respect the user's accessibility setting. */
+.ag-update-history{margin-top:24px;border-top:1px solid #405366;padding-top:16px}.ag-update-history > summary{cursor:pointer;min-height:44px;color:#e7c277;display:list-item}.ag-update-history[open] > strong{display:block;margin-top:18px}
 .ag-opening{position:fixed;inset:0;z-index:1800;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 45%,#20322a,#0a141f 65%);color:#f2cc7c;pointer-events:none;animation:agOpeningExit .85s ease-out both}
-.ag-opening-mark{font-size:50px;animation:agOpeningMark .7s ease-out both}
+.ag-opening-mark{font-size:50px;animation:agOpeningMark .9s ease-out both;position:relative}
+.ag-opening-mark:before,.ag-opening-mark:after{content:"";position:absolute;inset:-22px;border:1px solid #e8c57555;border-radius:50%;animation:agOrbit .95s ease-out both}
+.ag-opening-mark:after{inset:-38px;border-style:dashed;animation-direction:reverse}
+.ag-opening{animation-duration:1.25s}
+.ag-opening strong{animation:agEntrance .5s .12s both}
+.ag-opening span{animation:agEntrance .5s .22s both}
+@keyframes agOrbit{from{transform:rotate(-65deg) scale(.7);opacity:0}to{transform:rotate(25deg) scale(1);opacity:1}}
 .ag-opening strong{font-size:28px;letter-spacing:.15em}.ag-opening span{font-size:12px;letter-spacing:.22em;color:#bbcad4}
 @keyframes agOpeningMark{from{transform:scale(.85) rotate(-15deg);opacity:.4}to{transform:scale(1) rotate(0);opacity:1}}
 @keyframes agOpeningExit{0%,48%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
@@ -12,7 +19,16 @@ button:active{transform:translateY(1px)}
 button,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
 input:focus,select:focus,textarea:focus{border-color:#d1b062;box-shadow:0 0 0 3px #e7c27722;outline:none}
 .fields label:focus-within > span{color:#f2cc7c}
-[data-panel]:not([hidden]){animation:agPanelIn .2s ease-out both}
+[data-panel]:not([hidden]){animation:agPanelIn .36s cubic-bezier(.2,.8,.2,1) both}
+[data-panel]:not([hidden]) .section-heading{animation:agEntrance .35s .04s both}
+[data-panel]:not([hidden]) .fields > label{animation:agEntrance .32s both;animation-delay:calc(min(var(--ag-order,0),8)*25ms)}
+body .steps button{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+body .steps button[aria-current=step] span{color:#f4cd78;transform:scale(1.12);transition:transform .25s}
+body .summary{transition:border-color .3s,box-shadow .3s}
+body .summary:focus-within{border-color:#a88a4d;box-shadow:0 8px 28px #0003}
+button.ag-tap{animation:agTap .32s ease-out}
+@keyframes agTap{0%{box-shadow:0 0 0 0 #f2cc7c66}100%{box-shadow:0 0 0 8px #f2cc7c00}}
+details[open] > :not(summary){animation:agEntrance .25s ease-out both}
 .steps button[aria-current=step]{box-shadow:inset 3px 0 0 #e1bf72}
 #status:not(:empty),#exportGuard:not([hidden]){animation:agStatusIn .18s ease-out both}
 @keyframes agPanelIn{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -32,3 +48,4 @@ input:focus,select:focus,textarea:focus{border-color:#d1b062;box-shadow:0 0 0 3p
 #maintenanceAdminDialog select,#maintenanceAdminDialog textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;background:#09121c;color:inherit;border:1px solid #5f7080;border-radius:8px}
 #maintenanceAdminDialog button{padding:10px 16px;margin-right:8px}
 @media(prefers-reduced-motion:reduce){body > header,body > main{animation:none}button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){body *{animation:none!important;transition:none!important}.ag-opening{display:none}}

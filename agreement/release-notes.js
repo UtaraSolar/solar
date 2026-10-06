@@ -4,9 +4,16 @@ window.AGReleaseNotes=Object.freeze([
 ]);
 window.AGReleaseNotes[0].zh.body+=' 独立 AG 新增轻量开屏动画，手机保留，不拦截操作。';
 window.AGReleaseNotes[0].en.body+=' Standalone AG includes a lightweight opening animation on desktop and mobile without blocking interaction.';
+window.AGReleaseNotes[0].version='170.24';
+window.AGReleaseNotes[0].zh.body+=' 加强开屏光环、步骤与字段渐入、按钮触控反馈；旧版本更新默认折叠。修正长自定义 PDF 跨页时页脚干扰成品核对的问题。';
+window.AGReleaseNotes[0].en.body+=' Added opening rings, step and field entrance motion, and touch feedback. Previous updates are collapsed by default. Fixed footer interference with cross-checking long custom PDFs across page boundaries.';
 document.getElementById('betaUpdates')?.addEventListener('click',()=>{
  const host=document.getElementById('changesList');if(!host)return;
  const en=document.documentElement.lang==='en';
+ const history=document.createElement('details');history.className='ag-update-history';
+ const summary=document.createElement('summary');summary.textContent=en?'Previous updates':'历史更新';
+ history.append(summary,...Array.from(host.childNodes));
+ host.replaceChildren(history);
  const nodes=window.AGReleaseNotes.flatMap(item=>{const heading=document.createElement('strong'),body=document.createElement('p'),content=item[en?'en':'zh'];heading.textContent=item.version+' · '+content.title;body.textContent=content.body;return [heading,body]});
  host.prepend(...nodes);
 });
