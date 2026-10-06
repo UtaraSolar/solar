@@ -587,6 +587,8 @@
    English: Global maintenance state lives in Firestore; only Super Admins and Vice Admins can control it. */
 (function(){
   const ID='maintenance';let source=null,active=false,message='',toastTimer=0;
+  // Replaced by ai-client/maintenance.mjs. Do not subscribe to the exhausted CRM database.
+  return;
   const en=()=>typeof curLang!=='undefined'&&curLang==='en';
   const isMaintenanceAdmin=()=>!!window.__v2?.IS_ADMIN||Array.isArray(window.__v2?.MEDOC?.tags)&&window.__v2.MEDOC.tags.includes('vice');
   const store=()=>window.__v2?.db;

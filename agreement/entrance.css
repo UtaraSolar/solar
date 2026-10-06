@@ -9,4 +9,7 @@ button:active{transform:translateY(1px)}
 #agMaintenance p{line-height:1.7;overflow-wrap:anywhere}
 #agMaintenance a{display:inline-block;margin-top:16px;color:#f0c46a;padding:12px 20px;border:1px solid #a1813f;border-radius:12px}
 .maintenance-gear{font-size:48px;color:#f0c46a}
+#maintenanceAdminDialog{z-index:2147483647;width:min(520px,90vw);max-height:85vh;overflow:auto;background:#101e2b;color:#eef3f8;border:1px solid #a1813f;border-radius:18px;padding:24px}
+#maintenanceAdminDialog select,#maintenanceAdminDialog textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;background:#09121c;color:inherit;border:1px solid #5f7080;border-radius:8px}
+#maintenanceAdminDialog button{padding:10px 16px;margin-right:8px}
 @media(prefers-reduced-motion:reduce){body > header,body > main{animation:none}button:active{transform:none}}
