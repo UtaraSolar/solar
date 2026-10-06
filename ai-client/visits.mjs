@@ -1,4 +1,4 @@
-import {enabled,endpoint,translate as t} from './config.mjs';
+import {enabled,endpoint,translate as t} from './config.mjs?v=17023';
 if(enabled) {
  let visitor;
  try {visitor=localStorage.getItem('spower-visitor');if(!/^[a-f0-9-]{36}$/i.test(visitor||'')){visitor=crypto.randomUUID();localStorage.setItem('spower-visitor',visitor);}}

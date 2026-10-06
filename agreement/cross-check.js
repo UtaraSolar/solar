@@ -26,9 +26,16 @@
   const pdfjs=await import('../vendor/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.min.mjs',document.baseURI).href;
   const task=pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
   try{
-   const doc=await task.promise,pages=[],pageItems=[];
-   for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),items=(await page.getTextContent()).items;pageItems.push({items,height:page.getViewport({scale:1}).height});pages.push(canonical(items.map(x=>x.str).join('')));}
-   const custom=Object.keys(edits).length>0,errors=[],rows=await expected(data,edits);
+   const doc=await task.promise,pages=[],pageItems=[],custom=Object.keys(edits).length>0;
+   for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i),items=(await page.getTextContent()).items,viewport=page.getViewport({scale:1});
+    pageItems.push({items,height:viewport.height});
+    // Only the renderer's exact page-number footer may interrupt a paragraph
+    // that naturally continues onto the next page. Never remove body numbers.
+    const body=items.filter(item=>!(custom&&canonical(item.str)===i+'/'+doc.numPages&&Math.abs(item.transform[5]-32)<=1&&Math.abs(item.transform[4]-(viewport.width-107))<=1));
+    pages.push(canonical(body.map(x=>x.str).join('')));
+   }
+   const errors=[],rows=await expected(data,edits);
    if(!custom&&doc.numPages!==18)errors.push({field:'pages',state:'mismatch',detail:'Expected 18 original pages'});
    const full=pages.join('');let checked=0;
    const coverChanged=Object.keys(edits).some(id=>Number(id.slice(1))<24),values=AGCore.values(data);

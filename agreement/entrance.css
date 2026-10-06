@@ -1,8 +1,25 @@
 /* Small entrance motion, including mobile; respect the user's accessibility setting. */
+.ag-opening{position:fixed;inset:0;z-index:1800;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 45%,#20322a,#0a141f 65%);color:#f2cc7c;pointer-events:none;animation:agOpeningExit .85s ease-out both}
+.ag-opening-mark{font-size:50px;animation:agOpeningMark .7s ease-out both}
+.ag-opening strong{font-size:28px;letter-spacing:.15em}.ag-opening span{font-size:12px;letter-spacing:.22em;color:#bbcad4}
+@keyframes agOpeningMark{from{transform:scale(.85) rotate(-15deg);opacity:.4}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes agOpeningExit{0%,48%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.ag-opening{display:none}.ag-opening-mark{animation:none}}
 @keyframes agEntrance{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 body > header{animation:agEntrance .3s ease-out both}
 body > main{animation:agEntrance .42s ease-out both}
 button:active{transform:translateY(1px)}
+button,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+input:focus,select:focus,textarea:focus{border-color:#d1b062;box-shadow:0 0 0 3px #e7c27722;outline:none}
+.fields label:focus-within > span{color:#f2cc7c}
+[data-panel]:not([hidden]){animation:agPanelIn .2s ease-out both}
+.steps button[aria-current=step]{box-shadow:inset 3px 0 0 #e1bf72}
+#status:not(:empty),#exportGuard:not([hidden]){animation:agStatusIn .18s ease-out both}
+@keyframes agPanelIn{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes agStatusIn{from{opacity:.5}to{opacity:1}}
+@media(hover:hover) and (pointer:fine){button:not(:disabled):hover{border-color:#8a7953;box-shadow:0 3px 12px #0003}button.primary:not(:disabled):hover{box-shadow:0 3px 16px #d3ad4c25}}
+@media(hover:none){button:not(:disabled):active{background:#2c4053;box-shadow:inset 0 0 0 1px #d1b062}}
+@media(prefers-reduced-motion:reduce){[data-panel]:not([hidden]),#status:not(:empty),#exportGuard:not([hidden]){animation:none}button,input,select,textarea{transition:none}}
 #agMaintenance{position:fixed;bottom:18px;right:18px;left:18px;z-index:1200;max-width:640px;margin:auto;background:#101e2b;color:#eef3f8;padding:18px;box-sizing:border-box;border:1px solid #a1813f;border-radius:16px;box-shadow:0 8px 32px #0006;max-height:45vh;overflow:auto}
 #agMaintenance[hidden]{display:none}
 #agMaintenance > div{max-width:100%}

@@ -620,7 +620,7 @@ RM36,000"></textarea>
 <script src="vendor/fontkit.umd.min.js?v=1.1.1"></script>
 <script src="ag-pdf-template.js?v=20260907-1"></script>
 <script src="ag-pdf-export.js?v=20260925-17002"></script>
-<script src="ag-core.js?v=17008"></script>
+<script src="ag-core.js?v=17023"></script>
 <script src="ag-validation.js?v=beta-20260924"></script>
 <script>window.__AG_FULL_20260903__=true;</script>
 <script>
@@ -3584,6 +3584,7 @@ async function openAdminModal(){
       <button id="adStaleSave" class="kb-btn">保存</button></div></div>
     <div class="frow"><label class="kb-lbl">🛠 系统维修 / System maintenance</label><p class="kb-note" style="margin:0 0 8px;">只限超级管理员。开启后，所有人会看到维护通知，直到你在这里恢复系统。</p><button id="adMaintenance" class="kb-btn red">🛠 打开维修控制</button></div>
     ${window.openSpowerAIAdmin ? '<div class="frow"><button id="adAIControl" class="kb-btn gold">AI 用量与开关 / AI usage & controls</button></div>' : ''}
+    <div class="frow"><button id="adVisits" class="kb-btn">访问统计 / Visitors</button></div>
     <div class="frow"><label class="kb-lbl">团队成员 Team</label><div id="adUsers"></div></div>
   `);
   // 邀请码列表
@@ -3607,10 +3608,7 @@ async function openAdminModal(){
   });
   $('adMaintenance').addEventListener('click', ()=>window.openSpowerMaintenanceAdmin?.());
   $('adAIControl')?.addEventListener('click',()=>window.openSpowerAIAdmin?.());
-  if(window.openSpowerVisits&&$('adAIControl')) {
-    const button=document.createElement('button');button.className='kb-btn';button.textContent='访问统计 / Visitors';
-    button.onclick=()=>window.openSpowerVisits();$('adAIControl').after(button);
-  }
+  $('adVisits').onclick=()=>window.openSpowerVisits?window.openSpowerVisits():alert('统计组件尚未加载，请刷新重试 / Statistics are not loaded. Please refresh.');
   renderAdminUsers();
 }
 function renderAdminUsers(){
@@ -12358,6 +12356,7 @@ let t=0;
 <script src="vendor/weui.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="ag-ui.js?v=17008"></script>
+<script src="agreement/release-notes.js?v=17023"></script>
 <script src="v41-shell.js?v=17023"></script>
 <script>
   /* Stable external entry for the Rules & guide control and direct browser checks. */

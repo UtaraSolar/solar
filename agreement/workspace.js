@@ -40,6 +40,7 @@ const text=(tag,value,className)=>{const el=document.createElement(tag);el.textC
 function data(){
  const d={agreementTemplateVersion:'2026-09-03'};
  for(const [id]of schema)d[id]=$(id).value.trim();
+ for(const field of ['inverterModel','hybridModel','pcsModel'])d[field]=AGCore.model(d[field]);
  if(d.batteryModel){const quantity=d.batteryQty.match(/^(\d+)\s*(?:units?)?$/i);if(quantity)d.batteryQty=Number(quantity[1])+' UNIT';}
  else d.batteryQty='';
  d.custName=d.custName.toUpperCase();return d;

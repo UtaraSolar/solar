@@ -335,7 +335,7 @@ function agOfficialValues(d){
     CUSTNAME:d.custName, ICNO:d.icNo, ADDRESS:d.address, IC_ADDRESS:d.icAddress||d.address,
     SYSSIZE:d.sysSize, SYSPRICE:price ? 'RM '+price : '',
     PANELMODEL:d.panelModel, PANELQTY:d.panelQty,
-    INVERTER:(d.inverterModel||'')+(d.systemType==='micro'&&d.pcsModel?' + PCS: '+d.pcsModel:''),
+    INVERTER:equipmentContractText(d.inverterModel)+(d.systemType==='micro'&&d.pcsModel?' + PCS: '+equipmentContractText(d.pcsModel):''),
     BATTERY:d.batteryModel||'Not included', BATTERYQTY:d.batteryQty||(d.batteryModel?'':'0'),
     COMPANY_SIGNER:d.salesName, COMPANY_SIGNER_TITLE:d.companySignerTitle,
     COMPANY_WITNESS:d.companyWitness, COMPANY_WITNESS_IC:d.companyWitnessIc,
@@ -343,5 +343,6 @@ function agOfficialValues(d){
   };
   return map;
 }
-window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
+function equipmentContractText(value){return String(value||'').replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+(?:HV|LV))?\)\s*$/i,'').trim();}
+window.AGCore=Object.freeze({model:equipmentContractText,values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
 })();
