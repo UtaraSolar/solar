@@ -40,7 +40,7 @@ function bankRepayment(amount,term,monthly,extra,final){
 }
 const bankMoney=value=>'RM '+value.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 function clearShare(){$('share-status').textContent='';$('share-fallback').hidden=true;}
-function update(){
+function updateCalculation(){
  const t=copy[lang],p=plan(),amount=parseAmount($('amount').value);
  const amountOK=Number.isFinite(amount)&&amount>=.01&&amount<=99999999;
  const result=p.external?bankRepayment($('amount').value,p.term,$('bank-monthly').value,$('bank-fee').value,$('bank-final').value):null;
@@ -66,7 +66,22 @@ function update(){
   $('formula').textContent='RM '+pf.format(amount)+' ÷ '+pf.format(100-p.rate)+'% ÷ '+p.term+' '+t.months+' ≈ '+money(calculated.monthly)+t.per;
  }
 }
-function renderTerms(){const custom=$('bank').value==='custom';$('custom').hidden=!custom;$('preset').hidden=custom;if(!custom){const rates=banks[Number($('bank').value)].rates;if(!Object.hasOwn(rates,months))months=Math.max(...Object.keys(rates).map(Number));$('terms').replaceChildren(...Object.keys(rates).map(term=>{const b=document.createElement('button');b.type='button';b.className='term';b.textContent=term+' '+copy[lang].months;b.setAttribute('aria-pressed',String(Number(term)===months));b.onclick=()=>{months=Number(term);for(const el of $('terms').children)el.setAttribute('aria-pressed',String(el===b));update();};return b;}));}update();}
+// Animate presentation only: calculation and copied values are final immediately.
+const motionHandles=new WeakMap();
+function animateElement(element,frames,duration=220){
+ if(typeof element.animate!=='function'||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ motionHandles.get(element)?.cancel();
+ motionHandles.set(element,element.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.2,1)'}));
+}
+function update(){
+ const ids=['monthly','total'],before=ids.map(id=>$(id).textContent);
+ const revealIds=['custom','bank-fields','merchant-rate','bank-final-row'];
+ const hidden=revealIds.map(id=>$(id).hidden);
+ updateCalculation();
+ ids.forEach((id,i)=>{if(before[i]&&before[i]!==$(id).textContent&&$(id).textContent!=='—')animateElement($(id),[{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}]);});
+ revealIds.forEach((id,i)=>{if(hidden[i]&&!$(id).hidden)animateElement($(id),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}]);});
+}
+function renderTerms(){const custom=$('bank').value==='custom';const wasHidden=$('custom').hidden;$('custom').hidden=!custom;if(custom&&wasHidden)animateElement($('custom'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}]);$('preset').hidden=custom;if(!custom){const rates=banks[Number($('bank').value)].rates;if(!Object.hasOwn(rates,months))months=Math.max(...Object.keys(rates).map(Number));$('terms').replaceChildren(...Object.keys(rates).map(term=>{const b=document.createElement('button');b.type='button';b.className='term';b.textContent=term+' '+copy[lang].months;b.setAttribute('aria-pressed',String(Number(term)===months));b.onclick=()=>{months=Number(term);for(const el of $('terms').children)el.setAttribute('aria-pressed',String(el===b));update();};return b;}));}update();}
 function setLanguage(value){lang=value;document.documentElement.lang=lang==='zh'?'zh-Hans':'en';document.title='SPOWER | '+copy[lang].title;$('bank-final').placeholder=copy[lang].bankFinalPlaceholder;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=copy[lang][el.dataset.i18n]);for(const id of ['en','zh'])$(id).setAttribute('aria-pressed',String(id===lang));$('bank').lastElementChild.textContent=copy[lang].custom;renderTerms();}
 function shareURL(){const p=plan(),url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('lang',lang);url.searchParams.set('amount',String(parseAmount($('amount').value)));url.searchParams.set('bank',$('bank').value);url.searchParams.set('months',String(p.term));if(p.external){url.searchParams.set('mode','bank');url.searchParams.set('monthly',$('bank-monthly').value.replaceAll(',',''));url.searchParams.set('extra',$('bank-fee').value.replaceAll(',',''));if($('bank-final').value.trim())url.searchParams.set('final',$('bank-final').value.replaceAll(',',''));}else if(p.custom)url.searchParams.set('rate',String(p.rate));return url.href;}
 for(const [i,bank] of banks.entries()){const option=document.createElement('option');option.value=String(i);option.textContent=bank.name;$('bank').append(option);}
@@ -81,5 +96,6 @@ $('custom-type').addEventListener('change',update);
 for(const id of ['amount','custom-months','custom-rate','bank-monthly','bank-fee','bank-final'])$(id).addEventListener('input',update);
 $('amount').addEventListener('blur',()=>{const a=parseAmount($('amount').value);if(Number.isFinite(a)&&a>=.01&&a<=99999999)$('amount').value=pf.format(a);});
 $('en').onclick=()=>setLanguage('en');$('zh').onclick=()=>setLanguage('zh');
-$('share').onclick=async()=>{if($('share').disabled)return;const url=shareURL();try{await navigator.clipboard.writeText(url);$('share-status').textContent=copy[lang].copied;}catch{$('share-fallback').value=url;$('share-fallback').hidden=false;$('share-fallback').focus();$('share-fallback').select();$('share-status').textContent=copy[lang].manual;}};
+$('share').onclick=async()=>{if($('share').disabled)return;const url=shareURL();try{await navigator.clipboard.writeText(url);$('share-status').textContent=copy[lang].copied;}catch{$('share-fallback').value=url;$('share-fallback').hidden=false;$('share-fallback').focus();$('share-fallback').select();$('share-status').textContent=copy[lang].manual;}animateElement($('share-status'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],260);};
+document.querySelectorAll('details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)animateElement(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}]);}));
 setLanguage(lang);
