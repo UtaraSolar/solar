@@ -13,7 +13,7 @@ function render(){
  title.textContent=t('系统正在维修','System maintenance in progress');
  message.textContent=state?.message||t('维修完成后将恢复使用。已填写资料不会被清空。','Access will resume after maintenance. Existing form entries have not been cleared.');
  layer.hidden=!active;action.hidden=!admin();action.textContent=t('维修控制','Maintenance controls');
- for(const el of document.querySelectorAll(ag?'body > header,body > main':'#app,#v2Home,#kbTab,.wrap'))el.inert=!!active;
+ for(const el of document.querySelectorAll(ag?'body > header,body > main':'#appWrap,#v7Splash,#v2Home,#kbTab,.wrap'))el.inert=!!active;
 }
 async function refresh(force=false){
  if(busy||document.hidden||!force&&Date.now()-last<15000)return;busy=true;last=Date.now();
