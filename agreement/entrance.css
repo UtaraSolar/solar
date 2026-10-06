@@ -1,0 +1,12 @@
+/* Small entrance motion, including mobile; respect the user's accessibility setting. */
+@keyframes agEntrance{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+body > header{animation:agEntrance .3s ease-out both}
+body > main{animation:agEntrance .42s ease-out both}
+button:active{transform:translateY(1px)}
+#agMaintenance{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#09121cf5;color:#eef3f8;padding:24px;text-align:center}
+#agMaintenance[hidden]{display:none}
+#agMaintenance > div{max-width:520px}
+#agMaintenance p{line-height:1.7;overflow-wrap:anywhere}
+#agMaintenance a{display:inline-block;margin-top:16px;color:#f0c46a;padding:12px 20px;border:1px solid #a1813f;border-radius:12px}
+.maintenance-gear{font-size:48px;color:#f0c46a}
+@media(prefers-reduced-motion:reduce){body > header,body > main{animation:none}button:active{transform:none}}
