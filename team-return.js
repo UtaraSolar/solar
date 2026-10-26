@@ -7,7 +7,10 @@
   const KEY = 'spower:team-return:20261026';
   if (window.__spowerTeamReturn) return;
   window.__spowerTeamReturn = true;
+  // Cosmetic review mode only; this does not grant account or data permissions.
+  const preview = new URLSearchParams(location.search).get('teamPreview') === '1';
   const eligible = () => {
+    if (preview) return true;
     try { return Date.now() >= START && Date.now() < END && !localStorage.getItem(KEY); }
     catch { return false; } // If persistence is blocked, stay quiet on repeat visits.
   };
@@ -29,7 +32,7 @@
       const y = candidates.find(y => y + height < innerHeight - 24 && !controls.some(r => r.width && r.height && r.left < left + width && r.right > left && r.top < y + height && r.bottom > y));
       if (y === undefined) { if (++attempts < 5) setTimeout(show, 1500); return; }
       if (!eligible()) return;
-      try { localStorage.setItem(KEY, 'seen'); } catch { return; }
+      if (!preview) { try { localStorage.setItem(KEY, 'seen'); } catch { return; } }
       const host = document.createElement('div');
       host.id = 'spower-team-return';
       host.style.cssText = `position:fixed;z-index:9999;pointer-events:none;right:12px;top:${y}px;width:${width}px;height:96px;`;
@@ -55,14 +58,15 @@
         if (root.activeElement) { const target = document.querySelector('main'); if (target) { const old = target.getAttribute('tabindex'); target.setAttribute('tabindex','-1'); target.focus({preventScroll:true}); if (old === null) target.removeAttribute('tabindex'); else target.setAttribute('tabindex',old); } }
         card.classList.add('out'); setTimeout(() => host.remove(), 350);
       }
-      function sync(e) { if (e.key === KEY) dismiss(); }
+      function sync(e) { if (!preview && e.key === KEY) dismiss(); }
       function hidden() { if (document.visibilityState !== 'visible') dismiss(); }
       root.querySelector('button').addEventListener('click', dismiss);
       document.body.append(host);
       window.addEventListener('scroll', dismiss, {passive:true,once:true}); window.addEventListener('resize', dismiss, {once:true});
       window.addEventListener('storage', sync); document.addEventListener('visibilitychange', hidden);
       document.addEventListener('focusin', dismiss); window.addEventListener('beforeprint', dismiss, {once:true});
-      timeout = setTimeout(dismiss, 6000); expiry = setTimeout(dismiss, Math.max(0, END - Date.now()));
+      timeout = setTimeout(dismiss, 6000);
+      if (!preview) expiry = setTimeout(dismiss, Math.max(0, END - Date.now()));
     }
     setTimeout(show, 1000);
   }
