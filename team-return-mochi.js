@@ -25,7 +25,7 @@ const MARKUP="<div id=\"mochi-team-reunion\"><div class=\"s-banner\" data-banner
       const ease=x=>1-Math.pow(1-clamp(x),3);
       const stage=(t,a,b)=>clamp((t-a)/(b-a));
       function draw(){
-        const t=time*10/DURATION,arrival=ease(t/.85),depart=ease(stage(t,9.35,10)),work=stage(t,4.85,5.35),push=ease(stage(t,4.05,4.7));
+        const t=time*10/DURATION,arrival=ease(t/.35),depart=ease(stage(t,9.35,10)),work=stage(t,4.85,5.35),push=ease(stage(t,4.05,4.7));
         const closeLaptop=ease(stage(t,6.25,6.8)),toast=ease(stage(t,6.85,7.35)),clinkProgress=stage(t,7.35,7.95);
         const inWave=t>=1.05&&t<3.35;
         const wave=inWave?Math.sin((t-1.05)*Math.PI*3)*17*Math.sin(stage(t,1.05,3.35)*Math.PI):0;
@@ -109,7 +109,7 @@ function boot(){let attempts=0;
   const header=document.querySelector('header');
   const top=Math.max(16,Math.min(160,(header?.getBoundingClientRect().bottom||0)+12));
   const y=[top,top+height+10,16].find(y=>y+height<innerHeight-24&&!controls.some(r=>r.width&&r.height&&r.left<left+width&&r.right>left&&r.top<y+height&&r.bottom>y));
-  if(y===undefined){if(++attempts<5)setTimeout(show,1500);return;}
+  if(y===undefined){if(++attempts<5)setTimeout(show,250);return;}
   if(!eligible())return;
   const host=document.createElement('div');host.id='spower-team-return';
   host.style.cssText=`position:fixed;z-index:9999;pointer-events:none;right:12px;top:${y}px;width:${width}px;height:${height}px;transition:opacity .25s ease`;
@@ -131,7 +131,7 @@ function boot(){let attempts=0;
   window.addEventListener('scroll',dismiss,{passive:true,once:true});window.addEventListener('resize',dismiss,{once:true});window.addEventListener('storage',sync);window.addEventListener('beforeprint',dismiss,{once:true});document.addEventListener('visibilitychange',hidden);document.addEventListener('focusin',focus);
   timeout=setTimeout(dismiss,10000);if(!preview)expiry=setTimeout(dismiss,Math.max(0,END-Date.now()));
  }
- setTimeout(show,1000);
+ setTimeout(show,120);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
