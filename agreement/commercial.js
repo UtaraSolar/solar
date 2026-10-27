@@ -3,9 +3,12 @@
 (function(){
  'use strict';
  const schema=[
-  ['inverterQty','commercial','主逆变器数量','Main inverter quantity','text',''],
-  ['hybridModel','commercial','额外 Hybrid String Inverter 型号（若同时配置）','Additional hybrid string inverter model (if also included)','text',''],
-  ['hybridQty','commercial','额外 Hybrid String Inverter 数量','Additional hybrid string inverter quantity','text',''],
+  ['apStorageMode','commercial','AP 储能设备','AP storage equipment','select',''],
+  ['inverterQty','commercial','逆变器数量','Inverter quantity','text',''],
+  ['microModel2','commercial','第二款微型逆变器型号（选填）','Second microinverter model (optional)','text',''],
+  ['microQty2','commercial','第二款微型逆变器数量','Second microinverter quantity','text',''],
+  ['hybridModel','commercial','额外 Hybrid Inverter 型号（若同时配置）','Additional hybrid inverter model (if also included)','text',''],
+  ['hybridQty','commercial','额外 Hybrid Inverter 数量','Additional hybrid inverter quantity','text',''],
   ['pcsQty','commercial','PCS 数量','PCS quantity','text',''],
   ['pcsAmount','commercial','PCS 金额 (RM，选填)','PCS amount (RM, optional)','text',''],
   ['sbduModel','commercial','SBDU200／其他 SBDU 型号','SBDU200 / other SBDU model','text',''],
@@ -64,12 +67,15 @@
    result.warnings.push({cn:'商业单据未找到明确总价；设备单价和附加设备金额不会自动当成合约总价，请手动核对。',en:'No explicit commercial total found. Equipment and accessory amounts are not the contract total; verify manually.'});
   }
   if(lines.some(s=>/^(?:(?:APSYSTEMS|ENPHASE)\s+)?micro\s*inverter\b/i.test(s))&&lines.some(s=>/^(?:hybrid\s+)?string\s+inverter\b/i.test(s))){for(const key of ['inverterModel','inverterQty','systemType','hybridModel','hybridQty'])delete f[key];result.warnings.push({cn:'同时出现 Micro 与 String／Hybrid 逆变器，请人工确认主设备及附加设备，未自动选择。',en:'Mixed micro and string/hybrid inverters; confirm the main and additional equipment manually. No inverter was selected.'});}
+  const repeatedBattery=source.replace(/：/g,':').match(/^Dyness[^\n]*(?:kWh|KW)\s*[x×]\s*(\d+)\s*units?\s*\r?\n\s*(?:Model\s*:\s*)?PowerBrick\s+SC\s*\(LV\)\s*[x×]\s*(\d+)\s*units?\s*$/im);
+  if(repeatedBattery&&repeatedBattery[1]===repeatedBattery[2]&&Number(repeatedBattery[1])>0&&lines.filter(s=>/^Dyness\b/i.test(s)).length===1&&lines.filter(s=>/PowerBrick\s+SC/i.test(s)).length===1&&/PowerBrick\s+SC/i.test(f.batteryModel||''))f.batteryQty=Number(repeatedBattery[1])+' UNIT';
   return result;
  }
  function extraLines(d){
   const out=[];
   if(meaningful(d.inverterQty))out.push('Number of Inverters : '+qty(d.inverterQty));
-  if(meaningful(d.hybridModel)||meaningful(d.hybridQty))out.push('Additional Hybrid String Inverter : '+(d.hybridModel||'')+(d.hybridQty?' | Qty: '+qty(d.hybridQty):''));
+  if(meaningful(d.microModel2))out.push('Additional Microinverter : '+d.microModel2+(d.microQty2?' | Qty: '+qty(d.microQty2):''));
+  if(meaningful(d.hybridModel)||meaningful(d.hybridQty))out.push('Additional Hybrid Inverter : '+(d.hybridModel||'')+(d.hybridQty?' | Qty: '+qty(d.hybridQty):''));
   for(const [prefix,label]of [['pcs','Power Control System (PCS)'],['sbdu','SBDU'],['rsd','Rapid Shutdown Device (RSD)']]){
    const model=String(d[prefix+'Model']||'').trim(),quantity=String(d[prefix+'Qty']||'').trim();
    // Existing micro + PCS text remains unchanged unless extra commercial detail is supplied.

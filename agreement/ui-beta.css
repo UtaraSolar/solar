@@ -1,0 +1,65 @@
+/* Isolated visual beta; no changes to agreement output styles or data. */
+html{color-scheme:dark}
+.ag-feedback-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #ffffff25;border-radius:9px;font-size:13px;color:#e9be65;text-decoration:none;background:#191e21;white-space:nowrap}.ag-feedback-link:hover{background:#22292d}
+.confirmation-actions{background:#13181b;border-color:#ffffff16;padding-top:18px;gap:12px}
+dialog .dialog-head{padding-bottom:14px;border-bottom:1px solid #ffffff16;margin-bottom:18px}
+dialog button:not(.primary){background:#191e21;color:#f4f1e8;border-color:#ffffff25}
+dialog button.primary{background:#e9be65;color:#19150d;border-color:#e9be65}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]{animation:beta-dialog-enter .24s cubic-bezier(.2,.8,.2,1) both}
+ dialog[open]::backdrop{animation:beta-backdrop-enter .2s ease-out both}
+ .confirmation-actions button{transition:background-color .16s,box-shadow .16s}
+ .confirmation-actions button:hover{box-shadow:0 3px 12px #0003}
+ @keyframes beta-dialog-enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+ @keyframes beta-backdrop-enter{from{background-color:#0000;backdrop-filter:blur(0)}to{background-color:#000b;backdrop-filter:blur(6px)}}
+}
+@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{animation:none!important}}
+.beta-opening{gap:18px;background:radial-gradient(ellipse at 50% 42%,#e9be6514,transparent 55%),#0b0e10;animation:beta-opening-exit 1.65s ease both;pointer-events:none}
+.beta-opening-logo{width:120px;height:68px;object-fit:contain;filter:drop-shadow(0 6px 20px #e9be6520);animation:beta-logo-enter .65s cubic-bezier(.2,.8,.2,1) both}
+.beta-opening strong{font-size:30px;letter-spacing:.2em;padding-left:.2em;animation:beta-title-enter .6s .15s both}
+.beta-opening span{font-size:10px;letter-spacing:.25em;color:#b9aa89;animation:beta-title-enter .6s .28s both}
+.beta-opening-line{width:130px;height:2px;background:linear-gradient(90deg,transparent,#e9be65,transparent);transform-origin:center;animation:beta-line-enter .7s .35s both;margin-top:8px}
+@keyframes beta-logo-enter{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes beta-title-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes beta-line-enter{from{opacity:0;transform:scaleX(.1)}to{opacity:1;transform:scaleX(1)}}
+/* Keep the splash opaque until handoff; no translucent form underneath. */
+@keyframes beta-opening-exit{0%,99.9%{opacity:1;visibility:visible}100%{opacity:1;visibility:hidden}}
+@media(max-width:700px){.beta-opening-logo{width:108px;height:62px}.beta-opening strong{font-size:26px}.beta-opening span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.beta-opening{display:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ .steps>button{transition:background .2s,border-color .2s,box-shadow .2s}
+ .steps>button[aria-current=step]{box-shadow:inset 3px 0 #e9be65}
+ .editor,.summary{transition:border-color .22s,box-shadow .22s}
+ .editor:focus-within{border-color:#e9be6538;box-shadow:0 8px 30px #0002}
+ .primary{transition:background-color .18s,box-shadow .18s}
+ .primary:hover{box-shadow:0 0 0 3px #e9be6512,0 5px 18px #e9be6514}
+ input:focus,select:focus,textarea:focus{transition:border-color .18s,box-shadow .18s}
+}
+@media(prefers-reduced-motion:reduce){.editor,button,.steps>button,input,textarea,select{animation:none!important;transition:none!important}}
+dialog,#agAIConsent,#aiAdminDialog,#agEmployeeLogin,#aiPolicyConfirm,#agTemplateAdmin,#maintenanceAdminDialog{background:#13181b;color:#f4f1e8;border:1px solid #ffffff25;border-radius:16px;font-family:Arial,"Microsoft YaHei",sans-serif}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+#agAIConsent dl,.import-row pre{background:#0b1013;border-radius:8px}.import-actions{background:#13181b}
+#agEmployeeLogin input,#maintenanceAdminDialog select,#maintenanceAdminDialog textarea{background:#0b1013;border-color:#ffffff25;color:#f4f1e8}
+#agAIConsent button,#aiAdminDialog>button,#agEmployeeLogin button,#aiPolicyConfirm button{background:#e9be65;color:#19150d;border-color:#e9be65;border-radius:9px}
+.ag-ai-review{background:#e9be6508;border-color:#e9be652a;color:#f4f1e8}.capacity-advice{background:#e9be6508;border-color:#e9be6540;border-radius:0 8px 8px 0}.capacity-advice.capacity-warning{background:#e9be6510}
+.field>span,.field>label{color:#d4d5cd}.sales-reminder{color:#b9aa89}.ag-update-history{border-color:#ffffff16}.ag-update-history>summary{color:#e9be65}
+.ag-opening.beta-opening{background-color:#0b0e10;background-image:radial-gradient(ellipse at 50% 42%,#e9be6514,transparent 55%);color:#e9be65}
+#agMaintenance{background:#13181b!important;color:#f4f1e8!important;border-color:#e9be6540!important;border-radius:16px!important}#agMaintenance button{background:#191e21!important;color:#f4f1e8!important;border-color:#ffffff25!important;border-radius:9px!important}
+select option,select optgroup{background:#0b1013;color:#f4f1e8}input[type=checkbox],input[type=radio]{accent-color:#e9be65}
+@media(min-width:1101px){.summary,.steps{max-height:calc(100dvh - 106px)}}
+@media(hover:none){button:not(:disabled):active{background:#292d28}.primary:not(:disabled):active{background:#f4d18c}}
+:root{--bg:#0b0e10;--panel:#13181b;--line:#ffffff16;--muted:#a4aaa9;--text:#f4f1e8;--gold:#e9be65;--mint:#c8b98f}
+body{background:#0b0e10;font-family:Arial,"Microsoft YaHei",sans-serif}
+.topbar{position:sticky;top:0;z-index:30;height:68px;background:#101518f5;border-bottom-color:#e9be652a;padding-inline:28px}
+.brand{color:var(--gold)}.top-actions{gap:10px}.badge{color:var(--gold);border-color:#e9be6540;background:#e9be6510}
+main{max-width:1440px;padding:30px 28px 80px}.intro{margin-bottom:24px;padding:8px 0 20px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,3vw,44px);letter-spacing:-1px}.template-stamp strong{font-size:20px}.workspace{grid-template-columns:165px minmax(0,1fr) 270px;gap:18px}
+.editor,.summary{background:var(--panel);border-radius:16px;border-color:var(--line);box-shadow:none}.editor{padding:26px}.summary{padding:22px;top:86px}.steps{top:86px}
+.steps>button{border-radius:9px;padding:13px 10px}.steps button[aria-current=step]{background:#e9be6510;border-color:#e9be6540}.steps button[aria-current=step] b{color:var(--gold)}
+button{background:#191e21;border-radius:9px;min-height:44px}button:hover{background:#22292d}.primary{background:var(--gold);color:#19150d}.primary:hover{background:#f4d18c}
+input,select,textarea{background:#0b1013;border-color:#ffffff25;border-radius:8px;padding:12px}.fields{gap:20px 18px}.import-box{background:#0b101355;border-radius:12px;padding:18px}.section-heading p{color:var(--gold)}
+.beta-note{background:#e9be6508;border-color:#e9be652a}.beta-ui-mark{font-size:11px;padding:4px 9px;border:1px solid #e9be6540;border-radius:20px;color:var(--gold);white-space:nowrap}
+@media(min-width:1500px){.workspace{grid-template-columns:180px minmax(0,1fr) 280px;gap:22px}.editor{padding:30px}}
+@media(max-width:1100px){.workspace{grid-template-columns:155px minmax(0,1fr)}.summary{grid-column:2;position:static}}
+@media(max-width:700px){.topbar{padding:0 14px;height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding-block:10px}.brand{font-size:14px}.top-actions{flex-wrap:wrap;gap:6px}main{padding:22px 14px 50px}.workspace{grid-template-columns:minmax(0,1fr)}.summary{grid-column:1}.steps{position:static}.editor{padding:20px 16px}.fields{grid-template-columns:1fr}.intro{align-items:flex-start}.template-stamp{min-width:0;padding-left:12px}.beta-ui-mark{font-size:10px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.editor{animation:beta-arrive .24s ease-out}.steps button,input,select,textarea{transition:border-color .18s,background-color .18s,box-shadow .18s}button:active{transform:scale(.98)}@keyframes beta-arrive{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}}

@@ -192,7 +192,7 @@ function joinModelLines(value){return String(value).replace(/([A-Z0-9]-)[ \t]*\r
 // network request or persistence. Conflicting totals stay unfilled for review.
 function parseDetailed(source){
  if(typeof source!=='string'||source.length>200000)throw Error('Text exceeds 200,000 characters / 文字超过 200,000 字符');
- const input=joinModelLines(source).replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/：/g,':').replace(/[–—]/g,'-').replace(/\*\*/g,'');
+ const input=joinModelLines(source).replace(/\r/g,'').replace(/\\[ \t]*$/gm,'').replace(/\u00a0/g,' ').replace(/：/g,':').replace(/[–—]/g,'-').replace(/\*\*/g,'').replace(/\[([^\]]+)\]\(mailto:[^)]+\)/gi,'$1');
  const lines=input.split('\n').map(s=>s.trim()),fields=parseLegacyText(input),warnings=[],contacts={};
  const warn=(cn,en)=>warnings.push({cn,en});
  const separator=s=>!s||/^[-_=]{3,}$/.test(s);
@@ -219,6 +219,23 @@ function parseDetailed(source){
    parts.push(s);if(parts.length>=8)break;
   }
   if(parts.length)fields.address=parts.join('\n');else delete fields.address;
+ }
+ // Unlabelled contact header: bounded before equipment, never infer an identity number.
+ const equipmentIndex=lines.findIndex(equipmentStart);
+ const header=lines.slice(0,equipmentIndex<0?Math.min(lines.length,16):equipmentIndex).filter(s=>s&&!separator(s));
+ const phones=header.filter(s=>/^(?:\+?60|0)[\d -]{8,15}$/.test(s));
+ const emails=header.filter(s=>/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(s));
+ if(!contacts.phone&&phones.length===1)contacts.phone=phones[0];
+ if(!contacts.email&&emails.length===1)contacts.email=emails[0];
+ const addressStart=header.findIndex(s=>(/^(?:NO\.?\s*\d|\d+[A-Z]?\s+(?:JALAN|LORONG|LRG|JLN)|LOT\s*\d)/i.test(s)&&/\b(?:JALAN|LORONG|LRG|JLN|TAMAN|TMN|ROAD|STREET)\b/i.test(s))||(/\d/.test(s)&&/[\u4e00-\u9fff].*(?:路|街|巷|号)/.test(s)));
+ if(!fields.address&&addressStart>=0){
+  const parts=[];for(const s of header.slice(addressStart,addressStart+8)){if(fieldLabel.test(s)||/@/.test(s)||phones.includes(s))break;parts.push(s);}
+  if(parts.length){fields.address=parts.join('\n');warn('无标签地址已识别，请确认是安装地址。','Unlabelled address detected; confirm it is the installation address.');}
+ }
+ if(!name&&!fields.custName&&(phones.length||emails.length)&&header.length){
+  const candidates=header.slice(0,addressStart>=0?addressStart:header.length).filter(s=>!fieldLabel.test(s)&&!/^(?:INVOICE|QUOTATION|CUSTOMER|BILL TO|SHIP TO|SPOWER)\b/i.test(s)&&((/^[A-Z][A-Z .'/&()-]{2,100}$/i.test(s)&&s.trim().split(/\s+/).length>=2)||/^[\u4e00-\u9fff]{2,20}(?:（[\u4e00-\u9fff]{1,10}）)?$/.test(s)));
+  if(candidates.length===1){fields.custName=candidates[0].toUpperCase();warn('无标签姓名已识别，请核对顾客／公司名称。','Unlabelled name detected; confirm the customer/company name.');}
+  else if(candidates.length>1)warn('出现多个无标签名称，请手动选择顾客名称。','Multiple unlabelled names; select the customer manually.');
  }
  const date=label('date|agreement date|日期');
  if(date){const m=date.match(/^(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}))$/);
@@ -327,15 +344,20 @@ async function buildOfficialAgreementPackage(d){
   return zip;
 }
 
+// Normalize only equivalent address punctuation; never translate or drop address text.
+function addressPunctuation(value){
+ const punctuation={'，':',','。':'.','、':',','；':';','：':':','（':'(','）':')','【':'[','】':']','“':'"','”':'"','‘':"'",'’':"'",'－':'-','／':'/','　':' '};
+ return String(value??'').replace(/[，。、；：（）【】“”‘’－／　]/g,c=>punctuation[c]);
+}
 function agOfficialValues(d){
   const date=fmtAgreementLongDate(d.agreeDateIso);
   const price=String(d.sysPrice||'').trim().replace(/^RM\s*/i,'');
   const map={
     INVOICE:d.invoiceNo, AGREEMENT_LONG_DATE:date, AGREEMENT_LONG_DATE_UPPER:date.toUpperCase(),
-    CUSTNAME:d.custName, ICNO:d.icNo, ADDRESS:d.address, IC_ADDRESS:d.icAddress||d.address,
+    CUSTNAME:d.custName, ICNO:d.icNo, ADDRESS:addressPunctuation(d.address), IC_ADDRESS:addressPunctuation(d.icAddress||d.address),
     SYSSIZE:d.sysSize, SYSPRICE:price ? 'RM '+price : '',
     PANELMODEL:d.panelModel, PANELQTY:d.panelQty,
-    INVERTER:(d.inverterModel||'')+(d.systemType==='micro'&&d.pcsModel?' + PCS: '+d.pcsModel:''),
+    INVERTER:equipmentContractText(d.inverterModel)+(d.systemType==='micro'&&d.pcsModel?' + PCS: '+equipmentContractText(d.pcsModel):''),
     BATTERY:d.batteryModel||'Not included', BATTERYQTY:d.batteryQty||(d.batteryModel?'':'0'),
     COMPANY_SIGNER:d.salesName, COMPANY_SIGNER_TITLE:d.companySignerTitle,
     COMPANY_WITNESS:d.companyWitness, COMPANY_WITNESS_IC:d.companyWitnessIc,
@@ -343,5 +365,6 @@ function agOfficialValues(d){
   };
   return map;
 }
-window.AGCore=Object.freeze({values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
+function equipmentContractText(value){return String(value||'').replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+(?:HV|LV))?\)\s*$/i,'').trim();}
+window.AGCore=Object.freeze({model:equipmentContractText,values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
 })();

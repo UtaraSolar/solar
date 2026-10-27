@@ -24,11 +24,16 @@
  add('inverterModel','DEYE','hybrid',seq('60,70,75,80',n=>'SUN-'+n+'K-SG02HP3-EU-EM6'),'50');
  add('inverterModel','DEYE','hybrid',['SUN-100K-SG02HP3-EU-GM8','SUN-100K-SG02HP3-EU-GM10','SUN-125K-SG02HP3-EU-GM10'],'51');
  add('inverterModel','Solis','hybrid',seq('75,80,99.9,100,125',n=>'S6-EH3P'+n+'K10-NV-YD-H'),'52');
+ // Exact variants from the user's model sheet; no price/current values imported.
+ add('inverterModel','Solis','hybrid',['S6-EH3P(100)K10-NV-YD-H','S6-EH3P(125)K10-NV-YD-H'],'User supplied');
  add('batteryModel','Dyness','battery',['PowerBrick Plus','STACK314','B5114'],'53–54');
  add('batteryModel','SPOWER','battery',['Spower Battery 51.2V / 16kWh'],'55');
  add('batteryModel','GENIXGREEN','battery',['ES-BOX12','ES-BOX12 PRO','ES-BOX12 PLUS','ES-BOX12 MAX','ES-BOX12 MAX+','ES-BOX36','ES-BOX36 PLUS','ES-BOX36 MAX','ES-BOX36 MAX+'],'56–57');
  add('batteryModel','APsystems','battery',['APbattery-51.2V/14.3kWh','APbattery-51.2V/16kWh'],'58');
  add('batteryModel','Sungrow','battery',['MBL120','MBL160'],'44 (compatibility mention)');
+ // User-supplied specification screenshot; capacity is a selection hint only.
+ add('batteryModel','EVE','battery',['ERP356-L18-ST'],'User supplied');
+ entries.find(e=>e.code==='ERP356-L18-ST').label='EVE ERP356-L18-ST (18 kWh, LV)';
  add('pcsModel','APstorage','pcs',['ELS-5K','ELT-6','ELT-8','ELT-10','ELT-12'],'59–60');
  // Capacity is part of suggestion text only; never writes a capacity/price field.
  const capacities={'PowerBrick Plus':'16.076 kWh','STACK314':'16.076 kWh per B5114 module','B5114':'16.076 kWh','ES-BOX12':'5.12 kWh','ES-BOX12 PRO':'7.68 kWh','ES-BOX12 PLUS':'10.24 kWh','ES-BOX12 MAX':'14.34 kWh','ES-BOX12 MAX+':'16.08 kWh','ES-BOX36':'5.12 kWh','ES-BOX36 PLUS':'10.24 kWh','ES-BOX36 MAX':'14.34 kWh','ES-BOX36 MAX+':'16.08 kWh'};
@@ -36,7 +41,7 @@
  entries.forEach(e=>{const previous=(AGEquipment[e.field]||[]).find(value=>value.includes(e.code));if(previous)e.value=previous;});
  entries.filter(e=>e.field==='inverterModel').forEach(e=>{e.label??=e.value;e.value=e.value.replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+(?:HV|LV))?\)\s*$/i,'');});
  const lists={...AGEquipment};for(const field of ['inverterModel','batteryModel','pcsModel'])lists[field]=Object.freeze([...new Set([...(lists[field]||[]).filter(value=>!entries.some(e=>e.field===field&&e.label===value)),...entries.filter(e=>e.field===field).map(e=>e.value)])]);
- lists.hybridModel=Object.freeze(entries.filter(e=>e.type==='hybrid').map(e=>e.value));window.AGEquipment=Object.freeze(lists);
+ lists.hybridModel=Object.freeze(entries.filter(e=>e.type==='hybrid').map(e=>e.value));lists.microModel2=Object.freeze(entries.filter(e=>e.type==='micro').map(e=>e.value));window.AGEquipment=Object.freeze(lists);
  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const pattern=e=>new RegExp('(^|[^A-Z0-9])('+escape(e.code).replace(/ /g,'[ \\t]+').replace(/-/g,'[ \\t]*-[ \\t\\r\\n]*')+')(?=$|[^A-Z0-9.+-])','gi');
  function enrich(source,result){
@@ -50,6 +55,17 @@
   for(const field of ['inverterModel','batteryModel','pcsModel']){
    const group=hits.filter(h=>h.entry.field===field);
    if(!group.length)continue;
+   // Explicit residential micro + hybrid combinations: each model retains its own quantity.
+   if(field==='inverterModel'){
+    const micros=group.filter(h=>h.entry.type==='micro'),hybrids=group.filter(h=>h.entry.type==='hybrid');
+    if(group.length>1&&micros.length>=1&&micros.length<=2&&hybrids.length<=1&&micros.length+hybrids.length===group.length&&new Set(group.map(h=>h.entry.code)).size===group.length){
+     const localQty=hit=>{const start=source.lastIndexOf('\n',hit.index)+1,end=source.indexOf('\n',hit.end),before=source.slice(start,hit.index),after=source.slice(hit.end,end<0?source.length:end);const pre=before.match(/(?:^|[:：&])\s*([\d.,/+-]+)\s*units?\s*$/i),post=after.match(/^\s*(?:x|×)?\s*([\d.,/+-]+)\s*units?\b/i);if(pre&&post)return '';const token=(pre||post)?.[1];return token&&/^\d+$/.test(token)&&Number(token)>0?Number(token)+' UNIT':'';};
+     const set=(hit,model,quantity)=>{result.fields[model]=hit.entry.value;const q=localQty(hit);delete result.fields[quantity];if(q)result.fields[quantity]=q;else result.warnings.push({cn:'微逆组合中有型号数量未确认，请逐项填写。',en:'A model quantity in the microinverter combination is unconfirmed; review each item.'});result.catalogEvidence??={};const line=source.slice(source.lastIndexOf('\n',hit.index)+1,source.indexOf('\n',hit.end)<0?source.length:source.indexOf('\n',hit.end));result.catalogEvidence[model]=line;if(q)result.catalogEvidence[quantity]=line;};
+     set(micros[0],'inverterModel','inverterQty');if(micros[1])set(micros[1],'microModel2','microQty2');if(hybrids[0])set(hybrids[0],'hybridModel','hybridQty');result.fields.systemType='micro';result.fields.apStorageMode=hybrids.length||result.fields.hybridModel?'hybrid':hits.some(h=>h.entry.field==='pcsModel')?'pcs':'hybrid';
+     result.warnings=result.warnings.filter(w=>!/^(?:Multiple inverter rows|Mixed micro and string|Full inverter model)/.test(w.en));
+     continue;
+    }
+   }
    const ambiguous=field==='inverterModel'&&result.warnings.some(w=>/Multiple (?:rows for the same equipment type|inverter rows)|Mixed micro and string/i.test(w.en));
    if(ambiguous&&!result.fields[field])continue;
    if(group.length>1){
