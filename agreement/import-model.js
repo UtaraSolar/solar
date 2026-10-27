@@ -19,7 +19,7 @@
   for(const [id,value]of Object.entries(result.fields)){
    if(result.catalogEvidence?.[id]){evidence[id]=result.catalogEvidence[id];continue;}
    const direct=lines.filter(s=>norm(value).length>2&&norm(s).includes(norm(value)));
-   const commercialPattern=id.startsWith('rsd')?/rapid shutdown|\bRSD\b/i:id.startsWith('sbdu')?/SBDU/i:id.startsWith('pcs')?/power control|\bPCS\b/i:id.startsWith('hybrid')?/hybrid.*inverter/i:id==='inverterQty'?/inverter/i:null;
+   const commercialPattern=id.startsWith('micro')?/DS3|micro.*inverter/i:id.startsWith('rsd')?/rapid shutdown|\bRSD\b/i:id.startsWith('sbdu')?/SBDU/i:id.startsWith('pcs')?/power control|\bPCS\b/i:id.startsWith('hybrid')?/hybrid.*inverter/i:id==='inverterQty'?/inverter/i:null;
    evidence[id]=commercialPattern?sourceBlocks(commercialPattern):(direct.length?direct:lines.filter(s=>fieldPatterns[id]?.test(s))).slice(0,5).join('\n');
   }
   const labels={custName:'name|customer name|姓名|客户姓名|顾客姓名',icNo:'nric|ic(?: no\\.?)?|registration(?: no\\.?)?|身份证',invoiceNo:'invoice(?: number| no\\.?)?|sp(?: no\\.?)?|单号',panelQty:'number of panels|panel (?:qty|quantity)|太阳能板数量'};
