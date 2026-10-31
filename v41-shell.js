@@ -587,6 +587,9 @@
    English: Global maintenance state lives in Firestore; only Super Admins and Vice Admins can control it. */
 (function(){
   const ID='maintenance';let source=null,active=false,message='',toastTimer=0;
+  // The current page owns maintenance via the dismissible gateway controller.
+  // Never subscribe to or write the legacy Firestore switch in that mode.
+  if(document.querySelector('script[data-maintenance-controller="gateway"]'))return;
   const en=()=>typeof curLang!=='undefined'&&curLang==='en';
   const isMaintenanceAdmin=()=>!!window.__v2?.IS_ADMIN||Array.isArray(window.__v2?.MEDOC?.tags)&&window.__v2.MEDOC.tags.includes('vice');
   const store=()=>window.__v2?.db;
@@ -854,6 +857,9 @@
     {id:'access-boundary',version:'V46',date:'2026-08-14',roles:['super','vice'],zh:{title:'权限与资料保护调整',body:'已复核项目、现场与管理入口的访问范围；管理员可继续在身份管理中按职责授予权限。',summary:'系统已完成后台安全维护；你的现有工作权限不受影响。'},en:{title:'Access and data-protection adjustment',body:'Project, field and management access boundaries were reviewed. Administrators can continue assigning roles by responsibility.',summary:'A background security update was completed. Your current work access is unchanged.'}}
   ];
   function visibleUpdates(){const roles=currentRoles(),admin=isAdmin();return updates.map(item=>{const full=item.scope==='all'||admin||(item.roles||[]).some(role=>roles.includes(role));const text=item[getLang()];if(full)return {...item,view:text,audience:item.scope==='all'?(getLang()==='en'?'All roles':'所有身份'):(getLang()==='en'?'Your role':'与你的岗位')};const safe=text.summary;if(!safe)return null;return {...item,view:{title:getLang()==='en'?'System maintenance notice':'系统维护通知',body:safe},audience:getLang()==='en'?'General notice':'通用通知'};}).filter(Boolean)}
+  const published=Array.isArray(window.AGReleaseNotes)?window.AGReleaseNotes:[];
+  const merged=[...published,...updates.filter(item=>!published.some(note=>note.id===item.id))];
+  updates.splice(0,updates.length,...merged);
   function seen(){try{return new Set(JSON.parse(localStorage.getItem(readKey())||'[]'))}catch(e){return new Set()}}
   function unread(){const done=seen();return visibleUpdates().some(item=>!done.has(item.id))}
   function close(){document.getElementById('v44ReleaseNotes')?.remove()}
