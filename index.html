@@ -3584,6 +3584,7 @@ async function openAdminModal(){
       <button id="adStaleSave" class="kb-btn">保存</button></div></div>
     <div class="frow"><label class="kb-lbl">🛠 系统维修 / System maintenance</label><p class="kb-note" style="margin:0 0 8px;">只限超级管理员。开启后，所有人会看到维护通知，直到你在这里恢复系统。</p><button id="adMaintenance" class="kb-btn red">🛠 打开维修控制</button></div>
     ${window.openSpowerAIAdmin ? '<div class="frow"><button id="adAIControl" class="kb-btn gold">AI 用量与开关 / AI usage & controls</button></div>' : ''}
+    <div class="frow"><button id="adVisits" class="kb-btn">访问统计 / Visitors</button></div>
     <div class="frow"><label class="kb-lbl">团队成员 Team</label><div id="adUsers"></div></div>
   `);
   // 邀请码列表
@@ -3607,6 +3608,7 @@ async function openAdminModal(){
   });
   $('adMaintenance').addEventListener('click', ()=>window.openSpowerMaintenanceAdmin?.());
   $('adAIControl')?.addEventListener('click',()=>window.openSpowerAIAdmin?.());
+  $('adVisits').onclick=()=>window.openSpowerVisits?window.openSpowerVisits():alert('统计组件尚未加载，请刷新重试 / Statistics are not loaded. Please refresh.');
   renderAdminUsers();
 }
 function renderAdminUsers(){
@@ -12654,6 +12656,7 @@ let t=0;
 <link rel="stylesheet" href="ai-service/dashboard.css?v=17006">
 <link rel="stylesheet" href="ai-client/client.css?v=17006">
 <script type="module" src="ai-client/main.mjs?v=17006"></script>
+<script type="module" src="ai-client/visits.mjs?v=17036"></script>
 <link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script>
 <link rel="stylesheet" href="ag-main-import.css?v=17008"><script src="agreement/commercial.js?v=17008"></script><script src="agreement/import-model.js?v=17008"></script><script src="agreement/import-flow.js?v=17008"></script><script src="ag-main-import.js?v=17008"></script>
 <link rel="stylesheet" href="quotation-centre.css?v=20261005-fix2">
