@@ -1,5 +1,5 @@
 {
-  "version": "170.36",
+  "version": "170.37",
   "assets": [
     {
       "path": "ag-clauses.js",
@@ -119,7 +119,7 @@
     {
       "path": "agreement/index.html",
       "type": "html",
-      "sha256": "15def821b8742fbc12fee7a37e0e2b7754aeec97a68c83e6cd84ddb1358cc8b0"
+      "sha256": "d7dd7ea6c6481ee8fd79d38adb3b7341e448a95560499dc264a18875985821e8"
     },
     {
       "path": "agreement/local-check.js",
@@ -144,7 +144,7 @@
     {
       "path": "agreement/release-notes.js",
       "type": "js",
-      "sha256": "ffec370294e6b8ecd9c90cebc99a6fbd7307836f8e8764c2a53c71b30a76ebab"
+      "sha256": "bbff92e3fea15e8dfd4e6bf5e78d77b8065f4243d8d4f2541a4d13673f505abd"
     },
     {
       "path": "agreement/shared-feedback.js",
@@ -169,12 +169,12 @@
     {
       "path": "agreement/workspace.css",
       "type": "css",
-      "sha256": "b762b07fe70cf9cf7d12c1b0c72dfa9bc57b240ffc54c48a92e25ebae810adf2"
+      "sha256": "324572d664f47cc5ba996957e2863a203c0bf274fd1336e274cf3427f6581584"
     },
     {
       "path": "agreement/workspace.js",
       "type": "js",
-      "sha256": "c241b0704e2a0f88daf2f9b8a3cad3ca446d741f6f90a133c64849601f9e6ed5"
+      "sha256": "4e41ddf7ba8e20c2f8bebb7ef605768b6386ad2d4b058c15b25ef007b9cc024d"
     },
     {
       "path": "ai-client/client.css",
@@ -204,7 +204,7 @@
     {
       "path": "ai-client/visits.mjs",
       "type": "js",
-      "sha256": "cfc117c16ae906b9b40c902894abf187600757ff114e309fdcd2c145b1a73696"
+      "sha256": "c6ae0a0e25857bac8b647ca26207a107570c5f61551ad9d75ab59d61095fab14"
     },
     {
       "path": "assets/spower-agreement-2026-09-03-template.docx",

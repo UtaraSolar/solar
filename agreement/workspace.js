@@ -113,7 +113,7 @@ function syncApLayout(){
  for(const id of ['inverterQty','microModel2','microQty2','apStorageMode','hybridModel','hybridQty','pcsModel','pcsQty']){const row=$(id).closest('.field'),host=ap?group:$('commercialFields');if(row.parentElement!==host)host.append(row);row.hidden=ap?((pcs&&/^hybrid/.test(id))||(!pcs&&/^(?:pcsModel|pcsQty)$/.test(id))):(/^(?:micro|apStorageMode)/.test(id));}
  let hint=$('apStorageHint');if(!hint){hint=text('small','','muted');hint.id='apStorageHint';group.append(hint);}hint.textContent=tr(pcs?'此方案使用 PCS；只会写入已选择的 PCS 型号及数量。':'默认使用 Hybrid。若本次方案用 PCS，请在这里切换，不必到下方填写。',pcs?'This design uses PCS. Only its selected model and quantity enter the agreement.':'Hybrid is the default. For a PCS design, switch here instead of entering it below.');
 }
-function invalidate(){revision++;dirty=true;reviewedData='';lastOutput=null;pdfCache=null;$('status').textContent='';update();}
+function invalidate(){revision++;dirty=true;reviewedData='';lastOutput=null;pdfCache=null;$('status').textContent='';$('agPreflight')?.remove();document.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));update();}
 // Preset specifications are picker hints, not agreement model text.
 function equipmentModelText(id,value){return /^(?:inverterModel|hybridModel)$/.test(id)?value.replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+HV)?\)\s*$/i,''):value;}
 function syncEquipment(){
@@ -192,15 +192,30 @@ function language(){
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function notice(cn,en){$('status').textContent=tr(cn,en);}
+function focusIssue(id){
+ const field=schema.find(s=>s[0]===id);if(!field)return;
+ go({customer:0,system:1,commercial:1,signer:2}[field[1]]);
+ if(AGEquipment[id]){customModels.add(id);syncEquipment();}
+ const el=$(id);el.closest('details')?.setAttribute('open','');el.focus();el.scrollIntoView({block:'center',behavior:'auto'});
+}
+function preflightSummary(issues){
+ let box=$('agPreflight');if(!box){box=text('section','','ag-preflight');box.id='agPreflight';box.setAttribute('aria-label',tr('生成前检查','Pre-generation checks'));$('status').before(box);}
+ box.replaceChildren();box.hidden=!issues.length;if(!issues.length)return;
+ box.append(text('strong',tr('请先检查以下栏位','Please check these fields')));
+ const list=document.createElement('ul');
+ for(const issue of issues){const field=schema.find(s=>s[0]===issue.field);if(!field)continue;const row=document.createElement('li'),button=text('button',field[curLang==='en'?3:2]+tr('：',': ')+issue[curLang]);button.type='button';button.dataset.field=issue.field;button.onclick=()=>focusIssue(issue.field);row.append(button);list.append(row);}
+ box.append(list);
+}
 async function exportAgreement(format){
  if(busy)return;
  let edits;try{edits=effectiveEdits();}catch(e){$('status').textContent=e.message;return;}const custom=Object.keys(edits).length>0;
  const d=data(),missing=AGValidation.missing(d);
+ const issues=AGLocalCheck.inspect(d,Object.keys(edits).length).filter(i=>i.level==='required'||i.level==='warning');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.agreeDateIso)&&!missing.includes('agreeDateIso'))issues.unshift({field:'agreeDateIso',cn:'请填写有效的协议日期。',en:'Enter a valid agreement date.'});
+ preflightSummary(issues);
  schema.forEach(([id])=>$(id).removeAttribute('aria-invalid'));
  if(missing.length){
-   const id=missing[0],field=schema.find(s=>s[0]===id);go({customer:0,system:1,commercial:1,signer:2}[field[1]]);
-   if(AGEquipment[id]){customModels.add(id);syncEquipment();}
-   $(id).setAttribute('aria-invalid','true');$(id).focus();
+   const id=missing[0];for(const key of missing)$(key).setAttribute('aria-invalid','true');focusIssue(id);
    notice('请补齐：'+missing.map(k=>schema.find(s=>s[0]===k)[2]).join('、'),'Complete: '+missing.map(k=>schema.find(s=>s[0]===k)[3]).join(', '));return;
  }
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.agreeDateIso)){notice('请填写有效的协议日期。','Enter a valid agreement date.');return;}
