@@ -51,7 +51,7 @@ if(enabled) {
   const load=async()=>{
    refresh.disabled=true;
    try {
-    if(!from.value||!to.value||from.value>to.value||Date.parse(to.value)-Date.parse(from.value)>30*86400000)throw Error(t('请选择有效的日期范围，最多 30 天。','Choose a valid range of up to 30 days.'));
+    if(!from.value||!to.value||from.value>to.value||Date.parse(to.value)-Date.parse(from.value)>30*86400000)throw Error(t('请选择有效的日期范围：起止日期最多相隔 30 天；仅能查询最近 30 天内保留的记录。','Choose valid start and end dates no more than 30 days apart. Only records retained within the last 30 days are available.'));
     content.textContent=t('读取中…','Loading…');
     const token=await window.__v2.ME.getIdToken();
     const query=new URLSearchParams({from:from.value,to:to.value});if(version.value)query.set('version',version.value);if(reason.value)query.set('reason',reason.value);

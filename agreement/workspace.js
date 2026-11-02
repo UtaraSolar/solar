@@ -193,6 +193,7 @@ function language(){
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function notice(cn,en){$('status').textContent=tr(cn,en);}
 function focusIssue(id){
+ if(id==='clauses'){void go(3);return;}
  const field=schema.find(s=>s[0]===id);if(!field)return;
  go({customer:0,system:1,commercial:1,signer:2}[field[1]]);
  if(AGEquipment[id]){customModels.add(id);syncEquipment();}
@@ -203,7 +204,7 @@ function preflightSummary(issues){
  box.replaceChildren();box.hidden=!issues.length;if(!issues.length)return;
  box.append(text('strong',tr('请先检查以下栏位','Please check these fields')));
  const list=document.createElement('ul');
- for(const issue of issues){const field=schema.find(s=>s[0]===issue.field);if(!field)continue;const row=document.createElement('li'),button=text('button',field[curLang==='en'?3:2]+tr('：',': ')+issue[curLang]);button.type='button';button.dataset.field=issue.field;button.onclick=()=>focusIssue(issue.field);row.append(button);list.append(row);}
+ for(const issue of issues){const field=schema.find(s=>s[0]===issue.field),label=field?field[curLang==='en'?3:2]:issue.field==='clauses'?tr('自定义条款','Custom clauses'):null;if(!label)continue;const row=document.createElement('li'),button=text('button',label+tr('：',': ')+issue[curLang]);button.type='button';button.dataset.field=issue.field;button.onclick=()=>focusIssue(issue.field);row.append(button);list.append(row);}
  box.append(list);
 }
 async function exportAgreement(format){
