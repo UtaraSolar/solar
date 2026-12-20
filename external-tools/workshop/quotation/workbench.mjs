@@ -11,9 +11,9 @@ function sync(){
  const bm=document.documentElement.lang==='ms';const en=bm||document.documentElement.lang.startsWith('en');
  more.textContent=bm?'Lagi':en?'More':'更多';
  back.textContent=bm?'‹ Utama':en?'‹ Tools':'‹ 工具中心';
- open.textContent=bm?'Buka berasingan (EN) ↗':en?'Open separately ↗':'独立打开 ↗';
- open.href='https://spower-internal.pages.dev/quotation/?lang='+(en?'en':'zh');
- joy.textContent='Mochi ✧';
+ open.textContent=bm?'Buka berasingan ↗':en?'Open separately ↗':'独立打开 ↗';
+ open.href=location.origin+'/quotation/workbench?lang='+(bm?'ms':en?'en':'zh');open.hidden=parent===window;
+ joy.textContent=bm?'Ucapan Mochi ✧':en?'Mochi wishes ✧':'Mochi 送祝福 ✧';
  joy.hidden=!document.querySelector('.season-controls')?.shadowRoot?.querySelector('nav button');
 }
 joy.onclick=()=>document.querySelector('.season-controls')?.shadowRoot?.querySelector('nav button')?.click();
@@ -59,3 +59,22 @@ import {installQuoteParameterBackup} from './backup-migration.mjs'; installQuote
 // Private quotation history: exact Beta read only, no browser saves or cloud writes.
 import {mountPrivateQuoteHistory} from './workshop-private-history.mjs?v=quote-dialog-a2a-r1';
 mountPrivateQuoteHistory({prepareLive:()=>import('./quote-live-firebase.mjs?v=201').then(x=>x.prepareQuoteLive())});
+
+// v2026-12-21 Claude: neutral backup button and confirmed-amount notice.
+// Appended block only; the calculation app and its strings are untouched.
+{
+ const backup=[...nav.querySelectorAll('button')].find(b=>/^(备份本机报价|Back up quote inputs|Sandarkan sebut harga)/.test(b.textContent));
+ backup?.classList.add('q-backup');
+ const trimmed={
+  'Beta 验收中：原站版仍有金额差异待核实；Excel 版的低电费及档位空白区会显示无法计算。':'Excel 版的低电费及档位空白区会显示无法计算。',
+  'Beta: some reference-version amounts remain unverified. Excel versions show unavailable results for unsupported low bills or blank tiers.':'Excel versions show unavailable results for unsupported low bills or blank tiers.'
+ };
+ const tidy=()=>{
+  for(const p of document.querySelectorAll('#quote-app p')){
+   const next=trimmed[p.textContent.trim()];
+   if(next&&p.textContent!==next)p.textContent=next;
+  }
+ };
+ new MutationObserver(tidy).observe(document.getElementById('quote-app'),{childList:true,subtree:true,characterData:true});
+ tidy();
+}

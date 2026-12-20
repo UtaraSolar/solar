@@ -93,3 +93,8 @@ html body #quote-app .workspace>.hero-panel .hero-facts{display:inline-flex;vert
  html body #quote-app .workspace>.version-picker .quote-afa-field :is(button,input){width:100%;min-width:0}
  }
 }
+
+/* v2026-12-21 Claude: one red primary action; backup is a quiet secondary action. */
+html body nav.standalone-nav button.q-backup{background:transparent!important;color:#f6d48a!important;border:1px solid #f6d48a40!important;box-shadow:none!important}
+html body nav.standalone-nav button.q-backup:hover{background:#ffffff10!important}
+html body nav.standalone-nav .q-out[hidden]{display:none!important}
