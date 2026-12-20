@@ -1,5 +1,5 @@
 import {endpoint,translate as t} from './config.mjs';
-const ag=location.pathname.startsWith('/agreement/');
+const ag=/^\/(?:ag-beta\/)?agreement\//.test(location.pathname);
 const layer=document.createElement('section');layer.id='agMaintenance';layer.hidden=true;layer.setAttribute('role','alert');
 const box=document.createElement('div'),icon=document.createElement('div'),title=document.createElement('h2'),message=document.createElement('p'),action=document.createElement('button'),dismiss=document.createElement('button');
 icon.textContent='⚙';icon.className='maintenance-gear';action.type='button';

@@ -23,10 +23,16 @@
 - 模板版本 `2026-11-12`；`fontkit`、自定义 Word/PDF 已载入；页面上没有 `AG SAMPLE / TEST ONLY / SYNTHETIC` 字样。
 - 独立打开、在工具中心内打开（手机、桌面）都正常，没有横向溢出、没有页面错误。
 
+## 布局调整（`fc205bc4`）
+
+- 单独打开：公告压成一行；「下一版，你来选」移到顶栏；工作区从 ~450px 提到 171px（桌面）。
+- 在工具中心内：公告与投票隐藏（中心已有）；侧栏开工具后收成 64px 图标栏，悬停展开。
+- 预览的中心标签：「AG · 样本」→「协议生成器 / 转正前预览 · 正式模板」（`root-overrides/dashboard.mjs`，只用于预览）。
+
 ## 已知限制（转正时一起处理）
 
 1. **AI 整理不可用**：`ai-client/config.mjs` 只认 `spower-internal.pages.dev`，在其他网域自动关闭；维护状态检查会连到 staging 网关并被 CORS 挡下（控制台报错，无影响）。转正时要：改 `config.mjs` 的正式网域判断 + AI 网关 `ALLOWED_ORIGINS` 加工具中心网域（需 Wei 批准）。
-2. **维护模式路径**：`maintenance.mjs` 用 `location.pathname.startsWith('/agreement/')` 判断 AG 页面；放在 `/ag-beta/agreement/` 下时，只会响应「全部维护」，不会响应「仅 AG 维护」。转正时 AG 应放回 `/agreement/` 路径，或改这个判断。
+2. ~~维护模式路径~~ **已修（`4619f821`）**：`maintenance.mjs` 现在同时认 `/agreement/` 和 `/ag-beta/agreement/`，「仅 AG 维护」在两个路径都会生效。
 3. **投票**（`update-vote-ui.js`）在预览网域读不到，正式网域正常。
-4. **草稿不互通**：浏览器草稿按网域分开存，旧站的草稿在新网域看不到 → 退役方案 B-4「导出／导入草稿」。
+4. **草稿不互通，但不用写新功能**：正式版 AG 本来就有「草稿管理 → 导出草稿文件（`SPOWER_AG_Draft.json`）」和「导入草稿」。同事在旧站导出、在新站导入即可（每台设备一份草稿，≤ 2 MB）。
 5. 正式版 `opening.mjs` 的性能补丁（PR #16）不影响这里，因为预览没用那套开屏。
