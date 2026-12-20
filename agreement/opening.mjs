@@ -371,8 +371,12 @@ function roseStage(){
  if(!art)return;
  let id=0,last=0,time=4,visible=false,full=false;
  function draw(now){
-  if(now-last>=(art.small.matches?40:32)){
-   time+=(now-last)/1000;last=now;art.draw(time);if(!full)dust.paint(time);
+  // Keep the full-density opening; once docked, reuse the tree frame.
+  // The tree is the cost; stardust is cheap, so it keeps full density at ~15fps.
+  const frameMs=full?(art.small.matches?40:32):66;
+  if(now-last>=frameMs){
+   time+=(now-last)/1000;last=now;
+   if(full)art.draw(time);else dust.paint(time);
   }
   id=requestAnimationFrame(draw);
  }
@@ -454,7 +458,7 @@ const dust=Array.from({length:2800},()=>[rnd(),rnd(),rnd(),rnd(),rnd()]);
   if(!w||!h||!g)return;
   const mobile=w<600;
   g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter';
-  const n=mobile?750:Math.min(2800,w*2.3);
+  const n=mobile?750:Math.min(dust.length,w*2.3);
  for(let i=0;i<n;i++){
  const [a,b,z,f,u]=dust[i],sky=i%4===0,x=(a+.003*t*(1+z))%1;
  const wave=.78+.13*Math.sin(6*x+.7*t)+.035*Math.sin(18*x+t+f*2);
