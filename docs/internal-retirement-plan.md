@@ -52,7 +52,11 @@
    - `/quotation/*` → `spower-tools.pages.dev/quotation/workbench`
    - 其他页面 → 工具中心首页，并显示一句说明
 2. 部署"退役版 Service Worker"：清除旧缓存、注销自己，再把页面转到工具中心。
-3. 观察转址日志，直到访问量接近 0。
+3. **保留一个专用入口（Wei 要求）**：完整的旧站另外部署到 Pages 的分支网址，例如 `legacy-<随机码>.spower-internal.pages.dev`，**不做转址**，只有 Wei 知道网址。
+   - 建议再加 Cloudflare Access（只允许 Wei 的 Google 帐号登录），免得网址外流后被人打开。
+   - 这个入口的浏览器资料（草稿等）与正式网域分开，仅用来查看旧资料或紧急使用。
+   - 阶段 D 关站时一并关闭，或依 Wei 决定保留。
+4. 观察转址日志，直到访问量接近 0。
 
 ### 阶段 D · 关闭（转址 3 个月后）
 1. 导出 Firebase 数据备份，加密存放（D 盘或公司云端）。
