@@ -98,3 +98,25 @@ html body #quote-app .workspace>.hero-panel .hero-facts{display:inline-flex;vert
 html body nav.standalone-nav button.q-backup{background:transparent!important;color:#f6d48a!important;border:1px solid #f6d48a40!important;box-shadow:none!important}
 html body nav.standalone-nav button.q-backup:hover{background:#ffffff10!important}
 html body nav.standalone-nav .q-out[hidden]{display:none!important}
+/* v2026-12-21 Claude: quotation toolbar inside the tools centre (#tool3 = tools3.css context).
+   One red primary action (完整版方案); backup and open-separately live under 更多.
+   From 701px the section tabs join the same row, with a gold underline for the current tab. */
+#tool3.in-centre body .standalone-nav .q-more{display:inline-flex!important;align-items:center;order:4!important;padding:6px 12px!important;background:transparent!important;color:#f6d48a!important;border:1px solid #f6d48a40!important}
+#tool3.in-centre body .standalone-nav #open-full-proposal{order:5!important}
+#tool3.in-centre body .standalone-nav:not(.expanded) :is(.q-out,.q-backup){display:none!important}
+#tool3.in-centre body .standalone-nav.expanded :is(.q-out,.q-backup){display:inline-flex!important;position:absolute!important;right:3vw;width:190px;justify-content:flex-start!important;padding:8px 12px!important;background:#1c1f27!important;border:1px solid #f6d48a40!important;border-radius:10px!important;z-index:45;box-shadow:0 10px 24px #0008!important}
+#tool3.in-centre body .standalone-nav.expanded .q-backup{top:calc(100% + 4px)}
+#tool3.in-centre body .standalone-nav.expanded .q-out{top:calc(100% + 52px)}
+@media screen and (min-width:701px){
+ #tool3.in-centre body .standalone-nav{position:sticky!important;top:0!important;z-index:41!important;min-height:58px!important;align-items:center!important;justify-content:flex-end!important}
+ #tool3.in-centre body #quote-app .top-tabs{position:fixed!important;top:0!important;left:3vw!important;right:auto!important;width:auto!important;height:58px!important;padding:0!important;gap:2px!important;align-items:center!important;justify-content:flex-start!important;background:transparent!important;z-index:42!important}
+ #tool3.in-centre body #quote-app .top-tabs button{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#c9d3da!important;min-height:44px!important;padding-inline:12px!important}
+ #tool3.in-centre body #quote-app .top-tabs button:hover{color:#fff!important}
+ #tool3.in-centre body #quote-app .top-tabs button{white-space:nowrap!important}
+ #tool3.in-centre body #quote-app .top-tabs button.active{background:transparent!important;color:#f6d48a!important;border-bottom-color:#f6d48a!important}
+}
+@media screen and (max-width:700px){
+ html body nav.standalone-nav:not(.expanded) .q-backup{display:none!important}
+ html body nav.standalone-nav .q-backup{order:3}
+}
+@media screen and (min-width:701px) and (max-width:900px){#tool3.in-centre body #quote-app .top-tabs button{padding-inline:8px!important}#tool3.in-centre body #quote-app .top-tabs button span{display:none!important}}

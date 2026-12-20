@@ -78,3 +78,11 @@ mountPrivateQuoteHistory({prepareLive:()=>import('./quote-live-firebase.mjs?v=20
  new MutationObserver(tidy).observe(document.getElementById('quote-app'),{childList:true,subtree:true,characterData:true});
  tidy();
 }
+
+// v2026-12-21 Claude: the 更多 menu closes after a choice or a tap outside it.
+{
+ const close=()=>{if(nav.classList.contains('expanded')){nav.classList.remove('expanded');more.setAttribute('aria-expanded','false')}};
+ document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ nav.addEventListener('click',e=>{if(e.target.closest('.q-out,.q-backup,.q-joy'))setTimeout(close,0)});
+}
