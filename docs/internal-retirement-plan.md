@@ -36,13 +36,12 @@
 3. 确认上面 3 个待定问题。
 
 ### 阶段 B · 搬家（第 3–5 周）
-1. **AG 搬到工具中心**：以 beta 里的 `ag-beta/agreement/` 为基础，正式版 AG 迁到 `spower-tools.pages.dev/agreement/`，功能、模板与 V23.6 计算链保持不变；用合成数据做 Word/PDF 全量回归。
+1. **AG 搬到工具中心**（进行中：预览 `ag-release-preview`，见 PR #21，Word/PDF 已与正式版逐字一致）：以 beta 里的 `ag-beta/agreement/` 为基础，正式版 AG 迁到 `spower-tools.pages.dev/agreement/`，功能、模板与 V23.6 计算链保持不变；用合成数据做 Word/PDF 全量回归。
 2. AI 网关 `ALLOWED_ORIGINS` 加上 `https://spower-tools.pages.dev`（旧网域先保留）。
 3. 公告、反馈、投票 Worker 的允许来源补上新网域（顺便修 beta 的 CORS 问题）。
-4. **本机资料迁移**：
-   - 旧站加「导出我的草稿」按钮（只导出到这台设备，不上传）。
-   - 新站加「导入草稿」。
-   - 公告提前 2 周提醒同事导出。
+4. **本机资料迁移**：不用写新功能。正式版 AG 已有「草稿管理 → 导出草稿文件」和「导入草稿」。
+   - 公告提前 2 周提醒同事：在旧站导出 `SPOWER_AG_Draft.json`，到新 AG 导入。
+   - 旧站不需要改动（符合「不动正式版 AG」的硬性条件）。
 5. CRM：停用（没人在用）。数据保留在 Firebase，阶段 D 统一导出备份。
 6. 安卓 App：没人在用，停止分发；`spower-mobile/` 在阶段 D 随仓库一起存档。
 
