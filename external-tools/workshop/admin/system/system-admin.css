@@ -1,0 +1,12 @@
+#system-admin .sys-login{display:grid;gap:4px;max-width:420px}#system-admin .sys-login input{max-width:100%}
+#system-admin .sys-login button{margin-top:12px}#system-admin .sys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#system-admin .sys-grid button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:12px;background:#171d20;border-color:#e9be6540}
+#system-admin .sys-grid button:hover{border-color:#e9be65}#system-admin .sys-grid b{color:#e9be65;font-size:16px}#system-admin .sys-grid small{color:#a4aaa9}
+#system-admin .sys-status{color:#ffc2b8}#system-admin .sys-who{color:#a4aaa9}
+@media(max-width:700px){#system-admin .sys-grid{grid-template-columns:1fr}}
+/* Dialogs from the original modules */
+#aiAdminDialog,#maintenanceAdminDialog,#aiPolicyConfirm{box-sizing:border-box;width:min(760px,calc(100% - 24px));max-height:88dvh;overflow:auto;padding:24px;background:#111819;color:#eef0ec;border:1px solid #343c38;border-radius:18px}
+#aiAdminDialog::backdrop,#maintenanceAdminDialog::backdrop,#aiPolicyConfirm::backdrop{background:rgba(0,0,0,.75)}
+#maintenanceAdminDialog{display:grid;gap:12px}#maintenanceAdminDialog textarea{min-height:90px;font:inherit;background:#171d20;color:#f4f1e8;border:1px solid #ffffff25;border-radius:8px;padding:10px}
+#aiAdminClose{float:right}#aiPolicyConfirm button{margin:8px 8px 0 0}#agMaintenance{display:none!important}
+#system-admin [hidden]{display:none!important}
