@@ -1,0 +1,302 @@
+/* Workshop preview uses the exact Christmas film from the official center. */
+@media screen {
+#v3[data-season="christmas"] body>.xmas26-background{opacity:0!important}
+#v3[data-season="christmas"] #vscene{background:radial-gradient(ellipse at 75% 50%,#172d36 1%,#10232c 36%,#0c1923 67%,#0e151d 100%);min-height:clamp(238px,21vw,330px)}
+#v3[data-season="christmas"] #vscene :is(.scenery,canvas){opacity:.10}
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{position:absolute!important;pointer-events:none;inset:7px clamp(20px,4vw,65px) 7px auto!important;width:auto!important;aspect-ratio:16/9;max-width:55%;height:calc(100% - 14px)!important;object-fit:cover!important;object-position:center center!important;z-index:-1!important;mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 89%,transparent);mask-composite:intersect}
+#v3[data-season="christmas"] #vscene::after{content:"";background:url("/workshop-christmas-official-poster.jpg") center center/cover no-repeat}
+#v3[data-season="christmas"].xmas26 #vscene::after{display:none}
+#v3[data-season="christmas"].xmas26 #vscene>.xmas26-background{opacity:1!important}
+#v3[data-season="christmas"] #vscene .vcopy{position:relative;z-index:1}
+#tool3[data-workshop-season="christmas"] body :is(.section-heading,.input-panel,.result-panel,.input-card,.bank-compare,.sales-kit,.metrics article){border-color:#b9955960!important}
+}
+@media screen and (max-width:700px){
+#v3[data-season="christmas"] #vscene{min-height:226px}
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{top:4px!important;bottom:auto!important;right:5px!important;width:44%!important;height:120px!important;object-fit:cover!important;background-size:cover;mask-image:linear-gradient(to right,transparent,#000 18%,#000 87%,transparent)}
+#v3[data-season="christmas"] #vscene h1{max-width:62%}
+}
+/* Desktop full-bleed backdrop uses a tree-free crop from the official loop. */
+@media screen {
+#v3[data-season="christmas"] body:not(.workspace-active)>.workshop-snow{display:block}
+.workshop-snow{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 78% 18%,#0d739f28,transparent 55%),linear-gradient(180deg,#08192655,#0b1019d9),url("/workshop-christmas-aurora.jpg") center top/cover}
+.workshop-snow i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#d1eaff;opacity:.38;box-shadow:0 0 8px #8bccff;animation:workshop-drift var(--duration) linear var(--delay) infinite}
+@keyframes workshop-drift{from{transform:translate3d(0,-16px,0);opacity:0}20%,72%{opacity:.45}to{transform:translate3d(11px,50px,0);opacity:0}}
+}
+@media screen and (min-width:701px){
+#v3[data-season="christmas"] #vscene{background:linear-gradient(90deg,#081623da 0%,#0a1929a6 39%,#0a1b2b25 73%),url("/workshop-christmas-aurora.jpg") center 48%/cover}
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{top:0!important;bottom:0!important;right:clamp(8px,1.8vw,40px)!important;height:100%!important;max-width:62%;mask-image:linear-gradient(to right,transparent,#000 27%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 92%,transparent)}
+#v3[data-season="christmas"] #vscene .scenery,#v3[data-season="christmas"] #vscene canvas{opacity:.06}
+}
+@media (prefers-reduced-motion:reduce){.workshop-snow i{animation:none;opacity:.27}}
+@media print{.workshop-snow{display:none!important}}
+@media screen{#v3[data-season="christmas"] #vscene :is(.scenery,canvas){display:none!important}}
+/* Exclusive everyday Workshop style; never use the Christmas snow or aurora image. */
+@media screen {
+#v3:is([data-season="original"],:not([data-season])) body:not(.workspace-active)>.workshop-snow{display:block;background:radial-gradient(ellipse at 83% 16%,#2a587023,transparent 39%),radial-gradient(ellipse at 30% 90%,#a7752810,transparent 46%),linear-gradient(160deg,#10171e,#0d1118 63%,#17170f);z-index:0}
+#v3:is([data-season="original"],:not([data-season])) .workshop-snow i{width:6px;height:1px;border-radius:999px;background:#ffd999;box-shadow:0 0 7px #deb46f;opacity:.16;animation:workshop-solar-current calc(var(--duration) + 8s) linear var(--delay) infinite}
+#v3:is([data-season="original"],:not([data-season])) .workshop-snow i:nth-child(3n){background:#97dcff;box-shadow:0 0 7px #69b6df}
+#v3:is([data-season="original"],:not([data-season])) #vscene{box-shadow:inset 0 0 0 1px #d1c09831,0 14px 35px #0002}
+@keyframes workshop-solar-current{0%{opacity:0;transform:translate3d(-18px,9px,0) rotate(-24deg)}25%,70%{opacity:.33}100%{opacity:0;transform:translate3d(48px,-22px,0) rotate(-24deg)}}
+}
+@media screen and (max-width:700px){#v3:is([data-season="original"],:not([data-season])) .workshop-snow i:nth-child(n+7){display:none}}
+@media (prefers-reduced-motion:reduce){#v3:is([data-season="original"],:not([data-season])) .workshop-snow i{animation:none;opacity:.16}}
+
+@media screen{
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{object-fit:contain!important;background-size:contain!important}
+#v3[data-season="christmas"] #vscene::after{background-repeat:no-repeat}
+}
+
+/* The viewport uses custom ambient color; the official film appears only once, uncropped in the hero. */
+@media screen{
+#v3[data-season="christmas"] .workshop-snow{background:radial-gradient(ellipse at 82% 16%,#1d536867,transparent 38%),radial-gradient(ellipse at 24% 80%,#2438696e,transparent 54%),linear-gradient(155deg,#0d1728,#101b2c 53%,#0d111e)}
+#v3[data-season="christmas"] #vscene{background:radial-gradient(ellipse at 76% 42%,#264c58 0%,#172b3b 37%,transparent 69%),linear-gradient(120deg,#101627,#142238)}
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 90%,transparent);object-position:right center!important;background-position:right center}
+#v3[data-season="christmas"] #vscene::after{background-image:url("/workshop-christmas-official-poster.jpg")}
+#v3:is([data-season="original"],:not([data-season])) .workshop-snow{background:radial-gradient(ellipse at 88% 12%,#26526b54,transparent 35%),radial-gradient(ellipse at 93% 89%,#91643831,transparent 38%),linear-gradient(142deg,#141d2b,#0c1421 54%,#1e1a19)}
+#v3:is([data-season="original"],:not([data-season])) .workshop-snow i:nth-child(n+15),#v3[data-season="christmas"] .workshop-snow i:nth-child(n+19){display:none}
+}
+@media screen and (max-width:700px){
+#v3[data-season="christmas"] .workshop-snow{background:radial-gradient(ellipse at 90% 2%,#28516a66,transparent 33%),linear-gradient(164deg,#142339,#111725 54%,#101322)}
+#v3[data-season="christmas"] #vscene{min-height:220px;background:radial-gradient(ellipse at 92% 21%,#2b5360 0%,#172a3b 34%,transparent 64%),linear-gradient(156deg,#111829,#142238)}
+#v3[data-season="christmas"] #vscene::after,#v3[data-season="christmas"] #vscene>.xmas26-background{width:48%!important;right:6px!important;height:109px!important}
+#v3[data-season="christmas"] .workshop-snow i:nth-child(n+9){display:none}
+}
+
+/* Edge-to-edge Winter Aurora: distinct atmosphere, no resampling or duplicate tree. */
+@media screen{
+#v3[data-workshop-ready][data-season="christmas"] #vscene{
+ background-color:#0c1727;
+ background-image:
+  radial-gradient(ellipse at 25% 67%,#0b1729ec 0%,#0b1729b5 19%,transparent 58%),
+  radial-gradient(ellipse at 1% 99%,#243253a6 0%,transparent 47%),
+  radial-gradient(ellipse at 52% -35%,#13283b 30%,#40767d99 47%,#50ada06b 51%,#29617963 60%,transparent 72%),
+  radial-gradient(ellipse at 0% 9%,#477f887a 0%,#20455833 25%,transparent 50%),
+  radial-gradient(ellipse at 83% 49%,#304b5d 0%,#142a40 51%,transparent 82%),
+  linear-gradient(119deg,#172741 0%,#112337 48%,#0d1a2a 100%);
+}
+#v3[data-workshop-ready][data-season="christmas"] #vscene::before{
+ content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:
+  radial-gradient(circle at 4% 13%,#caced4b0 0 1px,transparent 1.8px),
+  radial-gradient(circle at 16% 23%,#def1eb8a 0 1px,transparent 2.2px),
+  radial-gradient(circle at 25% 9%,#e5f3e5ab 0 1px,transparent 2px),
+  radial-gradient(circle at 39% 22%,#a8e2e78c 0 1px,transparent 2px),
+  radial-gradient(circle at 48% 10%,#d9e7ed8f 0 1px,transparent 1.8px),
+  radial-gradient(circle at 7% 87%,#c7d9ec75 0 1px,transparent 2px),
+  radial-gradient(circle at 32% 91%,#e6e1c27d 0 1px,transparent 2px),
+  radial-gradient(circle at 43% 77%,#beebed64 0 1px,transparent 2px);
+}
+#v3[data-workshop-ready][data-season="christmas"] #vscene::after,
+#v3[data-workshop-ready][data-season="christmas"] #vscene>.xmas26-background{
+ mask-image:linear-gradient(90deg,transparent,#000 27%,#000 87%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 87%,transparent);
+ mask-composite:intersect;
+}
+}
+@media screen and (max-width:700px){
+#v3[data-workshop-ready][data-season="christmas"] #vscene{
+ background-image:radial-gradient(ellipse at 20% 72%,#0d192bed,transparent 75%),
+ radial-gradient(ellipse at 18% -22%,#6aadaa9e 0%,#2c626b81 24%,transparent 59%),
+ radial-gradient(ellipse at 88% 37%,#315666 0%,transparent 69%),
+ linear-gradient(156deg,#142237,#16223a);
+}
+}
+@media screen{
+#v3[data-workshop-ready] #login-news:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:4px;padding:4px 3px 4px 14px;margin:12px 0 0;background:linear-gradient(105deg,#291a24,#171b25)}
+#v3 #login-news details{margin:0;padding:0;border:0;background:none;min-width:0}
+#v3 #login-news summary{display:flex;align-items:center;min-height:44px;padding:0;gap:6px;cursor:pointer;list-style:none}
+#v3 #login-news summary:before{display:none}
+#v3 #login-news summary:after{content:"";width:6px;height:6px;flex:none;transform:rotate(45deg);border:solid #e4cdd2;border-width:0 1px 1px 0;margin:-4px 4px 0}
+#v3 #login-news details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+#v3 #login-news details[open]{grid-column:1/-1}
+#v3 #login-news details[open]~button:not(:last-child){grid-column:1/3;justify-self:start}
+#v3 #login-news details[open] p{margin:0 10px 8px 0}
+#v3 #login-news strong{font-size:14px}
+#v3[data-workshop-ready] #login-news button{grid-area:auto;align-self:center;min-height:44px;padding:0 10px;font-size:13px}
+#v3[data-workshop-ready] #login-news button:last-child{width:44px;font-size:20px}
+#v3[data-workshop-ready][data-season=christmas] #vscene{display:grid;grid-template-columns:minmax(0,min(32%,392px)) auto;justify-content:start;align-content:center;gap:0 12px;min-height:clamp(210px,17vw,270px);padding:26px 3.5%}
+#v3[data-season=christmas] #vscene .vcopy{display:contents}
+#v3[data-season=christmas] #vscene :is(#vdate,#vtitle){grid-column:1/3}
+#v3[data-workshop-ready][data-season=christmas] #vscene #vtitle{margin:6px 0 18px;max-width:100%}
+#v3[data-season=christmas] #vscene .library-search{grid-column:1;min-width:0}
+#v3[data-season=christmas] #vscene .library-search input{min-width:0}
+#v3[data-season=christmas] #vscene #vgift{position:static;grid-column:2;align-self:center;justify-self:start;white-space:nowrap}
+#v3[data-workshop-ready][data-season=christmas] #vscene>.xmas26-background,#v3[data-workshop-ready][data-season=christmas] #vscene::after{mask-image:linear-gradient(90deg,transparent,#000 33%,#000 69%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 82%,transparent);mask-composite:intersect;object-position:center!important;background-position:center}
+}
+@media screen and (max-width:1000px){
+#v3[data-workshop-ready][data-season=christmas] #vscene{grid-template-columns:minmax(0,1fr) auto;min-height:0;gap:0 8px;padding:18px 16px 15px}
+#v3[data-season=christmas] #vscene #vdate{margin-top:8px}
+#v3[data-workshop-ready][data-season=christmas] #vscene #vtitle{max-width:58%;font-size:clamp(21px,6vw,30px);margin:5px 0 24px;min-height:33px;text-wrap:balance}
+#v3[data-season=christmas] #vscene #vgift{padding:0 8px 0 4px;font-size:12px}
+#v3[data-workshop-ready][data-season=christmas] #vscene>.xmas26-background,#v3[data-workshop-ready][data-season=christmas] #vscene::after{inset:0 0 auto auto!important;max-width:none;width:min(53%,188px)!important;height:106px!important;mask-image:radial-gradient(ellipse 50% 52%,#000 49%,transparent 100%);object-fit:cover!important;background-size:cover}
+}
+@media screen and (max-width:370px){
+#v3[data-season=christmas] #vscene #vgift{font-size:0;width:44px;padding:0;justify-content:center;gap:0}
+#v3 #login-news strong{font-size:13px}
+}
+
+
+
+/* Workshop desktop: a shared content edge and a compact short-screen grid. */
+@media screen and (min-width:701px){
+ #v3[data-workshop-ready]{--desk-edge:max(clamp(22px,2.65vw,58px),calc((100vw - var(--rail) - 1490px)/2))}
+ #v3[data-workshop-ready] body>main{max-width:none!important;padding:calc(var(--top) + 16px) var(--desk-edge) 72px calc(var(--rail) + var(--desk-edge))!important}
+ #v3[data-workshop-ready] #vtop{padding-inline:var(--desk-edge)}
+ #v3[data-workshop-ready] #vrail{scrollbar-width:thin}
+ #v3[data-workshop-ready] #vrail :is(a,button){flex-shrink:0;line-height:1.32}
+ #v3[data-workshop-ready] #vrail a[aria-current=page]{box-shadow:inset 3px 0 #ff616c}
+ #v3[data-workshop-ready] #vrail a[aria-current=page]:hover{background:#ff454e30}
+ #v3[data-workshop-ready] #vgrid .vc{display:flex;background:radial-gradient(ellipse 85% 110% at 0 0,color-mix(in srgb,var(--tone) 9%,transparent),transparent 92%),linear-gradient(125deg,#1b1f28,#15181f);padding:clamp(17px,1.45vw,25px)}
+ #v3[data-workshop-ready] #vgrid .vc[hidden]{display:none!important}
+ #v3[data-workshop-ready] #vgrid .vdetail{width:100%;display:flex;flex-direction:column}
+ #v3[data-workshop-ready] #vgrid strong{padding-right:8px;margin-top:13px;font-size:clamp(18px,1.28vw,22px);text-wrap:balance}
+ #v3[data-workshop-ready] #vgrid .vdesc{line-height:1.5;flex:1}
+ #v3[data-workshop-ready] #vgrid .vgo{margin-top:17px}
+ #v3[data-workshop-ready] #vgrid .vc:has(.vlink:focus-visible){outline:2px solid var(--tone);outline-offset:3px}
+ #v3[data-workshop-ready] #vgrid .tool-pin:hover{background:#ffffff0d!important;color:#fff!important}
+ #v3[data-workshop-ready] #vgrid .vicon{box-shadow:inset 0 1px #ffffff12}
+ #v3[data-workshop-ready] #vrail :is(a,button):focus-visible{outline:2px solid #ff9395;outline-offset:1px}
+ #v3[data-workshop-ready] .account-row{margin:14px 0}
+}
+@media screen and (min-width:1081px){
+ #v3[data-workshop-ready] #tool-library{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0 12px}
+ #v3[data-workshop-ready] #tool-library>*{grid-column:1/-1;min-width:0}
+ #v3[data-workshop-ready] #tool-library .account-row{grid-area:1/1;align-self:start;margin:16px 0}
+ #v3[data-workshop-ready] #tool-library #login-news:not([hidden]){grid-area:1/2;justify-self:end;width:fit-content;max-width:100%;padding:0 2px 0 12px;margin:12px 0;border-radius:14px;background:#1a1d27b3;gap:10px}
+ #v3[data-workshop-ready] #login-news details[open]{max-width:510px;padding-right:12px}
+ #v3[data-workshop-ready] #login-news strong{color:#e5e6ed;font-weight:550}
+ #v3[data-workshop-ready] #login-news button:first-of-type{background:transparent;color:#ff9094;font-size:14px;padding:0 5px}
+ #v3[data-workshop-ready][data-season=christmas] #vscene{min-height:clamp(206px,23vh,275px);grid-template-columns:minmax(0,min(38%,460px)) auto}
+ #v3[data-workshop-ready][data-season=christmas] #vscene>.xmas26-background,#v3[data-workshop-ready][data-season=christmas] #vscene::after{right:6%!important}
+}
+@media screen and (min-width:1001px) and (max-height:899px){
+ #v3[data-workshop-ready]{--top:62px}
+ #v3[data-workshop-ready][data-season=christmas] #vscene{min-height:clamp(166px,22vh,192px);padding-block:16px}
+ #v3[data-workshop-ready][data-season=christmas] #vscene #vtitle{font-size:clamp(30px,2.6vw,40px);margin:5px 0 12px}
+ #v3[data-workshop-ready] #vgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #v3[data-workshop-ready] #vgrid .vc{padding:16px;border-radius:17px}
+ #v3[data-workshop-ready] #vgrid .vdetail{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:8px 11px;align-items:center}
+ #v3[data-workshop-ready] #vgrid .vicon{width:40px;height:40px;border-radius:12px}
+ #v3[data-workshop-ready] #vgrid .vicon svg{width:23px;height:23px}
+ #v3[data-workshop-ready] #vgrid strong{margin:0;padding-right:34px;font-size:18px}
+ #v3[data-workshop-ready] #vgrid .tool-pin{top:14px;right:8px}
+ #v3[data-workshop-ready] #vgrid :is(.vdesc,.vgo){grid-column:1/-1;margin:0}
+ #v3[data-workshop-ready] #vgrid .vdesc{align-self:start}
+}
+@media screen and (min-width:701px) and (prefers-reduced-motion:no-preference){
+ #v3[data-workshop-ready] #vrail a svg{transition:transform .2s ease}
+ #v3[data-workshop-ready] #vrail a:hover svg{transform:translateX(2px)}
+ #v3[data-workshop-ready] #vgrid .vc:active:not(:has(.tool-pin:active)){transform:scale(.988);transition-duration:90ms}
+}
+@media screen and (min-width:701px){
+ #v3 #vgrid .pair-sep{display:none}
+ #v3 #vgrid .pair-en{display:block;letter-spacing:normal;font-size:13px;font-weight:500;color:#abb5c5;line-height:1.4}
+ #v3 #vgrid strong .pair-en{color:#d7deeb;font-size:14px;margin-top:2px}
+ #v3 #vgrid .vdesc .pair-en{margin-top:2px}
+}
+
+#workshop-appearance{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:8px 0;color:inherit;font-size:.82rem}#workshop-appearance .appearance-options{display:inline-flex;gap:3px;padding:3px;background:#171e28;border:1px solid #75623b;border-radius:10px}#workshop-appearance button{min-height:32px;padding:4px 8px;color:#e9edf5;background:transparent;border:1px solid transparent;border-radius:7px;font:inherit;cursor:pointer}#workshop-appearance button[aria-pressed=true]{background:#eddeaf;color:#10121a}#workshop-appearance button:focus-visible{outline:2px solid #f1d698;outline-offset:2px}.workspace-active #workshop-appearance{display:none}@media print{#workshop-appearance{display:none!important}}
+/* Workshop Christmas after-dark: decorative screen chrome only, never export surfaces. */
+@media screen {
+ #v3[data-season=christmas] :is(#vrail,#vtop){border-color:#547a7b55}
+ #v3[data-season=christmas] #vrail a.active{box-shadow:inset 2px 0 #e6c67a}
+ #v3[data-season=christmas] #workshop-appearance .appearance-options{border-color:#8d7750;background:#152128}
+ #v3[data-season=christmas] #vscene{box-shadow:inset 0 0 0 1px #b6e4df40,0 12px 38px #060d1a55}
+ #tool3[data-workshop-season=christmas]:has(#bill){--winter-motif:#edc980;--winter-shadow:#253746;--winter-map:repeating-linear-gradient(132deg,transparent 0 15px,#edc98018 16px 17px,transparent 18px 31px)}
+ #tool3[data-workshop-season=christmas]:has(#annual){--winter-motif:#8cdec7;--winter-shadow:#132d35;--winter-map:repeating-radial-gradient(ellipse at 100% 90%,transparent 0 14px,#8cdec724 15px 16px,transparent 17px 31px)}
+ #tool3[data-workshop-season=christmas]:has(#amount):not(:has(#annual,#bill)){--winter-motif:#f3aeb9;--winter-shadow:#342333;--winter-map:repeating-linear-gradient(65deg,transparent 0 21px,#f3aeb91e 22px 23px,transparent 24px 35px)}
+ #tool3[data-workshop-season=christmas]:is(:has(#bill),:has(#annual),:has(#amount):not(:has(#annual,#bill))) :is(#quote-app .workspace>.hero-panel,main>.intro,.page-title){position:relative;isolation:isolate;overflow:hidden}
+ #tool3[data-workshop-season=christmas]:is(:has(#bill),:has(#annual),:has(#amount):not(:has(#annual,#bill))) :is(#quote-app .workspace>.hero-panel,main>.intro,.page-title)::after{content:"";position:absolute;z-index:-1;inset:0 0 0 45%;pointer-events:none;background-image:var(--winter-map),radial-gradient(ellipse at 95% 30%,var(--winter-shadow),transparent 72%);mask-image:linear-gradient(90deg,transparent,#000);opacity:.85}
+ #tool3[data-workshop-season=christmas]:is(:has(#bill),:has(#annual),:has(#amount):not(:has(#annual,#bill))) :is(.page-title,.calculator>.inputs,.input-panel,#quote-app .workspace>.hero-panel){border-top-color:var(--winter-motif)!important}
+ #tool3[data-workshop-season=christmas] :is(.page-title .eyebrow,#quote-app .hero-facts span){color:var(--winter-motif)}
+ @media(max-width:600px){#tool3[data-workshop-season=christmas] :is(#quote-app .workspace>.hero-panel,main>.intro,.page-title)::after{inset-inline-start:65%;opacity:.55}}
+}
+@media screen{
+#v3[data-season=christmas][data-workshop-ready]{
+ --skyline:url(/village-rose.svg);--gold:#ffdfa0;
+ & #vrail,& #vtop,& .app-tabbar{background:linear-gradient(110deg,#081826,#0c2432 80%,#163037)!important;border-color:#a6dce632!important}
+ & #vrail{background:linear-gradient(#0816256b,#081625ab),url(/workshop-christmas-aurora.jpg) center/cover!important}
+ & #vrail a[aria-current=page],& .app-tabbar [aria-current=page],& #my-account{background:linear-gradient(115deg,#9c223e,#cb3a48)!important;color:#fff6df!important;box-shadow:inset 0 0 0 1px #ffd89961}
+ & #vscene{border-color:#ecd5976b!important;box-shadow:0 12px 36px #0003,inset 0 0 24px #71f6ff11!important}
+ & #vgift{background:#792338ed!important;color:#fff2d7;border:1px solid #efcb80}
+ & #vtitle{color:#fff6df;text-shadow:0 2px 16px #001630}
+ & #vdate{color:var(--gold)}
+ & .vc{--sky:#482237;background:linear-gradient(135deg,var(--sky),#0b192a 94%)!important;isolation:isolate;overflow:hidden;border-color:#dfd5ad38!important}
+ & .v-card,& .v-snapdoc{--sky:#143559;--skyline:url(/village-ice.svg)}
+ & .v-roi,& .v-energy{--sky:#0d403e;--skyline:url(/village-pine.svg)}
+ & .v-ag{--sky:#422340}
+ & .vc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--skyline) right bottom/auto 100% no-repeat!important;mask-image:linear-gradient(90deg,transparent 35%,black 80%);opacity:.87!important;pointer-events:none}
+ & .v-ag::before,& .v-energy::before,& .v-snapdoc::before{transform:scaleX(-1);mask-image:linear-gradient(270deg,transparent 35%,black 80%);background-position:left bottom!important}
+ & .vc .vdetail{background:linear-gradient(90deg,#08132447,transparent 86%);text-shadow:0 1px 6px #07192d}
+ & .vc .vgo svg{background:#091b31dd;color:#fff1ce;border-radius:50%;box-shadow:0 0 0 5px #091b31dd}
+ & .vc .tool-pin{background:#07182b99;border-radius:50%}
+ & .vicon{border:1px solid #fff4c62e}
+ & .vc .vdesc{color:#e1ebf3}
+ & .vc .vgo{color:#ffe1a4}
+ @media(max-width:720px){
+ & .vc::before{background-size:auto 50%!important;background-position:right -22px bottom!important;mask-image:linear-gradient(90deg,transparent 46%,#000 93%);opacity:.76!important}
+ & .v-ag::before,& .v-energy::before,& .v-snapdoc::before{transform:none}
+ & .vc .vgo svg{visibility:hidden}
+ & .vc .vdetail{background:none}
+ }
+}
+html#tool3[data-tool-workshop][data-workshop-season=christmas]{
+ --skyline:url(/village-rose.svg);--night:#301d32;--ws-bg:#091625;--ws-card:#122437;--ws-edge:#365468;--ws-amber:#ffe3a3;
+ &:has(#annual){--skyline:url(/village-pine.svg);--night:#0a3638}
+ &:has(#amount):not(:has(#annual,#bill)){--skyline:url(/village-ice.svg);--night:#112e51}
+ & body{background:linear-gradient(105deg,#071728ee,#11253ad6),url(/workshop-christmas-aurora.jpg) center top/cover fixed!important}
+ & body :is(.inputs,.result,.input-panel,.result-panel,#quote-app .input-card){background:linear-gradient(145deg,color-mix(in srgb,var(--night) 55%,#142837),#102134 65%)!important;border-color:#94b5c646!important;border-top:2px solid #e4c17e!important}
+ & body #quote-app .hero-panel,& body .page-title,& body main:has(>.intro):has(>#amount, .calculator) {--noel:1}
+ & body #quote-app .hero-panel,& body .page-title{
+ background:linear-gradient(90deg,var(--night) 2%,transparent 72%),var(--skyline) right bottom/auto 100% no-repeat,linear-gradient(110deg,var(--night),#102e45)!important;
+ border:1px solid #f8d08655!important;border-radius:19px;padding:24px!important}
+ & body .page-title{min-height:136px;align-items:center}
+ & body .page-title>.intro{background:#081925db;border-radius:12px;padding:10px}
+ & body main:has(>.intro){background:var(--skyline) right 18px top 8px/ min(46%,420px) auto no-repeat}
+ & body #quote-app .hero-panel::after,& body .page-title::after,& body main>.intro::after{display:none}
+ & body :is(.page-title h1,.hero-panel h1,main>h1){color:#fff4d9!important;text-shadow:0 2px 8px #091625}
+ & body :is(.inputs,.input-panel,.input-card) input:focus{outline:2px solid #eac778!important;outline-offset:2px}
+ @media(max-width:780px){
+ & body #quote-app .hero-panel,& body .page-title{padding:16px!important;background-size:auto,auto 88px,auto!important;background-position:center,right -23px bottom,center!important}
+ & body .page-title{min-height:102px}
+ & body main:has(>.intro){background-size:145px auto;background-position:right 0 top 69px}
+ & body :is(.page-title h1,.hero-panel h1){max-width:68%;text-wrap:balance}
+ }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #v3[data-season=christmas] #vgrid .vc::before{transition:scale .45s ease;transform-origin:bottom right}
+ #v3[data-season=christmas] #vgrid .vc:hover::before{scale:1.06}
+}
+}
+
+
+@media screen{#v3[data-season=christmas] #vgrid .v-card::before{transform:none;background:url(/winter-card.svg) right 7% center/34% auto no-repeat!important;opacity:.93!important;mask-image:none}#v3[data-season=christmas] #vgrid .v-roi::before{transform:none;background:url(/winter-roi.svg) right 7% center/34% auto no-repeat!important;opacity:.93!important;mask-image:none}#v3[data-season=christmas] #vgrid .v-ag::before{transform:none;background:url(/winter-ag.svg) right 7% center/34% auto no-repeat!important;opacity:.93!important;mask-image:none}#v3[data-season=christmas] #vgrid .v-energy::before{transform:none;background:url(/winter-energy.svg) right 7% center/34% auto no-repeat!important;opacity:.93!important;mask-image:none}#v3[data-season=christmas] #vgrid .v-snapdoc::before{transform:none;background:url(/winter-snapdoc.svg) right 7% center/34% auto no-repeat!important;opacity:.93!important;mask-image:none}}@media screen{
+#v3[data-season=christmas] #vgrid .vc:not(.v-quotation) .vdetail{background:none}
+#v3[data-season=christmas] #vgrid .vc::after,#v3[data-season=christmas] #vscene::before,html[data-ag-sample-season=christmas] body:not(.reviewing,.viewSheet) .topbar::after{
+content:"";position:absolute;inset:0;pointer-events:none;opacity:.64;background:radial-gradient(circle,#fff5d8 1px,transparent 1.7px) 0 0/79px 71px,radial-gradient(circle,#cbf2ff 1px,transparent 1.4px) 0 0/53px 71px;mask-image:linear-gradient(105deg,transparent 27%,black 81%)}
+#v3[data-season=christmas] #vscene::before{z-index:2}
+@media(prefers-reduced-motion:no-preference){
+#v3[data-season=christmas] #vgrid .vc:is(:hover,:focus-within)::after,#v3[data-season=christmas] #vscene::before,html[data-ag-sample-season=christmas] body:not(.reviewing,.viewSheet) .topbar::after{animation:quietSnow 7s linear infinite}
+@keyframes quietSnow{to{background-position:0 71px,0 142px}}
+}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro){background:none}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>h1{position:relative;isolation:isolate}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>h1::after{content:"";position:absolute;top:0;right:0;width:42%;height:144px;background:var(--skyline) right bottom/contain no-repeat;mask-image:linear-gradient(0deg,transparent,#000 20%);pointer-events:none;z-index:-1}
+@media(max-width:840px){
+#v3[data-season=christmas] #vgrid .vc:not(.v-quotation)::before{background-size:48px 48px!important;background-position:right 34px top 8px!important}
+#v3[data-season=christmas] #vgrid .v-quotation::before{background-size:auto 55px!important}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>h1::after{height:60px;top:64px;width:34%}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body .page-title h1{max-width:100%}
+}
+}
+
+@media screen{
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>h1::after{display:none}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>.intro{position:relative;overflow:visible!important}
+html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro)>.intro::after{display:block!important;content:"";position:absolute;right:0;top:100%;width:38%;height:clamp(56px,9vw,110px);background:url(/village-ice.svg) right top/contain no-repeat;mask-image:linear-gradient(0deg,transparent,#000 20%);pointer-events:none;z-index:0}
+@media(max-width:350px){#v3[data-season=christmas] #vgrid .vc:not(.v-quotation)::before{background-size:33px 33px!important}}
+@media(min-width:721px){#v3[data-season=christmas] .vc .vdesc{max-width:64%}}
+}
+
+@media screen{html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(#amount)>.intro::after{inset:100% 0 auto auto!important;background:url(/village-ice.svg) right top/contain no-repeat!important;opacity:1!important;mask-image:linear-gradient(0deg,transparent,#000 20%)!important;z-index:0!important}}
+
+@media screen and (max-width:900px){#v3 body[data-active-tool=ag] .app-tabbar{display:none!important}#v3 body[data-active-tool=ag] .workspace-host{bottom:0!important;padding-bottom:0!important}#v3 body[data-active-tool=ag] #vtop .word{display:flex!important}}@media screen and (max-width:900px){#v3 body[data-active-tool=ag] #vtop .word:before{content:"‹";font:26px system-ui;color:#ffda9d;margin-right:4px}}
