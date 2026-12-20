@@ -47,11 +47,14 @@
 6. 安卓 App：没人在用，停止分发；`spower-mobile/` 在阶段 D 随仓库一起存档。
 
 ### 阶段 C · 转址（第 6 周起，至少保留 3 个月）
+> **硬性条件（Wei，2026-12-21）**：工具中心的 AG 还在 beta，正式版 AG 必须照常可用。
+> 在新 AG 正式发布并经 Wei 签核之前，`spower-internal.pages.dev/agreement/`（以及它用到的 `ai-client/`、`vendor/`、模板与 `ag-*.js`）**一律不转址、不改动、不关闭**；转址只处理其他页面。
+> 新 AG 发布后，才另外排定 `/agreement/` 的转址日期。
 1. spower-internal 换成"转址版"：
-   - `/agreement/*` → `spower-tools.pages.dev/agreement/…`
+   - `/agreement/*` → **暂不转址**（见上方硬性条件），新 AG 正式发布后才转到 `spower-tools.pages.dev/agreement/…`
    - `/quotation/*` → `spower-tools.pages.dev/quotation/workbench`
    - 其他页面 → 工具中心首页，并显示一句说明
-2. 部署"退役版 Service Worker"：清除旧缓存、注销自己，再把页面转到工具中心。
+2. 部署"退役版 Service Worker"：清除旧缓存、注销自己，再把页面转到工具中心（`/agreement/` 除外）。
 3. **保留一个专用入口（Wei 要求）**：完整的旧站另外部署到 Pages 的分支网址，例如 `legacy-<随机码>.spower-internal.pages.dev`，**不做转址**，只有 Wei 知道网址。
    - 建议再加 Cloudflare Access（只允许 Wei 的 Google 帐号登录），免得网址外流后被人打开。
    - 这个入口的浏览器资料（草稿等）与正式网域分开，仅用来查看旧资料或紧急使用。
