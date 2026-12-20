@@ -1,0 +1,32 @@
+# AG 转正预览（ag-release-preview）
+
+预览网址：<https://ag-release-preview.spower-tools.pages.dev/ag-beta/agreement/?lang=zh>
+（工具中心内：<https://ag-release-preview.spower-tools.pages.dev/?lang=zh#ag>）
+部署：`352c508e`（branch `ag-release-preview`），基于 workshop-beta `0692cf5f`，只替换 `/ag-beta/*`。workshop-beta 与正式站都没动。
+
+## 组成方式：正式版为底，beta 外观叠上去
+
+| 来源 | 文件 |
+|---|---|
+| **正式版 AG 170.46 原封不动**（spower-internal `/agreement/`，2026-12-21 抓取） | 模板 `ag-template-20261112.js`、`ag-pdf-template-20261112.js`；`ag-core/validation/equipment/clauses/pdf-export.js`；`agreement/` 下全部功能文件（含 `custom-word.js`、`custom-pdf.js`、`workspace.js`、`file-import.js`、`import-flow.js`、`draft-safety.js`、`catalog.js`、`picker-beta.*`、`shared-feedback.js`、`update-vote-ui.js`）；`vendor/`（含 `fontkit`）；`ai-client/`；`notice-client.*` |
+| **beta 外观**（沿用 workshop-beta 现有文件） | `../beta.css`、`../gold.css`、`christmas.css/.mjs`、`/season21.css` |
+| **beta 外观，改了文字** | `beta.js`、`gold.js`：「AG SAMPLE / 仅限测试」→「SPOWER / 转正前预览 · 正式模板」 |
+| **不再使用** | `sample-policy.js`（假资料限制）、beta 的虚构模板 `QA-SYNTHETIC-1`、beta 版 `workspace.js` 等样本改动；正式版的玫瑰开屏 `opening.*`、`rose.css`、`/xmas26/live.mjs`（改用 beta 的雪夜外观） |
+| **新增** | 页顶提示条「转正前预览 · 使用正式模板与功能 · 发布前请勿外传」 |
+
+`index.html` = 正式版 `index.html` − 开屏/玫瑰/节日特效/已退役的 rebate + beta 外观 + 冬季装饰 + 预览提示条。
+
+## 测试结果（Playwright，合成资料）
+
+- 同一组合成资料，分别在**正式版**和**预览版**生成 Word 与 PDF：
+  - 1440px、390px 两种宽度：**Word 正文完全一致**（34,845 字，文件结构一致）；**PDF 18 页，文字完全一致**。
+- 模板版本 `2026-11-12`；`fontkit`、自定义 Word/PDF 已载入；页面上没有 `AG SAMPLE / TEST ONLY / SYNTHETIC` 字样。
+- 独立打开、在工具中心内打开（手机、桌面）都正常，没有横向溢出、没有页面错误。
+
+## 已知限制（转正时一起处理）
+
+1. **AI 整理不可用**：`ai-client/config.mjs` 只认 `spower-internal.pages.dev`，在其他网域自动关闭；维护状态检查会连到 staging 网关并被 CORS 挡下（控制台报错，无影响）。转正时要：改 `config.mjs` 的正式网域判断 + AI 网关 `ALLOWED_ORIGINS` 加工具中心网域（需 Wei 批准）。
+2. **维护模式路径**：`maintenance.mjs` 用 `location.pathname.startsWith('/agreement/')` 判断 AG 页面；放在 `/ag-beta/agreement/` 下时，只会响应「全部维护」，不会响应「仅 AG 维护」。转正时 AG 应放回 `/agreement/` 路径，或改这个判断。
+3. **投票**（`update-vote-ui.js`）在预览网域读不到，正式网域正常。
+4. **草稿不互通**：浏览器草稿按网域分开存，旧站的草稿在新网域看不到 → 退役方案 B-4「导出／导入草稿」。
+5. 正式版 `opening.mjs` 的性能补丁（PR #16）不影响这里，因为预览没用那套开屏。
