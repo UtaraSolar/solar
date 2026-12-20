@@ -50,6 +50,8 @@
 > **硬性条件（Wei，2026-12-21）**：工具中心的 AG 还在 beta，正式版 AG 必须照常可用。
 > 在新 AG 正式发布并经 Wei 签核之前，`spower-internal.pages.dev/agreement/`（以及它用到的 `ai-client/`、`vendor/`、模板与 `ag-*.js`）**一律不转址、不改动、不关闭**；转址只处理其他页面。
 > 新 AG 发布后，才另外排定 `/agreement/` 的转址日期。
+>
+> **Wei 补充**：阶段 C 要等工具中心 3.0（含 AG）从 beta 转正之后才开始；在那之前只做阶段 B 的准备工作。
 1. spower-internal 换成"转址版"：
    - `/agreement/*` → **暂不转址**（见上方硬性条件），新 AG 正式发布后才转到 `spower-tools.pages.dev/agreement/…`
    - `/quotation/*` → `spower-tools.pages.dev/quotation/workbench`
