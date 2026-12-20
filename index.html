@@ -4283,7 +4283,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ---------- PWA：注册 Service Worker ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js?v=17008',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
+    navigator.serviceWorker.register('sw.js?v=17023',{updateViaCache:'none'}).catch(()=>{ /* file:// 或不支持时静默 */ });
   });
 }
 /* ---------- PWA：安装到主屏幕提示 ---------- */

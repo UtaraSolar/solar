@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>维修本地测试控制</title>
+<h1>仅本地测试，不修改生产</h1><p id="result">待测试</p>
+<button id="seed">加入旧维修缓存</button><button id="clear">清理测试缓存</button><button id="old">安装旧 Service Worker</button><button id="new">安装新 Service Worker</button><a href="/agreement/">打开 AG</a>
+<script>
+const result=document.getElementById('result');
+document.getElementById('seed').onclick=()=>{localStorage.setItem('spower-maintenance-state-v2',JSON.stringify({scope:'all',message:'旧状态',revision:999}));result.textContent='旧维修缓存已加入';};
+document.getElementById('clear').onclick=async()=>{localStorage.removeItem('spower-maintenance-state-v2');sessionStorage.removeItem('spower-maintenance-dismissed-v3');for(const k of await caches.keys())if(k.startsWith('spower-'))await caches.delete(k);result.textContent='仅本地测试缓存已清理，草稿未删除';};
+for(const [id,url]of[['old','/old-sw.js'],['new','/sw.js?v=17023']])document.getElementById(id).onclick=async()=>{try{await navigator.serviceWorker.register(url,{scope:'/',updateViaCache:'none'});await navigator.serviceWorker.ready;result.textContent=id==='old'?'旧 Service Worker 已安装':'新 Service Worker 已安装';}catch{result.textContent='安装失败'}};
+</script></html>
