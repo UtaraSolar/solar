@@ -156,14 +156,18 @@ if(location.origin==='https://workshop-beta.spower-tools.pages.dev')(()=>{
 // v2026-12-21 Claude: say what the Mochi button does.
 {
  const gift=document.getElementById('vgift');
+ const narrow=matchMedia('(max-width:600px)');
  const caption=()=>{
   if(!gift)return;
   const l=document.documentElement.dataset.locale||'zh';
-  const text=l==='ms'?'Ucapan Mochi ✧':l==='en'?'Mochi wishes ✧':l==='both'?'Mochi 送祝福 · Wishes ✧':'Mochi 送祝福 ✧';
+  const full=l==='ms'?'Ucapan Mochi':l==='en'?'Mochi wishes':l==='both'?'Mochi 送祝福 · Wishes':'Mochi 送祝福';
+  // Phones keep the short label so the pill does not cover the search box.
+  const text=narrow.matches?'Mochi ✧':full+' ✧';
   const node=[...gift.childNodes].find(n=>n.nodeType===3);
   if(node&&node.textContent!==text)node.textContent=text;
-  gift.setAttribute('aria-label',text.replace(' ✧',''));
+  gift.setAttribute('aria-label',full);gift.title=full;
  };
+ narrow.addEventListener('change',caption);
  new MutationObserver(caption).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale','lang']});
  caption();
 }

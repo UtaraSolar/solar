@@ -44,3 +44,6 @@ body .ny-clock.midnight{position:fixed;inset:0;z-index:110;flex-direction:column
 .midnight strong{font:700 20vmin Georgia}
 .midnight img{width:38vmin;animation:form-logo 1.7s ease-out both}
 @keyframes form-logo{from{opacity:0;filter:blur(18px);transform:scale(1.5)}to{opacity:1;filter:blur(0);transform:none}}
+
+/* v2026-12-21 Claude: on phones the Mochi pill sits over the hero bottom-right; keep the search box clear of it. */
+@media(max-width:600px){:root:is([data-season=countdown],[data-season=cny],[data-season=raya]) #vscene .vcopy .library-search{width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important;box-sizing:border-box}}
