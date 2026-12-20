@@ -12,10 +12,10 @@
 
 1. **6 个文件写死了 `workshop-beta` 网域**：`dashboard.mjs`、`account.mjs`、`quotation/site-layout-upload.mjs`、`quotation/private-scratch-loader.mjs`、`quotation/quote-live-firebase.mjs`、`quotation/workshop-private-history.mjs`。
    其中 3 处是 `location.origin === 'https://workshop-beta…'` 判断，`private-scratch-loader` 的 `ROOT` 也固定为 beta。3.0 发布到 `spower-tools.pages.dev` 后，**私人报价副本、版面上传、即时报价同步、动效**等功能可能失效或被跳过。
-   建议：改成按当前网域判断，或集中放到一个设定文件。
+   Wei 说明：这是在做 Google 登录与云端保存时刻意限定在 beta（Firebase 授权网域）。所以现在不用改，但 **3.0 上线到正式网域那天要一起切换**，建议集中到一个设定文件，切换时只改一处。
 2. **beta 上读不到共享银行费率**：`spower-tools-rates` 只允许 `spower-tools.pages.dev`。分期页会退回默认费率，并显示「共享费率暂不可用…请核实」，处理方式是对的，但 beta 测不到真实费率。
 3. **beta 上投票读不到**：`spower-update-voting` 的允许来源不含 workshop-beta（就是控制台那条 CORS 错误）。
-   第 2、3 项需要改 Worker 并部署，或在正式上线后自然消失；请 Wei 决定。
+   Wei 确认：正常，不处理（上线到正式网域后自然恢复）。
 
 ## 🟠 建议尽快处理
 
