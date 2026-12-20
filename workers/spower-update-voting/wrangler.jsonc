@@ -1,0 +1,16 @@
+{
+  "name": "spower-update-voting",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-26",
+  "vars": {
+    "FIREBASE_PROJECT": "spower-crm",
+    "FIREBASE_WEB_API_KEY": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spower-update-voting",
+      "database_id": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE"
+    }
+  ]
+}

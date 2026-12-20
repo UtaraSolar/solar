@@ -1,0 +1,28 @@
+/* White document preview only; adviser workspace retains its black-gold theme. */
+.proposal-page[data-style=professional]{background:#fff;color:#202735}.proposal-page[data-style=professional] header{background:#fff}
+.proposal-page[data-style=professional] header h1{font-weight:800;color:#202735}.proposal-page[data-style=professional] header p{color:#4e5c6e}.proposal-page[data-style=professional] header small{color:#8c672e;font-weight:650}
+.proposal-page[data-style=professional] .gold-rule{background:#bd252e}.proposal-page[data-style=professional] .proposal-logo{border:0}
+.proposal-page[data-style=professional] h2{font-weight:700}.proposal-page[data-style=professional] h3{color:#8c672e;font-weight:700}
+.proposal-page[data-style=professional] p,.proposal-page[data-style=professional] .proposal-note{color:#4e5c6e}
+.proposal-page[data-style=professional] thead{background:#eef1f5;color:#202735}.proposal-page[data-style=professional] th{font-weight:700}.proposal-page[data-style=professional] tbody tr:nth-child(odd){background:#f7f8fa}
+.proposal-page[data-style=professional] .proposal-step b{background:#fff0f1;color:#bd252e;border-radius:8px}
+.proposal-page[data-style=professional] footer,.proposal-page[data-style=professional] footer span{color:#566276;border-color:#dce1e8}
+.signature-cover .cover-headline{color:#202735;font-weight:800}.cover-eyebrow{color:#8c672e;font-weight:700}
+.signature-cover .cover-tagline{color:#566276}.cover-project img{outline-color:#f1f3f6;border-bottom-color:#bd252e}.cover-project figcaption{color:#566276}
+.signature-cover .cover-client{color:#202735;font-weight:750}.signature-cover .cover-description{color:#4e5c6e}
+.cover-metrics{border-color:#dce1e8}.cover-metrics strong{color:#bd252e;font-weight:800}.cover-metrics small{color:#4e5c6e;font-weight:600}
+.cover-adviser small{color:#8c672e}.signature-cover .cover-adviser p{color:#202735;font-weight:650}
+.proposal-page .proposal-instalments{table-layout:fixed;width:100%}.proposal-page .proposal-instalments th:first-child{width:24%;text-align:left}.proposal-page .proposal-instalments th:not(:first-child),.proposal-page .proposal-instalments td{text-align:center;width:7.6%;padding-left:0;padding-right:0}
+.proposal-page[data-minimal-cover=true]{background:#fff;color:#202735}
+.proposal-page[data-minimal-cover=true] header{height:110px;padding-top:35px;background:#fff}
+.proposal-page[data-minimal-cover=true] header h1,.proposal-page[data-minimal-cover=true] header>p{display:none}
+.proposal-page[data-minimal-cover=true] .gold-rule{background:#b28a45}
+.proposal-page[data-minimal-cover=true] .proposal-body{height:950px;padding:0}
+.minimal-cover{position:relative;height:950px;color:#202735}
+.minimal-cover small{display:block;font-size:11px;font-weight:650;letter-spacing:1px;color:#946b2b}
+.minimal-heading{position:absolute;inset:12px 0 auto}.minimal-heading h1{font-size:31px;line-height:1.3;font-weight:750;letter-spacing:-.5px;margin:12px 0 8px}.minimal-heading p{font-size:12px;color:#647184;margin:0}
+.minimal-recipient{position:absolute;top:176px;width:100%}.minimal-recipient h2{font-size:28px;line-height:1.28;font-weight:750;margin:9px 0 8px;overflow-wrap:anywhere}.minimal-recipient p{font-size:13px;color:#647184;margin:0;line-height:1.5}
+.minimal-project{position:absolute;top:348px;left:0;right:0;margin:0}.minimal-project img{width:100%;height:333px;object-fit:contain;background:#f2f4f6;display:block}.minimal-project figcaption{font-size:10px;line-height:1.5;color:#647184;margin-top:10px}
+.minimal-system{position:absolute;top:733px;left:0;right:0;display:grid;grid-template-columns:1.45fr 1fr 1.2fr;gap:18px;border-top:1px solid #d9dfe6;padding:20px 0;margin:0;background:transparent}
+.minimal-system h2{font-size:39px;line-height:1.2;color:#202735;margin:9px 0 0;font-weight:750}.minimal-system h2 span{font-size:22px}.minimal-system h3{font-size:18px;line-height:1.4;color:#202735;margin:13px 0 2px;font-weight:700}.minimal-system p{font-size:12px;color:#647184;margin:0;line-height:1.4}
+.minimal-adviser{position:absolute;top:884px;width:100%}.minimal-adviser p{font-size:15px;font-weight:600;margin:6px 0;color:#202735}.minimal-adviser p span{font-weight:400;margin-left:20px;color:#647184}

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {calendar,holidayNotices} from './calendar.mjs';
+test('2028 provisional dates are visible to admin but cannot publish even if accidentally confirmed',()=>{const rows=calendar.filter(x=>x.date.startsWith('2028'));assert.equal(rows.length,12);assert(rows.every(x=>x.provisional));const cfg={holidayEnabled:true,disabledHolidays:[],confirmedHolidays:rows.map(x=>x.id)};assert.deepEqual(holidayNotices(cfg,Date.parse('2028-12-25T04:00:00Z')),[])});

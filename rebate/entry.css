@@ -1,0 +1,5 @@
+#rebateEntryGroup{border-top:1px solid #69542b;margin-top:8px;padding-top:16px;min-width:0}
+#rebateEntryGroup[hidden]{display:none}
+#rebateEntryTitle{display:block;color:#eac366;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#rebateEntryHint{margin:8px 0 12px;color:#b9c0c2;font-size:13px;font-weight:400;line-height:1.65}
+#rebateEntry{width:100%;white-space:normal;line-height:1.45}

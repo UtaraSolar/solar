@@ -1,0 +1,2 @@
+ALTER TABLE rate_versions ADD COLUMN metadata TEXT NOT NULL DEFAULT '{}';
+UPDATE rate_versions SET metadata='{"reason": "\u6b63\u5f0f\u5de5\u5177\u4e2d\u5fc3\u521d\u59cb\u8d39\u7387\uff0c\u6cbf\u7528\u5df2\u6838\u5b9e\u7684\u5171\u4eab\u8d39\u7387\u8868\u3002", "effectiveDate": "2026-10-07", "quickAmounts": [20000, 30000, 40000, 50000], "changes": []}' WHERE actor_uid='initial-defaults';

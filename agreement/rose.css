@@ -1,0 +1,110 @@
+@media screen{
+#jumpRequired{display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:38px;gap:4px;padding:5px 10px;color:var(--gold);background:#edb27710;border:1px solid #edb27750;border-radius:12px;font:inherit}
+#jumpRequired:enabled:hover{background:#edb27724}
+#jumpRequired:disabled span+span{display:none}
+#agIntro.rose-opening[open]{background:radial-gradient(ellipse at center,#271424,#09070e 68%);gap:10px}
+#agIntro.rose-opening img{position:absolute;left:5%;top:5%;width:clamp(86px,13vw,172px);height:auto}
+#agIntro.rose-opening div{font:italic 500 clamp(26px,5vmin,56px) Georgia,serif;color:#ffd2e7;text-shadow:0 0 15px #ff99cb66;animation:roseTitle 1s 1.8s both}
+#agIntro.rose-opening small{color:#ebbc98}
+#agIntro.rose-opening #agOpeningSkip{background:#281522;color:#ffe1ca;border-color:#88546a}
+#agIntro.rose-opening .rose-tree{width:min(125vw,109vh);height:auto;aspect-ratio:5/3;max-width:none;pointer-events:none}
+@keyframes roseTitle{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.rose-stage{position:absolute;right:0;top:0;height:100%;width:42%;pointer-events:none;display:grid;place-items:center;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 94%,transparent)}
+.rose-stage .rose-tree{position:absolute;height:100%;width:auto;max-width:none;aspect-ratio:5/3}
+html[data-product=ag][data-festival=christmas][data-rose]{
+ --night:#0c090f;--pine:#462039;--gold:#ebb884;--accent:#82334f;--muted:#c6abbc;--line:#45313f;--text:#efdbc9;--panel:#19121c;
+ & body{background:radial-gradient(ellipse at 80% 0,#281520,transparent 54%),#0c090f fixed!important}
+ & body .topbar{background:#151119f5!important}
+ & body .intro{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 6% 110%,#392032,transparent 60%),radial-gradient(ellipse at 78% 44%,#251425,transparent 50%),#0a080f!important;border:1px solid #583746!important;border-radius:20px;padding:clamp(20px,2.4vw,36px)!important}
+ & body .intro>div:first-child{max-width:58%}
+ & body .intro h1{color:#ffe2c0;font-size:clamp(28px,3vw,46px)!important}
+ & body .intro p:not(.eyebrow),& body .intro .template-stamp{color:#d7bfcc!important}
+ & body :is(.editor,.summary,.steps,.topbar){border-color:#493241!important;box-shadow:inset 0 1px #ffe1ce0c,0 10px 30px #06040922!important}
+ & body :is(.editor,.steps,.summary){background:linear-gradient(135deg,#201621,#16111a 74%)!important}
+ & body :is(.section-heading h2,.summary h2,.brand){color:#ffe2c0!important}
+ & body :is(.editor,.summary,.steps) button:not(.primary,[aria-current=step],#next,#jumpRequired){background-color:#281b28;border-color:#593e4e}
+ & body :is(.steps button[aria-current=step],.step-footer #next,.summary .primary){background:linear-gradient(118deg,#5d2541,#913952)!important;border-color:#da946f!important;color:#fff5e7!important}
+ & body .editor #agForm :is(input:not([type=radio],[type=checkbox]),textarea,select){background-color:#100c15!important;color:#faebe4!important;border-color:#604354!important}
+ & body .editor #agForm :is(input,select,textarea):focus{outline:2px solid #dba668!important;outline-offset:2px}
+ & body .editor #agForm [aria-invalid=true]{outline:2px solid #ff8497}
+ & body .editor #agForm ::placeholder{color:#ad93a3}
+ & body .workspace button:focus-visible{outline:2px solid #ebb884;outline-offset:2px}
+ & body .workspace button:enabled:active{filter:brightness(1.18)}
+ & body .workspace button:disabled{opacity:.62}
+}
+@media(max-width:700px){
+ html[data-product=ag][data-festival=christmas][data-rose] body .intro{padding:16px!important;border-radius:16px}
+ html[data-product=ag][data-festival=christmas][data-rose] body .intro h1{font-size:clamp(18px,5vw,25px)!important}
+ html[data-product=ag][data-festival=christmas][data-rose] body .intro>div:first-child{max-width:62%}
+ html[data-product=ag][data-festival=christmas][data-rose] body .intro .template-stamp{gap:6px;flex-wrap:wrap;margin-top:10px}
+ .rose-stage{height:calc(100% - 36px);max-height:170px;top:5px}
+}
+@media(max-height:480px){#agIntro.rose-opening .rose-tree{width:86vh}}
+}
+@media print{.rose-stage,.rose-tree,#jumpRequired span+span{display:none!important}#jumpRequired{border:none;background:none;padding:0}}
+@media screen{
+#draftMore{display:none}
+.intro .ag-vote-actions{margin:12px 0 0!important;gap:8px}
+html[data-product=ag][data-festival=christmas][data-rose] body .editor .section-heading:after{display:none!important}
+@media(max-width:760px){
+ .steps .nav-footer #draftMore{display:block}
+ .steps .nav-footer:has(#draftMore):not(.expanded) button:not(#draftWorkbenchOpen,#saveDraft,#newDraft,#draftMore){display:none!important}
+ .intro .ag-vote-actions button{font-size:12px!important;padding:6px 8px!important}
+ .intro .ag-vote-actions{width:max-content;max-width:150%}
+}
+}
+@media screen{
+ #agIntro.rose-opening[open]{border-radius:0!important}
+ #agIntro.rose-opening .rose-tree{mask-image:radial-gradient(ellipse 50% 53% at center,#000 74%,transparent 100%)}
+ html[data-product=ag][data-festival=christmas][data-rose] body .editor .panel:not([data-panel="2"]):before{display:none!important}
+ html[data-product=ag][data-festival=christmas][data-rose] .intro .ag-vote-actions{flex-wrap:wrap;max-width:100%}
+ @media(max-width:700px){
+ html[data-product=ag][data-festival=christmas][data-rose] .intro .ag-vote-actions{max-width:145%}
+ #agIntro.rose-opening[open]{padding-block:12vh}
+ }
+ @media(max-height:480px){#agIntro.rose-opening div{font-size:21px}#agIntro.rose-opening[open]{padding:0;gap:4px}}
+}
+@media screen and (max-width:760px){
+ .steps .nav-footer #draftWorkbenchOpen{order:-4}
+ .steps .nav-footer #newDraft{order:-3}
+ .steps .nav-footer #saveDraft{order:-2}
+ .steps .nav-footer #draftMore{order:-1}
+ .steps .nav-footer button{scroll-margin-block:95px}
+}
+@media screen and (max-width:600px){
+ html body .workspace nav.steps{grid-template-columns:repeat(4,minmax(0,1fr))!important;min-width:0;max-width:100%}
+ html body .workspace nav.steps button[data-step]{min-width:0;padding-inline:2px!important;white-space:normal!important}
+ html body .workspace nav.steps button[data-step] b{white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}
+ html body .workspace nav.steps .nav-footer{grid-column:1/-1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .workspace nav.steps .nav-footer button{min-width:0;white-space:normal}
+}
+
+.ag-stardust{display:none}
+@media screen{
+html[data-product=ag][data-rose][data-festival=christmas] body .intro{
+ padding:clamp(24px,2.4vw,40px)!important;background:radial-gradient(ellipse at 73% 112%,#522139,transparent 50%),linear-gradient(112deg,#23141d,#100b14 56%,#140b16)!important;
+ & .ag-stardust{display:block;position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none}
+ & .rose-stage{width:38%;height:100%;top:0;z-index:1}
+ &>div{position:relative;z-index:2}
+ &>div:first-child{max-width:65%}
+ & h1{margin:6px 0 9px;font-size:clamp(28px,2.8vw,42px)!important;text-wrap:balance}
+ & p:not(.eyebrow){font-size:14px;margin:0;line-height:1.6}
+ & .eyebrow{margin:0;font-size:11px;letter-spacing:.15em}
+ & .ag-vote-actions{margin:13px 0 0!important}
+ & .ag-vote-actions button{color:#ffe4cf!important;background:#261925ed!important;border:1px solid #ffd4cb42!important;min-height:40px;padding:8px 14px!important;border-radius:10px}
+ & .ag-vote-actions #clauseExplanations{background:linear-gradient(115deg,#683047,#8c394d)!important;border-color:#d0907a!important}
+ & .ag-vote-actions button:hover{filter:brightness(1.22)}
+ & .template-stamp{margin-top:12px}
+}
+@media(max-width:700px){
+html[data-product=ag][data-rose][data-festival=christmas] body .intro{
+ padding:17px 15px!important;
+ & h1{font-size:clamp(19px,5.7vw,25px)!important}
+ & .eyebrow{font-size:10px}
+ & p:not(.eyebrow){font-size:12px}
+ & .ag-vote-actions{width:max-content;max-width:150%;gap:7px}
+ & .ag-vote-actions button{padding:7px 9px!important}
+ & .rose-stage{width:38%;height:72%;top:4%}
+ & .template-stamp{flex-wrap:wrap;gap:6px}
+}}
+}

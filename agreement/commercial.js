@@ -71,11 +71,17 @@
   if(repeatedBattery&&repeatedBattery[1]===repeatedBattery[2]&&Number(repeatedBattery[1])>0&&lines.filter(s=>/^Dyness\b/i.test(s)).length===1&&lines.filter(s=>/PowerBrick\s+SC/i.test(s)).length===1&&/PowerBrick\s+SC/i.test(f.batteryModel||''))f.batteryQty=Number(repeatedBattery[1])+' UNIT';
   return result;
  }
+ function hasGroupedInverters(d){
+  // Keep saved legacy micro + PCS agreements on their existing export path.
+  return d.systemType==='micro'&&d.apStorageMode!=='pcs'&&meaningful(d.inverterModel)&&!meaningful(d.pcsModel)&&[d.inverterQty,d.microModel2,d.hybridModel].some(meaningful);
+ }
  function extraLines(d){
   const out=[];
-  if(meaningful(d.inverterQty))out.push('Number of Inverters : '+qty(d.inverterQty));
-  if(meaningful(d.microModel2))out.push('Additional Microinverter : '+d.microModel2+(d.microQty2?' | Qty: '+qty(d.microQty2):''));
-  if(meaningful(d.hybridModel)||meaningful(d.hybridQty))out.push('Additional Hybrid Inverter : '+(d.hybridModel||'')+(d.hybridQty?' | Qty: '+qty(d.hybridQty):''));
+  if(!hasGroupedInverters(d)){
+   if(meaningful(d.inverterQty))out.push('Number of Inverters : '+qty(d.inverterQty));
+   if(meaningful(d.microModel2))out.push('Additional Microinverter : '+d.microModel2+(d.microQty2?' | Qty: '+qty(d.microQty2):''));
+   if(meaningful(d.hybridModel)||meaningful(d.hybridQty))out.push('Additional Hybrid Inverter : '+(d.hybridModel||'')+(d.hybridQty?' | Qty: '+qty(d.hybridQty):''));
+  }
   for(const [prefix,label]of [['pcs','Power Control System (PCS)'],['sbdu','SBDU'],['rsd','Rapid Shutdown Device (RSD)']]){
    const model=String(d[prefix+'Model']||'').trim(),quantity=String(d[prefix+'Qty']||'').trim();
    // Existing micro + PCS text remains unchanged unless extra commercial detail is supplied.
@@ -90,13 +96,15 @@
   return out;
  }
  function effectiveEdits(d,changes,clauses){
-  const lines=extraLines(d);if(!lines.length)return {...changes};
+  const lines=extraLines(d),grouped=hasGroupedInverters(d);if(!lines.length&&!grouped)return {...changes};
   const target=clauses.find(c=>c.section==='SCHEDULE I'&&c.text.includes('{{INVERTER}}'));
   if(!target)throw Error('Schedule I equipment field unavailable. Reload before exporting / 设备栏未加载，请刷新后生成。');
+  if(grouped&&Object.hasOwn(changes,target.id))return {...changes};
   const values=AGCore.values(d.systemType==='micro'&&meaningful(d.pcsQty)?{...d,pcsModel:''}:d);
+  if(grouped)values.INVERTER=[['inverterModel','inverterQty'],['microModel2','microQty2'],['hybridModel','hybridQty']].filter(([model])=>meaningful(d[model])).map(([model,count])=>String(d[model]).trim()+(meaningful(d[count])?' | Qty: '+qty(d[count]):'')).join('\n');
   const original=target.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>values[key]||'');
-  return {...changes,[target.id]:(changes[target.id]??original)+'\n'+lines.join('\n')};
+  return {...changes,[target.id]:(changes[target.id]??original)+(lines.length?'\n'+lines.join('\n'):'')};
  }
- window.AGCommercial=Object.freeze({schema,extract,extraLines,effectiveEdits,qty,meaningful});
+ window.AGCommercial=Object.freeze({schema,extract,extraLines,effectiveEdits,qty,meaningful,hasGroupedInverters});
 })();
 

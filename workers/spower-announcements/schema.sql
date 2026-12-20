@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS announcement_state(id INTEGER PRIMARY KEY CHECK(id=1),published_version INTEGER NOT NULL,draft_revision INTEGER NOT NULL,base_version INTEGER NOT NULL,published_json TEXT NOT NULL,draft_json TEXT NOT NULL,updated_at TEXT NOT NULL);
+INSERT OR IGNORE INTO announcement_state VALUES(1,0,0,0,'{"holidayEnabled":true,"disabledHolidays":[],"confirmedHolidays":[],"announcements":[]}','{"holidayEnabled":true,"disabledHolidays":[],"confirmedHolidays":[],"announcements":[]}','2026-10-29T00:00:00.000Z');
+CREATE TABLE IF NOT EXISTS announcement_history(version INTEGER PRIMARY KEY,config TEXT NOT NULL,created_at TEXT NOT NULL,actor_uid TEXT NOT NULL,action TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS calendar_checks(year INTEGER PRIMARY KEY,source_url TEXT NOT NULL,source_hash TEXT,checked_at TEXT NOT NULL,status TEXT NOT NULL);

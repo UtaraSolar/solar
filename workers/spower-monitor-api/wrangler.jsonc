@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "spower-monitor-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-30",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "LOCAL_DEV": "false",
+    "DEYE_API_BASE_URL": "https://eu1-developer.deyecloud.com",
+    "DEYE_POWER_UNIT": "unverified",
+    "ACCESS_TEAM_DOMAIN": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+    "ACCESS_AUD": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+    "ACCESS_ADMIN_EMAILS": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+    "ACCESS_TECHNICIAN_EMAILS": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+    "MONITOR_ENABLED": "true",
+    "DEYE_TRANSPORT": "direct",
+    "MONITOR_PILOT_IDS": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+    "AI_ENABLED": "true",
+    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct-fp8"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spower-monitor",
+      "database_id": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "services": [
+    {
+      "binding": "JOBS",
+      "service": "spower-monitor-jobs"
+    }
+  ],
+  "account_id": "REPLACE_WITH_AUTHORIZED_LOCAL_VALUE"
+}

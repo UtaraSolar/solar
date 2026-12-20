@@ -2934,12 +2934,32 @@ function fbErr(e){
 }
 
 /* ---------------- 登录状态变化 ---------------- */
+let adminAccessState='pending',adminAccessCheck=null,adminAuthRevision=0;
+function setAdminAccess(result){
+  adminAccessState=result.state;
+  if(result.state==='allowed'||result.state==='denied')IS_ADMIN=result.state==='allowed';
+  $('kbAdminBtn').classList.toggle('v2-hide',!IS_ADMIN);
+  $('kbAdminBtn').dataset.accessState=result.state;
+  $('kbAdminBtn').dataset.accessCode=result.code||'';
+  if(ME)resubscribeCards();renderWho();
+  window.dispatchEvent(new Event('spower-admin-access'));
+}
+async function refreshAdminAccess(){
+  try{
+    const {createAdminAccessCheck}=await import('./site-admin-access.mjs');
+    if(!adminAccessCheck)adminAccessCheck=createAdminAccessCheck({getUser:()=>ME,onResult:setAdminAccess,projectId:getFbConfig().projectId});
+    return await adminAccessCheck();
+  }catch{setAdminAccess({state:'error'});}
+}
 async function onAuthChange(user){
+  const userRevision=++adminAuthRevision;
   ME = user;
+  IS_ADMIN=false;adminAccessState=user?'pending':'denied';
   window.dispatchEvent(new Event('spower-auth-change'));
   [unsubCards,unsubUsers,unsubSet,unsubAdmin].forEach(u=>{ if(u) u(); });
   unsubCards=unsubUsers=unsubSet=unsubAdmin=null;
   if(!user){
+    void refreshAdminAccess();
     MEDOC=null; IS_ADMIN=false; CARDS=[]; USERS=[];
     $('kbAuth').classList.remove('v2-hide'); $('kbMain').classList.add('v2-hide');
     updateFabVisibility();
@@ -2949,6 +2969,7 @@ async function onAuthChange(user){
   // 用户文档
   const uref = db.collection('users').doc(user.uid);
   const snap = await uref.get().catch(()=>null);
+  if(userRevision!==adminAuthRevision||ME!==user)return;
   MEDOC = snap && snap.exists ? snap.data() : null;
   if(MEDOC && MEDOC.active === false){
     alert('此账号已被停用，请联系管理员。');
@@ -2956,10 +2977,10 @@ async function onAuthChange(user){
   }
   // 管理员监听
   unsubAdmin = db.collection('admins').doc(user.uid).onSnapshot(s=>{
-    IS_ADMIN = s.exists;
-    $('kbAdminBtn').classList.toggle('v2-hide', !IS_ADMIN);
-    resubscribeCards();
-    renderWho();
+    if(userRevision!==adminAuthRevision||ME!==user||s.metadata?.fromCache)return;
+    setAdminAccess({state:s.exists?'allowed':'denied'});
+  },()=>{
+    if(userRevision===adminAuthRevision&&ME===user)void refreshAdminAccess();
   });
   // 团队设置
   unsubSet = db.collection('settings').doc('team').onSnapshot(s=>{
@@ -2978,6 +2999,7 @@ async function onAuthChange(user){
   if(needsProfile) setTimeout(()=>showSalesProfile(true),420);
   updateFabVisibility();
   if(!needsProfile) showCoachOnce();
+  void refreshAdminAccess();
 }
 let unsubGrantMeta=null, unsubGrantBranches={}; // {branch: unsubFn}
 let _mainCards=[], _grantCards={}; // {branch: [cards]}
@@ -4165,6 +4187,7 @@ function bootV2(){
 }
 window.__v2Relang = ()=>{ try{ renderBoard(); }catch(e){} };
 window.__v2 = {
+  get adminAccessState(){return adminAccessState;},refreshAdminAccess,
   get db(){return db;}, get ME(){return ME;}, get MEDOC(){return MEDOC;}, get IS_ADMIN(){return IS_ADMIN;},
   get CARDS(){return CARDS;}, get USERS(){return USERS;},
   updCard, openModal, closeModal, esc, STAGES, fbErr, renderBoard, resubscribeCards, normalizeBranch, cardHtml, ownerLabel, openCardModal
@@ -12357,7 +12380,7 @@ let t=0;
 <script src="vendor/gsap.min.js"></script>
 <script src="ag-ui.js?v=17008"></script>
 <link rel="stylesheet" href="agreement/entrance.css?v=17036">
-<script src="agreement/release-notes.js?v=17036"></script>
+<script src="agreement/release-notes.js?v=17038"></script>
 <script type="module" data-maintenance-controller="gateway" src="ai-client/maintenance.mjs?v=17036"></script>
 <script src="v41-shell.js?v=20261031-main-controls"></script>
 <script>
@@ -12653,13 +12676,13 @@ let t=0;
 </script>
 <!-- V94: unified privacy-aware AI gateway loads last so every retained module uses the same guard. -->
 <script src="spower-ai.js?v=20260908-168"></script>
-<script src="spower-command.js?v=20260921-170"></script>
+<script src="spower-command.js?v=20261105-admin1"></script>
 <script src="spower-auth.js?v=20260908-168"></script>
 <script src="spower-proposal-builder.js?v=20260829-121"></script>
 <link rel="stylesheet" href="ai-service/dashboard.css?v=17006">
 <link rel="stylesheet" href="ai-client/client.css?v=17006">
 <script type="module" src="ai-client/main.mjs?v=17006"></script>
-<script type="module" src="ai-client/visits.mjs?v=17036"></script>
+<script type="module" src="ai-client/visits.mjs?v=17038"></script>
 <link rel="stylesheet" href="flow-shell.css?v=169"><script src="flow-shell.js?v=169"></script><link rel="stylesheet" href="flow-board.css?v=20260921-170"><script src="flow-board.js?v=20260921-170"></script>
 <link rel="stylesheet" href="ag-main-import.css?v=17008"><script src="agreement/commercial.js?v=17008"></script><script src="agreement/import-model.js?v=17008"></script><script src="agreement/import-flow.js?v=17008"></script><script src="ag-main-import.js?v=17008"></script>
 <link rel="stylesheet" href="quotation-centre.css?v=20261005-fix2">
@@ -12667,5 +12690,5 @@ let t=0;
 <script src="quotation-template-validation.js?v=20261005-fix2"></script>
 <script src="quotation-template-editor.js?v=20261005-fix2"></script>
 <script src="quotation-centre.js?v=20261005-fix2"></script>
-<script src="quotation-language.js?v=20261005-fix2"></script></body>
+<script src="quotation-language.js?v=20261005-fix2"></script><script type="module" src="/rebate/admin.mjs?v=retired20261113"></script></body>
 </html>

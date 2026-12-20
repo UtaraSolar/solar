@@ -1,0 +1,10 @@
+/* Layout is contained to the backup strip. Form, calculation and print layouts are untouched. */
+.legacy-quotation-backup{isolation:isolate;max-width:60rem;margin:.4rem auto .7rem;padding:.55rem .85rem;border:1px solid #42526a;border-radius:.6rem;background:#182233;color:#f4f6ff;font:500 .9rem/1.45 system-ui,sans-serif}
+.legacy-quotation-backup summary{cursor:pointer;width:max-content;max-width:100%;color:#ffdda5}
+.legacy-quotation-backup>div{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.legacy-quotation-backup button{border:1px solid #637692;border-radius:.45rem;background:#223553;color:#fff;padding:.53rem .7rem;font:inherit;cursor:pointer}
+.legacy-quotation-backup small{width:100%}
+.legacy-quotation-backup :focus-visible{outline:2px solid #ffdda5;outline-offset:2px}
+@media(max-width:640px){.legacy-quotation-backup{margin-inline:.75rem}.legacy-quotation-backup button{flex:1 1 100%}}
+@media print{.legacy-quotation-backup{display:none!important}}
+

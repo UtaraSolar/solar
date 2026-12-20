@@ -1,5 +1,5 @@
 {
-  "version": "170.36",
+  "version": "170.46",
   "assets": [
     {
       "path": "ag-clauses.js",
@@ -44,7 +44,7 @@
     {
       "path": "agreement/commercial.js",
       "type": "js",
-      "sha256": "1022e8358b2802a5fa3a8e216c1c606e744020283935cfe4b3e565384d539797"
+      "sha256": "74f19f01ddcafc25cacad517b49ba26ef503f40c1206008a017f1ec339ff3a69"
     },
     {
       "path": "agreement/confirm.css",
@@ -69,7 +69,7 @@
     {
       "path": "agreement/custom-word.js",
       "type": "js",
-      "sha256": "8928a024fabe6e86b12377fcd5b9dd0be5b9b5023b89892b13bff01576be60b7"
+      "sha256": "48cacfc2a0664d91a86f362423cc962ba83bf818eba962491b1ad068e102c773"
     },
     {
       "path": "agreement/entrance.css",
@@ -119,7 +119,7 @@
     {
       "path": "agreement/index.html",
       "type": "html",
-      "sha256": "15def821b8742fbc12fee7a37e0e2b7754aeec97a68c83e6cd84ddb1358cc8b0"
+      "sha256": "25287f625dedb9f17ce13229fef4a6ba953bb5d5c7b90843cffd391c5c025b36"
     },
     {
       "path": "agreement/local-check.js",
@@ -144,7 +144,7 @@
     {
       "path": "agreement/release-notes.js",
       "type": "js",
-      "sha256": "ffec370294e6b8ecd9c90cebc99a6fbd7307836f8e8764c2a53c71b30a76ebab"
+      "sha256": "b94c6ea70ff0dba0ec27971190c1cf740ec98c6a3deb1f00930ad5126a5f8b24"
     },
     {
       "path": "agreement/shared-feedback.js",
@@ -154,7 +154,7 @@
     {
       "path": "agreement/team-opening-bridge.js",
       "type": "js",
-      "sha256": "c4b7e9db41fd967526e51dd5dd3585f2490d5848404815e11071916ebdee6665"
+      "sha256": "4961c788e16e962239556a2d3a5e8105ad733d6bcdabec87b39b299779305240"
     },
     {
       "path": "agreement/ui-beta-motion.js",
@@ -169,12 +169,12 @@
     {
       "path": "agreement/workspace.css",
       "type": "css",
-      "sha256": "b762b07fe70cf9cf7d12c1b0c72dfa9bc57b240ffc54c48a92e25ebae810adf2"
+      "sha256": "324572d664f47cc5ba996957e2863a203c0bf274fd1336e274cf3427f6581584"
     },
     {
       "path": "agreement/workspace.js",
       "type": "js",
-      "sha256": "c241b0704e2a0f88daf2f9b8a3cad3ca446d741f6f90a133c64849601f9e6ed5"
+      "sha256": "697de2ce28d8e145a96a30c1cffd2113a45008b2babba9dd64046821eeffa418"
     },
     {
       "path": "ai-client/client.css",
@@ -204,7 +204,7 @@
     {
       "path": "ai-client/visits.mjs",
       "type": "js",
-      "sha256": "cfc117c16ae906b9b40c902894abf187600757ff114e309fdcd2c145b1a73696"
+      "sha256": "70bbf8c9beac68e967151760cffe979b3e72e07c491d36ddf41f6e0432fc8382"
     },
     {
       "path": "assets/spower-agreement-2026-09-03-template.docx",
@@ -245,6 +245,106 @@
       "path": "vendor/pdf-lib.min.js",
       "type": "js",
       "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+    },
+    {
+      "path": "agreement/workflow-model.mjs",
+      "type": "js",
+      "sha256": "8fdc8b847270ef714b41c2609e0d21b5afe5c17611288f720f4c5bd41f66894b"
+    },
+    {
+      "path": "agreement/draft-library.mjs",
+      "type": "js",
+      "sha256": "283ffdb01fab2c0e5eca5867d937e503103895a273dd50f611b89528b56ba5fb"
+    },
+    {
+      "path": "agreement/workbench.mjs",
+      "type": "js",
+      "sha256": "171cdc82dab5f1451741207f336bc2b6ffc7f0c32f6676ed2226dfd1fc4a208b"
+    },
+    {
+      "path": "agreement/workbench.css",
+      "type": "css",
+      "sha256": "374a1ee1f5f633e7eb297aee9eab51d5ac531e2aa7ac4f8a6543ec839b7072ce"
+    },
+    {
+      "path": "ag-pdf-template-20261112.js",
+      "type": "js",
+      "sha256": "d1ecd4fa8c6441788255ba87aad6579796b0578ad2f84344ac4b9ab1e45deded"
+    },
+    {
+      "path": "ag-template-20261112.js",
+      "type": "js",
+      "sha256": "a6110ebea9bba2743458355fd88f2a9d8e92507871754baf04ec3a7255a4cc65"
+    },
+    {
+      "path": "assets/spower-agreement-2026-11-12-template.docx",
+      "type": "binary",
+      "sha256": "e92466429b5f3d5322a5256946dba40423aaeb00562812cc509f02f5e73c64cd"
+    },
+    {
+      "path": "agreement/draft-safety.js",
+      "type": "js",
+      "sha256": "6852f5dd868515153fb9fe5a544bbee84ecaab454f759bd94dd310dd4340fac2"
+    },
+    {
+      "path": "agreement/update-vote-ui.js",
+      "type": "js",
+      "sha256": "cf93173c339aef96ad20907900606cdd6ed44175c97155fd5caf792f48054282"
+    },
+    {
+      "path": "agreement/opening.css",
+      "type": "css",
+      "sha256": "83c992cca5b558b04db7cbc57402dbad6ca9e60c33bca9bffea44c2d83f15957"
+    },
+    {
+      "path": "agreement/opening.mjs",
+      "type": "js",
+      "sha256": "0da685a9850cf405a93bbb4de8afd57fd2ab912b36384f520d5ad81d4e48ed80"
+    },
+    {
+      "path": "agreement/festival/xmas26/intro.mp4",
+      "type": "binary",
+      "sha256": "4d1cd80938a384d9625cd03ca096097ef88e1f02c77453d031ef12cf92836245"
+    },
+    {
+      "path": "agreement/festival/xmas26/first.jpg",
+      "type": "binary",
+      "sha256": "960bbba1d935f2e4d56abd29e39c3a9ed076974ad4abd78d118e6bfe0f69719b"
+    },
+    {
+      "path": "agreement/festival/xmas26/spower-opening-logo.png",
+      "type": "binary",
+      "sha256": "81996fc45b55fe661d6e569bdfa7f7d6e49c9c0bd6ae1a9a9820c8c0e7b83d97"
+    },
+    {
+      "path": "xmas26/season-pack.mjs",
+      "type": "js",
+      "sha256": "c41ce959bc5e96be95e6c31db552d52aec382024d32a4b3c598ab6107c122a11"
+    },
+    {
+      "path": "xmas26/dates.mjs",
+      "type": "js",
+      "sha256": "457268b916cdea2eccd1390af873b14065c845dcf2c92c093704e88b31aff388"
+    },
+    {
+      "path": "xmas26/manifest.json",
+      "type": "json",
+      "sha256": "57474dbb6b08ad46a25d71e1269abe41a1b72d52e7d722433a68927596efc21c"
+    },
+    {
+      "path": "agreement/rose.css",
+      "type": "css",
+      "sha256": "8e7d2d54c81f1803323c7dc85357cff3702983f4fa30f28f191d464ef2f88dce"
+    },
+    {
+      "path": "xmas26/decorate.mjs",
+      "type": "js",
+      "sha256": "ca685fc963708c7c7b4a91b48fc9993b8563090e10b08cdf707fc63ccbce0dc7"
+    },
+    {
+      "path": "xmas26/live.mjs",
+      "type": "js",
+      "sha256": "e8ebd8638a2862bd8f935dc6908874ff1b2e179430b75011ffbf83114ffa5d28"
     }
   ]
 }

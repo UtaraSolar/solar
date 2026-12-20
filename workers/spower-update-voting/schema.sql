@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS ideas(id TEXT PRIMARY KEY,title TEXT NOT NULL UNIQUE COLLATE NOCASE,help TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS votes(voter TEXT PRIMARY KEY,idea TEXT NOT NULL REFERENCES ideas(id));
+INSERT OR IGNORE INTO ideas(id,title,help) VALUES ('whatsapp','一键复制 WhatsApp 分期方案',''),('compare','快速比较两份报价','');
