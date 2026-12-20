@@ -23,7 +23,7 @@
   return {format:'word',state:errors.length?'mismatch':'match',errors,checked:rows.length,scope:'paragraph_content'};
  }
  async function pdf(blob,data,edits={}){
-  const pdfjs=await import('../vendor/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.min.mjs',document.baseURI).href;
+  const pdfjs=await import('../vendor/ag-pdf-legacy.min.mjs?v=17032');pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/ag-pdf-legacy.worker.min.mjs?v=17032',document.baseURI).href;
   const task=pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
   try{
    const doc=await task.promise,pages=[],pageItems=[],custom=Object.keys(edits).length>0;

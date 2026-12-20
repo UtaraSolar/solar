@@ -16,7 +16,8 @@ assert.equal((await handleVisits(post({...body(),staff_uid:'forged'}),settings))
 assert.equal((await handleVisits(post({...body(),page:'agreement?customer=secret'}),settings)).status,400);
 assert.equal((await handleVisits(post(body()),{...settings,allowed:false})).status,403);
 identity=null;assert.equal((await handleVisits(post(body(),{Authorization:'Bearer invalid'}),settings)).status,401);
-const sample=body();assert.equal((await (await handleVisits(post(sample),settings)).json()).recorded,true);
+assert.equal((await handleVisits(post({...body(),action:'pdf_success'}),settings)).status,400);
+const sample={...body(),action:'page_view'};assert.equal((await (await handleVisits(post(sample),settings)).json()).recorded,true);
 assert.equal((await (await handleVisits(post(sample),settings)).json()).recorded,false);
 identity={uid:'verified',displayName:'Verified staff',active:true,superAdmin:true};
 await handleVisits(post(body(),{Authorization:'Bearer verified'}),settings);

@@ -24,5 +24,5 @@ assert.equal((await boot({response:state,session:{getItem(){throw Error()},setIt
 assert.equal(/\.inert\s*=/.test(source),false);
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
 assert.ok(sw.includes('instalment|agreement|ai-client'));assert.ok(sw.includes("endsWith('/v41-shell.js')"));
-const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.ok(html.includes('v41-shell.js?v=17023'));assert.ok(html.includes('sw.js?v=17023'));
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.ok(html.includes('v41-shell.js?v=20261031-main-controls'));assert.ok(html.includes('sw.js?v=17023'));
 console.log('PASS maintenance client: OFF/ON, dismissal, refresh, new revision, legacy cache with outage, invalid configuration, storage exception, draft preservation, no inert lock, cache-version guards');

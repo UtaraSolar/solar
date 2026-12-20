@@ -73,7 +73,7 @@
    const check=p=>{for(const r of p.runs)for(const ch of r.text)if(!/[\t\r\n]/.test(ch)&&!allowed.has(ch.codePointAt(0)))throw Error('自定义内容含原版字体不支持的字符 / Unsupported character in custom draft: '+ch);};
    for(const b of blocks)if(b.type==='p')check(b);else b.rows.flat().flat().forEach(check);
    if(!changedCover){const [cover]=await doc.copyPages(original,[0]);doc.addPage(cover);}
-   const W=595.28,H=841.89,M=72,BOTTOM=770,SIZE=11,LINE=14.5;
+   const W=595.28,H=841.89,M=72,BOTTOM=770,SIZE=12,LINE=14.64;
    let page,y;
    const newPage=()=>{if(doc.getPageCount()>100)throw Error('Draft exceeds 100 pages');page=doc.addPage([W,H]);y=M;};
    newPage();
@@ -115,13 +115,16 @@
        if(p.underline&&p.text.trim())page.drawLine({start:{x:px,y:py-1.3},end:{x:px+p.width,y:py-1.3},thickness:.4});
      }
    }
-   function paragraph(p){
+   function paragraph(p,next){
      if(p.id<24&&!changedCover)return;
      if(p.id===24&&changedCover&&y>M+1)newPage();
      if(p.pageBreak&&!p.text.trim()){if(y>M+1)newPage();return;}
      if(!p.text.trim()){if(y+LINE<=BOTTOM)y+=LINE;return;}
      const lines=layout(p,W-2*M),heading=/^\d+\.\s+[A-Z]|^SCHEDULE I$|^RECITALS$/.test(p.text);
-     const need=Math.min(p.before,24)+(heading?LINE*(lines.length+4)+Math.min(p.after,18):LINE*Math.min(lines.length,2));
+     const fullHeight=BOTTOM-M,bodyHeight=LINE*lines.length;
+     const nextHeight=heading&&next?.type==='p'&&next.text.trim()?Math.min(next.before,24)+LINE*layout(next,W-2*M).length:0;
+     const together=bodyHeight+Math.min(p.after,18)+nextHeight;
+     const need=Math.min(p.before,24)+(heading?(together<=fullHeight?together:LINE*(lines.length+2)):bodyHeight<=fullHeight?bodyHeight:LINE*2);
      if(y+need>BOTTOM)newPage();y+=Math.min(p.before,24);
      for(const line of lines){if(y+LINE>BOTTOM)newPage();draw(line,M,y,W-2*M);y+=LINE;}
      y+=Math.min(p.after,18);if(p.pageBreak)newPage();
@@ -156,7 +159,7 @@
      }
      y+=12;
    }
-   for(const b of blocks)b.type==='p'?paragraph(b):table(b);
+   for(let i=0;i<blocks.length;i++){const b=blocks[i];b.type==='p'?paragraph(b,blocks[i+1]):table(b);}
    const count=doc.getPageCount();
    doc.getPages().forEach((p,i)=>{
      p.drawText(`${i+1} / ${count}`,{x:W-M-35,y:32,size:8,font:fonts.regular});

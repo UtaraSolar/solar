@@ -26,8 +26,10 @@
      const picker=node('select');picker.setAttribute('aria-label',label(id));
      choices.forEach((c,i)=>{const opt=node('option',(c.origin==='ai'?'AI · ':c.origin==='conflict'?tr('待选择 · ','Choose · '):tr('本机 · ','Local · '))+(c.value||tr('无／清空','None / clear')));opt.value=String(i);picker.append(opt);});
      const evidence=node('pre',choices[0]?.evidence||tr('未定位到原文，请手动核对。','Source excerpt not located; check manually.'));
-     picker.onchange=()=>{evidence.textContent=choices[Number(picker.value)].evidence||'';check.checked=true;};
-     row.append(picker,node('small',tr('原文依据','Source evidence')),evidence);dialog.append(row);rows.push({id,check,picker,choices});
+     const edit=node(id==='address'||id==='icAddress'?'textarea':'input');edit.value=choices[0]?.value||'';edit.maxLength=id==='address'||id==='icAddress'?3000:300;edit.setAttribute('aria-label',tr('核对后修改：','Edit after review: ')+label(id));
+     picker.onchange=()=>{const choice=choices[Number(picker.value)];evidence.textContent=choice.evidence||'';edit.value=choice.value||'';check.checked=true;};
+     edit.oninput=()=>{check.checked=true;ack.checked=false;accept.disabled=true;};
+     row.append(picker,node('small',tr('确认填写值（可修改）','Confirmed value (editable)')),edit,node('small',tr('原文依据','Source evidence')),evidence);dialog.append(row);rows.push({id,check,picker,choices,edit});
     }
     if(!Object.hasOwn(result.fields,'sysPrice'))dialog.append(node('p',tr('本次未识别到可确认的总价。现有总价不会被改动，请确认它仍适用于本次报价：','No confirmed total was identified. The current total stays unchanged; confirm it applies to this quotation: ')+(getData().sysPrice||tr('（空，请手动填写）','(blank; enter manually)')),'guard'));
     for(const warning of result.warnings)dialog.append(node('p',warning[document.documentElement.lang==='en'?'en':'cn'],'guard'));
@@ -41,7 +43,7 @@
      if(accept.disabled)return;
      if(version!==getVersion()||before!==JSON.stringify(getData())){notice('表单已变化，请重新识别核对。','Form changed. Extract and review again.');dialog.close();return;}
      const selected={},origins={},evidence={...result.evidence},sourceFields={...result.fields};
-     for(const row of rows)if(row.check.checked){const c=row.choices[Number(row.picker.value)];selected[row.id]=c.value;sourceFields[row.id]=c.value;evidence[row.id]=c.evidence||'';origins[row.id]=c.origin;}
+     for(const row of rows)if(row.check.checked){const c=row.choices[Number(row.picker.value)],value=row.edit.value.trim();selected[row.id]=value;if(!Object.hasOwn(sourceFields,row.id))sourceFields[row.id]=c.value;evidence[row.id]=c.evidence||'';origins[row.id]=value===c.value?c.origin:'manual';}
      snapshot={fields:sourceFields,evidence,origins};lastSource=source;apply(selected);$('pasteText').value='';applied=true;dialog.close();refreshCopy();notice('已填入所选字段；可随时查看三方核对。','Selected fields applied. You can open the cross-check at any time.');
     };
     actions.append(cancel,accept);dialog.append(actions);dialog.addEventListener('close',()=>{dialog.remove();resolve(applied);},{once:true});document.body.append(dialog);dialog.showModal();cancel.focus();

@@ -1,19 +1,44 @@
 /* Shared AG release content: main-site and standalone update panels use this list. */
-window.AGReleaseNotes=Object.freeze([
- {id:'ag-17023',version:'170.23',date:'2026-10-06',scope:'all',zh:{title:'维修通知恢复与设备型号核对',body:'维修改为可关闭的小通知，不再锁住协议填写。关闭同一条通知后刷新不会重复显示；配置读取失败及旧维修缓存不会永久封锁 AG。逆变器选型中的功率、相数、HV／LV 提示不写入合同，真实型号及产品规格保留。主站与独立入口共用这份更新记录。'},en:{title:'Dismissible maintenance notices and equipment checks',body:'Maintenance is a dismissible notice rather than an agreement-form lock. Reloading keeps the same notice dismissed. Unavailable configuration and old maintenance cache cannot permanently lock AG. Inverter selection hints for power, phase and HV/LV are excluded from contract model text; actual model codes and product specifications remain. Main and standalone entries share these release notes.'}}
-]);
-window.AGReleaseNotes[0].zh.body+=' 独立 AG 新增轻量开屏动画，手机保留，不拦截操作。';
-window.AGReleaseNotes[0].en.body+=' Standalone AG includes a lightweight opening animation on desktop and mobile without blocking interaction.';
-window.AGReleaseNotes[0].version='170.24';
-window.AGReleaseNotes[0].zh.body+=' 加强开屏光环、步骤与字段渐入、按钮触控反馈；旧版本更新默认折叠。修正长自定义 PDF 跨页时页脚干扰成品核对的问题。';
-window.AGReleaseNotes[0].en.body+=' Added opening rings, step and field entrance motion, and touch feedback. Previous updates are collapsed by default. Fixed footer interference with cross-checking long custom PDFs across page boundaries.';
+window.AGReleaseNotes=Object.freeze([{"id":"ag-17036","version":"170.36","date":"2026-10-27","scope":"all","zh":{"title":"修复已知问题","body":"修复已知问题。"},"en":{"title":"Known issue fixes","body":"Fixed known issues."}},{"id":"ag-17035","version":"170.35","date":"2026-10-16","scope":"all","zh":{"title":"AP 多型号配置","body":"选择 AP 后可分别填写第一款、第二款型号及数量；储能设备可切换 Hybrid 或 PCS，请核对后生成。修复已知问题。"},"en":{"title":"AP multi-model configuration","body":"Select AP to enter first and second models with separate quantities. Switch storage equipment between hybrid and PCS, review the details and generate. Fixed known issues."}},{"id":"ag-17034","version":"170.34","date":"2026-10-15","scope":"all","zh":{"title":"修复已知问题","body":"修复已知问题。"},"en":{"title":"Known issue fixes","body":"Fixed known issues."}},{"id":"ag-17033","version":"170.33","date":"2026-10-15","scope":"all","zh":{"title":"修复已知问题","body":"修复已知问题。"},"en":{"title":"Known issue fixes","body":"Fixed known issues."}},{"id":"ag-17032","version":"170.32","date":"2026-10-15","scope":"all","zh":{"title":"修复已知问题","body":"修复已知问题。"},"en":{"title":"Known issue fixes","body":"Fixed known issues."}},{"id":"ag-17031","version":"170.31","date":"2026-10-12","scope":"all","zh":{"title":"修复已知问题","body":"修复已知问题。"},"en":{"title":"Known issue fixes","body":"Fixed known issues."}},{"id":"ag-17030","version":"170.30","date":"2026-10-08","scope":"all","zh":{"title":"电池型号更新","body":"新增 EVE ERP356-L18-ST 电池选项与粘贴识别。"},"en":{"title":"Battery model update","body":"Added EVE ERP356-L18-ST selection and pasted-text recognition."}},{"id":"ag-17029","version":"170.29","date":"2026-10-08","scope":"all","zh":{"title":"识别与核对优化","body":"支持中文姓名和地址识别；核对时可修改资料，确认后填入。"},"en":{"title":"Recognition and review improvements","body":"Recognise Chinese names and addresses; edit recognised details before confirming."}},{"id":"ag-17028","version":"170.28","date":"2026-10-08","scope":"all","zh":{"title":"粘贴识别优化","body":"支持更多粘贴格式，请核对识别结果后填写。"},"en":{"title":"Pasted-text recognition improvements","body":"Supports more pasted-text formats. Review the recognised details before applying."}},{"id":"ag-17027","version":"170.27","date":"2026-10-07","scope":"all","zh":{"title":"可搜索选择面板","body":"章节与设备型号可搜索选择，仍可手动填写。"},"en":{"title":"Searchable selection panels","body":"Search sections and equipment models, or enter models manually."}},{"id":"ag-17026","version":"170.26","date":"2026-10-07","scope":"all","zh":{"title":"工作台界面更新","body":"优化表单、选择面板与操作反馈。"},"en":{"title":"Workspace update","body":"Improved forms, selection panels and interaction feedback."}}]);
 document.getElementById('betaUpdates')?.addEventListener('click',()=>{
  const host=document.getElementById('changesList');if(!host)return;
  const en=document.documentElement.lang==='en';
  const history=document.createElement('details');history.className='ag-update-history';
  const summary=document.createElement('summary');summary.textContent=en?'Previous updates':'历史更新';
- history.append(summary,...Array.from(host.childNodes));
+ history.append(summary);
  host.replaceChildren(history);
- const nodes=window.AGReleaseNotes.flatMap(item=>{const heading=document.createElement('strong'),body=document.createElement('p'),content=item[en?'en':'zh'];heading.textContent=item.version+' · '+content.title;body.textContent=content.body;return [heading,body]});
- host.prepend(...nodes);
+ const publicCopy={
+  '170.30':{zh:{title:'电池型号更新',body:'新增 EVE ERP356-L18-ST 电池选项与粘贴识别。'},en:{title:'Battery model update',body:'Added EVE ERP356-L18-ST selection and pasted-text recognition.'}},
+  '170.29':{zh:{title:'识别与核对优化',body:'支持中文姓名和地址识别；核对时可修改资料，确认后填入。'},en:{title:'Recognition and review improvements',body:'Recognise Chinese names and addresses; edit recognised details before confirming.'}},
+  '170.28':{zh:{title:'粘贴识别优化',body:'支持更多粘贴格式，请核对识别结果后填写。'},en:{title:'Pasted-text recognition improvements',body:'Supports more pasted-text formats. Review the recognised details before applying.'}},
+  '170.27':{zh:{title:'可搜索选择面板',body:'章节与设备型号可搜索选择，仍可手动填写。'},en:{title:'Searchable selection panels',body:'Search sections and equipment models, or enter models manually.'}},
+  '170.26':{zh:{title:'工作台界面更新',body:'优化表单、选择面板与操作反馈。'},en:{title:'Workspace update',body:'Improved forms, selection panels and interaction feedback.'}}
+ };
+ const nodes=window.AGReleaseNotes.flatMap(item=>{const heading=document.createElement('strong'),body=document.createElement('p'),content=publicCopy[item.version]?.[en?'en':'zh']||{title:en?'Known issue fixes':'修复已知问题',body:en?'Fixed known issues.':'修复已知问题。'};heading.textContent=item.version+' · '+content.title;body.textContent=content.body;return [heading,body]});
+ host.prepend(...nodes.slice(0,2));history.append(...nodes.slice(2));
 });
+/* Internal notes are never bundled here: verified server access only. */
+(()=>{
+ let revision=0,restore=null;
+ window.addEventListener('spower-auth-change',()=>{revision++;restore?.();restore=null;});
+ document.getElementById('betaUpdates')?.addEventListener('click',async()=>{
+  const host=document.getElementById('changesList'),user=window.__v2?.ME,serial=++revision;
+  if(!host)return;
+  const publicNodes=[...host.childNodes].map(node=>node.cloneNode(true));
+  restore=()=>host.replaceChildren(...publicNodes.map(node=>node.cloneNode(true)));
+  if(!user||!window.__v2?.IS_ADMIN)return;
+  try{
+   const token=await user.getIdToken();
+   if(serial!==revision)return;
+   const endpoint=location.origin==='https://spower-internal.pages.dev'?'https://spower-ai-gateway.weiqianchan33.workers.dev':'https://spower-ai-gateway-staging.weiqianchan33.workers.dev';
+   const response=await fetch(endpoint+'/api/site/admin/release-notes',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(serial!==revision||window.__v2?.ME?.uid!==user.uid||!window.__v2?.IS_ADMIN||!Array.isArray(data.notes))return;
+   const en=document.documentElement.lang==='en',label=document.createElement('p'),history=document.createElement('details'),summary=document.createElement('summary');
+   label.textContent=en?'Administrator · full release notes':'管理员 · 完整更新说明';history.className='ag-update-history';summary.textContent=en?'Previous updates':'历史更新';history.append(summary);
+   const nodes=data.notes.filter(row=>row.date>='2026-10-07').flatMap(row=>{const title=document.createElement('strong'),body=document.createElement('p'),copy=row[en?'en':'zh'];title.textContent=row.version+' · '+copy.title;body.textContent=copy.body;return [title,body]});
+   host.replaceChildren(label,...nodes.slice(0,2),history);history.append(...nodes.slice(2));
+  }catch{/* Public notes remain available on authentication/network failure. */}
+ });
+})();

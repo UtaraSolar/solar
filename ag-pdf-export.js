@@ -28,13 +28,13 @@
     delete container.dataset.ready;
     container.textContent=en?'Loading PDF…':'正在载入 PDF…';
     try{
-      const pdfjs=await import('./vendor/pdf.min.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',assetBase).href;
+      const pdfjs=await import('./vendor/ag-pdf-legacy.min.mjs?v=17032');
+      pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/ag-pdf-legacy.worker.min.mjs?v=17032',assetBase).href;
       const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise;
-      if(run!==previewRun){await pdf.destroy();return;}
+      if(run!==previewRun){await pdf.destroy();return {state:'cancelled'};}
       previewDocument?.destroy();previewDocument=pdf;container.replaceChildren();
       for(let n=1;n<=pdf.numPages;n++){
-        if(run!==previewRun)return;
+        if(run!==previewRun)return {state:'cancelled'};
         const page=await pdf.getPage(n),base=page.getViewport({scale:1});
         const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','PDF page '+n);
         const cssWidth=Math.max(200,container.clientWidth-16),ratio=Math.min(devicePixelRatio||1,2);
@@ -44,7 +44,12 @@
         await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
       }
       container.dataset.ready='true';
-    }catch(error){if(run===previewRun)container.textContent='预览加载失败，请下载查看 / Preview unavailable. Download the PDF to review. '+error.message;}
+      return {state:'ready'};
+    }catch(error){
+      if(run!==previewRun)return {state:'cancelled'};
+      container.textContent='预览加载失败，请下载查看 / Preview unavailable. Download the PDF to review. '+error.message;
+      const failure=new Error(error.message);failure.code='preview_render_failed';throw failure;
+    }
   };
   async function fontBytes(doc,name){
     const {PDFName,PDFDict,PDFArray,decodePDFRawStream}=PDFLib;
@@ -80,8 +85,11 @@
     const bold=await doc.embedFont(await fontBytes(doc,'AGBold'),{subset:true});
     const supported=new Set(regular.getCharacterSet());
     for(const [key,value] of Object.entries(values)){
-      if([...String(value??'')].some(c=>!/[\r\n\t]/.test(c)&&!supported.has(c.codePointAt(0))))
-        throw new Error(key+' 含原版字体不支持的文字，请使用原版支持的英文填写 / Unsupported characters in this field.');
+      if([...String(value??'')].some(c=>!/[\r\n\t]/.test(c)&&!supported.has(c.codePointAt(0)))){
+        const label=({ADDRESS:'安装地址 / Installation address',IC_ADDRESS:'身份证／注册地址 / IC or registered address',CUSTNAME:'顾客／公司名称 / Customer or company name'})[key]||key;
+        const failure=new Error(label+'：公司原版 PDF 暂不支持这里的部分文字。可以填写英文或不带声调的汉语拼音，例如 CHEN WEI MING；地址请使用对应的英文／马来文地址。请按客户证件或已确认资料填写，不要随意翻译；系统不会自动改写。 / This company PDF cannot display some characters in this field. English or unaccented Hanyu Pinyin (e.g. CHEN WEI MING) is accepted. Use the corresponding English/Malay address. Follow verified customer details; no automatic transliteration is applied.');
+        failure.code='unsupported_characters';failure.field=key;throw failure;
+      }
     }
     for(const slot of template.slots){
       if(slot.paragraph===280){
@@ -90,7 +98,7 @@
         const amount=String(values.SYSPRICE??'');
         const tail=amount+' only';
         if(regular.widthOfTextAtSize(prefix,size)>slot.width||bold.widthOfTextAtSize(tail,size)>slot.width)
-          throw new Error('总价超出原版填写区域 / Total price exceeds the original field area.');
+          {const failure=new Error('总价超出原版填写区域 / Total price exceeds the original field area.');failure.code='original_field_overflow';failure.field='SYSPRICE';throw failure;}
         const y=page.getHeight()-slot.baseline;
         page.drawText(prefix,{x:slot.x,y,size,font:regular});
         page.drawText(tail,{x:slot.x,y:y-14.64,size,font:bold});
@@ -98,12 +106,22 @@
         page.drawLine({start:{x:start,y:y-16},end:{x:start+bold.widthOfTextAtSize('only',size),y:y-16},thickness:.6});
         continue;
       }
-      const text=slot.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>String(values[key]??''));
+      const text=slot.text.replace(/\{\{(\w+)\}\}/g,(_,key)=>{
+        const value=String(values[key]??'');
+        // An address newline is formatting, not omitted content. Rewrap within
+        // the verified fixed region rather than spending a line on every paste break.
+        return ['ADDRESS','IC_ADDRESS'].includes(key)?value.replace(/\s+/g,' ').trim():value;
+      });
       const font=slot.bold?bold:regular;
       let size=slot.size,lines=wrap(text,font,size,slot.width);
       const fits=()=>lines.length<=slot.maxLines&&lines.every(line=>font.widthOfTextAtSize(line,size)<=slot.width);
-      while(!fits()&&size>10){size=Math.max(10,size-.25);lines=wrap(text,font,size,slot.width);}
-      if(!fits())throw new Error('第 '+(slot.page+1)+' 页 '+slot.text.replace(/[{}]/g,'')+' 内容过长，请精简 / Text exceeds the original field area.');
+      const addressField=/\{\{(?:IC_ADDRESS|ADDRESS)\}\}/.test(slot.text);
+      while(!fits()&&size>10&&!addressField){size=Math.max(10,size-.25);lines=wrap(text,font,size,slot.width);}
+      if(!fits()){
+        const key=slot.text.match(/\{\{(\w+)\}\}/)?.[1]||'',address=['ADDRESS','IC_ADDRESS'].includes(key);
+        const failure=new Error(address?'第 '+(slot.page+1)+' 页 '+(key==='IC_ADDRESS'?'身份证／注册地址':'安装地址')+' 超出原版 PDF 区域。完整地址已保留，请下载 Word 核对排版，不要删减真实地址。 / Full address retained. Download Word to review; the original PDF field is too small.':'第 '+(slot.page+1)+' 页填写区域不足。完整资料已保留，请下载 Word 核对排版，不要删减真实资料。 / Full details retained. Download Word to review; the original PDF field is too small.');
+        failure.code='original_field_overflow';failure.field=key;failure.page=slot.page+1;throw failure;
+      }
       const page=doc.getPages()[slot.page];
       lines.forEach((line,i)=>page.drawText(line,{x:slot.x,y:page.getHeight()-slot.baseline-i*14.64,size,font,color:PDFLib.rgb(0,0,0)}));
     }
