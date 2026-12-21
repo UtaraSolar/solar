@@ -4,9 +4,14 @@
  const fieldPatterns={custName:/^(?:name|customer|姓名|客户|顾客)/i,icNo:/^(?:nric|ic\b|身份证|registration)/i,address:/address|地址/i,invoiceNo:/invoice|quotation|\bSP\d|\bQT\d|单号/i,agreeDateIso:/date|日期/i,sysSize:/kwp|容量/i,sysPrice:/RM|total|amount|合计|总价/i,panelModel:/panel|longi|trina|jinko|solar|面板/i,panelQty:/pcs|panels|panel.*qty|片/i,inverterModel:/inverter|deye|sungrow|SUN-|MG\d|SH\d|逆变器/i,pcsModel:/pcs|PCS/i,batteryModel:/dyness|battery|powerbrick|电池/i,batteryQty:/battery|dyness|powerbrick|unit|电池/i,systemType:/hybrid|micro|逆变器|inverter/i};
  const norm=s=>String(s??'').normalize('NFKC').toUpperCase().replace(/[\s(),]/g,'');
  function equal(field,a,b){
+  if(field==='panelQty'){
+   const split=s=>String(s??'').normalize('NFKC').trim().match(/^(\d+)\s*\+\s*(\d+)\s*(?:pcs?|(?:solar )?panels?|片)?$/i);
+   const pa=split(a),pb=split(b);
+   if(pa&&pb)return Number(pa[1])===Number(pb[1])&&Number(pa[2])===Number(pb[2]);
+  }
   if(['sysPrice','sysSize','panelQty','batteryQty'].includes(field)){
    const parse=s=>{const m=String(s??'').trim().replace(/,/g,'').match(/^(?:RM\s*)?(\d+(?:\.\d+)?)\s*(?:KWP|PCS?|UNITS?)?$/i);return m?Number(m[1]):NaN;};
-   const x=parse(a),y=parse(b);if(Number.isFinite(x)&&Number.isFinite(y))return Math.abs(x-y)<1e-8;
+   const x=parse(field==='panelQty'?AGCore.normalizePanelPromo(a):a),y=parse(field==='panelQty'?AGCore.normalizePanelPromo(b):b);if(Number.isFinite(x)&&Number.isFinite(y))return Math.abs(x-y)<1e-8;
   }
   return norm(a)===norm(b);
  }

@@ -186,6 +186,28 @@ function parseAmount(value){
 function quantityTokens(value){
  return [...String(value).replace(/[−–—]/g,'-').matchAll(/(?:^|[\s(=:×])(?:x\s*)?([+-]?[ \t]*\d[\d.,/]*(?:[ \t]+\d[\d.,/]*)*(?:\s*-\s*\d+)?|x+)\s*(?:units?|pcs?|panels?)\b/gi)].map(m=>{const raw=m[1].trim();return {raw,value:/^\d+$/.test(raw)&&Number.isSafeInteger(Number(raw))&&Number(raw)>0?Number(raw):null};});
 }
+function normalizePanelPromo(value){
+ const raw=String(value??'').trim();
+ const m=raw.match(/^(\d+)[ \t]*[+＋][ \t]*(\d+)[ \t]*(?:pcs?|(?:solar )?panels?|片)?$/i);
+ if(!m)return raw;
+ const a=Number(m[1]),b=Number(m[2]);
+ return a>0&&b>0&&Number.isSafeInteger(a+b)?(a+b)+' PCS':raw;
+}
+function panelPromoDisplay(value){
+ const raw=String(value??'').trim(),m=raw.match(/^(\d+)[ \t]*[+＋][ \t]*(\d+)[ \t]*(?:pcs?|(?:solar )?panels?|片)?$/i);
+ return m&&normalizePanelPromo(raw)!==raw?Number(m[1])+'+'+Number(m[2])+' PCS':'';
+}
+function panelRowPromo(line){
+ const m=String(line).match(/^([\s\S]*?\b\d{2,4}\s*wp?\b[ \t]*)(.*)$/i);
+ if(!m)return '';
+ const suffix=m[2].replace(/[ \t]*[（(][ \t]*\d+(?:\.\d+)?[ \t]*kwp[ \t]*[）)][ \t]*$/i,'').trim();
+ const original=suffix.replace(/^[（(][ \t]*|[ \t]*[）)]$/g,'');
+ return panelPromoDisplay(original);
+}
+function panelRowQuantitySource(line){
+ const promo=panelRowPromo(line);
+ return promo?' '+normalizePanelPromo(promo):line;
+}
 function joinModelLines(value){return String(value).replace(/([A-Z0-9]-)[ \t]*\r?\n[ \t]*([A-Z0-9]+(?:[-.][A-Z0-9]+)*)(?=\s|$)/gi,'$1$2');}
 
 // Local, deterministic extraction. No price calculation, catalogue substitution,
@@ -254,10 +276,11 @@ function parseDetailed(source){
   const m=panelLine.match(/\b(LONGI|TRINA|JINKO|JA\s*SOLAR|CANADIAN|RISEN)\b(.*)/i),w=m[2].match(/\b(\d{2,4})\s*wp?\b/i);
   const before=m[2].slice(0,w.index).replace(/\bsolar\b/ig,'').replace(/[():]/g,' ').trim();
   fields.panelModel=m[1].toUpperCase()+(before?' '+before:'')+' '+w[1]+'W';
-  const q=quantityTokens(panelLine);if(q.length===1&&q[0].value)fields.panelQty=q[0].value+' PCS';
+  const q=quantityTokens(panelRowQuantitySource(panelLine));if(q.length===1&&q[0].value)fields.panelQty=panelRowPromo(panelLine)||q[0].value+' PCS';
  }
- const panelCount=label('number of panels|panel (?:qty|quantity)|太阳能板数量');
- if(panelCount&&/^\d+\s*(?:pcs?|panels?)?$/i.test(panelCount))fields.panelQty=parseInt(panelCount,10)+' PCS';
+ const panelCountRaw=label('number of panels|panel (?:qty|quantity)|太阳能板数量');
+ const panelCount=normalizePanelPromo(panelCountRaw);
+ if(panelCount&&/^\d+\s*(?:pcs?|panels?)?$/i.test(panelCount))fields.panelQty=panelPromoDisplay(panelCountRaw)||(panelPromoDisplay(fields.panelQty)&&normalizePanelPromo(fields.panelQty)===parseInt(panelCount,10)+' PCS'?fields.panelQty:parseInt(panelCount,10)+' PCS');
  if(!fields.panelQty){const q=lines.find(s=>/^\d+\s*(?:pcs?|panels?)\s*(?:solar panels?)?$/i.test(s));if(q)fields.panelQty=parseInt(q,10)+' PCS';}
  const invIndex=lines.findIndex(s=>/\binverter\b|逆变器/i.test(s));
  if(invIndex>=0){
@@ -292,7 +315,7 @@ function parseDetailed(source){
  const batteryRows=lines.filter(s=>/^(?:DYNESS\b|POWERBRICK\b|BATTERY(?:\s+(?:BRAND|ENERGY))?\b|电池)/i.test(s)&&!/^(?:battery|电池)\s*[:\s]*$/i.test(s));
  if(batteryRows.length>1){delete fields.batteryModel;delete fields.batteryQty;warn('出现多行电池资料，请人工确认型号与数量，未自动选择第一款。','Multiple battery rows found; confirm models and quantities manually. The first row was not selected.');}
  for(const [field,block]of [['panelQty',panelLine||'']]){
-  const tokens=quantityTokens(block);
+  const tokens=quantityTokens(panelRowQuantitySource(block));
   if(tokens.length>1||tokens.some(t=>t.value===null&&!/^x+$/i.test(t.raw))){delete fields[field];warn('数量格式不明确，未自动填入：'+field,'Invalid or ambiguous quantity; not imported: '+field);}
  }
  // Prefer explicit contract totals. A malformed total never falls back to equipment prices.
@@ -366,5 +389,5 @@ function agOfficialValues(d){
   return map;
 }
 function equipmentContractText(value){return String(value||'').replace(/\s*\(\d+(?:\.\d+)?\s*kW,\s*(?:Single|Three)\s+Phase(?:\s+(?:HV|LV))?\)\s*$/i,'').trim();}
-window.AGCore=Object.freeze({model:equipmentContractText,values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,joinModelLines});
+window.AGCore=Object.freeze({model:equipmentContractText,values:agOfficialValues,word:buildOfficialAgreementPackage,parse:parsePastedText,parseDetailed,date:fmtAgreementLongDate,amount:parseAmount,quantityTokens,normalizePanelPromo,joinModelLines});
 })();

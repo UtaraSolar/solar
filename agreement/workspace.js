@@ -164,7 +164,7 @@ function equipmentPicker(id,container){
 }
 function capacitySuggestion(){
  const watts=$('panelModel').value.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*W(?:p)?\b/i);
- const qty=$('panelQty').value.trim().match(/^(\d+)\s*(?:pcs?|panels?|片)?$/i);
+ const qty=AGCore.normalizePanelPromo($('panelQty').value).match(/^(\d+)\s*(?:pcs?|panels?|片)?$/i);
  if(!watts||!qty||+watts[1]<=0||+qty[1]<=0)return null;
  const kwp=Number((+watts[1]*+qty[1]/1000).toFixed(6));
  return {watts:+watts[1],qty:+qty[1],kwp,rounded:(Math.round((kwp+Number.EPSILON)*100)/100).toFixed(2)};
