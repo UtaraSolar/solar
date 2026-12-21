@@ -1,0 +1,8 @@
+import {createRemoteJWKSet,jwtVerify} from 'jose'
+const accessKeySets=new Map<string,ReturnType<typeof createRemoteJWKSet>>();
+function accessKeys(domain:string){let keys=accessKeySets.get(domain);if(!keys){keys=createRemoteJWKSet(new URL(domain+'/cdn-cgi/access/certs'));if(accessKeySets.size<4)accessKeySets.set(domain,keys)}return keys}
+export interface AccessConfig {ACCESS_TEAM_DOMAIN?:string;ACCESS_AUD?:string;ACCESS_ADMIN_EMAILS?:string;ACCESS_TECHNICIAN_EMAILS?:string}
+export type Role='Admin'|'Technician'|'Viewer'
+export function roleForEmail(email:string,env:AccessConfig):Role{const match=(s?:string)=>(s??'').split(',').map(x=>x.trim().toLowerCase()).includes(email.toLowerCase());return match(env.ACCESS_ADMIN_EMAILS)?'Admin':match(env.ACCESS_TECHNICIAN_EMAILS)?'Technician':'Viewer'}
+export async function authorize(request:Request,env:AccessConfig):Promise<{email:string;role:Role}|null>{if(!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_TEAM_DOMAIN))return null;const token=request.headers.get('Cf-Access-Jwt-Assertion')??request.headers.get('Cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('CF_Authorization='))?.slice('CF_Authorization='.length);if(!token)return null;try{const jwks=accessKeys(env.ACCESS_TEAM_DOMAIN);const {payload}=await jwtVerify(token,jwks,{issuer:env.ACCESS_TEAM_DOMAIN,audience:env.ACCESS_AUD,algorithms:['RS256'],requiredClaims:['exp','iat','sub','email']});if(typeof payload.email!=='string')return null;return {email:payload.email,role:roleForEmail(payload.email,env)}}catch{return null}}
+

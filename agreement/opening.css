@@ -1,0 +1,80 @@
+.ag-opening.beta-opening{display:none!important}
+#agIntro[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;overflow:hidden;background:radial-gradient(ellipse at center,var(--tint),#041219 85%);color:#ffe1a1}
+#agIntro::backdrop{background:transparent!important;animation:none!important;transition:none!important;backdrop-filter:none!important}
+#agIntro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#agIntro strong{font:700 28px system-ui;letter-spacing:.2em}
+#agIntro div{font:italic bold clamp(24px,4vw,46px) Georgia,serif}
+#agIntro small{letter-spacing:.23em;font:600 11px system-ui;color:#fff2d3}
+#agIntro video~div{display:none}
+#agIntro video~small{position:absolute;bottom:16%;background:#071c20df;border-radius:24px;padding:9px 16px;letter-spacing:.18em}
+#agOpeningSkip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:20px;min-height:44px;background:#0a191fea;color:#ffdf95;border:1px solid #d4b46c;border-radius:22px;padding:8px 18px;z-index:2;touch-action:manipulation;cursor:pointer}
+@media(max-height:480px){#agIntro video~small{bottom:18px;left:10px;font-size:9px}}
+@media print{#agIntro[open],#agIntro::backdrop{display:none!important}}
+#agIntro.festive-live[open]{background:linear-gradient(#05112a,#0b2b58 42%,#061529 69%,#010714);overflow:hidden}
+.brand-opening#agIntro .opening-skip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font:inherit;cursor:pointer}
+#agIntro .xmas26-intro {position:fixed; inset:0; width:100%;height:100%;object-fit:cover;pointer-events:none}
+        #agIntro .xmas26-intro {z-index:5;opacity:1;object-fit:contain;background:transparent}
+        .brand-opening#agIntro > .xmas26-logo {
+          position:absolute; z-index:6; pointer-events:none;
+          top:calc(env(safe-area-inset-top,0px) + clamp(10px,2.5vh,32px));
+          left:calc(env(safe-area-inset-left,0px) + clamp(12px,2.5vw,48px));
+          width:clamp(108px,16vw,240px); height:auto; max-width:32vw;
+          filter:drop-shadow(0 2px 7px #000a);
+          animation:xmas26-logo-in .55s ease-out both;
+        }
+        @keyframes xmas26-logo-in {from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+        .brand-opening#agIntro:has(.xmas26-intro) .opening-skip {z-index:6}
+        body .brand-opening#agIntro .opening-skip{
+ display:inline-flex!important;justify-content:center;align-items:center;gap:10px;min-height:45px;padding:10px 18px!important;
+ border:1px solid #ffdc95!important;border-radius:14px!important;
+ background:linear-gradient(#c63646,#97162f)!important;color:#fff9e7!important;
+ box-shadow:inset 0 2px #fff3,0 3px 0 #640f24,0 6px 13px #0003!important;
+ font-weight:650!important;transition:filter .2s,transform .2s}
+body #agIntro .opening-skip::before{content:'❄'!important;position:static!important;background:none!important;color:#ffe6ab;font:20px/1 Georgia,serif;width:auto;height:auto;transform:none!important}
+#agIntro.brand-opening.festive-live .opening-skip{font:650 15px/1.65 Arial,"Microsoft YaHei",sans-serif}
+.brand-opening#agIntro.festive-live>:not(.xmas26-intro,.xmas26-logo,.opening-skip,.christmas-spark){visibility:hidden}
+.brand-opening#agIntro.festive-live>.xmas26-logo{pointer-events:auto;cursor:pointer;animation:appear-logo .32s ease-out both}
+@keyframes appear-logo{from{opacity:0}to{opacity:1}}
+.christmas-spark{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+@media(max-aspect-ratio:1/1){
+ .brand-opening#agIntro.festive-live>.xmas26-logo{width:min(51vw,31dvh);max-width:none;left:50%;transform:translate(-50%,-50%);top:calc(25% - 14.0625vw)}
+ .brand-opening#agIntro.festive-live>.opening-skip{left:50%;right:auto;transform:translateX(-50%);bottom:max(6dvh,env(safe-area-inset-bottom))}
+}
+@media(max-height:440px) and (orientation:landscape){
+ body .brand-opening#agIntro.festive-live .opening-skip{min-height:34px;padding:6px 10px!important;bottom:10px;right:max(12px,env(safe-area-inset-right));font-size:11px}
+}
+@media(max-aspect-ratio:16/9){
+ .brand-opening#agIntro.festive-live>.xmas26-intro{height:56.25vw;top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 8%,#000 96%,transparent)}
+}
+@media(aspect-ratio > 16/9){
+ .brand-opening#agIntro.festive-live>.xmas26-intro{width:177.777778dvh;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+}
+.festive-live .first-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.brand-opening#agIntro.festive-live>.xmas26-logo{position:absolute;z-index:6;height:auto}
+@media(min-aspect-ratio:1/1){.brand-opening#agIntro.festive-live>.xmas26-logo{top:3%;left:3%;width:16vw}}
+@media(aspect-ratio:1/1){.brand-opening#agIntro.festive-live>.xmas26-logo{left:50%;top:11%;width:31vw}}
+
+/* Keep the feathered film edges over an opaque sky throughout startup. */
+.brand-opening#agIntro {
+  background:linear-gradient(#05112a,#0b2b58 42%,#061529 69%,#010714);
+}
+@media (min-aspect-ratio:16/10) and (max-aspect-ratio:2/1) {
+  .brand-opening#agIntro.festive-live > .xmas26-intro,
+  .brand-opening#agIntro > .first-frame {
+    inset:0;
+    width:100%;
+    height:100%;
+    transform:none;
+    object-fit:cover;
+    mask-image:none;
+  }
+}
+
+@media(max-aspect-ratio:3/4){
+ .brand-opening#agIntro.festive-live>.xmas26-intro,
+ .brand-opening#agIntro>.first-frame{
+   width:100%;height:min(106vw,58dvh);top:50%;transform:translateY(-50%);object-fit:cover;
+   mask-image:linear-gradient(transparent,#000 8%,#000 96%,transparent)
+ }
+ .brand-opening#agIntro.festive-live>.xmas26-logo{top:11%;width:min(46vw,28dvh)}
+}

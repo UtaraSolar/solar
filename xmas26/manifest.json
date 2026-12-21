@@ -1,0 +1,49 @@
+{
+  "version": "2026.12.15-1",
+  "timezone": "Asia/Kuala_Lumpur",
+  "windows": [
+    [
+      "christmas",
+      "2026-12-15",
+      "2026-12-27"
+    ],
+    [
+      "countdown",
+      "2026-12-27",
+      "2027-01-04"
+    ],
+    [
+      "cny",
+      "2027-01-30",
+      "2027-02-21"
+    ],
+    [
+      "raya",
+      "2027-03-08",
+      "2027-03-13"
+    ]
+  ],
+  "endExclusive": true,
+  "files": [
+    {
+      "path": "xmas26/season-pack.mjs",
+      "sha256": "c41ce959bc5e96be95e6c31db552d52aec382024d32a4b3c598ab6107c122a11"
+    },
+    {
+      "path": "xmas26/dates.mjs",
+      "sha256": "457268b916cdea2eccd1390af873b14065c845dcf2c92c093704e88b31aff388"
+    },
+    {
+      "path": "xmas26/background.mp4",
+      "sha256": "ddcd8f130da7cdd2816fb56823d9c321ba6aeb9f88b3a4b38bf53fb06a5dc661"
+    },
+    {
+      "path": "agreement/festival/xmas26/intro.mp4",
+      "sha256": "4d1cd80938a384d9625cd03ca096097ef88e1f02c77453d031ef12cf92836245"
+    },
+    {
+      "path": "agreement/festival/xmas26/first.jpg",
+      "sha256": "960bbba1d935f2e4d56abd29e39c3a9ed076974ad4abd78d118e6bfe0f69719b"
+    }
+  ]
+}

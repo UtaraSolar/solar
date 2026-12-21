@@ -1,0 +1,120 @@
+{
+  "version": "2026-11-02",
+  "originalDocxSha256": "3309af234fbc241269110e2e29b9dcea4ef1fa2101238f88ec194a005cf96833",
+  "originalPdfSha256": "83b8d90110347bec5393730aebc16bdbdda47279dd23220bdceb138f2035bb63",
+  "wordSha256": "8a5bbea3e91f997a8d9d08d722ef080065461ae23078c06822e73f0070dc7c88",
+  "pdfSha256": "59d1ea8a4e223a3f27f7636f9644871590b2cf1702f07c316940ba43db924dd4",
+  "pages": 3,
+  "slots": [
+    {
+      "page": 0,
+      "field": "invoiceNo",
+      "x": 248,
+      "top": 238.25,
+      "width": 270,
+      "height": 24,
+      "size": 11.52,
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "page": 0,
+      "field": "agreeDateIso",
+      "x": 248,
+      "top": 269.33,
+      "width": 270,
+      "height": 24,
+      "size": 11.52,
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "page": 0,
+      "field": "custName",
+      "x": 248,
+      "top": 300.53,
+      "width": 270,
+      "height": 24,
+      "size": 11.52,
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "page": 0,
+      "field": "icNo",
+      "x": 248,
+      "top": 331.97,
+      "width": 270,
+      "height": 24,
+      "size": 11.52,
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "page": 0,
+      "field": "address",
+      "x": 248,
+      "top": 353.33,
+      "width": 282,
+      "height": 110,
+      "size": 11.52,
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "page": 2,
+      "field": "clientSigner",
+      "x": 371,
+      "top": 550.3,
+      "width": 157,
+      "height": 25,
+      "size": 9.96,
+      "bold": false,
+      "align": "left"
+    },
+    {
+      "page": 2,
+      "field": "companySigner",
+      "x": 137.74978637695312,
+      "top": 549.3652954101562,
+      "width": 145,
+      "height": 20,
+      "size": 9.96,
+      "bold": false,
+      "align": "left"
+    },
+    {
+      "page": 2,
+      "field": "companyPosition",
+      "x": 137.32142639160156,
+      "top": 578.6453247070312,
+      "width": 145,
+      "height": 20,
+      "size": 9.96,
+      "bold": false,
+      "align": "left"
+    },
+    {
+      "page": 2,
+      "field": "companySignDate",
+      "x": 137.74978637695312,
+      "top": 607.5653076171875,
+      "width": 145,
+      "height": 20,
+      "size": 9.96,
+      "bold": false,
+      "align": "left"
+    },
+    {
+      "page": 2,
+      "field": "clientSignDate",
+      "x": 370.69024658203125,
+      "top": 578.8853149414062,
+      "width": 159.30975341796875,
+      "height": 20,
+      "size": 9.96,
+      "bold": false,
+      "align": "left"
+    }
+  ]
+}

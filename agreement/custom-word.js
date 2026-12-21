@@ -57,12 +57,12 @@
   // Split only the generated commercial suffix; never leave these lines inside
   // the inverter's justified paragraph. Original runs and custom text are retained.
   const extra=window.AGCommercial?.extraLines(data)||[];
-  if(extra.length){
+  if(extra.length||window.AGCommercial?.hasGroupedInverters(data)){
    const entries=await AGClauses.entries(),target=entries.find(p=>p.section==='SCHEDULE I'&&p.fields.includes('INVERTER'));
    const suffix='\n'+extra.join('\n');let ordinal=-1;
-   body=body.replace(/<w:p\b[^>]*\/>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,p=>{
+   if(extra.length)body=body.replace(/<w:p\b[^>]*\/>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,p=>{
     if('p'+(++ordinal)!==target?.id)return p;
-    const before=[...p.matchAll(token)].map(m=>visible(m[0])).join('');if(!before.endsWith(suffix))throw Error('Commercial equipment suffix mismatch');
+    const before=[...p.matchAll(token)].map(m=>visible(m[0])).join('');if(!before.endsWith(suffix)){if(window.AGCommercial?.hasGroupedInverters(data))return p;throw Error('Commercial equipment suffix mismatch');}
     const original=patchParagraph(p,before.slice(0,-suffix.length));
     const pr=(p.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)?.[0]||'<w:pPr/>').replace(/<w:jc\b[^>]*\/>/,'<w:jc w:val="left"/>');
     return original+extra.map(line=>'<w:p>'+pr+'<w:r><w:t xml:space="preserve">'+escape(line)+'</w:t></w:r></w:p>').join('');

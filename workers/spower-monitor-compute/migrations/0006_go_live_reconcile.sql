@@ -1,0 +1,3 @@
+-- Retain explicit/manual choices while reconciling stations discovered after original go-live.
+UPDATE monitoring_policies SET mode='active',reason='new_discovery',activated_at=(SELECT first_seen_at FROM stations WHERE id=station_id),stable_since=strftime('%Y-%m-%dT%H:%M:%fZ','now'),next_poll_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reason='legacy' AND station_id IN (SELECT id FROM stations WHERE first_seen_at>(SELECT go_live_at FROM monitor_settings WHERE id='default'));
+UPDATE stations SET monitoring_enabled=1 WHERE id IN (SELECT station_id FROM monitoring_policies WHERE mode<>'archived');

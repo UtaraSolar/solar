@@ -1,0 +1,4 @@
+// The existing UI role controls visibility only; the gateway re-verifies identity.
+function install(){const anchor=document.querySelector('#adVisits');if(!anchor||document.querySelector('#rebateAdminEntry')||!window.__v2?.IS_ADMIN)return;const button=document.createElement('button');button.id='rebateAdminEntry';button.className='kb-btn';button.type='button';button.textContent='回扣协议／补发 · Rebate agreement';anchor.parentElement.after(button);button.onclick=async()=>{if(!window.__v2?.IS_ADMIN||!window.__v2?.ME)return;const {openWorkspace}=await import('./ui.mjs');await openWorkspace({getToken:async()=>window.__v2?.IS_ADMIN?await window.__v2.ME?.getIdToken(true):null});};}
+// Retired company guarantee: administrator reissue is also closed.
+document.querySelector('#rebateAdminEntry')?.remove();

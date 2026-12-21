@@ -1,0 +1,23 @@
+const KEY='spower-ag-library-v1';
+const fields=new Set('agreementTemplateVersion invoiceNo agreeDateIso custName icNo address icAddress sysSize sysPrice panelModel panelQty systemType inverterModel pcsModel apStorageMode inverterQty microModel2 microQty2 hybridModel hybridQty pcsQty pcsAmount sbduModel sbduQty sbduAmount rsdModel rsdQty rsdAmount equipmentNotes batteryModel batteryQty salesName companySignerTitle companyWitness companyWitnessIc customerWitness customerWitnessIc'.split(' '));
+function clean(input){
+ if(!input||input.format!=='spower-ag-beta'||input.version!==1||input.template!=='2026-09-03')throw Error('Unsupported template / 不兼容的母版版本');
+ if(!input.data||typeof input.data!=='object'||Array.isArray(input.data))throw Error('Invalid draft data / 草稿资料不正确');
+ const data={};for(const [key,value]of Object.entries(input.data)){if(!fields.has(key)||typeof value!=='string'||value.length>10000)throw Error('Unsupported draft field / 草稿栏位不受支持');data[key]=value;}
+ const changes={};if(input.changes&&(!Array.isArray(input.changes)&&typeof input.changes==='object')){for(const [key,value]of Object.entries(input.changes)){if(!/^p\d+$/.test(key)||typeof value!=='string'||value.length>20000)throw Error('Invalid clause / 条款内容不正确');changes[key]=value;}}else if(input.changes)throw Error('Invalid clauses / 条款格式不正确');
+ const result={format:'spower-ag-beta',version:1,template:input.template,savedAt:typeof input.savedAt==='string'?input.savedAt.slice(0,100):'',data,changes};if(input.templateRevision!==undefined){if(!['2026-09-03','2026-11-12'].includes(input.templateRevision))throw Error('Unsupported template revision / 不支持的母版修订版本');result.templateRevision=input.templateRevision;}if(JSON.stringify(result).length>300000)throw Error('Draft too large: export a backup / 草稿过大，请先导出备份');return result;
+}
+export function copyForNewCustomer(input){const result=clean(input);for(const key of ['custName','icNo','address','icAddress','invoiceNo','agreeDateIso','customerWitness','customerWitnessIc','equipmentNotes'])result.data[key]='';result.changes={};return result;}
+export function createDraftLibrary(storage){
+ function read(){const raw=storage.getItem(KEY);if(!raw)return {version:1,entries:[]};let parsed;try{parsed=JSON.parse(raw);}catch{throw Error('Draft library is damaged; existing data was not changed / 草稿库读取失败，旧资料未修改');}
+  if(parsed?.version!==1||!Array.isArray(parsed.entries)||parsed.entries.length>20)throw Error('Unsupported draft library / 草稿库格式不受支持');
+  const ids=new Set();for(const entry of parsed.entries){if(typeof entry.id!=='string'||entry.id.length>100||ids.has(entry.id)||!Array.isArray(entry.snapshots)||!entry.snapshots.length||entry.snapshots.length>5)throw Error('Invalid draft library / 草稿库格式不正确');ids.add(entry.id);let previous=0;for(const record of entry.snapshots){if(!Number.isSafeInteger(record.revision)||record.revision<=previous||typeof record.savedAt!=='string')throw Error('Invalid history / 版本记录不正确');previous=record.revision;record.snapshot=clean(record.snapshot);}}
+  return parsed;
+ }
+ return {
+  list(query=''){const q=String(query).trim().toLowerCase();return read().entries.map(entry=>{const last=entry.snapshots.at(-1);return {id:entry.id,custName:last.snapshot.data.custName||'',invoiceNo:last.snapshot.data.invoiceNo||'',template:last.snapshot.templateRevision||last.snapshot.data.agreementTemplateVersion||last.snapshot.template,updatedAt:last.savedAt,revision:last.revision,revisions:entry.snapshots.map(r=>({revision:r.revision,savedAt:r.savedAt}))};}).filter(e=>!q||(e.custName+' '+e.invoiceNo).toLowerCase().includes(q)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));},
+  save(snapshot,{id}={}){const value=clean(snapshot),library=read();let entry=id?library.entries.find(e=>e.id===id):null;if(id&&!entry)throw Error('Draft no longer exists / 草稿已不存在');if(!entry){if(library.entries.length>=20)throw Error('20 drafts reached: export or delete a selected draft / 已有20份草稿，请先导出或删除选定草稿');entry={id:crypto.randomUUID(),snapshots:[]};library.entries.push(entry);}const revision=(entry.snapshots.at(-1)?.revision||0)+1;entry.snapshots.push({revision,savedAt:new Date().toISOString(),snapshot:value});entry.snapshots=entry.snapshots.slice(-5);storage.setItem(KEY,JSON.stringify(library));return entry.id;},
+  load(id,revision){const entry=read().entries.find(e=>e.id===id),record=revision===undefined?entry?.snapshots.at(-1):entry?.snapshots.find(r=>r.revision===revision);if(!record)throw Error('Draft version not found / 找不到草稿版本');return clean(record.snapshot);},
+  remove(id){const library=read();library.entries=library.entries.filter(e=>e.id!==id);storage.setItem(KEY,JSON.stringify(library));}
+ };
+}

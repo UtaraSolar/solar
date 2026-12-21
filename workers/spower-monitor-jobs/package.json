@@ -1,0 +1,36 @@
+{
+  "name": "spower-monitor",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check:worker": "tsc -p tsconfig.worker.json",
+    "test:schema": "node tests/schema-check.mjs",
+    "test:browser": "node tests/browser-check.mjs",
+    "build:pages": "npm run build && esbuild worker/pages.ts --bundle --format=esm --platform=browser --outfile=dist/_worker.js",
+    "dev:api": "wrangler dev --env local --ip 127.0.0.1 --port 8787"
+  },
+  "dependencies": {
+    "jose": "^6.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260930.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.2",
+    "wrangler": "^4.144.0"
+  }
+}

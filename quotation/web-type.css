@@ -1,0 +1,94 @@
+/* Web typography only. PDF document and preview typography remain unchanged. */
+.centre-return-menu{position:relative}.centre-return-menu summary{cursor:pointer;list-style:none;padding:9px 12px;border:1px solid #344253;border-radius:8px;color:#e0c48e;white-space:nowrap}.centre-return-menu summary::-webkit-details-marker{display:none}.centre-return-menu nav{position:absolute;top:calc(100% + 8px);left:0;min-width:210px;padding:8px;background:#131e2c;border:1px solid #45556b;border-radius:12px;box-shadow:0 15px 32px #0006;z-index:100}.centre-return-menu nav a{display:block;padding:12px;border-radius:6px;text-decoration:none}.centre-return-menu nav a:hover{background:#243044;color:#e0c48e}
+/* Consistent navigation and readable local records/settings. */
+#quote-app .plan-card .plan-battery{background:#243044;border:1px solid #45556b;color:#e0c48e}
+#quote-app .plan-card .plan-kicker{color:#d8bf91}
+#quote-app .empty-result>span{background:#243044;border:1px solid #45556b;color:#e0c48e}
+#quote-app .app-header{background:rgba(11,17,26,.94);backdrop-filter:blur(16px)}
+#quote-app #quote-result{scroll-margin-top:176px}
+#quote-app .top-tabs{position:sticky;top:88px;z-index:35;width:calc(100% - 40px);max-width:1240px;margin:12px auto;padding:8px 12px;justify-content:flex-start;gap:8px;border:1px solid #344253;border-radius:16px;box-shadow:0 12px 32px #0005,inset 0 1px 0 #d7b97912;background:rgba(16,25,38,.94);backdrop-filter:blur(18px)}
+#quote-app .top-tabs button{min-height:46px;padding:0 22px;border:1px solid transparent;border-radius:8px}
+#quote-app .top-tabs button:hover{background:#172334;color:#f0ede6}
+#quote-app .top-tabs button.active{background:#243044;border-color:#695a3d;color:#e6c78b}
+#quote-app .top-tabs button:focus-visible{outline:2px solid #d5b575;outline-offset:2px}
+#quote-app .records-page,#quote-app .settings-page{max-width:1200px;margin:30px auto;padding:0 20px}
+#quote-app .records-page h1,#quote-app .settings-page h1{font-size:32px;font-weight:800;color:#f0ede6}
+#quote-app .records-page>p,#quote-app .settings-page .page-title p{color:#bdc8d7;font-size:15px;line-height:1.7}
+#quote-app .record-card{background:#131e2c;border:1px solid #344253;border-radius:12px;padding:24px;gap:16px}
+#quote-app .record-card h3{color:#f0ede6;flex-basis:100%;font-size:20px}
+#quote-app .record-card p{color:#bdc8d7;line-height:1.7}
+#quote-app .records-page button,#quote-app .settings-actions button{background:#243044;border:1px solid #586445;color:#e6c78b;font-size:15px;font-weight:700;min-height:44px;border-radius:8px}
+#quote-app .records-page button:hover,#quote-app .settings-actions button:hover{background:#304057}
+#quote-app .settings-version-note{max-width:1160px;margin:24px auto 0;background:#192434;border:1px solid #344253;color:#c5d0df;font-size:14px;line-height:1.8}
+#quote-app .settings-warning{background:#241f17;border-color:#695a3d}
+#quote-app .settings-warning strong{color:#e6c78b;font-size:15px}
+#quote-app .settings-warning p{color:#d2c3a6;font-size:14px;line-height:1.8}
+#quote-app .settings-grid,#quote-app .inverter-settings,#quote-app .settings-card{background:#131e2c;border:1px solid #344253;border-radius:12px;color:#f0ede6}
+#quote-app .settings-grid label{color:#dbe1ea;border-color:#344253;font-size:14px}
+#quote-app .settings-grid input,#quote-app .inverter-settings-grid input,#quote-app .settings-card input{background:#0d1521;border:1px solid #45556b;color:#f0ede6;border-radius:8px;min-height:46px;padding:0 12px;font-size:16px;font-weight:650;color-scheme:dark}
+#quote-app .settings-grid small,#quote-app .inverter-settings-grid label small,#quote-app .inverter-settings-grid b{color:#bdc8d7;font-size:12px}
+#quote-app .inverter-settings h2,#quote-app .settings-card h2{font-size:21px;font-weight:750;color:#e6c78b}
+#quote-app .inverter-settings>div:first-child p{color:#bdc8d7;font-size:14px;line-height:1.7}
+#quote-app .inverter-settings-grid section{background:#0f1927;border-color:#344253}
+#quote-app .inverter-settings-grid h3{color:#e6c78b;font-size:15px}
+#quote-app .inverter-settings-grid label{border-color:#344253;color:#f0ede6}
+#quote-app .inverter-settings-grid label>span{font-size:14px}
+#quote-app .settings-card{max-width:1160px;margin:20px auto;padding:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#quote-app .settings-card h2{grid-column:1/-1}
+#quote-app .settings-card label{display:grid;gap:10px;color:#dbe1ea;font-size:14px;min-width:0}
+#quote-app .settings-card input{width:100%;min-width:0}
+#quote-app .settings-actions{padding:18px 0 0;margin-top:24px;border-top:1px solid #344253}
+#quote-app .settings-actions button:last-child{background:#b92530;border-color:#d54b54;color:#fff}
+@media(max-width:680px){#quote-app .top-tabs{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;margin:0;padding:8px 6px;gap:4px}#quote-app .top-tabs button{flex:1;padding:0 4px;min-height:48px;font-size:12px;gap:5px;flex-direction:column}#quote-app .top-tabs button span{display:block;font-size:18px}#quote-app .settings-card{margin:20px;grid-template-columns:1fr}#quote-app .settings-version-note{margin:20px}#quote-app .records-page,#quote-app .settings-page{padding:0 16px}#quote-app .record-card button{margin-left:0;width:100%}}
+#quote-app .proposal-format-picker>div:last-child{display:flex;gap:10px;flex-wrap:wrap}#quote-app .proposal-format-picker .full-format-action{border-color:#8c7446;color:#e3c38b;background:#243044}#quote-app .proposal-format-picker span,#quote-app .pdf-plan-picker>div>span{font-size:14px;line-height:1.7;color:#c0cad8}#quote-app .proposal-format-picker small{font-size:12px;color:#c0cad8}
+.standalone-nav{font-size:15px;font-weight:550;color:#c1cad6}
+.standalone-nav a{color:#d6dde7}
+.standalone-nav button,.standalone-nav .app-language button{font-size:15px;font-weight:700}
+#quote-app .brand-subtitle{font-size:14px;font-weight:650;color:#d5bc88}
+#quote-app .top-tabs button{font-size:16px;font-weight:700;color:#c0cad8}
+#quote-app .top-tabs button.active{color:#e6c78b}
+#quote-app .hero-copy h1{font-size:clamp(30px,3.2vw,46px);font-weight:800;color:#f3f0e8;line-height:1.35}
+#quote-app .hero-copy p{font-size:16px;color:#c0cad8;line-height:1.8}
+#quote-app .section-kicker{font-size:13px;font-weight:750;color:#e2c184}
+#quote-app .hero-facts span{font-size:13px;font-weight:650;color:#dfd1b4}
+#quote-app .offer-seal strong{font-weight:800;color:#e8c98c}
+#quote-app .offer-seal small{font-size:12px;font-weight:650;color:#cbd3df}
+#quote-app .version-picker strong{font-size:16px;font-weight:750;color:#f0ede6}
+#quote-app .version-picker small,#quote-app .version-picker .afa-current{font-size:14px;color:#bcc8d8}
+#quote-app .beta-validation-note{font-size:14px;line-height:1.75;color:#dcc594}
+#quote-app .card-heading h2{font-size:26px;font-weight:800;color:#f0ede6}
+#quote-app .card-heading p{font-size:14px;color:#bdc8d7}
+#quote-app .form-grid label,#quote-app .system-option-input,#quote-app fieldset legend{font-size:15px;font-weight:650;color:#dbe1ea}
+#quote-app .form-grid input,#quote-app .form-grid select,#quote-app .system-option-input input,#quote-app .system-option-input select{font-size:16px;font-weight:550;color:#f0ede6;line-height:1.5}
+#quote-app input::placeholder{color:#9eacc0;font-weight:400}
+#quote-app .system-option-input small,#quote-app .brand-picker small{font-size:13px;font-weight:400;color:#bdc8d7;line-height:1.8}
+#quote-app .segmented button,#quote-app .primary-action{font-size:15px;font-weight:750}
+#quote-app .system-advanced summary{font-size:16px;font-weight:700;color:#dbc496}
+#quote-app .result-heading h2{font-size:30px;font-weight:800;color:#f0ede6}
+#quote-app .result-heading p{font-size:15px;line-height:1.75;color:#c2cddb}
+#quote-app .result-actions button,#quote-app .pdf-plan-picker button,#quote-app .proposal-format-picker button{font-size:14px;font-weight:700;color:#d2dbe7}
+#quote-app .system-strip strong{font-size:25px;font-weight:800;color:#e3c38b}
+#quote-app .system-strip small,#quote-app .system-strip span{font-size:14px;color:#c0cad8}
+#quote-app .plan-card h3{font-size:23px;font-weight:800;color:#e8c98c}
+#quote-app .plan-card .final-price,#quote-app .plan-card .saving-box>strong{font-size:36px;font-weight:800;color:#e8c98c;line-height:1.35}
+#quote-app .plan-card p,#quote-app .plan-card small,#quote-app .plan-card .saving-box span,#quote-app .plan-card .price-box span{font-size:14px;line-height:1.7;color:#c0cad8}
+#quote-app .plan-card .price-box strong{font-weight:750}
+#quote-app .empty-result h2{font-size:24px;font-weight:750;color:#e7e2d7}
+#quote-app .empty-result p{font-size:15px;color:#c0cad8}
+.model-heading h1{font-size:34px;font-weight:800;color:#f0ede6}
+.model-heading p,.model-count{font-size:15px;color:#c0cad8}
+.model-controls label{font-size:15px;font-weight:650;color:#dbe1ea}
+.model-controls input,.model-controls select{font-size:16px;color:#f0ede6}
+.model-card h2{font-size:20px;font-weight:750;color:#f0ede6;line-height:1.55}
+.model-card small{font-size:12px;font-weight:600;color:#dbc496}
+.model-card p{font-size:14px;line-height:1.75;color:#c0cad8}
+.model-card nav a{font-size:14px;font-weight:700}
+.proposal-bar strong{font-size:19px;font-weight:750;color:#e3c38b}
+.proposal-bar button{font-size:15px;font-weight:650}
+.proposal-fields h2{font-size:25px;font-weight:800;color:#f0ede6}
+.proposal-fields label{font-size:14px;font-weight:650;color:#ccd5e1}
+.proposal-fields input,.proposal-fields select,.proposal-fields textarea{font-size:16px;color:#f0ede6}
+.proposal-fields p{font-size:14px;color:#bdc8d7;line-height:1.75}
+.proposal-field-group summary{font-size:15px;font-weight:700;color:#e3c38b}
+.proposal-fields button{font-size:15px;font-weight:700}
+@media(max-width:680px){#quote-app .hero-copy h1{font-size:30px}#quote-app .result-heading h2{font-size:25px}.model-heading h1{font-size:28px}.proposal-bar strong{font-size:16px}}
