@@ -1,0 +1,32 @@
+/* SPOWER Payment Schedule card — matches the instalment calculator's own look; scoped to .pay-schedule. */
+.pay-schedule{margin:20px 0 0;padding:28px 32px;border-radius:22px;background:#fff;border:1px solid #e2e6ec;box-shadow:0 10px 40px #16203c09;color:#19202d}
+.pay-schedule h2{font-size:20px;margin:0 0 20px;letter-spacing:-.3px}
+.pay-schedule label{display:block;font-size:14px;font-weight:700;margin-bottom:11px}
+.pay-total-field{display:flex;align-items:center;gap:12px;background:#f7f8fa;border:1px solid #d7dce4;border-radius:10px;padding:0 16px}
+.pay-total-field>span{font-size:17px;color:#687385}
+.pay-total-field input{font-size:24px;padding:13px 0}
+.pay-total-field:focus-within{outline:3px solid #d8233533;border-color:#d82335}
+.pay-breakdown{margin-top:16px;font-size:14px;line-height:1.8}
+.pay-row{margin-top:8px}.pay-row span{color:#535e6d}
+.pay-empty{color:#727c89}
+.pay-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pay-copy{flex:1 1 260px;background:linear-gradient(110deg,#ffe49d,#e5b74e);border:0;border-radius:10px;color:#2a1d05;font-size:16px;font-weight:800;padding:14px 18px;cursor:pointer}
+.pay-secondary,.pay-tools button,.pay-chip{background:#fff;border:1px solid #d7dce4;border-radius:9px;color:#4d5868;font-size:14px;font-weight:600;padding:11px 14px;cursor:pointer}
+.pay-secondary:hover,.pay-tools button:hover,.pay-chip:hover{border-color:#d82335;color:#b71327}
+.pay-tools button:disabled{opacity:.45;cursor:not-allowed}
+.pay-status{min-height:1.2em;font-size:13px;color:#535e6d;margin:10px 0 0}
+.pay-hint{font-size:12px;line-height:1.6;color:#687385;margin:6px 0 14px}
+.pay-fallback{white-space:pre-wrap;font-size:13px;background:#f7f8fa;border:1px solid #e2e6ec;padding:10px;border-radius:8px;margin-top:10px}
+.pay-custom{margin-top:14px;padding:16px;border:1px dashed #d7dce4;border-radius:14px;background:#fafbfc}
+.pay-custom-title{font-size:14px;margin-bottom:12px}.pay-custom-title span{font-size:12px;color:#727c89}
+.pay-stage{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eceff3}
+.pay-n{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#fff1f3;color:#b71327;font-size:13px;font-weight:700}
+.pay-fields{flex:1;display:grid;grid-template-columns:90px 1fr;gap:8px}
+.pay-fields input{font-size:14px;font-weight:500;letter-spacing:0;padding:10px;border:1px solid #d7dce4;border-radius:8px;background:#fff}
+.pay-fields .pay-note{grid-column:1/-1}
+.pay-del{border:0;background:transparent;color:#b71327;font-size:16px;cursor:pointer;padding:6px}
+.pay-sum{font-size:13px;margin:12px 0 0}.pay-sum.ok{color:#1d7a46}.pay-sum.bad{color:#b71327;font-weight:700}
+.pay-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pay-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:12px;color:#727c89}
+.pay-chip{font-size:12px;padding:7px 11px;border-radius:999px}
+@media(max-width:650px){.pay-schedule{padding:22px 20px;border-radius:17px}.pay-copy{flex-basis:100%}.pay-secondary{width:100%}}
