@@ -10,3 +10,4 @@
 #maintenanceAdminDialog{display:grid;gap:12px}#maintenanceAdminDialog textarea{min-height:90px;font:inherit;background:#171d20;color:#f4f1e8;border:1px solid #ffffff25;border-radius:8px;padding:10px}
 #aiAdminClose{float:right}#aiPolicyConfirm button{margin:8px 8px 0 0}#agMaintenance{display:none!important}
 #system-admin [hidden]{display:none!important}
+main>#system-admin{margin-top:18px}

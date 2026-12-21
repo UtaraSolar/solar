@@ -15,7 +15,10 @@ section.innerHTML=`<h2></h2><p class="sys-scope"></p>
 <button type="button" data-act="visits"><b></b><small></small></button></div>
 <button type="button" class="sys-out"></button></div>
 <p class="sys-status" role="status"></p>`;
-editor.append(section);
+// Reachable without the tools-centre admin login (beta login may be unavailable): shown under the
+// login card while signed out, moved into the admin desk once the editor is visible.
+const place=()=>{if(editor.hidden){if(section.parentElement!==editor.parentElement||section.previousElementSibling?.id!=='login'){delete section.dataset.group;section.classList.remove('desk-away');document.getElementById('login').after(section)}}else if(section.parentElement!==editor)editor.append(section)};
+place();new MutationObserver(place).observe(editor,{attributes:true,attributeFilter:['hidden']});
 const $=s=>section.querySelector(s),form=$('.sys-login'),panel=$('.sys-panel'),status=$('.sys-status');
 let session=null,loaded=null;
 async function post(url,body,type='application/json'){
