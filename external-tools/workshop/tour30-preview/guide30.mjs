@@ -25,11 +25,11 @@ export function mount(route,current){
  bridge.querySelector('strong').textContent=t(...moments[i].slice(1))
  bridge.dataset.step=i
  }
- let autoplay=false
+ let autoplay=false, prior=null
  const key='spower:tour:3.0', langs=['zh','en','ms']
  let state={step:-1,later:0,second:0,done:false}
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+ const save=()=>{if(prior)return;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
  let lang,player,epoch=0,timeout,target,frame,auto
  const t=(...a)=>a[langs.indexOf(lang)]||a[0]
  function label(){
@@ -53,7 +53,7 @@ export function mount(route,current){
  function clear(){frame?.remove();clearTimeout(timeout);clearTimeout(auto);player?.remove();player=target=frame=null;epoch++}
  async function leave(done=false,failed=false){
  clear();if(done)state.done=true;else if(!failed&&!state.done)state.later++
- save();label();dialog.close();await route('home');label();open.focus({preventScroll:true})
+ if(prior){state=prior;prior=null}else save();autoplay=false;label();dialog.close();await route('home');label();open.focus({preventScroll:true})
  }
  later.onclick=()=>leave()
  dialog.oncancel=e=>{e.preventDefault();if(!later.disabled)later.click()}
@@ -80,7 +80,7 @@ export function mount(route,current){
  try{
  if(state.step<0){
  player=document.createElement('iframe');player.title='Mochi 3.0'
- player.src='/mochi30.html?'+new URLSearchParams({lang,second:state.second,v:'flow1'})
+ player.src='/mochi30.html?'+new URLSearchParams({lang,second:state.second,v:'flow2'})
  player.onload=()=>{if(id===epoch&&!player.contentDocument?.querySelector('#play'))fail()}
  screen.append(player);return
  }
@@ -150,15 +150,20 @@ export function mount(route,current){
  if(stage==='spower-mochi-finished'){state.step=0;state.second=0;save();run()}
  })
  const test=new URLSearchParams(location.search).get('tour')==='auto'&&['127.0.0.1','localhost','workshop-beta.spower-tools.pages.dev'].includes(location.hostname)
- if(test&&!state.done&&!reduced.matches&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
- let active=true
- for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{active=false},{once:true,capture:true})
+ if(test&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='reload'){
+ let cancelled=false, dismissed=false
+ const cancel=e=>{if(!e.target.closest?.('.brand-opening,.opening-skip'))cancelled=true}
+ const guard=new AbortController()
+ for(const event of ['pointerdown','keydown'])document.addEventListener(event,cancel,{capture:true,signal:guard.signal})
  function attempt(){
- if(!active||dialog.open||current()!=='home'||location.hash||document.querySelector('dialog[open]'))return
- if(document.hidden||document.querySelector('.brand-opening:not([hidden])')){setTimeout(attempt,250);return}
- autoplay=state.step<0;open.click()
+ if(cancelled||dialog.open||current()!=='home'||location.hash){guard.abort();return}
+ if(!document.hidden&&!dismissed&&q('.brand-opening .opening-skip')){dismissed=true;q('.brand-opening .opening-skip').click()};if(document.hidden||document.querySelector('dialog[open]')||Array.from(document.querySelectorAll('.brand-opening')).some(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')){setTimeout(attempt,150);return}
+ guard.abort()
+ prior=state;state={step:-1,later:0,second:0,done:false}
+ autoplay=true;open.click()
  }
- setTimeout(attempt,850)
+ setTimeout(attempt,500)
  }
  open.onclick=()=>{if(state.done){state.step=-1;state.second=0}dialog.showModal();run()}
 }
+
