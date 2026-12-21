@@ -153,5 +153,38 @@ if(location.origin==='https://workshop-beta.spower-tools.pages.dev')(()=>{
  reduced.addEventListener('change',()=>{if(reduced.matches){reset();sweep?.remove();document.querySelectorAll('.solar-pulse').forEach(p=>p.remove());}});
 })();
 
+// v2026-12-21 Claude: say what the Mochi button does.
+{
+ const gift=document.getElementById('vgift');
+ const narrow=matchMedia('(max-width:600px)');
+ const caption=()=>{
+  if(!gift)return;
+  const l=document.documentElement.dataset.locale||'zh';
+  const full=l==='ms'?'Ucapan Mochi':l==='en'?'Mochi wishes':l==='both'?'Mochi 送祝福 · Wishes':'Mochi 送祝福';
+  // Phones keep the short label so the pill does not cover the search box.
+  const text=narrow.matches?'Mochi ✧':full+' ✧';
+  const node=[...gift.childNodes].find(n=>n.nodeType===3);
+  if(node&&node.textContent!==text)node.textContent=text;
+  gift.setAttribute('aria-label',full);gift.title=full;
+ };
+ narrow.addEventListener('change',caption);
+ new MutationObserver(caption).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale','lang']});
+ caption();
+}
 
-
+// v2026-12-21 Claude: every quotation entry falls back to the same workbench the centre
+// opens (home.js still points the shared card at the old internal tool).
+{
+ const sel='[data-tool=quotation],[data-quick-tool=quotation],[data-shell-page=quotation],[data-mobile-tool=quotation]';
+ let queued=false;
+ const repoint=()=>{
+  queued=false;
+  const l=document.documentElement.dataset.locale;
+  const href=location.origin+'/quotation/workbench?lang='+(['en','ms'].includes(l)?l:'zh');
+  for(const a of document.querySelectorAll(sel))if(a.href&&a.href!==href)a.href=href;
+ };
+ const queue=()=>{if(!queued){queued=true;requestAnimationFrame(repoint)}};
+ new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale','lang']});
+ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+ repoint();
+}
