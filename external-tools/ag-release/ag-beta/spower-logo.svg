@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Spower Solar Energy">
+  <defs>
+    <linearGradient id="spower-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff1a6"/><stop offset=".55" stop-color="#f4d36c"/><stop offset="1" stop-color="#dcae3c"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#spower-gold)">
+    <path d="M112 44l25 21-34 14-24-21z"/><path d="M176 37l13-3 8 42-27-11z"/>
+    <path d="M57 102l42-4-13 31-37 3z"/><path d="M48 168l31-31 13 35-29 27z"/>
+    <path d="M84 211l25-17 20 23-9 36-31-11z"/><path d="M152 219l32 2 18 32-29 15z"/>
+    <path d="M124 87c-32 3-48 24-45 49 4 29 29 40 56 48 20 6 31 12 30 26-1 13-12 19-29 19-20 0-35-9-50-24l-20 21c18 22 42 34 71 34 40 0 65-20 65-51 0-35-28-46-58-55-20-6-29-12-28-24 1-11 11-17 26-17 17 0 29 7 41 18l18-23c-18-18-41-25-67-21z"/>
+  </g>
+  <g fill="none" stroke="url(#spower-gold)" stroke-linecap="round">
+    <path d="M224 130C390 39 597 19 655 53c39 23 17 74-5 97" stroke-width="3.6"/>
+    <path d="M61 205C8 264 89 292 218 262c72-17 134-46 206-76" stroke-width="3.6"/>
+  </g>
+  <text x="205" y="205" fill="url(#spower-gold)" font-family="Arial,Helvetica,sans-serif" font-size="130" font-weight="400" letter-spacing="-7">Spower</text>
+  <text x="477" y="237" fill="#f4d36c" font-family="Arial,Helvetica,sans-serif" font-size="28" letter-spacing="1.4">Solar Energy</text>
+</svg>

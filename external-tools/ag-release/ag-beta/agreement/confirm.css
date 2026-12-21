@@ -1,0 +1,13 @@
+.ag-confirm{width:min(760px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+/* Short desktop windows must still reach every export action in sticky rails. */
+@media(min-width:1101px){.summary,.steps{max-height:calc(100dvh - 40px);overflow-y:auto;scrollbar-gutter:stable}}
+.ag-confirm>p{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.confirmation-changes{border-block:1px solid var(--line);margin:20px 0}
+.confirmation-changes article{padding:16px 0;border-bottom:1px solid var(--line)}
+.confirmation-changes article:last-child{border:0}
+.confirmation-changes strong{font-size:13px;color:var(--gold)}
+.confirmation-changes p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.confirmation-check{display:flex;gap:12px;align-items:flex-start;margin:20px 0;font-size:14px}
+.confirmation-check input{flex:0 0 20px;width:20px;height:20px;margin:2px 0;accent-color:var(--gold)}
+.confirmation-actions{position:sticky;bottom:-24px;background:#101b27;padding:16px 0 4px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--line)}
+@media(max-width:700px){.confirmation-actions{bottom:-18px;display:grid;grid-template-columns:1fr 1fr}.confirmation-actions button{padding:10px;font-size:14px}}
