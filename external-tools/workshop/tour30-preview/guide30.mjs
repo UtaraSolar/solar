@@ -71,7 +71,7 @@ export function mount(route,current){
 
  const src=['ag-beta/agreement/index','quotation/workbench','roi/index','instalment/index'][state.step]
  frame=document.createElement('iframe')
- frame.className='stage30';frame.title=t(...copy.slice(0,3));frame.inert=true
+ frame.className='stage30';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.title=t(...copy.slice(0,3));frame.inert=true
  frame.src='/'+src+'-demo30.html?'+new URLSearchParams({lang:lang==='ms'&&tool!=='quotation'?'en':lang,theme:document.documentElement.dataset.season||'original'})
  await new Promise(resolve=>{frame.onload=resolve;dialog.prepend(frame)})
  if(id!==epoch)return

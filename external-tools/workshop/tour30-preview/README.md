@@ -1,3 +1,3 @@
-# Local candidate only
-Use a fresh disposable copy of the full Workshop d7313699 baseline. From this directory run node install-local.cjs PATH_TO_COPY once. Serve that copy on loopback with HTML routes and JS module MIME support. Never publish the generated demo copies or overlay this partial repository onto a live site.
+# Workshop Beta guided preview
+Use a fresh disposable copy of the full Workshop d7313699 baseline. From this directory run node install-local.cjs PATH_TO_COPY once. Serve that copy on loopback with HTML routes and JS module MIME support. The demo pages only open inside the guide. Never deploy this partial repository or target production.
 Open /?lang=zh, select the tour and play. Film from #24 with #25 refinements. Demo documents use local sample tools, memory-only preferences, restricted connections and no user input. Check zh/en/ms, 390/1440, refresh, two deferrals, replay and failure return. Only the last confirmation marks completion. No production approval.
