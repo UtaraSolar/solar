@@ -1,0 +1,39 @@
+/* Workshop payment card only. Theme palette matches the surrounding credit tool. */
+#pay-schedule{--pay-panel:var(--ws-card,#1b2630);--pay-field:#17212a;--pay-edge:var(--ws-edge,#3c4e5a);--pay-main:var(--ws-text,#f3f5f5);--pay-sub:#b9c7d0;--pay-accent:var(--ws-amber,#f6ce89);margin:20px 0 0;padding:clamp(16px,3vw,30px);border-radius:16px;border:1px solid var(--pay-edge);background:var(--pay-panel);color:var(--pay-main);color-scheme:dark;min-width:0}
+#pay-schedule [hidden]{display:none!important}
+#pay-schedule .pay-intro{margin-bottom:1.25rem}
+#pay-schedule .pay-eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.08em;color:var(--pay-accent);margin:0 0 .35rem}
+#pay-schedule h2{color:var(--pay-main)!important;font:inherit;font-weight:800;font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.25;margin:0}
+#pay-schedule label{display:block;font-weight:700;color:var(--pay-main);margin:0 0 .45rem}
+#pay-schedule .pay-total-field{display:flex;align-items:center;gap:.75rem;border:1px solid var(--pay-edge);background:var(--pay-field);padding:0 .9rem;border-radius:10px}
+#pay-schedule .pay-total-field span{font-weight:750;color:var(--pay-accent)}
+#pay-schedule #pay-total{width:100%;min-width:0;min-height:49px;margin:0;padding:.55rem 0;background:transparent!important;color:var(--pay-main)!important;border:0!important;outline:none!important;box-shadow:none!important;font:inherit;font-size:1.35rem;font-weight:750;font-variant-numeric:tabular-nums}
+#pay-schedule .pay-total-field:focus-within{outline:2px solid var(--pay-accent);outline-offset:2px}
+#pay-schedule .pay-example,#pay-schedule .pay-hint,#pay-schedule .pay-status,#pay-schedule .pay-empty,#pay-schedule .pay-due,#pay-schedule .pay-custom-title span,#pay-schedule .pay-presets{color:var(--pay-sub);font-size:.82rem;line-height:1.5}
+#pay-schedule .pay-example{margin:.4rem 0}
+#pay-schedule .pay-breakdown{margin-top:1rem;border:1px solid var(--pay-edge);border-radius:12px;background:var(--pay-field);padding:.35rem .8rem;line-height:1.45}
+#pay-schedule .pay-empty{display:block;padding:.5rem 0}
+#pay-schedule .pay-row-total,#pay-schedule .pay-row{display:grid;align-items:center;gap:.5rem;padding:.68rem 0}
+#pay-schedule .pay-row-total{grid-template-columns:minmax(0,1fr) auto;font-size:.83rem;color:var(--pay-sub)}
+#pay-schedule .pay-row{grid-template-columns:auto minmax(0,1fr) auto;border-top:1px solid var(--pay-edge);font-size:.88rem}
+#pay-schedule .pay-percent{font-size:.77rem;border:1px solid var(--pay-edge);color:var(--pay-accent);border-radius:7px;padding:.2rem .35rem;font-variant-numeric:tabular-nums}
+#pay-schedule .pay-amount,#pay-schedule .pay-row-total strong{white-space:nowrap;color:var(--pay-main);font-variant-numeric:tabular-nums}
+#pay-schedule .pay-due{display:block;overflow-wrap:anywhere;margin-top:.14rem}
+#pay-schedule .pay-actions,#pay-schedule .pay-tools,#pay-schedule .pay-presets{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.8rem;align-items:center}
+#pay-schedule button{font:inherit;font-size:.85rem;font-weight:700;line-height:1.35;padding:.65rem .85rem;min-height:44px;border:1px solid var(--pay-edge);border-radius:9px;cursor:pointer;white-space:normal;color:var(--pay-main)!important;background:var(--pay-field)!important}
+#pay-schedule button:focus-visible,#pay-schedule .pay-fields input:focus-visible{outline:2px solid var(--pay-accent);outline-offset:2px}
+#pay-schedule button:hover:not(:disabled){border-color:var(--pay-accent)}
+#pay-schedule .pay-copy:not(:disabled){color:#241909!important;background:var(--pay-accent)!important;border-color:var(--pay-accent)}
+#pay-schedule button:disabled{opacity:1;color:#a2b3bf!important;cursor:not-allowed;filter:none}
+#pay-schedule .pay-custom,#pay-schedule .pay-fallback{margin-top:.75rem;border:1px solid var(--pay-edge);border-radius:12px;padding:.8rem;overflow-wrap:anywhere}
+#pay-schedule .pay-fallback{white-space:pre-wrap}
+#pay-schedule .pay-stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:start;padding:.6rem 0;border-bottom:1px solid var(--pay-edge)}
+#pay-schedule .pay-n{color:var(--pay-accent);padding:.35rem 0}
+#pay-schedule .pay-fields{display:grid;grid-template-columns:minmax(3rem,20%) minmax(0,1fr);gap:.35rem;min-width:0}
+#pay-schedule .pay-fields input{min-width:0;width:100%;min-height:38px;border:1px solid var(--pay-edge);background:var(--pay-field)!important;color:var(--pay-main)!important;padding:.35rem;border-radius:7px;font:inherit;font-size:.8rem}
+#pay-schedule .pay-note{grid-column:1/-1}
+#pay-schedule .pay-sum{font-size:.85rem;margin:.6rem 0 0}
+#pay-schedule .pay-sum.ok{color:#9ce4c5}
+#pay-schedule .pay-sum.bad,#pay-schedule .pay-del{color:#fdb4ae!important}
+#pay-schedule .pay-status:empty{display:none}
+@media(max-width:480px){#pay-schedule .pay-row{grid-template-columns:auto minmax(0,1fr)}#pay-schedule .pay-amount{grid-column:2}#pay-schedule .pay-actions button{flex:1 1 100%}}
