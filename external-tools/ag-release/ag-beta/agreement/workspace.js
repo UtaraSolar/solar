@@ -314,7 +314,7 @@ function review(){
  if(!Object.keys(edits).length)host.append(text('p',tr('未修改任何条款。','No clause changes.')));
  $('changesDialog').showModal();
 }
-async function restore(raw){
+async function restore(raw,mayApply=()=>true){
  if(!raw||raw.format!=='spower-ag-beta'||raw.version!==1||raw.template!=='2026-09-03')throw Error(tr('不是受支持的 AG 草稿；不同母版的草稿不会混用。','Unsupported AG draft. Drafts from different templates are not mixed.'));
  const draftRevision=raw.templateRevision||raw.data?.agreementTemplateVersion||'2026-09-03',currentRevision=window.AGTemplateRevision||'2026-09-03';
  if(!['2026-09-03',currentRevision].includes(draftRevision))throw Error(tr('该草稿使用不同的母版修订版本，请先核对。','This draft uses a different template revision. Review it before proceeding.'));
@@ -327,6 +327,7 @@ async function restore(raw){
  if(corrected.length&&!confirm(tr('旧草稿的自定义条款包含已修正的旧文字：\n','This draft contains older custom clause wording:\n')+corrected.map(item=>curLang==='en'?item.en:item.zh).join('\n')+tr('\n不会自动覆盖你的条款。继续载入后，请在自定义条款中逐项核对或恢复对应原文；生成前仍需确认。原保存草稿不会被修改。是否继续？','\nYour clauses will not be overwritten automatically. Review or reset the corresponding custom paragraphs after loading, then confirm before generation. The saved draft stays unchanged. Continue?')))return false;
  if(draftRevision!==currentRevision&&!confirm(tr('此草稿来自 '+draftRevision+' 母版。继续将使用 '+currentRevision+' 新母版；第 1.4 条的标准安装材料描述已更新。自定义段落仍会优先采用，请重新核对后生成。原保存记录不会被修改。是否继续？','This draft uses template '+draftRevision+'. Continuing will use the updated '+currentRevision+' template with revised standard installation materials in clause 1.4. Custom paragraphs still override the master; review them before generation. The saved record stays unchanged. Continue?')))return false;
  if(!confirm(tr('载入将替换当前表单和条款草稿，是否继续？','Replace the current form and clause draft?')))return false;
+ if(!mayApply())return false;
  populate(d);changes=nextChanges;dirty=false;pdfCache=null;go(0);language();notice('草稿已载入，请核对签署人及条款。','Draft loaded. Review the signer and clause changes.');
  return true;
 }
@@ -411,6 +412,14 @@ function initialise(){
  AGClauses.entries().then(list=>{clauses=list;for(const s of new Set(list.map(c=>c.section))){const o=text('option',s);o.value=s;$('clauseSection').append(o);}renderClauses();}).catch(e=>{$('clauses').textContent=e.message;});
 }
 initialise();
+// Optional new-AG cloud pane; expires its displayed form when the verified session ends.
+if(location.origin==='https://workshop-beta.spower-tools.pages.dev'&&location.pathname==='/ag-beta/agreement/'&&document.querySelector('meta[name="spower-ag-cloud-history"][content="beta"]')){
+ void import('./ag-cloud-ui.mjs?v=1').then(({mountAgCloudHistory})=>mountAgCloudHistory({
+  toolbar:document.querySelector('.export-actions'),getSnapshot:snapshot,restoreSnapshot:restore,
+  clearCloudForm(){populate({});changes={};$('pasteText').value='';dirty=false;pdfCache=null;go(0);language();
+   notice('Google 账号已退出或切换，已清空打开的云端表单。已保存的草稿未删除。','The Google account ended or changed. The open cloud form was cleared; saved drafts were not deleted.');}
+ })).catch(()=>{}); // Cannot break the local editor, signing, or export.
+}
 void import('./workbench.mjs?v=17045').then(({mountWorkbench})=>{
  workbench=mountWorkbench({getData:data,getSnapshot:snapshot,getIssues:()=>AGLocalCheck.inspect(data(),Object.keys(changes).length),focusField:focusIssue,restoreSnapshot:restore,labels:(id,english)=>schema.find(s=>s[0]===id)?.[english?3:2]||(id==='clauses'?(english?'Custom clauses':'自定义条款'):id),notice:value=>$('status').textContent=value});
  const remove=$('deleteDraft');remove.dataset.cn='管理／删除草稿';remove.dataset.en='Manage / delete drafts';remove.textContent=tr(remove.dataset.cn,remove.dataset.en);
