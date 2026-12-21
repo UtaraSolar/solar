@@ -1,0 +1,13 @@
+@media(min-width:701px){
+html#v3[data-workshop-ready] body #vrail#vrail{
+ background:radial-gradient(ellipse 130% 29% at 0 68%,#12374c77,transparent),linear-gradient(177deg,#0c1b2c,#07121f 65%,#091827)!important;
+ isolation:isolate;border-right:1px solid #abcbea20;
+}
+#v3 #vrail#vrail:before{content:"";position:absolute;inset:54% 0 14%;z-index:-1;pointer-events:none;background:url(/ridge30.svg) center bottom/218px auto no-repeat!important;opacity:.86;mask-image:linear-gradient(transparent,#000 32%,#000 76%,transparent)}
+#v3 #vrail [data-quick-tool] svg{flex:none;transition:transform .24s cubic-bezier(.16,1,.3,1)}
+#v3 #vrail [data-quick-tool]:hover svg{transform:translateX(2px) scale(1.09)}
+#v3 #vrail [data-quick-tool]:active svg{transform:scale(.88)}
+html#v3[data-workshop-ready] body #vrail#vrail a[data-quick-tool][aria-current=page]{background:linear-gradient(100deg,#ffda941c,#ffda9405)!important;color:#ffe1a3!important;box-shadow:inset 0 0 0 1px #ffd89926!important}
+#rail-light{position:absolute;left:9px;top:0;width:3px;height:23px;border-radius:3px;background:#ffdb8f;box-shadow:0 0 12px #ffbc4b85;transition:transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){#v3 body #vrail,#v3 #vrail *{transition:none!important;animation:none!important}}
