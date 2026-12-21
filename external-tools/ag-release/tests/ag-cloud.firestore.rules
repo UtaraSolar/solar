@@ -1,0 +1,35 @@
+// Review/emulator file only. In a real existing project, merge only the AG match after reviewing
+// all broader/recursive allow statements; never replace the existing live rules with this fixture.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verifiedGoogleOwner(uid) {
+   return request.auth != null && request.auth.uid == uid
+     && request.auth.token.email_verified == true
+     && request.auth.token.firebase.sign_in_provider == 'google.com';
+  }
+  match /agPrivateHistory/{uid}/records/{id} {
+   allow get: if verifiedGoogleOwner(uid);
+   allow list: if verifiedGoogleOwner(uid) && request.query.limit <= 30;
+   allow create: if verifiedGoogleOwner(uid)
+    && id.matches('^[A-Za-z0-9_-]{16,128}$')
+    && request.resource.data.keys().hasOnly(['name','version','updatedAt'])
+    && request.resource.data.keys().hasAll(['name','version','updatedAt'])
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+    && request.resource.data.version == 1
+    && request.resource.data.updatedAt == request.time
+    && existsAfter(/databases/$(database)/documents/agPrivateHistory/$(uid)/records/$(id)/private/content);
+   match /private/{item} {
+    allow get: if item == 'content' && verifiedGoogleOwner(uid);
+    allow create: if item == 'content' && verifiedGoogleOwner(uid)
+     && id.matches('^[A-Za-z0-9_-]{16,128}$')
+     && existsAfter(/databases/$(database)/documents/agPrivateHistory/$(uid)/records/$(id))
+     && request.resource.data.keys().hasOnly(['payload'])
+     && request.resource.data.keys().hasAll(['payload'])
+     && request.resource.data.payload is string
+     && request.resource.data.payload.size() > 0 && request.resource.data.payload.size() <= 150000;
+   }
+  }
+ }
+}
