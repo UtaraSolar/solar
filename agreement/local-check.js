@@ -6,8 +6,8 @@
   const number=s=>{const m=String(s??'').trim().replace(/,/g,'').match(/^(?:RM\s*)?(\d+(?:\.\d+)?)\s*(?:KWP|PCS?|UNITS?)?$/i);return m?Number(m[1]):NaN;};
   for(const field of AGValidation.missing(d))add('required',field,'此必填项尚未填写。','This required field is empty.');
   for(const field of ['sysPrice','sysSize'])if(String(d[field]||'').trim()&&!((field==='sysPrice'?AGCore.amount(d[field]):number(d[field]))>0))add('warning',field,'请核对：应为大于零的数字。','Check this value: expected a positive number.');
-  for(const field of ['panelQty',...(d.batteryModel?['batteryQty']:[])])if(String(d[field]||'').trim()&&!(Number.isInteger(number(d[field]))&&number(d[field])>0))add('warning',field,'请核对：数量应为正整数。','Check this quantity: expected a positive whole number.');
-  const watts=String(d.panelModel||'').match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*W(?:p)?\b/i),qty=number(d.panelQty),capacity=number(d.sysSize);
+  for(const field of ['panelQty',...(d.batteryModel?['batteryQty']:[])])if(String(d[field]||'').trim()&&!(Number.isInteger(number(field==='panelQty'?AGCore.normalizePanelPromo(d[field]):d[field]))&&number(field==='panelQty'?AGCore.normalizePanelPromo(d[field]):d[field])>0))add('warning',field,'请核对：数量应为正整数。','Check this quantity: expected a positive whole number.');
+  const watts=String(d.panelModel||'').match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*W(?:p)?\b/i),qty=number(AGCore.normalizePanelPromo(d.panelQty)),capacity=number(d.sysSize);
   if(watts&&Number.isInteger(qty)&&qty>0&&Number.isFinite(capacity)){
    const expected=Number((Number(watts[1])*qty/1000).toFixed(6));
    const digits=String(d.sysSize).match(/\d+\.(\d+)/)?.[1].length??2;
