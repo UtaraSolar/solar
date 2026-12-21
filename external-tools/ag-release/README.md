@@ -36,3 +36,14 @@
 3. **投票**（`update-vote-ui.js`）在预览网域读不到，正式网域正常。
 4. **草稿不互通，但不用写新功能**：正式版 AG 本来就有「草稿管理 → 导出草稿文件（`SPOWER_AG_Draft.json`）」和「导入草稿」。同事在旧站导出、在新站导入即可（每台设备一份草稿，≤ 2 MB）。
 5. 正式版 `opening.mjs` 的性能补丁（PR #16）不影响这里，因为预览没用那套开屏。
+
+## 转正前四项（2026-12-21 15:40，Claude，未部署）
+
+线上 workshop-beta = `5bb9fa45`（回退点 `77ec9b63`）。本分支 `ag-beta/` 的 51 个文件已用 Pages 资产哈希逐个核对，与 `5bb9fa45` 完全一致。
+
+- [x] **1. `ai-client/config.mjs`**：正式网域加入 `spower-tools.pages.dev`、`workshop-beta.spower-tools.pages.dev`（网关 `ALLOWED_ORIGINS` 已含这两个，已在线上核对）。注意：这会让 **workshop-beta 的 AI 整理、维护状态、访问统计接正式网关**，用的是正式额度，访问也会算进正式统计。
+- [ ] **2. `_headers`**：`/ag-beta/*` 的 CSP `connect-src` 要加投票服务。线上 `_headers` 不能经 API 读回，仓库里也没有，要用 `5bb9fa45` 当时上传的那份（Codex 本机版本）来改。
+- [x] **3. AI 整理三个文件**：`agreement/ai-import.mjs`、`ai-client/session.mjs`、`ai-service/status.mjs`，取自 main `3ac9deb`，哈希与 spower-internal 正式部署 `2c006f72` 逐字节一致。
+- [ ] **4. 清测试标识**：`/ag-beta/index.html`（旧样本页）、文件头「synthetic-only」、外壳 `workspace.mjs` 里的「AG · TEST ONLY」。这些线上文件不在仓库里（仓库的 `workspace.mjs` 与线上哈希不同），要先取得线上版本才能改。
+
+部署方式不变：以 `5bb9fa45` 的文件清单为底，只换上面这些路径，先部署到 `ag-wb-candidate` 跑四组冒烟测试，再上 workshop-beta。
