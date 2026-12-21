@@ -61,4 +61,5 @@ $('play').onclick=()=>playing?pause():start();$('replay').onclick=()=>start(true
 function adjacent(d){pause();touched=true;go(starts[clamp(chapter(current)+d,0,3)]);ui()}
 $('prev').onclick=()=>adjacent(-1);$('next').onclick=()=>adjacent(1);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});pref.addEventListener('change',()=>{pause();ui();render(current)});
 $('lang').value=lang;setByLang();go(Number(new URLSearchParams(location.search).get('second'))||0);parent.postMessage({stage:'spower-mochi-ready'},location.origin)
+addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.stage==='start-muted'&&!touched&&!playing&&!pref.matches){muted=true;start()}})
 </script></body></html>

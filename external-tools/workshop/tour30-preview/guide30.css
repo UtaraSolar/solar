@@ -40,3 +40,33 @@
 #guide30.station .halo{pointer-events:none;cursor:auto}
 #guide30.station section{transition:top .31s,left .31s}
 @media(prefers-reduced-motion:reduce){#guide30.station section{transition:none}}
+#guide30 .bridge30,#guide30.crossing .stage30,#guide30.final30 :is(.stage30,#later30,section>*:not(div)){display:none}
+#guide30:is(.crossing,.final30){background:radial-gradient(ellipse at 48% 41%,#163c53,#09172a 52%,#060d18);isolation:isolate}
+#guide30:is(.crossing,.final30) .bridge30{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 6vh;text-align:center;pointer-events:none}
+.bridge30[data-step="1"]{--tone:#ffbe88}.bridge30[data-step="2"]{--tone:#8ee9be}.bridge30[data-step="3"]{--tone:#93ccff}
+#guide30 .seal30{width:84px;height:84px;border:1px solid #fff3;border-radius:27px;background:linear-gradient(143deg,#fff2,#ffffff04);box-shadow:0 8px 54px #69c6e62b,inset 0 1px #fff3;display:grid;place-items:center;margin-bottom:28px;position:relative;color:var(--tone,#ffdb94)}
+#guide30 .seal30 svg{width:50px}
+#guide30 .bridge30 strong{font:650 clamp(21px,3vw,34px)/1.3 system-ui;letter-spacing:-.02em;margin-top:10px;text-wrap:balance}
+#guide30 .track30{margin-top:28px;height:2px;width:132px;background:linear-gradient(90deg,transparent,var(--tone,#ffdb94),transparent)}
+#guide30.final30 .bridge30{padding-bottom:15vh}
+#guide30.final30 section{display:block;position:absolute;top:calc(42.5% + 124px)!important;left:50%!important;transform:translateX(-50%);width:max-content;max-width:94%}
+#guide30.final30 #next30{min-height:54px;padding-inline:32px;font-size:17px;box-shadow:0 0 35px #ffc97740;overflow:hidden;position:relative}
+#guide30.final30 #next30:after{content:'  ↗'}
+#guide30.final30 .seal30{border-radius:50%;background:#ffda9114;border-color:#ffda9170}
+#guide30.final30 .seal30:after{content:'';position:absolute;inset:-12px;border:1px solid #ffda9140;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+#guide30 .bridge30 .seal30{animation:stamp31 .48s cubic-bezier(.17,.86,.3,1.27)}
+#guide30 .bridge30 path{animation:draw31 .61s .09s both;stroke-dasharray:1}
+#guide30 .bridge30 strong,#guide30 .bridge30 small{animation:arrive30 .36s .14s both}
+#guide30 .track30{animation:trace31 .76s .2s both}
+#guide30.final30 .seal30:after{animation:pulse31 1.05s .27s both}
+#guide30.final30 #next30{animation:stamp31 .5s .36s both cubic-bezier(.17,.86,.3,1.24)}
+#guide30.final30 #next30:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff9,transparent 65%);animation:glaze31 .8s .85s both}
+#guide30.station .stage30{animation:arrive30 .34s ease-out}
+@keyframes stamp31{from{opacity:0;transform:translateY(14px) scale(.8)}}
+@keyframes draw31{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes trace31{from{transform:scaleX(0)}}
+@keyframes pulse31{from{opacity:1;transform:scale(.74)}to{opacity:0;transform:scale(2.35)}}
+@keyframes glaze31{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+}
+@media(max-height:490px){#guide30 .seal30{height:48px;width:48px;margin-bottom:5px}#guide30 .seal30 svg{width:30px}#guide30 .track30{margin-top:10px}#guide30.final30 section{top:calc(42.5% + 76px)!important}}

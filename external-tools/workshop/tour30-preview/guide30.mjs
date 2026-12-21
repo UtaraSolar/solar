@@ -5,10 +5,27 @@ export function mount(route,current){
  function follow(){let a=rail.querySelector('[aria-current=page]');if(a)lamp.style.transform='translateY('+(a.offsetTop+a.offsetHeight/2-11)+'px)'}
  new MutationObserver(follow).observe(rail,{attributes:true,subtree:true,attributeFilter:['aria-current']})
  new ResizeObserver(follow).observe(rail);follow()
- const css=document.createElement('link');css.rel='stylesheet';css.href='/guide30.css';document.head.append(css)
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/guide30.css?v=flow1';document.head.append(css)
  const open=document.createElement('button');open.id='discover30';const appearance=q('#workshop-appearance');if(appearance)appearance.prepend(open);else home.after(open)
  const dialog=document.createElement('dialog');dialog.id='guide30';document.body.append(dialog)
  dialog.innerHTML='<div class="cinema"></div><div class="halo"></div><section aria-live="polite"><small></small><h2></h2><p></p><div><button id="back30">‹</button><button id="next30"></button></div></section><button id="later30"></button>'
+ const bridge=document.createElement('div')
+ bridge.className='bridge30';bridge.setAttribute('role','status')
+ bridge.innerHTML='<div class="seal30"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path pathLength="1"/></svg></div><small></small><strong></strong><div class="track30"></div>'
+ dialog.append(bridge)
+ const moments=[
+ ["M11 40V7H29L37 15V24M29 7V16H37M17 21H29M17 27H22M25 39L27 33L38 22L42 26L31 37Z","先把协议准备好。","Let’s get the agreement ready.","Kita sediakan perjanjian dulu."],
+ ["M7 17L24 5L41 17V40H7ZM18 24Q18 21 24 21T30 24M30 24H18V29H30V34H18M24 19V36","一张电费单，能配出哪些方案？","One bill. What are the options?","Satu bil, apa pilihan yang ada?"],
+ ["M7 8V40H42M13 31L22 21L28 26L40 11M30 11H40V21","多久能回本？来算算。","How soon will it pay off?","Berapa lama untuk balik modal?"],
+ ["M6 11H42V37H6ZM6 19H42M12 30H19M32 30H36","每个月要付多少？","What’s the monthly payment?","Berapa ansuran sebulan?"],
+ ["M9 25L19 35L40 13","准备好了，轮到你了。","You’re all set.","Dah bersedia. Giliran anda!"]]
+ function cue(i){
+ bridge.querySelector('path').setAttribute('d',moments[i][0])
+ bridge.querySelector('small').textContent=i===4?'SPOWER   /   3.0':'0'+(i+1)+'   /   04'
+ bridge.querySelector('strong').textContent=t(...moments[i].slice(1))
+ bridge.dataset.step=i
+ }
+ let autoplay=false
  const key='spower:tour:3.0', langs=['zh','en','ms']
  let state={step:-1,later:0,second:0,done:false}
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -43,7 +60,7 @@ export function mount(route,current){
  function fail(){
  clear();dialog.className='failed';box.querySelector('small').textContent='SPOWER   /   3.0';box.querySelector('h2').textContent=t('暂时无法加载','Unable to load','Gagal memuatkan')
  box.querySelector('p').textContent=t('进度已保留，可以稍后再试。','Progress saved. Try again later.','Kemajuan disimpan. Cuba lagi nanti.')
- prev.hidden=true;later.disabled=false;later.textContent=t('返回工作台','Back to workspace','Kembali');later.onclick=()=>leave(false,true)
+ next.hidden=false;prev.hidden=true;later.disabled=false;later.textContent=t('返回工作台','Back to workspace','Kembali');later.onclick=()=>leave(false,true)
  next.disabled=false;next.textContent=t('重试','Retry','Cuba lagi');next.onclick=run
  }
  function locate(){
@@ -59,11 +76,11 @@ export function mount(route,current){
  window.addEventListener('resize',locate);document.addEventListener('click',e=>{if(e.target.closest('#guide30 section'))clearTimeout(auto)},true)
  async function run(){
  clear();const id=epoch;actions();later.onclick=()=>leave()
- dialog.className='waiting';later.focus();timeout=setTimeout(fail,17000)
+ const began=performance.now();if(state.step>=0)cue(state.step);dialog.className=state.step<0?'waiting':'crossing';later.focus();timeout=setTimeout(fail,17000)
  try{
  if(state.step<0){
  player=document.createElement('iframe');player.title='Mochi 3.0'
- player.src='/mochi30.html?'+new URLSearchParams({lang,second:state.second})
+ player.src='/mochi30.html?'+new URLSearchParams({lang,second:state.second,v:'flow1'})
  player.onload=()=>{if(id===epoch&&!player.contentDocument?.querySelector('#play'))fail()}
  screen.append(player);return
  }
@@ -85,14 +102,14 @@ export function mount(route,current){
  if(!target)throw Error()
  
  if(state.step!==0)target.scrollIntoView({block:'center',behavior:'instant'})
- await new Promise(r=>setTimeout(r,reduced.matches?80:350));if(id!==epoch)return
+ await new Promise(r=>setTimeout(r,Math.max(120,(reduced.matches?800:1450)-(performance.now()-began))));if(id!==epoch)return
  clearTimeout(timeout);dialog.className='station';dialog.dataset.caption=t('虚拟资料演示','Sample data','Data contoh');prev.hidden=false
  box.querySelector('small').textContent='SPOWER   /   0'+(state.step+1)+'   —   04'
  box.querySelector('h2').textContent=t(...copy.slice(0,3));box.querySelector('p').textContent=t(...copy.slice(3))
- next.textContent=state.step===3?t('开始使用','Get started','Mula guna'):t('下一站  →','Next  →','Seterusnya  →')
+ next.hidden=state.step===3;next.textContent=state.step===3?t('开始使用','Get started','Mula guna'):t('下一站  →','Next  →','Seterusnya  →')
  next.onclick=()=>{if(state.step===3)return leave(true);state.step++;save();run()}
  prev.onclick=()=>{state.step--;state.second=0;save();run()}
- locate();next.focus({preventScroll:true})
+ locate();(next.hidden?prev:next).focus({preventScroll:true})
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  const value=['','650','40000','20000'][state.step]
  await wait(650);if(id!==epoch)return
@@ -116,7 +133,10 @@ export function mount(route,current){
  if(!reduced.matches)halo.animate([{opacity:.45},{opacity:1}],{duration:440})
  if(state.step<3){
  const advance=()=>{if(id!==epoch)return;if(document.hidden){auto=setTimeout(advance,500);return}next.click()}
- auto=setTimeout(advance,3250)
+ auto=setTimeout(advance,2950)
+ }else{
+ await wait(2300);if(id!==epoch)return
+ cue(4);dialog.className="final30";next.hidden=false;next.focus({preventScroll:true})
  }
  
  }catch{if(id===epoch)fail()}
@@ -124,10 +144,21 @@ export function mount(route,current){
  window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!player||e.source!==player.contentWindow)return
  const {stage,language,value}=e.data||{}
- if(stage==='spower-mochi-ready'){clearTimeout(timeout);dialog.className='film'}
+ if(stage==='spower-mochi-ready'){clearTimeout(timeout);dialog.className='film';if(autoplay){autoplay=false;player.contentWindow.postMessage({stage:'start-muted'},location.origin)}}
  if(stage==='second'&&Number.isInteger(value)&&value>=0&&value<20){state.second=value;save()}
  if(stage==='spower-mochi-language'&&langs.includes(language)){lang=language;const choice=q('#vlang');choice.value=lang;choice.dispatchEvent(new Event('change'));actions()}
  if(stage==='spower-mochi-finished'){state.step=0;state.second=0;save();run()}
  })
+ const test=new URLSearchParams(location.search).get('tour')==='auto'&&['127.0.0.1','localhost','workshop-beta.spower-tools.pages.dev'].includes(location.hostname)
+ if(test&&!state.done&&!reduced.matches&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+ let active=true
+ for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{active=false},{once:true,capture:true})
+ function attempt(){
+ if(!active||dialog.open||current()!=='home'||location.hash||document.querySelector('dialog[open]'))return
+ if(document.hidden||document.querySelector('.brand-opening:not([hidden])')){setTimeout(attempt,250);return}
+ autoplay=state.step<0;open.click()
+ }
+ setTimeout(attempt,850)
+ }
  open.onclick=()=>{if(state.done){state.step=-1;state.second=0}dialog.showModal();run()}
 }
