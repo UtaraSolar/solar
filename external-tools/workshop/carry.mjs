@@ -11,6 +11,7 @@ const LABELS={
  sysPrice:()=>say('系统总价','System price','Harga sistem'),quantity:()=>say('太阳能板数量','Panels','Bilangan panel'),panelQty:()=>say('太阳能板数量','Panels','Bilangan panel'),
  panel:()=>say('太阳能板','Panel model','Model panel'),panelModelPicker:()=>say('太阳能板','Panel model','Model panel'),inverter:()=>say('逆变器','Inverter','Inverter'),inverterModelPicker:()=>say('逆变器','Inverter','Inverter'),
  battery:()=>say('电池','Battery','Bateri'),batteryModelPicker:()=>say('电池','Battery','Bateri'),batteryQty:()=>say('电池数量','Batteries','Bilangan bateri'),inverterQty:()=>say('逆变器数量','Inverters','Bilangan inverter')};
+const deposit=price=>Math.round(price*5)/100;
 const find=(doc,name)=>doc.getElementById(name)||doc.querySelector('[name="'+name+'"]');
 const key=text=>String(text).toUpperCase().replace(/[^A-Z0-9.]/g,'');
 function option(select,...tokens){
@@ -21,7 +22,8 @@ function option(select,...tokens){
 }
 function planFor(tool,doc,d){
  const missing=[],set=[];const add=(name,value)=>{if(value!==''&&value!=null&&find(doc,name))set.push([name,String(value)])};
- if(tool==='credit'){add('amount',plain(d.price));return {set,missing}}
+ // Company practice: 5% deposit is paid separately, 45% + 50% goes on the card.
+ if(tool==='credit'){add('amount',plain(d.price-deposit(d.price)));return {set,missing}}
  if(tool==='roi'){
   add('price',plain(d.net));add('annual',plain(d.annual));add('customer',d.customer.name);add('size',d.kwp);add('quantity',d.panels);
   add('panel','LONGi '+d.watt+'W');add('inverter',[d.inverter.brand,d.inverter.model].filter(Boolean).join(' '));
@@ -37,8 +39,8 @@ function planFor(tool,doc,d){
 export function mount({frames,navigate}){
  const DEFAULTS={roi:{price:'38,171',annual:'7,111'},credit:{amount:'30,000'},ag:{batteryModelPicker:'none'}},last={};
  const css=document.createElement('style');
- css.textContent=`#carry-note{position:fixed;z-index:60;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:12px;align-items:center;box-sizing:border-box;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:1px solid #6fae93;border-radius:14px;background:#10302b;color:#e9fff5;font-size:14px;line-height:1.5;box-shadow:0 14px 40px #0008}
-#carry-note[hidden]{display:none}#carry-note p{flex:1;margin:0;color:#e9fff5!important;min-width:0;overflow-wrap:anywhere}#carry-note small{display:block;color:#ffd98a}
+ css.textContent=`#carry-note{position:fixed;z-index:60;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-items:center;box-sizing:border-box;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:1px solid #6fae93;border-radius:14px;background:#10302b;color:#e9fff5;font-size:14px;line-height:1.5;box-shadow:0 14px 40px #0008}
+#carry-note[hidden]{display:none}#carry-note p{flex:1 1 170px;margin:0;color:#e9fff5!important;min-width:0;overflow-wrap:anywhere}#carry-note small{display:block;color:#ffd98a}
 #carry-note button,#carry-ask button{min-height:44px;padding:8px 14px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff14;color:inherit;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}
 body[data-active-tool=ag] #carry-note{bottom:calc(76px + env(safe-area-inset-bottom))}
 #carry-ask{box-sizing:border-box;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px;border:1px solid #46627a;border-radius:18px;background:#0f2233;color:#e6eef5}
@@ -80,15 +82,18 @@ body[data-active-tool=ag] #carry-note{bottom:calc(76px + env(safe-area-inset-bot
   const discount=tool==='roi'&&doc.getElementById('discountEnabled');const hadDiscount=discount?.checked;if(hadDiscount)discount.click();
   write(doc,set);last[tool]=Object.fromEntries(set);
   note.replaceChildren();const text=document.createElement('p'),undo=document.createElement('button');undo.type='button';undo.textContent=say('复原','Undo','Batal');
-  const amount=tool==='roi'?rm(d.net)+' · '+say('每年省 ','saves ','jimat ')+rm(d.annual)+say('',' a year',' setahun'):rm(d.price);
+  const amount=tool==='roi'?rm(d.net)+' · '+say('每年省 ','saves ','jimat ')+rm(d.annual)+say('',' a year',' setahun'):rm(tool==='credit'?d.price-deposit(d.price):d.price);
   text.textContent=say('已从报价带入：','From your quotation: ','Daripada sebut harga: ')+amount;
   const hints=[];
+  if(tool==='credit')hints.push(say('已扣 5% 订金 '+rm(deposit(d.price))+'。','5% deposit of '+rm(deposit(d.price))+' taken off.','Tolak deposit 5% '+rm(deposit(d.price))+'.'));
   if(tool!=='roi'&&d.price!==d.net)hints.push(say('这是回扣前的价格，顾客先付全额。','Price before the rebate; the customer pays this first.','Harga sebelum rebat; pelanggan bayar dahulu.'));
   if(tool==='ag')hints.push(say('请核对后再出协议。','Check everything before issuing.','Semak semuanya sebelum dikeluarkan.'));
   if(missing.length)hints.push(say('没有对应的型号，请自己选：','Not matched, please choose: ','Tiada padanan, sila pilih: ')+missing.join(say('、',', ',', ')));
   if(hints.length){const small=document.createElement('small');small.textContent=hints.join(' ');text.append(small)}
   undo.onclick=()=>{write(doc,before);if(hadDiscount&&!discount.checked)discount.click();last[tool]=mine;hide()};
-  note.append(text,undo);note.hidden=false;timer=setTimeout(hide,14000);
+  note.append(text);
+  if(tool==='credit'){const full=document.createElement('button');full.type='button';full.textContent=say('改用全额','Use full price','Guna harga penuh');full.onclick=()=>{const all=plain(d.price);write(doc,[['amount',all]]);last[tool]={amount:all};text.firstChild.textContent=say('已从报价带入：','From your quotation: ','Daripada sebut harga: ')+rm(d.price);text.querySelector('small')?.remove();full.remove()};note.append(full)}
+  note.append(undo);note.hidden=false;timer=setTimeout(hide,14000);
  }
  addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frames.get('quotation')?.contentWindow)return;

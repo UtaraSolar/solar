@@ -128,5 +128,3 @@ html body #quote-app .workspace>.hero-panel .v4-tool-help[open]>p{position:relat
 #quote-app .plan-card .roi-row span{color:#c9d4e0!important}#quote-app .plan-card .roi-row strong{color:#ffd98a!important}
 #quote-app .plan-card .price-box .final-label{color:#c9d4e0!important}
 #quote-app .plan-card .price-box>div:not(:first-child) strong,#quote-app .plan-card .price-box>div strong{color:#ffb59c!important}
-/* The opening panel follows every festival, not only Christmas. */
-#tool3:not([data-workshop-season=christmas]):not([data-workshop-season=original])[data-festival] body #quote-app .workspace>.hero-panel{background:linear-gradient(120deg,var(--night),var(--pine))!important}
