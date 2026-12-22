@@ -38,7 +38,7 @@ export function mount(route,current){
  bridge.querySelector('strong').textContent=t(...moments[i].slice(1))
  bridge.dataset.step=i
  }
- let prior=null, autoPending=false
+ let prior=null, autoPending=false, warmed=false
  const key='spower:tour:3.0', langs=['zh','en','ms']
  let state={step:-1,later:0,second:0,done:false}
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -92,8 +92,10 @@ export function mount(route,current){
  function linkMusic(frame){
  frame.addEventListener('load',()=>{
  if(frame!==player)return
+ try{
  frame.contentWindow.toggleScore=toggleMusic
  frame.contentWindow.pauseScore=v=>{paused=v;v?music.pause():playMusic()}
+ }catch{} // an error page is not ours; frame.onload handles it
  })
  }
 
@@ -207,6 +209,8 @@ export function mount(route,current){
   dialog.className='login7';no.focus({preventScroll:true});
  }
  function fail(){
+ // An automatic start that cannot load must never cover the workspace.
+ if(autoPending){autoPending=false;clear();dialog.close();return}
  clear();dialog.className='failed';q('#guide30 .example31').hidden=true;box.querySelector('small').textContent='SPOWER   /   3.0';box.querySelector('h2').textContent=t('暂时无法加载','Unable to load','Gagal memuatkan')
  box.querySelector('p').textContent=t('进度已保留，可以稍后再试。','Progress saved. Try again later.','Kemajuan disimpan. Cuba lagi nanti.')
  next.hidden=false;prev.hidden=true;later.disabled=false;later.textContent=t('返回工作台','Back to workspace','Kembali');later.onclick=()=>leave(false,true)
@@ -313,7 +317,9 @@ export function mount(route,current){
   delete dialog.dataset.warming;dialog.inert=false;dialog.removeAttribute('aria-hidden')
  }
  function prime(){
-  if(!input()||document.hidden||reduced.matches||navigator.connection?.saveData||player)return
+  if(!input()||document.hidden||reduced.matches||navigator.connection?.saveData||player||warmed)return
+  // One attempt only: removing a failed frame wakes the observer again.
+  warmed=true
   dialog.dataset.warming='';dialog.inert=true;dialog.setAttribute('aria-hidden','true')
   prepare(0)
  }
@@ -364,7 +370,7 @@ export function mount(route,current){
   return self===top&&['/','/index.html'].includes(location.pathname)&&!location.hash&&!params.has('embed')&&!params.has('tour')&&current()==='home'
  }
  function eligibleAuto(){
-  if(!normalEntry()||window.__spowerGuideInteraction)return false
+  if(!normalEntry()||window.__spowerGuideInteraction||reduced.matches||navigator.connection?.saveData)return false
   try{
    const saved=JSON.parse(localStorage.getItem('spower:tour:3.0')||'null')
    return !localStorage.getItem(autoKey)&&![state,saved].some(v=>v&&(v.done||v.later>0||v.step>=0||v.second>0))
