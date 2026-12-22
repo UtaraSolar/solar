@@ -1,4 +1,5 @@
 import {createStations} from './guide-stations-flow7.mjs';
+import {createMochi} from './mochi-acts.mjs?v=1';
 export function mount(route,current){
  const q=s=>document.querySelector(s), rail=q('#vrail'), home=q('#vscene')
  if(!rail||!home){setTimeout(()=>mount(route,current),250);return}
@@ -6,7 +7,7 @@ export function mount(route,current){
  function follow(){let a=rail.querySelector('[aria-current=page]');if(a)lamp.style.transform='translateY('+(a.offsetTop+a.offsetHeight/2-11)+'px)'}
  new MutationObserver(follow).observe(rail,{attributes:true,subtree:true,attributeFilter:['aria-current']})
  new ResizeObserver(follow).observe(rail);follow()
- for(const href of ['/guide30.css?v=flow3','/guide-detail31.css?v=flow5','/guide-seam32.css?v=flow6','/guide-stations-flow7.css?v=flow7']){const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)}
+ for(const href of ['/guide30.css?v=flow3','/guide-detail31.css?v=flow5','/guide-seam32.css?v=flow6','/guide-stations-flow7.css?v=flow7','/mochi-acts.css?v=1']){const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)}
  const open=document.createElement('button');open.id='discover30';const appearance=q('#workshop-appearance');if(appearance)appearance.prepend(open);else home.after(open)
  const dialog=document.createElement('dialog');dialog.id='guide30';dialog.setAttribute('aria-label','SPOWER · Mochi 3.0');document.body.append(dialog)
  dialog.innerHTML='<div class="cinema"><div class="prelude32" aria-hidden="true"><i></i><span>✦ SPOWER / 3.0</span></div></div><div class="halo"></div><section aria-live="polite"><small></small><h2></h2><p></p><div class="example31"></div><div class="actions31"><button id="back30">‹</button><button id="next30"></button></div></section><button id="later30"></button>'
@@ -14,6 +15,25 @@ export function mount(route,current){
  bridge.className='bridge30';bridge.setAttribute('role','status')
  bridge.innerHTML='<div class="seal30"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path pathLength="1"/></svg></div><small></small><strong></strong><div class="track30"></div>'
  dialog.append(bridge)
+ // Mochi walks the four stations with the visitor. Decoration only: a failure here
+ // must never stop the tour, so every call goes through `mochi?.`.
+ const lane=document.createElement('div'),finale=document.createElement('div');lane.className='mochi-lane';finale.className='mochi-finale'
+ for(const el of [lane,finale])el.setAttribute('aria-hidden','true')
+ dialog.querySelector('#back30').after(lane);bridge.prepend(finale)
+ let mochi=null,cueTimer;try{mochi=createMochi(lane)}catch{}
+ function rest(){clearInterval(cueTimer);mochi?.clear()}
+ function perform(name){
+  rest();if(!mochi)return
+  mochi.mount(lane)
+  // Start only when the visitor can see it: after the number card, on a ready tool.
+  cueTimer=setInterval(()=>{
+   if(!dialog.classList.contains('flow7-tools'))return rest()
+   if(document.hidden||!carry.hidden||dialog.classList.contains('quote-seam')||!dialog.querySelector('.flow7-surface[data-stage=ready]'))return
+   clearInterval(cueTimer);mochi.play(name)
+  },90)
+ }
+ function bow(){rest();mochi?.mount(finale);mochi?.play('done')}
+ dialog.addEventListener('close',rest)
  const stationHost=dialog.querySelector('.example31'), stations=createStations(stationHost);
  const moments=[
  ["M11 40V7H29L37 15V24M29 7V16H37M17 21H29M17 27H22M25 39L27 33L38 22L42 26L31 37Z","先把协议准备好。","Let’s get the agreement ready.","Kita sediakan perjanjian dulu."],
@@ -132,7 +152,7 @@ export function mount(route,current){
  const anim=carry.animate([{opacity:0,transform:'translateY(12px)'},{offset:.15,opacity:1,transform:'none'},{offset:.76,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{duration:1650})
  anim.onfinish=()=>carry.hidden=true
  }
- function clear(keepFrame=false,keepStation=false){clearTimeout(advanceTimer);carry.hidden=true;
+ function clear(keepFrame=false,keepStation=false){rest();clearTimeout(advanceTimer);carry.hidden=true;
   if(!keepStation)stations.stop();
   clearTimeout(timeout);clearTimeout(retire);++epoch
   for(const animation of screen.getAnimations())animation.cancel()
@@ -150,7 +170,7 @@ export function mount(route,current){
  const loginPanel=document.createElement('div');loginPanel.className='login7-panel';
  loginPanel.innerHTML='<small>SPOWER / 3.0</small><h2 id="flow7-login-heading"></h2><p></p><ul class="benefits7"><li></li><li></li></ul><aside class="soon7"><b></b><span></span></aside><div><button type="button" data-flow7-sign></button><button type="button" data-flow7-guest></button></div><footer></footer>';
  dialog.append(loginPanel);
- function finishTour(replay=false){stopMusic();
+ function finishTour(replay=false){rest();stopMusic();
   const entry=q('#my-account'),owner=q('#account-sheet'),notice=q('#soft-login-invite'),old=q('#login-news')
   let opted=false;
   try{opted=localStorage.getItem('flow7:3.0:prompt')==='1'||sessionStorage.getItem('flow7:account-seen')==='1'||localStorage.getItem('spower-google-news-1')==='1'}catch{}
@@ -206,9 +226,9 @@ export function mount(route,current){
  prev.textContent=t('‹ 上一站','‹ Back','‹ Kembali')
  next.textContent=pos===3?t('完成导览','Finish tour','Tamatkan lawatan'):t('下一站 →','Next →','Seterusnya →')
  prev.onclick=()=>{state.step=pos===0?-1:order[pos-1];state.second=0;save();run()}
- advance(pos);next.onclick=()=>{
+ perform(steps[state.step][0]);advance(pos);next.onclick=()=>{
   clearTimeout(advanceTimer);if(pos===3){
-   stations.stop();host.hidden=true;cue(4);dialog.className='final30';prev.hidden=true
+   stations.stop();host.hidden=true;cue(4);dialog.className='final30';bow();prev.hidden=true
    next.textContent=t('开始使用','Get started','Mula guna')
    next.onclick=()=>finishTour();next.focus({preventScroll:true});return
   }
