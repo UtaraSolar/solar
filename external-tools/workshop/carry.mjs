@@ -93,7 +93,7 @@ body[data-active-tool=ag] #carry-note{bottom:calc(76px + env(safe-area-inset-bot
   undo.onclick=()=>{write(doc,before);if(hadDiscount&&!discount.checked)discount.click();last[tool]=mine;hide()};
   note.append(text);
   if(tool==='credit'){const full=document.createElement('button');full.type='button';full.textContent=say('改用全额','Use full price','Guna harga penuh');full.onclick=()=>{const all=plain(d.price);write(doc,[['amount',all]]);last[tool]={amount:all};text.firstChild.textContent=say('已从报价带入：','From your quotation: ','Daripada sebut harga: ')+rm(d.price);text.querySelector('small')?.remove();full.remove()};note.append(full)}
-  note.append(undo);note.hidden=false;timer=setTimeout(hide,14000);
+  const close=document.createElement('button');close.type='button';close.dataset.close='';close.textContent='×';close.setAttribute('aria-label',say('关闭','Close','Tutup'));close.onclick=hide;undo.dataset.undo='';note.append(undo,close);note.hidden=false;timer=setTimeout(hide,14000);
  }
  addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frames.get('quotation')?.contentWindow)return;
