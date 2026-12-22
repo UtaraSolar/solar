@@ -38,7 +38,7 @@ export function mount(route,current){
  bridge.querySelector('strong').textContent=t(...moments[i].slice(1))
  bridge.dataset.step=i
  }
- let prior=null
+ let prior=null, autoPending=false
  const key='spower:tour:3.0', langs=['zh','en','ms']
  let state={step:-1,later:0,second:0,done:false}
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -100,10 +100,18 @@ export function mount(route,current){
  function removeFrame(){player?.remove();player=null;playerParams=null;ready=false;delete dialog.dataset.frameReady}
  function reveal(){
   if(!ready||!dialog.open||!dialog.classList.contains('waiting'))return
+  const automatic=autoPending;autoPending=false
+  if(automatic&&(!eligibleAuto()||q('dialog[open]:not(#guide30)'))){
+   // Cancellation does not own progress written by another tab or navigation.
+   clear();dialog.close()
+   if(current()==='home'&&!location.hash&&!q('dialog[open]'))open.focus({preventScroll:true})
+   return
+  }
   clearTimeout(timeout);dialog.className='film'
   // The real initial frame stays in place. Require the owner's release before
   // starting motion, and never opt the visitor into the original score.
   player.contentWindow.postMessage({stage:'start-muted'},location.origin)
+  if(!prior&&normalEntry())try{localStorage.setItem(autoKey,'1')}catch{}
  }
  function prepare(second){
   const frame=document.createElement('iframe')
@@ -167,6 +175,7 @@ export function mount(route,current){
   if(!keepFrame)removeFrame()
  }
  async function leave(done=false,failed=false){
+  autoPending=false
  clear();if(done)state.done=true;else if(!failed&&!state.done)state.later++
  if(prior){state=prior;prior=null}else save();label();dialog.close();await route('home');label();open.focus({preventScroll:true})
  }
@@ -339,7 +348,7 @@ export function mount(route,current){
        (input()&&e.type==='keydown'&&['Escape','Tab'].includes(e.key)))return
     stop()
    }
-   for(const event of ['pointerdown','keydown'])document.addEventListener(event,cancel,{...opts,capture:true})
+   for(const event of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(event,cancel,{...opts,capture:true})
   }
   schedule()
   return stop
@@ -349,6 +358,22 @@ export function mount(route,current){
   if(state.done){state.step=-1;state.second=0}
   hideWarm();dialog.showModal();run()
  }
+ const autoKey='spower:tour:3.0:auto-revealed:v1'
+ function normalEntry(){
+  const params=new URLSearchParams(location.search)
+  return self===top&&['/','/index.html'].includes(location.pathname)&&!location.hash&&!params.has('embed')&&!params.has('tour')&&current()==='home'
+ }
+ function eligibleAuto(){
+  if(!normalEntry()||window.__spowerGuideInteraction)return false
+  try{
+   const saved=JSON.parse(localStorage.getItem('spower:tour:3.0')||'null')
+   return !localStorage.getItem(autoKey)&&![state,saved].some(v=>v&&(v.done||v.later>0||v.step>=0||v.second>0))
+  }catch{return false}
+ }
+ if(eligibleAuto())afterOpening(()=>{
+  if(eligibleAuto()){autoPending=true;launchGuide()}
+  else {hideWarm();removeFrame()}
+ },{cancelOnInput:true,warm:true})
  const test=new URLSearchParams(location.search).get('tour')==='auto'&&['127.0.0.1','localhost','workshop-beta.spower-tools.pages.dev'].includes(location.hostname)
  const navType=performance.getEntriesByType('navigation')[0]?.type
  if(test&&self===top&&!location.hash&&navType!=='reload'&&navType!=='back_forward'&&!new URLSearchParams(location.search).has('embed')){
