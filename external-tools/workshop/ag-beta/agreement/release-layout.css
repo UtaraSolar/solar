@@ -18,3 +18,6 @@ body .ag-recovery-dialog h2{color:#fff4d8}body .ag-recovery-facts dt{color:#a9bc
 body .ag-recovery-dialog article{border-color:#3a556b}body .ag-recovery-dialog article:has(.ag-recovery-latest){border-color:#5fbf97;background:#12303a}
 body .ag-recovery-actions button{background:#1b3040;border-color:#5b7486;color:#f1f6fa}
 body .ag-recovery-actions :is(#agRecoveryRestore,#agRecoveryClose){background:#f0c778;border-color:#f0c778;color:#241807}
+
+/* Computers: a solid bar instead of a blur across the whole width. */
+@media screen and (min-width:900px){body .topbar{backdrop-filter:none!important}}

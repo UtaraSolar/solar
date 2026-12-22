@@ -41,3 +41,6 @@ import('/guide30.mjs?v=coach3-auto1').then(({mount})=>mount(key=>navigate(key,fa
 
 /* One quotation, no retyping: receives a plan and fills the next tool. */
 import('/carry.mjs?v=1').then(({mount})=>mount({frames,navigate})).catch(()=>{});
+
+/* Computers only: lighter effects when this machine cannot keep up. */
+import('/adaptive.mjs').then(({mount})=>mount({frames,current:()=>current})).catch(()=>{});

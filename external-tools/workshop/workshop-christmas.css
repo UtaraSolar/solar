@@ -243,7 +243,9 @@ html#tool3[data-tool-workshop][data-workshop-season=christmas]{
  --skyline:url(/village-rose.svg);--night:#301d32;--ws-bg:#091625;--ws-card:#122437;--ws-edge:#365468;--ws-amber:#ffe3a3;
  &:has(#annual){--skyline:url(/village-pine.svg);--night:#0a3638}
  &:has(#amount):not(:has(#annual,#bill)){--skyline:url(/village-ice.svg);--night:#112e51}
- & body{background:linear-gradient(105deg,#071728ee,#11253ad6),url(/workshop-christmas-aurora.jpg) center top/cover fixed!important}
+ /* A separate layer stays still while the page scrolls; a fixed body background is repainted on every scroll step. */
+ & body{background:transparent!important}
+ &::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:linear-gradient(105deg,#071728ee,#11253ad6),url(/workshop-christmas-aurora.jpg) center top/cover,#091625}
  & body :is(.inputs,.result,.input-panel,.result-panel,#quote-app .input-card){background:linear-gradient(145deg,color-mix(in srgb,var(--night) 55%,#142837),#102134 65%)!important;border-color:#94b5c646!important;border-top:2px solid #e4c17e!important}
  & body #quote-app .hero-panel,& body .page-title,& body main:has(>.intro):has(>#amount, .calculator) {--noel:1}
  & body #quote-app .hero-panel,& body .page-title{
@@ -275,7 +277,10 @@ html#tool3[data-tool-workshop][data-workshop-season=christmas]{
 content:"";position:absolute;inset:0;pointer-events:none;opacity:.64;background:radial-gradient(circle,#fff5d8 1px,transparent 1.7px) 0 0/79px 71px,radial-gradient(circle,#cbf2ff 1px,transparent 1.4px) 0 0/53px 71px;mask-image:linear-gradient(105deg,transparent 27%,black 81%)}
 #v3[data-season=christmas] #vscene::before{z-index:2}
 @media(prefers-reduced-motion:no-preference){
-#v3[data-season=christmas] #vgrid .vc:is(:hover,:focus-within)::after,#v3[data-season=christmas] #vscene::before,html[data-ag-sample-season=christmas] body:not(.reviewing,.viewSheet) .topbar::after{animation:quietSnow 7s linear infinite}
+#v3[data-season=christmas] #vgrid .vc:is(:hover,:focus-within)::after{animation:quietSnow 7s linear infinite}
+/* The hero snow slides as one finished layer: moving a background repaints the whole hero on every frame. */
+#v3[data-season=christmas] #vscene::before{inset:-142px 0 0!important;height:auto!important;mask-image:linear-gradient(90deg,transparent 27%,black 81%);animation:snowLayer 12s linear infinite}
+@keyframes snowLayer{to{transform:translate3d(0,142px,0)}}
 @keyframes quietSnow{to{background-position:0 71px,0 142px}}
 }
 html#tool3[data-tool-workshop][data-workshop-season=christmas] body main:has(>.intro){background:none}
