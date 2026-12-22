@@ -33,14 +33,23 @@ function layout(){
  const limited='adminLimited' in root.dataset;let hint=by('deskLimited');
  if(!hint){hint=document.createElement('p');hint.id='deskLimited';by('scope').after(hint)}
  hint.hidden=!limited;const live=location.hostname==='spower-tools.pages.dev';
- hint.textContent=live?(en()?'Notices, voting, feedback and rates cannot be reached right now. Sign in again later. System tools still work.':'公告、投票、意见和费率暂时连不上，请稍后重新登录。系统功能照常可用。'):(en()?'This is a test address. Notices, voting, feedback and rates are managed on the live site.':'这里是测试网址。公告、投票、意见和费率请到正式网址管理。');
+ hint.textContent=live?(en()?'Notices, voting, feedback and rates cannot be reached right now. Sign in again later. System tools still work.':'公告、投票、意见和费率暂时连不上，请稍后重新登录。系统功能照常可用。'):(en()?'This is a test address. Items marked ↗ open the live admin.':'这里是测试网址。带 ↗ 的功能会打开正式网址的后台。');
  if(limited&&active==='notice')active='system';
  for(const [key,zh,eng,selector,path] of groups){
   const nodes=[...editor.querySelectorAll(selector)].map(el=>{while(el.parentElement!==editor)el=el.parentElement;return el});
   if(!nodes.length)continue;
   for(const n of nodes)n.dataset.group=key;
   let btn=nav.querySelector('[data-tab="'+key+'"]');
-  if(limited&&liveOnly.includes(key)){btn?.remove();continue}
+  // Not reachable from here: keep the item in view and send people to where it works.
+  const away=limited&&location.hostname!=='spower-tools.pages.dev'&&liveOnly.includes(key);
+  if(btn&&(btn.dataset.away==='1')!==away){btn.remove();btn=null}
+  if(limited&&!away&&liveOnly.includes(key)){btn?.remove();continue}
+  if(away){
+   if(!btn){btn=document.createElement('button');btn.type='button';btn.dataset.tab=key;btn.dataset.away='1';
+    btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span></span>';
+    btn.onclick=()=>window.open('https://spower-tools.pages.dev/admin/','_blank','noopener');nav.insertBefore(btn,logout)}
+   btn.lastChild.textContent=(labels===2?eng:zh)+' ↗';btn.title=en()?'Opens the live site':'到正式网址打开';continue;
+  }
   if(!btn){
     btn=document.createElement('button');btn.type='button';btn.dataset.tab=key;
     btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span></span>';
