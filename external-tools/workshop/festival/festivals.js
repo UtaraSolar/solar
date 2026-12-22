@@ -1,5 +1,7 @@
 (()=>{
  const cny=season==='cny',raya=season==='raya';
+ // Follows the language menu, also after the page has loaded.
+ const say=(zh,en,ms=en)=>{const l=document.documentElement.dataset.locale;return l==='ms'?ms:l==='zh'?zh:en};
  const [occasion,wish,line,seal]=lunar[lunarDay];
  if(cny)document.documentElement.style.setProperty('--seal','"'+seal+'"');
 function createScene({theme,signal,overlay,showing=false,remaining=()=>0,say=(cn,en)=>en,lunarDay=lunarIndex()}){
@@ -224,7 +226,11 @@ function mountScene(container,options){
  if(!cny&&!raya){
    const board=document.createElement('div');
    board.className='ny-clock';
-   board.innerHTML='<div>'+say('距离 2027 年元旦','Countdown to 2027')+' <small>MYT · UTC+8</small></div><div class="ny-units">'+(english?['d','h','m','s']:['天','时','分','秒']).map(x=>'<span><em></em>'+x+'</span>').join('')+'</div>';
+   board.innerHTML='<div><b class="ny-name"></b> <small>MYT · UTC+8</small></div><div class="ny-units">'+'<span><em></em><i></i></span>'.repeat(4)+'</div>';
+   board.querySelector('.ny-name').style.font='inherit';board.querySelectorAll('i').forEach(n=>n.style.fontStyle='normal');
+   const label=()=>{const name=board.querySelector('.ny-name');if(!name){if(Date.now()>=newYear+6000)board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027');return}
+     name.textContent=say('距离 2027 年元旦','Countdown to 2027','Kiraan ke Tahun 2027');const units=say(['天','时','分','秒'],['d','h','m','s'],['hari','jam','min','saat']);board.querySelectorAll('i').forEach((n,i)=>n.textContent=units[i])};
+   label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
    document.querySelector('.hero').after(board);
    const cells=board.querySelectorAll('em');
    function update(){
@@ -233,7 +239,7 @@ function mountScene(container,options){
      if(left<=0){
        if(left>-6000&&!demo&&!motion.matches){
          board.classList.add('midnight');
-         board.innerHTML='<strong>2027</strong><span>'+say('新年快乐','Happy New Year')+'</span>';
+         board.innerHTML='<strong>2027</strong><span>'+say('新年快乐','Happy New Year','Selamat Tahun Baharu')+'</span>';
          const img=new Image();img.src='spower-opening-logo.png';img.alt='SPOWER';board.prepend(img);
          const glitter=document.createElement('canvas');board.append(glitter);
          const g=glitter.getContext('2d');glitter.width=innerWidth;glitter.height=innerHeight;
@@ -254,9 +260,9 @@ function mountScene(container,options){
              for(const [x,y,a,b] of points)g.fillRect(x+(a-x)*k,y+(b-y)*k,2,2);
              g.globalAlpha=1
            }
-           if(t<6)requestAnimationFrame(fire);else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027')}};
+           if(t<6)requestAnimationFrame(fire);else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027')}};
          fire()
-       }else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027')}
+       }else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027')}
        return
      }
      digits(left).forEach((v,i)=>cells[i].textContent=v);
@@ -276,8 +282,8 @@ function mountScene(container,options){
      if(value!==last){
        last=value;number.textContent=value;
        title.classList.toggle('ny-live',live&&!demo);
-       subtitle.textContent=left<=0?'Happy New Year':live?(demo?say('再见，2026','Goodbye, 2026'):say('天　 ·　 时　 ·　 分　 ·　 秒','Days · Hours · Minutes · Seconds')):say('迎接 2027','Ring in 2027');
-       caption.textContent=left<=0?say('新年快乐 · SPOWER','SPOWER · 2027'):demo?say('跨年预告 · 倒数演示','Countdown preview'):say('2027.01.01 · 马来西亚时间','1 Jan 2027 · Malaysia time');
+       subtitle.textContent=left<=0?say('新年快乐','Happy New Year','Selamat Tahun Baharu'):live?(demo?say('再见，2026','Goodbye, 2026','Selamat tinggal, 2026'):say('天　 ·　 时　 ·　 分　 ·　 秒','Days · Hours · Minutes · Seconds','Hari · Jam · Minit · Saat')):say('迎接 2027','Ring in 2027','Menyambut 2027');
+       caption.textContent=left<=0?'SPOWER · 2027':demo?say('跨年预告 · 倒数演示','Countdown preview','Pratonton kiraan detik'):say('2027.01.01 · 马来西亚时间','1 Jan 2027 · Malaysia time','1 Jan 2027 · Waktu Malaysia');
        if(!live||demo)number.animate([{opacity:.15,transform:'scale(.58)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'scale(1)'}],{duration:580,easing:'ease-out'});
      }
      if(left>0)requestAnimationFrame(tick)
@@ -291,13 +297,14 @@ function mountScene(container,options){
  const delay=demo?15400:clockOnly?remaining()+3500:story?story.end:raya?3100:cny?4400:4600;
  if(showing){
    const title=document.createElement('div');title.className='greeting';
-   title.innerHTML=cny?'<b>'+wish+'</b><span>'+line+'</span><small>'+occasion+' · '+(lunarDay<2?say('岁末迎春','Spring Festival'):say('丁未羊年','Year of the Goat'))+'</small>':raya?'<b>Selamat Hari Raya</b><span>Aidilfitri</span><small>MAAF ZAHIR & BATIN</small>':'<b>3</b><span>Happy New Year</span><small>SPOWER · 2027</small>';
+   title.innerHTML=cny?'<b>'+wish+'</b><span>'+line+'</span><small>'+occasion+' · '+(lunarDay===1?say('岁末迎春','Reunion night','Malam bersama keluarga'):say('丁未羊年','Year of the Goat','Tahun Kambing'))+'</small>':raya?'<b>'+say('开斋节快乐','Happy Hari Raya','Selamat Hari Raya')+'</b><span>'+say('Selamat Hari Raya','Aidilfitri','Aidilfitri')+'</span><small>MAAF ZAHIR & BATIN</small>':'<b>3</b><span>Happy New Year</span><small>SPOWER · 2027</small>';
    overlay.append(title);
    if(cny&&bothLang){
      title.querySelector('b').textContent=lunarCN[lunarDay][1];
      title.querySelector('span').textContent=wish;
      title.querySelector('small').textContent=lunarCN[lunarDay][0]+' · '+occasion;
    }
+   if(raya&&say(0,1,1)||cny&&english&&wish.length>12)title.querySelector('b').style.fontSize='min(9.6vw,10vh,76px)';
    if(cny&&!english&&wish.length>4)title.querySelector('b').style.fontSize='min(11.5vw,12vh,88px)';
    if(!cny&&!raya){
      countdown(title);

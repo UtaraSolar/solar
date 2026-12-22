@@ -104,11 +104,12 @@
     parser.disconnect();
     stage = candidate;
     skip = button;
-    const zh = !document.documentElement.lang.startsWith('en');
-    stage.setAttribute('aria-label', zh ? 'SPOWER 工具中心开屏' : 'SPOWER Tools Centre intro');
-    skip.textContent = zh ? '跳过' : 'Skip';
+    const lang = document.documentElement.lang.slice(0, 2);
+    const word = (zh, en, ms) => lang === 'ms' ? ms : lang === 'en' ? en : zh;
+    stage.setAttribute('aria-label', word('SPOWER 工具中心开场', 'SPOWER Tools Centre intro', 'Pembukaan Pusat Alat SPOWER'));
+    skip.textContent = word('跳过', 'Skip', 'Langkau');
     const caption = stage.querySelector('.opening-caption');
-    if (caption) caption.textContent = zh ? '销售工具中心' : 'SALES TOOLS';
+    if (caption) caption.textContent = word('销售工具中心', 'SALES TOOLS', 'ALAT JUALAN');
     const mark = stage.querySelector('.opening-mark');
     const logo = mark?.querySelector('img');
     if (logo) {

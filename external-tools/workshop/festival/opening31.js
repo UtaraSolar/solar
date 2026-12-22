@@ -16,6 +16,7 @@ const css=`.op31.brand-opening{display:flex;flex-direction:column;align-items:ce
 .op31.brand-opening>.greeting,.op31.brand-opening>.opening-caption{animation:op31-text .7s cubic-bezier(.16,.84,.28,1) var(--op-text) both!important}
 .op31 .opening-orbit,.op31 .opening-flare,.op31 .opening-line,.op31::before,.op31::after{display:none!important}
 .op31>.opening-skip{z-index:3}
+html .op31>.greeting :is(b,span,small){text-wrap:balance;max-width:88vw}
 @keyframes op31-logo{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes op31-text{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}`;
 
