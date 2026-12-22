@@ -5,3 +5,7 @@
 body>spower-notices{display:block;max-width:min(1100px,calc(100% - 32px));margin:10px auto 6px}
 html.release-in-centre body>spower-notices,html.release-in-centre #ag-update-vote{display:none!important}
 @media(max-width:700px){.topbar .top-actions #ag-update-vote{display:none}}
+/* Inside the workspace the bar above already shows the logo, tool name and language: keep only the actions here. */
+html.release-in-centre body .topbar :is(.brand,.ag-winter-edition,.ag-winter-fir,#language){display:none!important}
+html.release-in-centre body .topbar{height:auto!important;min-height:52px!important;padding-block:4px!important;justify-content:flex-end!important}
+@media(min-width:701px){html.release-in-centre body main .workspace :is(nav.steps,aside.summary){top:53px!important;min-height:calc(100dvh - 53px)!important}html.release-in-centre body main .workspace aside.summary{max-height:calc(100dvh - 53px)!important}}
