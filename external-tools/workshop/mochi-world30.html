@@ -17,6 +17,7 @@ button,select{font:600 14px system-ui;color:#fff;min-height:44px;padding:0 16px;
 #track{position:fixed;left:0;right:0;bottom:0;height:3px;background:#ffffff1f}#track i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:#ffd37d}
 select{position:fixed;right:18px;top:max(12px,env(safe-area-inset-top))}.guided select{display:none}.guided #hint{display:block}
 .lost #view{display:none}.lost body{background:radial-gradient(ellipse at 70% 40%,#c98a4a55,transparent 50%),linear-gradient(#17324a,#0a1826)}
+.hub :is(.words,.bar,.brand,#track,#hint),.hub select{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px){#hint{font-size:12px;text-align:right;line-height:1.3}button{padding:0 13px}}
 @media(max-height:480px){.words{bottom:76px}.words h1{font-size:25px}}
@@ -35,6 +36,8 @@ select{position:fixed;right:18px;top:max(12px,env(safe-area-inset-top))}.guided 
 const $=i=>document.getElementById(i),root=document.documentElement,q=new URLSearchParams(location.search);
 const guided=q.get('mode')==='guide'&&parent!==window,DUR=20,CUTS=[0,3.8,8.6,12.8,17.4];
 if(guided)root.classList.add('guided');
+// Hub: the same world, used between tour stations. No words or controls of its own.
+const HUB=q.get('mode')==='hub'&&parent!==window;let fly=null;if(HUB)root.classList.add('hub');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const LANG=['zh','en','ms'];let lang=LANG.includes(q.get('lang'))?q.get('lang'):'zh';
 const T={
@@ -165,7 +168,13 @@ const CAML=[[0,-.40,.08,12.6,-1.9,1.9,1.6],[3.6,-.26,.11,11.8,-1.7,2.0,1.6],[5.4
 const CAMP=[[0,-.36,.08,19.5,-2.7,1.8,1.4],[3.6,-.24,.11,19,-2.5,1.9,1.4],[5.4,.22,.40,29,-.5,1.5,.6],[8.4,.40,.44,28,-.4,1.4,.6],[10.2,.46,.22,27,-.5,1.7,.8],[12.5,.32,.20,27,-.6,1.7,1],[14.6,.06,.86,57,.2,-1,.4],[17.2,-.08,.82,54,.2,-1,.4],[20,-.28,.08,25,-.7,1.7,1.2]];
 function cam(t,port){const C=port?CAMP:CAML;let i=0;while(i<C.length-2&&t>C[i+1][0])i++;const a=C[i],b=C[i+1],k=(t-a[0])/(b[0]-a[0]),pa=C[Math.max(0,i-1)],nb=C[Math.min(C.length-1,i+2)];
  return a.map((v,j)=>{if(!j)return 0;const dt=b[0]-a[0],m0=i?(b[j]-pa[j])/(b[0]-pa[0])*dt*.55:0,m1=i<C.length-2?(nb[j]-v)/(nb[0]-a[0])*dt*.55:0,k2=k*k,k3=k2*k;return(2*k3-3*k2+1)*v+(k3-2*k2+k)*m0+(-2*k3+3*k2)*b[j]+(k3-k2)*m1})}
+function hubcam(port){const p=fly.path(fly.k),m=Math.sin(fly.k*PI),near=port?17:12.5;return[0,mix(.12,-.05,m),mix(port?.42:.3,port?.86:.46,m),near+m*(port?17:9),p[0]*(1-m*.35)+(port?.2:.5),1.3-m*.6,p[1]-(port?.6:1.6)-m*(port?-.4:1.5)]}
 let yaw=0,pitch=0,ty=0,tp=0,hop=-9,count=0,bill=650;
+const seatOf=(i,port)=>i>3?[-2.55,3.55]:(s=>[s[0]+(port?-.2:0),s[2]+2.05])((port?ISP:ISL)[i]);
+// Mochi runs home over one bridge and out over the next.
+function route(port){const a=seatOf(fly.from,port),b=seatOf(fly.to,port),S=port?ISP:ISL,edge=i=>{if(i>3)return[-1.4,4.4];const s=S[i],l=Math.hypot(s[0],s[2]);return[s[0]/l*4.9,s[2]/l*4.9+.25]},A=edge(fly.from),B=edge(fly.to),ga=Math.atan2(A[0],A[1]);let dg=Math.atan2(B[0],B[1])-ga;while(dg>PI)dg-=2*PI;while(dg<-PI)dg+=2*PI;const pts=[a,...Array.from({length:7},(_,i)=>{const g=ga+dg*i/6;return[Math.sin(g)*4.7,Math.cos(g)*4.7]}),b].filter((p,i,A)=>!i||Math.hypot(p[0]-A[i-1][0],p[1]-A[i-1][1])>.4);
+ const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const at=u=>{const d=c01(u)*L.at(-1);let i=1;while(i<L.length-1&&d>L[i])i++;const k=(d-L[i-1])/(L[i]-L[i-1]);return[mix(pts[i-1][0],pts[i][0],k),mix(pts[i-1][1],pts[i][1],k)]};
+ return u=>{let x=0,z=0;for(let j=-3;j<=3;j++){const p=at(u+j*.022);x+=p[0]/7;z+=p[1]/7}return[x,z]}}
 function build(t,port){
  list={};NAMES.forEach(k=>list[k]=[]);gn=0;
  const home=trs(0,Math.sin(t*.8)*.08,0),wide=sg(t,12.6,13.6)*(1-sg(t,18.1,19.2)),light=Math.max(.0,sm(sg(t,9.4,10.4))),fill=sm(sg(t,9.2,11.6));
@@ -179,7 +188,8 @@ function build(t,port){
  bill=Math.round(mix(650,132,out(sg(t,8.9,11.2))));
  // Mochi
  const hp=c01((t-hop)/.7),tap=hp<1&&hop>=0?Math.sin(hp*PI)*1.1:0,cheer=t>4&&t<8.2?Math.abs(Math.sin((t-4)*5.2))*.22:t>11.2&&t<12.7?Math.abs(Math.sin((t-11.2)*6))*.45:t>18.2?Math.abs(Math.sin((t-18.2)*4))*.16:0,joy=t>4.2,wave=t>18.4||(t>13&&t<17.4),w=(t%3.1)>2.98?1:0;
- const mm=mul(home,trs(-2.55,tap+cheer,3.55,0,joy?(t>9.5&&t<12.8?.45:.05+.18*Math.sin(t*.7)):-.2,0,1.12));
+ let mm=mul(home,trs(-2.55,tap+cheer,3.55,0,joy?(t>9.5&&t<12.8?.45:.05+.18*Math.sin(t*.7)):-.2,0,1.12)),run=0;
+ if(fly){const p=fly.path(fly.k),n=fly.path(Math.min(1,fly.k+.03)),o=fly.path(Math.max(0,fly.k-.03));run=Math.sin(fly.k*PI);const face=Math.atan2(n[0]-o[0],n[1]-o[1]);mm=trs(p[0],.02+Math.abs(Math.sin(fly.k*PI*9))*.55*Math.min(1,run*3),p[1],0,mix(.05,Math.max(-1.25,Math.min(1.25,face)),Math.min(1,run*2)),0,1.12)}
  mochi(mm,t,{sad:1-sm(sg(t,3.6,4.3)),ear:joy?.25+cheer*1.4+tap*.5:0,armL:t>4.1&&t<8.4?.6+.4*Math.sin(t*5.2):t>9.9&&t<12.7?1.25:wave?.2:0,armR:wave?.85+.15*Math.sin(t*9):t>4.1&&t<8.4?.6-.4*Math.sin(t*5.2):t>9.9&&t<12.7?1.25:0,sq:tap||cheer?0:.03*Math.sin(t*2.6),joy,blink:w,look:t<3.6?-1:Math.sin(t*.8)*.6});
  // electricity: roof, wall, battery, garden
  if(t>8.5&&t<13.4){const Q=[[-1.8,3.5,1.6],[1.6,3.1,1.8],[2.5,2.3,1.7],[2.75,1.4,1.3],[2.75,.5,1.3],[1.6,.2,2.3],[-.2,.2,2.7],[-1.6,1.3,1.95]],a=sg(t,8.5,9)*(1-sg(t,12.9,13.4));for(let i=0;i<26;i++){const u=((t*.42+i/26)%1)*(Q.length-1),j=Math.min(Q.length-2,u|0),k=u-j,p=lerp3(Q[j],Q[j+1],k);spark(p[0],p[1]+home[13],p[2],.3+.12*Math.sin(i*2+t*6),i%3?0xffc45a:0x7ff0c6,a*.75)}}
@@ -194,8 +204,8 @@ function build(t,port){
 }
 let scale=1,W=0,H=0;function size(){const d=Math.min(devicePixelRatio||1,2)*scale,w=Math.max(2,Math.round(innerWidth*d)),h=Math.max(2,Math.round(innerHeight*d));if(w!==W||h!==H){canvas.width=W=w;canvas.height=H=h}}
 function draw(t){
- if(!ready)return;size();const port=W/H<.85,A=W/H;build(t,port);const s=skyAt(t),c=cam(t,port),fit=port?Math.max(1,.5/A):A<1.35?1.35/A:1,y=c[1]+yaw,p=Math.max(.02,Math.min(1.25,c[2]+pitch)),d=c[3]*fit,tg=[c[4],c[5],c[6]],eye=[tg[0]+Math.sin(y)*Math.cos(p)*d,tg[1]+Math.sin(p)*d,tg[2]+Math.cos(y)*Math.cos(p)*d];
- const fov=port?.62:.58,V=look(eye,tg),PR=persp(fov,A,.5,140);const ox=port?0:.26*(1-sm(sg(t,12.6,14))*(1-sm(sg(t,17.6,19.4)))),oy=port?.2:.2;PR[8]=-ox;PR[9]=-oy;const vp=mul(PR,V);
+ if(!ready)return;size();const port=W/H<.85,A=W/H;build(t,port);const s=skyAt(t),c=fly?hubcam(port):cam(t,port),fit=port?Math.max(1,.5/A):A<1.35?1.35/A:1,y=c[1]+yaw,p=Math.max(.02,Math.min(1.25,c[2]+pitch)),d=c[3]*fit,tg=[c[4],c[5],c[6]],_=0,eye=[tg[0]+Math.sin(y)*Math.cos(p)*d,tg[1]+Math.sin(p)*d,tg[2]+Math.cos(y)*Math.cos(p)*d];
+ const fov=port?.62:.58,V=look(eye,tg),PR=persp(fov,A,.5,140);const ox=port?0:fly?.18*(1-Math.sin(fly.k*PI)):.26*(1-sm(sg(t,12.6,14))*(1-sm(sg(t,17.6,19.4)))),oy=port?.2:.2;PR[8]=-ox;PR[9]=-oy;const vp=mul(PR,V);
  const el=mix(.16,.95,sm(sg(t,2.8,8)))-.62*sm(sg(t,15.6,20)),az=mix(-.95,.75,sm(sg(t,2.5,17))),sun=nrm([Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)*.75+.12]),R=mix(9,20,sm(sg(t,12.6,14)))-11*sm(sg(t,18,19.6)),lt=[0,0,t>12.6&&t<19?2:0],lvp=mul(ortho(R,1,90),look([lt[0]+sun[0]*45,lt[1]+sun[1]*45,lt[2]+sun[2]*45],lt));
  // the visible disc sits behind the scene; the key light stays in front so faces read
  const skySun=nrm([Math.sin(y+PI)*1+Math.cos(y)*mix(.62,.3,sg(t,3,16)),mix(-.05,.42,sm(sg(t,3,8)))-.32*sm(sg(t,16,20)),Math.cos(y+PI)-Math.sin(y)*mix(.62,.3,sg(t,3,16))]);
@@ -235,6 +245,12 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;ro
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.stage==='music-off'){muted=true;ui()}
  if(guided&&e.data?.stage==='start-muted'){const f=()=>{if(!document.hidden&&!touched&&!playing){muted=true;start()}};document.hidden?document.addEventListener('visibilitychange',f,{once:true}):f()}});
 try{if(gl)setup()}catch(e){console.error(e);ready=false}
+if(HUB){if(!ready){tell({stage:'hub-none'});return}
+ let id=0;const port=()=>innerWidth/innerHeight<.85;
+ const pose=(a,b,k)=>{fly={from:a,to:b,k:io(k),path:null};fly.path=route(port());time=16.35+k*.9;draw(time)};
+ addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;const m=e.data;if(m?.stage==='hub-stop'){cancelAnimationFrame(id);return}if(m?.stage!=='hub-fly')return;cancelAnimationFrame(id);const t0=performance.now(),D=2500;prevNow=t0;let last=t0;
+  (function f(n){adapt(n-last);last=n;const k=c01((n-t0)/D);pose(m.from,m.to,k);if(k<1)id=requestAnimationFrame(f);else tell({stage:'hub-done'})})(t0)});
+ pose(0,1,0);requestAnimationFrame(()=>canvas.classList.add('on'));tell({stage:'hub-ready'});window.__hub={pose};return}
 if(!ready){gl=null;root.classList.add('lost');if(location.protocol!=='file:'){location.replace('/mochi30.html'+location.search);return}}
 ui();go(Number(q.get('second'))||0);requestAnimationFrame(()=>canvas.classList.add('on'));tell({stage:'spower-mochi-ready'});if(!guided&&q.get('hold')!=='1')start();
 window.__film={go,draw,get scale(){return scale},get playing(){return playing},ready:()=>ready,drag:(a,b)=>{yaw=ty=a;pitch=tp=b;paint()}};
