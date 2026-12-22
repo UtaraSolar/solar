@@ -23,14 +23,14 @@ async function start(){
  const actions=document.createElement('div');actions.className='coming-actions';
  const play=document.createElement('button'),replay=document.createElement('button'),dismiss=document.createElement('button');play.type=replay.type=dismiss.type='button';replay.className='coming-replay';replay.textContent='↻';dismiss.dataset.comingClose='1';dismiss.textContent='×';actions.append(play,replay,dismiss);banner.append(message,dock,actions);
  const dialog=document.createElement('dialog');dialog.id='coming30';dialog.setAttribute('aria-labelledby','coming30-title');const row=document.createElement('header'),title=document.createElement('strong'),close=document.createElement('button');title.id='coming30-title';close.type='button';close.textContent='×';const sound=document.createElement('button');sound.type='button';sound.className='coming-sound';const filmActions=document.createElement('div');filmActions.className='coming-film-actions';filmActions.append(sound,close);row.append(title,filmActions);dialog.append(row);
- const news=document.createElement('details'),tag=document.createElement('summary'),body=document.createElement('p')
-news.append(tag,body);message.append(news)
+ const news=document.createElement('section'),tag=document.createElement('strong'),body=document.createElement('ol');news.className='coming-key';
+news.append(tag,body);banner.append(news)
 const notes=[
- ['上线前请留意','6 点前请先存好正在填的报价和协议。上线后按「刷新更新」就是新版，工具中心的链接不变。以前存的报价和协议草稿仍在原来的页面，不会自动搬到新版。访客照常使用。'],
- ['Before 6 pm','Save any quote or agreement you are working on before 6 pm. Then press Refresh to get the new version. The tools link stays the same. Earlier quotes and agreement drafts stay on their original pages and are not moved. Guests can still use the tools.'],
- ['Sebelum jam 6 petang','Simpan sebut harga dan perjanjian anda sebelum jam 6 petang. Selepas itu, muat semula untuk versi baharu. Pautan pusat alat kekal sama. Sebut harga dan draf perjanjian lama kekal di halaman asal dan tidak dipindahkan. Tetamu masih boleh menggunakan alat.']
+ ['上线前，请留意 3 件事',['6 点前，先存好正在填的报价和协议。','上线后按「刷新更新」，网址不变，访客照常使用。','以前存的报价和协议草稿仍在原来的页面，不会自动搬到新版。']],
+ ['3 things before 6 pm',['Save any quote or agreement you are working on before 6 pm.','Then press Refresh for the new version. The link stays the same, and guests can still use the tools.','Earlier quotes and agreement drafts stay on their original pages. They are not moved.']],
+ ['3 perkara sebelum jam 6 petang',['Simpan sebut harga dan perjanjian anda sebelum jam 6 petang.','Selepas itu, muat semula untuk versi baharu. Pautan kekal sama dan tetamu masih boleh menggunakannya.','Sebut harga dan draf perjanjian lama kekal di halaman asal dan tidak dipindahkan.']]
 ]
-function translate(){const c=lang();[tag.textContent,body.textContent]=c===copy.both?notes[0].map((v,i)=>v+" / "+notes[1][i]):notes[c===copy.ms?2:c===copy.en?1:0];banner.setAttribute('aria-label',c[0]);headline.textContent=title.textContent=c[0];caption.textContent=c[1];play.textContent=c[2];close.setAttribute('aria-label',c[3]);dismiss.setAttribute('aria-label',c[3]);replay.setAttribute('aria-label',c[4]);replay.title=c[4];names.forEach((label,i)=>label.textContent=c[i+5]);paintSound(c);}
+function translate(){const c=lang();const both=c===copy.both,note=notes[c===copy.ms?2:c===copy.en?1:0];tag.textContent=both?notes[0][0]+' · '+notes[1][0]:note[0];body.replaceChildren(...note[1].map((v,i)=>{const li=document.createElement('li');li.textContent=both?v+' '+notes[1][1][i]:v;return li;}));banner.setAttribute('aria-label',c[0]);headline.textContent=title.textContent=c[0];caption.textContent=c[1];play.textContent=c[2];close.setAttribute('aria-label',c[3]);dismiss.setAttribute('aria-label',c[3]);replay.setAttribute('aria-label',c[4]);replay.title=c[4];names.forEach((label,i)=>label.textContent=c[i+5]);paintSound(c);}
  let video,settle,dismissed=false,started=false;
  function paintSound(c=lang()){const enabled=Boolean(video&&!video.muted);sound.textContent=c[enabled?10:9];sound.setAttribute('aria-pressed',String(enabled));}
  sound.onclick=()=>{if(!video)return;video.muted=!video.muted;paintSound();};
