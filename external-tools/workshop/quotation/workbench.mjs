@@ -87,3 +87,6 @@ mountPrivateQuoteHistory({prepareLive:()=>import('./quote-live-firebase.mjs?v=20
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  nav.addEventListener('click',e=>{if(e.target.closest('.q-out,.q-backup,.q-joy'))setTimeout(close,0)});
 }
+
+// Take one calculated plan to payback, instalments or the agreement.
+if(parent!==window)import('./carry-buttons.mjs?v=1').catch(()=>{});
