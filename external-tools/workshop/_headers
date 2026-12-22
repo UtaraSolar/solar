@@ -22,28 +22,28 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'none'
 
 /home.js
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /index.html
   Cache-Control: no-store, max-age=0
 
 /mobile-history.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /mochi.css
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /mochi-greeting.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /mochi-presets.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /mobile.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /mochi.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /release-version.js
   Cache-Control: no-store, max-age=0
@@ -61,13 +61,13 @@
   Cache-Control: no-store
 
 /team-return-mochi.js
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /notice-client.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /notice-client.css
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /admin/notice-admin.mjs
   Cache-Control: no-store, max-age=0
@@ -76,17 +76,17 @@
   Cache-Control: no-store, max-age=0
 
 /quote-pilot.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /quote-pilot-data.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 /quotation/backup-migration.mjs
-  Cache-Control: no-store, max-age=0
+  Cache-Control: no-cache
 
 
 /ag-beta/*
-  Cache-Control: no-store
+  Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow, noarchive
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com/firebasejs/10.14.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-update-voting.weiqianchan33.workers.dev https://spower-announcements.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; media-src 'none'; font-src 'self' data:; frame-src 'self' blob: https://spower-tools.pages.dev; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'
