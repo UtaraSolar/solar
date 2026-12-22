@@ -120,3 +120,6 @@ html body nav.standalone-nav .q-out[hidden]{display:none!important}
  html body nav.standalone-nav .q-backup{order:3}
 }
 @media screen and (min-width:701px) and (max-width:900px){#tool3.in-centre body #quote-app .top-tabs button{padding-inline:8px!important}#tool3.in-centre body #quote-app .top-tabs button span{display:none!important}}
+@media(min-width:701px){.selection-dialog{margin:auto!important}}
+@media(max-width:700px){#quote-app .empty-result{flex-direction:column!important;gap:10px!important;padding:28px 20px!important}html body #quote-app .workspace>.hero-panel .hero-copy:has(.v4-tool-help[open]){max-width:100%}}
+html body #quote-app .workspace>.hero-panel .v4-tool-help[open]>p{position:relative;z-index:1;padding:7px 10px;border-radius:8px;background:#081c31e0}

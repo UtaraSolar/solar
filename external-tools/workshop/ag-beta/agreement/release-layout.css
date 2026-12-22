@@ -9,3 +9,12 @@ html.release-in-centre body>spower-notices,html.release-in-centre #ag-update-vot
 html.release-in-centre body .topbar :is(.brand,.ag-winter-edition,.ag-winter-fir,#language){display:none!important}
 html.release-in-centre body .topbar{height:auto!important;min-height:52px!important;padding-block:4px!important;justify-content:flex-end!important}
 @media(min-width:701px){html.release-in-centre body main .workspace :is(nav.steps,aside.summary){top:53px!important;min-height:calc(100dvh - 53px)!important}html.release-in-centre body main .workspace aside.summary{max-height:calc(100dvh - 53px)!important}}
+/* Local-recovery strip and dialog: same dark surface as the rest of the agreement page. */
+body .ag-recovery-strip{background:#0c2236;color:#dbe7f0;border-bottom-color:#2f4c62}
+body .ag-recovery-strip span[data-state=error]{color:#ffb4a6}body .ag-recovery-strip span[data-state=pending]{color:#ffd68a}body .ag-recovery-strip span[data-state=saved]{color:#9fe3c4}
+body .ag-recovery-strip button{background:#1b3040;color:#f4e6c6;border-color:#5b7486}
+body .ag-recovery-dialog{background:#0f2233;color:#e6eef5;border-color:#46627a}
+body .ag-recovery-dialog h2{color:#fff4d8}body .ag-recovery-facts dt{color:#a9bccb}body .ag-recovery-dialog .ag-recovery-error{color:#ffb4a6}
+body .ag-recovery-dialog article{border-color:#3a556b}body .ag-recovery-dialog article:has(.ag-recovery-latest){border-color:#5fbf97;background:#12303a}
+body .ag-recovery-actions button{background:#1b3040;border-color:#5b7486;color:#f1f6fa}
+body .ag-recovery-actions :is(#agRecoveryRestore,#agRecoveryClose){background:#f0c778;border-color:#f0c778;color:#241807}

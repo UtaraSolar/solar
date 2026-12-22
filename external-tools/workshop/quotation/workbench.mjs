@@ -6,6 +6,7 @@ back.onclick=()=>{if(parent===window)location.assign('/');else parent.postMessag
 const more=document.createElement('button');
 more.className='q-more';more.setAttribute('aria-expanded','false');
 more.onclick=()=>more.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')));
+document.addEventListener('click',e=>{if(nav.classList.contains('expanded')&&!e.target.closest('.q-more')){nav.classList.remove('expanded');more.setAttribute('aria-expanded','false')}});
 nav.append(more);
 function sync(){
  const bm=document.documentElement.lang==='ms';const en=bm||document.documentElement.lang.startsWith('en');
