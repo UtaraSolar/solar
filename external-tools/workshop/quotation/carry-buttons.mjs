@@ -13,7 +13,7 @@ document.head.append(style);
 const TOOLS=[['roi',()=>say('回本 →','Payback →','Balik modal →')],['credit',()=>say('分期 →','Instalments →','Ansuran →')],['ag',()=>say('协议 →','Agreement →','Perjanjian →')]];
 function payload(result,index){
  const plan=result.plans[index],input=result.input,round=n=>Math.round(n);
- return {price:round(plan.original),net:round(plan.final),annual:round(plan.annual),batteries:plan.batteries,
+ return {price:round(plan.original),net:round(plan.final),roi:round(input.paybackNet===false?plan.original:plan.final),annual:round(plan.annual),batteries:plan.batteries,
   battery:plan.batteries?{brand:result.battery?.brand||'',model:result.battery?.model||''}:null,
   panels:result.count,watt:Math.round(result.settings.panelKwp*1000),kwp:Number(result.kwp.toFixed(3)),
   inverter:{brand:result.device.brand||'',model:result.device.model||''},

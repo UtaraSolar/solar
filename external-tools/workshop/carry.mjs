@@ -25,7 +25,7 @@ function planFor(tool,doc,d){
  // Company practice: 5% deposit is paid separately, 45% + 50% goes on the card.
  if(tool==='credit'){add('amount',plain(d.price-deposit(d.price)));return {set,missing}}
  if(tool==='roi'){
-  add('price',plain(d.net));add('annual',plain(d.annual));add('customer',d.customer.name);add('size',d.kwp);add('quantity',d.panels);
+  add('price',plain(d.roi??d.net));add('annual',plain(d.annual));add('customer',d.customer.name);add('size',d.kwp);add('quantity',d.panels);
   add('panel','LONGi '+d.watt+'W');add('inverter',[d.inverter.brand,d.inverter.model].filter(Boolean).join(' '));
   add('battery',d.battery?d.batteries+' × '+[d.battery.brand,d.battery.model].join(' '):say('没有电池','None','Tiada'));return {set,missing};
  }
@@ -82,7 +82,7 @@ body[data-active-tool=ag] #carry-note{bottom:calc(76px + env(safe-area-inset-bot
   const discount=tool==='roi'&&doc.getElementById('discountEnabled');const hadDiscount=discount?.checked;if(hadDiscount)discount.click();
   write(doc,set);last[tool]=Object.fromEntries(set);
   note.replaceChildren();const text=document.createElement('p'),undo=document.createElement('button');undo.type='button';undo.textContent=say('复原','Undo','Batal');
-  const amount=tool==='roi'?rm(d.net)+' · '+say('每年省 ','saves ','jimat ')+rm(d.annual)+say('',' a year',' setahun'):rm(tool==='credit'?d.price-deposit(d.price):d.price);
+  const amount=tool==='roi'?rm(d.roi??d.net)+' · '+say('每年省 ','saves ','jimat ')+rm(d.annual)+say('',' a year',' setahun'):rm(tool==='credit'?d.price-deposit(d.price):d.price);
   text.textContent=say('已从报价带入：','From your quotation: ','Daripada sebut harga: ')+amount;
   const hints=[];
   if(tool==='credit')hints.push(say('已扣 5% 订金 '+rm(deposit(d.price))+'。','5% deposit of '+rm(deposit(d.price))+' taken off.','Tolak deposit 5% '+rm(deposit(d.price))+'.'));
