@@ -1,0 +1,106 @@
+body:not(.reviewing) .summary .ag-export-body>:not(.sheetbox):not(#status),.reviewing .sheetbox,.reviewing .editor,.reviewBody,.reviewing main .workspace .tabs,.step-footer:has(.goReview:not([hidden])) #next{display:none!important}
+.reviewing .reviewBody{display:block!important}
+.reviewing main .workspace aside.summary,.drawer{background:#18191e!important;color:white!important}
+.checkGroup{padding:16px 0;border-top:1px solid #dae1df}
+.checkRow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;overflow-wrap:anywhere;font-size:14px}
+.checkRow strong{text-align:right;max-width:55%}
+#status:not(:empty){background:#173437;color:white;padding:12px;border-radius:8px}
+body button:focus-visible{outline:3px solid #cf862c;outline-offset:2px}
+body.reviewing main .workspace nav.steps button[data-step]{background:transparent!important;box-shadow:none!important;color:#d6e4e2!important}
+body.reviewing main .workspace nav.steps button[data-step] *{color:inherit!important}
+body .workspace .fields input,body .workspace .fields textarea{scroll-margin-block:120px}
+body .workspace .editor:focus-within .step-footer{position:static!important}
+@media(min-width:851px) and (max-width:1100px){body main .workspace{grid-template-columns:178px 1fr 300px!important}body .workspace .fields{grid-template-columns:1fr!important}}
+@media(max-width:850px){
+body .topbar{flex-wrap:wrap!important;padding:10px 4%!important;gap:8px}
+.brand span,.brand i,.railTitle,.railFoot{display:none!important}
+body .top-actions button{min-width:44px;min-height:44px!important}
+body .top-actions{gap:6px!important}
+body main .workspace nav.steps{position:static!important;min-height:0!important;flex-direction:row!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0;padding:5px!important}
+body main .workspace nav.steps button{flex-direction:column!important;min-width:0!important;padding:4px 2px!important;font-size:12px!important;justify-content:center!important;gap:3px!important;white-space:normal;overflow-wrap:anywhere}
+body .workspace .tabs{margin:0!important;padding:10px 16px}
+body .workspace .tabs button{min-height:44px;background:white;color:#111;border-color:#666}
+body:not(.viewSheet) .tabs button:first-child,body.viewSheet .tabs button:last-child{background:#614516;color:white;border-color:#614516}
+body main .workspace .editor,.reviewBody{padding:20px 18px!important;min-height:0}
+body main .workspace .summary{padding:24px!important}
+body.reviewing main .workspace aside.summary{display:block!important;position:static!important;max-height:none!important}
+body .editor .section-heading h2{font-size:24px!important}
+}
+@media(prefers-reduced-motion:no-preference){.panel:not([hidden]),.reviewBody{animation:paperIn .18s ease-out}@keyframes paperIn{from{opacity:.55;transform:translateY(4px)}}}
+
+
+body{background:#121317!important;color:#f4f4f6!important;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif!important;--line:#303138;--gold:#f7c96a}
+body .topbar{background:#14151a!important;border-bottom:1px solid var(--line);padding:12px 2.2%!important}
+.brand b{color:#fff;font-size:19px;display:flex;align-items:center;gap:12px}
+.brand b:before{content:'☀';font:30px/1 Arial;color:var(--gold)}
+.brand span{border-left:1px solid #444;padding-left:18px}
+body .top-actions button{background:#1d1e24;color:#eee;min-height:44px!important}
+body .top-actions .quickSave{color:var(--gold)}
+body main{max-width:none!important;width:100%!important;padding:0!important}
+body main .workspace{grid-template-columns:clamp(190px,18vw,270px) minmax(0,1fr) clamp(330px,31vw,510px)!important;gap:0!important}
+body main .workspace nav.steps{grid-column:1!important;position:sticky!important;top:68px!important;display:flex!important;flex-direction:column!important;background:#15161b!important;padding:32px 16px!important;min-height:calc(100dvh - 68px);border-right:1px solid var(--line);gap:6px}
+.railTitle{padding:0 12px 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.railTitle span,.deskLabel,.reviewBody small{font:600 11px system-ui;letter-spacing:2px;color:#adaeb8}
+.railTitle h2{font-size:21px;color:white;margin:6px 0}
+.railFoot{margin-top:auto;padding:16px 8px;color:#a8aab7;font-size:12px}
+body main .workspace nav.steps button{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;color:#c8c9d1!important;min-height:52px!important;border-radius:9px!important;padding:10px 14px!important}
+.steps button:before{content:'';width:20px;height:20px;mask:var(--symbol) center/contain no-repeat;background:currentColor}
+body .steps button span{display:none}
+body main .workspace nav.steps button:hover{background:#22242b!important}
+body:not(.reviewing) main .workspace nav.steps button:is(.active,[aria-current=step],[aria-current=true]),body.reviewing main .workspace nav.steps .reviewRoute{background:#392f20!important;color:var(--gold)!important;box-shadow:none!important}
+body main .workspace .editor,.reviewBody{background:transparent!important;border:0!important;border-radius:0!important;padding:clamp(24px,3vw,56px)!important;min-height:calc(100dvh - 68px)}
+.editor .section-heading>:first-child{display:none!important}
+body .editor .section-heading h2,.reviewBody h2{font-size:30px!important;margin:10px 0 26px!important;letter-spacing:-.035em}
+body main .editor .field :is(input,textarea,select,button.picker-beta-trigger){background:#1d1e24!important;color:#f6f6f8!important;border:1px solid #62636f!important;border-radius:8px!important;font-size:16px!important}
+body main .editor .field :is(input,textarea,select):focus{outline:2px solid #f6cb76!important}
+body main .editor .field [aria-invalid=true]{border-color:#ff8282!important}
+body main .editor .field{font-size:14px;color:#eee}
+body main .editor .import-box:not([open]){background:#191a20!important;border:1px solid #484953!important;padding:15px 18px!important;border-radius:9px!important}
+body .editor .import-box summary{color:#f2cf84}
+.same{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:14px}
+.same input{width:19px!important;height:19px;accent-color:var(--gold)}
+body .step-footer{background:#121317!important;border-top:1px solid var(--line);position:static!important}
+body #next,.goReview,.checkGroup button{background:var(--gold)!important;color:#23190a!important;font-weight:650;padding:12px 22px}
+body main .workspace aside.summary{background:#191a20!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;min-height:calc(100dvh - 68px);max-height:calc(100dvh - 68px)!important;top:68px!important;padding:2.2vw!important}
+.sheetbox article{position:relative;background:#fff;color:#17181a;padding:9% 8%;border-radius:5px;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 36px,100% 100%,0 100%)}
+.fold{position:absolute;top:0;right:0;width:36px;height:36px;background:#e4e5ea;border-radius:0 0 0 5px;box-shadow:-2px 3px 10px #0002}
+.sheetbox .mast{color:#16171c;font-weight:900;justify-content:flex-start;gap:8px;border:0;padding:0}
+.mast:before{content:'☀';font:26px Arial;color:#b57802}
+.sheetbox article h3{font-size:clamp(24px,2vw,34px)!important;color:#14151b!important}
+.sheetbox .line{padding:12px 0;border-color:#e3e4e7}
+.sheetbox .line span{color:#565964}
+.sheetbox header small{color:var(--gold)}
+.docStatus{color:#f2d48b;font-size:14px}
+.sheetbox .progress{display:none}
+.docStatus{margin-top:18px}
+body .workspace .summary #agExportDetails .ag-export-body>.pdfPane{display:block!important}
+.sheetbox>:not(.docStatus){display:none!important}
+.pdfBar{display:flex;align-items:center;gap:5px;margin-bottom:12px;color:#fafafa}
+.pdfBar b{margin-right:auto;font-size:14px;color:#f7c96a}
+.pdfBar select{font:14px system-ui;width:83px;min-height:44px;padding:4px}
+.pdfPaper{position:relative}
+.pdfPaper[aria-busy=true] canvas{opacity:.32}
+.pdfPaper[aria-busy=true]:after{content:'更新中 · Updating…';position:absolute;top:45%;left:50%;transform:translateX(-50%);background:#15161b;color:white;padding:10px 16px;border-radius:8px;white-space:nowrap}
+.followPage{width:100%;min-height:44px;margin-bottom:12px;font-size:14px}
+.followPage[aria-pressed=true]{color:#f7c96a}
+.pdfBar button{min-height:44px;min-width:40px;padding:4px;font-size:21px}
+.pdfPaper{aspect-ratio:595/842;background:#24252c}
+.pdfPaper canvas{display:block;width:100%;height:auto}
+.pdfNote{font-size:13px;margin-top:10px;color:#d5d6dc;overflow-wrap:anywhere}
+.pdfFull{background:#191a20;padding:16px;width:min(94vw,940px);max-height:96dvh;overflow:auto;border:1px solid #444}
+.pdfFull .pdfBar{position:sticky;top:-16px;background:#191a20;padding:8px 0}
+.pdfFull::backdrop{background:#000b}
+@media print{.pdfPane,.pdfFull{display:none!important}}
+#stepLabel{display:none!important}.goldProgress{color:#c4c4cc;font-size:14px}
+.toWorkshop{min-height:44px;padding:6px 12px;color:var(--gold)}
+@media(max-width:850px){.topbar:has(.toWorkshop) .brand{display:none!important}.toWorkshop{font-size:12px;padding:5px}}
+@media(max-width:1100px){body main .workspace .fields{grid-template-columns:1fr!important}}
+@media(max-width:850px){
+body main .workspace nav.steps{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;min-height:0!important;position:static!important;padding:4px!important;gap:0}
+body main .workspace nav.steps button{padding:5px 1px!important;gap:4px!important;flex-direction:column!important;font-size:12px!important}
+body .workspace .tabs button{background:#22232a;color:#eee;min-height:44px}
+body main .workspace .editor,.reviewBody{padding:18px!important}
+body main .workspace aside.summary{padding:22px!important;max-height:none!important}
+body .editor .section-heading h2{font-size:24px!important}
+body .brand b{font-size:14px;gap:4px}
+}

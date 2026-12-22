@@ -1,0 +1,65 @@
+
+html[data-flow7-tool]{min-width:0;max-width:100vw;overscroll-behavior:contain}
+html[data-flow7-tool] body{max-width:100%;overflow-x:clip;margin:0;min-width:0}
+html[data-flow7-tool] .flow7-note {margin:0;padding:10px clamp(12px,3vw,22px);color:#382b1b;border-bottom:1px solid #e9c995;background:#fff2d8;font:650 13px/1.45 system-ui}
+html[data-flow7-tool] :is([data-step="3"],#pdf,#print,#copy,#share,.share-row,.quote-demo-note) {display:none!important}
+html[data-flow7-tool] :focus-visible {outline:2px solid #87632c;outline-offset:3px}
+html[data-flow7-tool="roi"] :is(.topbar,.hero,.page-title,.footer,#discount-fields,#export, .disclaimer) {display:none!important}
+html[data-flow7-tool="roi"] :is(.input-panel,.result-panel){min-width:0}
+html[data-flow7-tool="roi"] form > :not(label:has(#price,#annual)) {display:none!important}
+html[data-flow7-tool="roi"] #calculator{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html[data-flow7-tool="roi"] :is(.table-wrap,.saving-chart) {min-width:0;max-width:100%;overflow:auto}
+html[data-flow7-tool="roi"] main{padding:8px 10px 14px}
+html[data-flow7-tool="roi"] :is(.input-panel,.result-panel){width:100%;padding:13px}
+html[data-flow7-tool="quotation"] .quote-demo-body{padding:10px 13px 20px}
+html[data-flow7-tool="quotation"] .input-card > :not(.card-heading,.form-grid){display:none!important}
+html[data-flow7-tool="quotation"] .input-card .card-heading p{display:none}
+html[data-flow7-tool="quotation"] .input-card .form-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html[data-flow7-tool="quotation"] .input-card .form-grid label{grid-column:auto;min-width:0}
+html[data-flow7-tool="quotation"] .input-card .form-grid :is(input,select){min-width:0;width:100%}
+html[data-flow7-tool="quotation"] .input-card{padding:12px!important}
+html[data-flow7-tool="quotation"] .result-heading{margin-top:10px}
+html[data-flow7-tool="roi"] .section-heading{margin-bottom:10px}
+html[data-flow7-tool="roi"] .roi{line-height:1.05;margin:10px 0 8px}
+html[data-flow7-tool="roi"] :is(.metrics,.payback-card){max-width:100%}
+html[data-flow7-tool="roi"] #results :is(.payback-top .switch,.assumptions){display:none}
+html[data-flow7-tool="credit"] :is(.station-note,main header,main>h1,main>.intro,#custom,.share-row,label[for=bank],#bank){display:none!important}
+html[data-flow7-tool="credit"] main{padding-block:14px;margin-top:0}
+html[data-flow7-tool="credit"] .calculator{min-width:0}
+html[data-flow7-tool="credit"] #amount{cursor:default}
+html[data-flow7-tool="credit"] #bank:disabled{color:inherit;opacity:1}
+html[data-flow7-tool="ag"] .workspace{max-width:100%;min-width:0}
+html[data-flow7-tool="ag"] .topbar{min-height:0;padding:8px clamp(12px,3vw,22px)}
+html[data-flow7-tool="ag"] [hidden]{display:none!important}
+html[data-flow7-tool="ag"] .fields{min-width:0}
+@media(max-width:720px){
+ html[data-flow7-tool="roi"] .workspace{display:flex;flex-direction:column;gap:12px;margin:0;padding:12px}
+ html[data-flow7-tool="roi"] .workspace>*{flex:0 0 auto}
+ html[data-flow7-tool="credit"] .calculator{display:flex;flex-direction:column;gap:9px;padding:0}
+ html[data-flow7-tool="credit"] .calculator :is(.result,.inputs){width:100%;padding:13px}
+ html[data-flow7-tool="credit"] .intro{margin-block:4px 10px}
+ html[data-flow7-tool="ag"] .workspace{display:flex;flex-direction:column;gap:10px;margin:0;padding:10px;min-height:0;height:auto}
+ html[data-flow7-tool="ag"] .workspace>*{width:100%;min-height:0;margin:0}
+ html[data-flow7-tool="ag"] nav.steps{display:flex;flex-wrap:wrap;position:static}
+ html[data-flow7-tool="ag"] nav.steps button{flex:1 1 28%;min-width:0}
+}
+@media(max-width:720px){
+ html[data-flow7-tool="credit"] main{padding:8px 11px}
+ html[data-flow7-tool="credit"] .calculator>.result{order:-1}
+ html[data-flow7-tool="credit"] :is(.monthly,.plan){margin-block:4px}
+ html[data-flow7-tool="credit"] .result .breakdown{margin-top:7px}
+ html[data-flow7-tool="credit"] .result .rounding{margin:5px 0 0}
+ html[data-flow7-tool="credit"] #preset{margin-top:10px}
+ html[data-flow7-tool="ag"] nav.steps [data-step]{flex:1 1 0%;width:auto;max-width:none!important;min-width:0;padding-inline:3px}
+ html[data-flow7-tool="ag"] .editor .panel{padding:12px}
+ html[data-flow7-tool="ag"] .editor .panel h2{font-size:21px;margin-bottom:10px}
+ html[data-flow7-tool="ag"] .editor .panel .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-flow7-tool="ag"] .editor .panel .fields .field{grid-column:auto;min-width:0}
+ html[data-flow7-tool="ag"] .editor .panel .fields input{min-width:0;min-height:44px;padding-inline:6px;}
+}
+html[data-flow7-tool="quotation"] .input-card .card-heading{margin-bottom:10px}
+html[data-flow7-tool="quotation"] .result-heading .section-kicker{display:none}
+html[data-flow7-tool="quotation"] .plan-card{padding-top:14px;padding-bottom:14px}
+html[data-flow7-tool="quotation"] .plan-card .plan-note{margin-block:5px}
+html[data-flow7-tool="quotation"] .plan-card .plan-eyebrow{margin:0}
+

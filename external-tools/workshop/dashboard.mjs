@@ -10,7 +10,7 @@ const items={
  energy:['能源模拟','Energy Studio','模拟住家与工厂用电','Model home and factory usage','#ffbf67'],
  snapdoc:['文件扫描','SnapDoc AI','扫描并整理文件','Scan and organize documents','#83dce8']}
 const t=window.myText
-const label=(id)=>id==='ag'?({ms:'AG · Contoh',en:'AG · Sample',zh:'AG · 样本'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
+const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
 const rail=document.createElement('nav')
 rail.id='vrail'
 rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','card','roi','ag'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/instalment/','/roi/','/#ag'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.0 BETA</small>'
@@ -67,7 +67,7 @@ function paint(){
  $('#vvote span').textContent=t('下一版，你来选','Vote for updates')
  $('#vtitle').textContent=t('销售工作台','Sales workspace')
  $('#vdate').textContent=new Intl.DateTimeFormat(html.dataset.locale==='ms'?'ms-MY':html.dataset.locale==='en'?'en-GB':'zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Kuala_Lumpur'}).format(new Date())
- for(const c of cards){let k=c.dataset.vid,d=items[k];if(k==='ag'){c.querySelector('strong').textContent=label(k);c.querySelector('.vdesc').textContent=({zh:'仅用模拟资料，不可签署',en:'Test data only · No signing',ms:'Data contoh sahaja'})[choice.value];c.querySelector('.vgo span').textContent=choice.value==='ms'?'Buka (EN)':t('进入工具','Open tool');continue}setPair(c.querySelector('.vdetail strong'),d[0],d[1]);setPair(c.querySelector('.vdesc'),d[2],d[3]);c.querySelector('.vgo span').textContent=choice.value==='ms'&&k!=='quotation'?'Buka (EN)':['energy','snapdoc'].includes(k)?t('独立打开','Open separately'):t('进入工具','Open tool')}
+ for(const c of cards){let k=c.dataset.vid,d=items[k];if(k==='ag'){c.querySelector('strong').textContent=label(k);c.querySelector('.vdesc').textContent=({zh:'转正前预览 · 正式模板',en:'Pre-release preview · Official template',ms:'Pratonton · Templat rasmi'})[choice.value];c.querySelector('.vgo span').textContent=choice.value==='ms'?'Buka (EN)':t('进入工具','Open tool');continue}setPair(c.querySelector('.vdetail strong'),d[0],d[1]);setPair(c.querySelector('.vdesc'),d[2],d[3]);c.querySelector('.vgo span').textContent=choice.value==='ms'&&k!=='quotation'?'Buka (EN)':['energy','snapdoc'].includes(k)?t('独立打开','Open separately'):t('进入工具','Open tool')}
 }
 paint()
 html.dataset.workshopReady='1'
