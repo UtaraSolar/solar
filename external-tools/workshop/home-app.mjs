@@ -97,7 +97,7 @@ library.querySelector('.library-empty').after(reset);
 function refreshReset(){reset.hidden=library.querySelector('.library-empty').hidden;reset.textContent=t('查看全部工具','Show all tools')}
 new MutationObserver(refreshReset).observe(library.querySelector('.library-empty'),{attributes:true,childList:true});refreshReset();
 
-import {mount} from './account.mjs?v=launch1'
+import {mount} from './account.mjs?v=names1'
 const account=mount({
  lang:()=>root.dataset.locale||'zh',
  apply(list,language,reset,ready){

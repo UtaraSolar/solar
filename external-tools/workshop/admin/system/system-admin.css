@@ -1,5 +1,5 @@
 #system-admin .sys-login{display:grid;gap:4px;max-width:420px}#system-admin .sys-login input{max-width:100%}
-#system-admin .sys-login button{margin-top:12px}#system-admin .sys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#system-admin .sys-login button{margin-top:12px}#system-admin .sys-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 #system-admin .sys-grid button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:12px;background:#171d20;border-color:#e9be6540}
 #system-admin .sys-grid button:hover{border-color:#e9be65}#system-admin .sys-grid b{color:#e9be65;font-size:16px}#system-admin .sys-grid small{color:#a4aaa9}
 #system-admin .sys-status{color:#ffc2b8}#system-admin .sys-who{color:#a4aaa9}
@@ -11,3 +11,11 @@
 #aiAdminClose{float:right}#aiPolicyConfirm button{margin:8px 8px 0 0}#agMaintenance{display:none!important}
 #system-admin [hidden]{display:none!important}
 main>#system-admin{margin-top:18px}
+
+#namesDialog{box-sizing:border-box;width:min(760px,calc(100% - 24px));max-height:88dvh;overflow:auto;padding:24px;background:#111819;color:#eef0ec;border:1px solid #343c38;border-radius:18px}
+#namesDialog::backdrop{background:rgba(0,0,0,.75)}#namesDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}#namesDialog h2{margin:0;color:#e9be65}
+#namesDialog h3{margin:22px 0 4px;font-size:16px}#namesDialog ul{list-style:none;margin:0;padding:0}#namesDialog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 0;border-top:1px solid #ffffff18}
+#namesDialog li b{display:block;font-size:19px;overflow-wrap:anywhere}#namesDialog li small{display:block;overflow-wrap:anywhere}#namesDialog li .warn{color:#ffc2b8}#namesDialog .acts{display:flex;gap:8px;flex-wrap:wrap}
+#namesDialog form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#namesDialog form input{flex:1 1 220px;max-width:none}#namesDialog [role=status]{min-height:1.6em;color:#ffc2b8}
+@media(max-width:560px){#namesDialog{padding:16px}#namesDialog li{grid-template-columns:1fr}#namesDialog .acts button{flex:1}}
+#namesDialog button:disabled{opacity:.38;cursor:not-allowed}

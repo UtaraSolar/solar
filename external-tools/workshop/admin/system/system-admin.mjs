@@ -12,7 +12,8 @@ section.innerHTML=`<h2></h2><p class="sys-scope"></p>
 <div class="sys-panel" hidden><p class="sys-who"></p><div class="sys-grid">
 <button type="button" data-act="maint"><b></b><small></small></button>
 <button type="button" data-act="ai"><b></b><small></small></button>
-<button type="button" data-act="visits"><b></b><small></small></button></div>
+<button type="button" data-act="visits"><b></b><small></small></button>
+<button type="button" data-act="names"><b></b><small></small></button></div>
 <button type="button" class="sys-out"></button></div>
 <p class="sys-status" role="status"></p>`;
 // Reachable without the tools-centre admin login (beta login may be unavailable): shown under the
@@ -39,14 +40,14 @@ function render(){
  $('label[for=sysEmail]').textContent=t('内部工作站邮箱','Internal workstation email');
  $('label[for=sysPassword]').textContent=t('密码','Password');
  form.querySelector('button').textContent=t('登录','Sign in');
- const c=[['maint','维修控制','Maintenance controls','全站或仅 AG 的维修通知','Site-wide or AG-only notice'],['ai','AI 用量与开关','AI usage & controls','额度、用量与开关','Quota, usage and switches'],['visits','访问统计','Visitors','最近 30 天访问与 AG 生成','Last 30 days, AG generation']];
+ const c=[['maint','维修控制','Maintenance controls','全站或仅 AG 的维修通知','Site-wide or AG-only notice'],['ai','AI 用量与开关','AI usage & controls','额度、用量与开关','Quota, usage and switches'],['visits','访问统计','Visitors','最近 30 天访问与 AG 生成','Last 30 days, AG generation'],['names','名称审核','Name review','同事提交的 Sales 名称：通过或不通过','Approve or decline Sales names']];
  for(const [k,zh,en,dz,de] of c){const b=$(`[data-act=${k}]`);b.querySelector('b').textContent=t(zh,en);b.querySelector('small').textContent=t(dz,de)}
  $('.sys-out').textContent=t('退出内部帐号','Sign out internal account');
  if(session)$('.sys-who').textContent=t('已登录：','Signed in: ')+session.email;
 }
 async function load(){
  window.__v2={ME:{uid:session.uid,email:session.email,getIdToken:force=>idToken(!!force)},IS_ADMIN:true};
- loaded??=Promise.all([import('./maint.mjs'),import('./ai.mjs'),import('./visits.mjs')]);
+ loaded??=Promise.all([import('./maint.mjs'),import('./ai.mjs'),import('./visits.mjs'),import('./names.mjs?v=1')]);
  await loaded;
 }
 form.onsubmit=async e=>{
@@ -58,7 +59,7 @@ form.onsubmit=async e=>{
   const r=await fetch(endpoint+'/api/ai/admin/usage',{headers:{Authorization:'Bearer '+session.token},cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(r.status===403||r.status===401){session=null;throw Error('not_super')}
   if(!r.ok)throw Error('service');
-  await load();form.hidden=true;panel.hidden=false;status.textContent='';render();
+  await load();form.hidden=true;panel.hidden=false;status.textContent='';render();window.countSpowerNames?.();
   window.dispatchEvent(new Event('spower-auth-change'));
  }catch(err){
   session=null;window.__v2=undefined;
@@ -67,7 +68,7 @@ form.onsubmit=async e=>{
 };
 section.addEventListener('click',e=>{
  const act=e.target.closest('[data-act]')?.dataset.act;
- if(act&&session){status.textContent='';({maint:window.openSpowerMaintenanceAdmin,ai:window.openSpowerAIAdmin,visits:window.openSpowerVisits})[act]?.()}
+ if(act&&session){status.textContent='';({maint:window.openSpowerMaintenanceAdmin,ai:window.openSpowerAIAdmin,visits:window.openSpowerVisits,names:window.openSpowerNames})[act]?.()}
 });
 $('.sys-out').onclick=()=>{session=null;window.__v2=undefined;window.dispatchEvent(new Event('spower-auth-change'));panel.hidden=true;form.hidden=false;status.textContent=t('已退出内部帐号。','Signed out.')};
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

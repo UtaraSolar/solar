@@ -1,0 +1,24 @@
+import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import {handle} from './worker.mjs';
+const d=new DatabaseSync(':memory:');d.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const st=(q,a=[])=>({bind:(...x)=>st(q,x),first:async()=>d.prepare(q).get(...a)??null,all:async()=>({results:d.prepare(q).all(...a)}),run:async()=>({meta:{changes:Number(d.prepare(q).run(...a).changes)}})});
+const DB={prepare:q=>st(q),batch:async s=>{d.exec('BEGIN');try{const o=[];for(const x of s)o.push(await x.run());d.exec('COMMIT');return o}catch(e){d.exec('ROLLBACK');throw e}}};
+const env={DB,MEMBER_PROJECT:'mem',MEMBER_KEY:'k1',ADMIN_PROJECT:'adm',ADMIN_KEY:'k2'},e=v=>Buffer.from(JSON.stringify(v)).toString('base64url'),n=Math.floor(Date.now()/1000);
+const tok=(p,sub,x={})=>[e({alg:'RS256',kid:'a'}),e({aud:p,iss:'https://securetoken.google.com/'+p,sub,exp:n+900,iat:n-9,auth_time:n-9,...x}),'sigsigsigsig'].join('.');
+const net=async(u,o)=>{u=String(u);if(u.includes('accounts:lookup')){const c=JSON.parse(Buffer.from(JSON.parse(o.body).idToken.split('.')[1],'base64url'));return c.forged?new Response('{}',{status:400}):Response.json({users:[{localId:c.sub,email:c.sub+'@x.test'}]})}
+ const id=u.split('/').pop();if(u.includes('/users/'))return id==='gone'?new Response('{}',{status:404}):Response.json({fields:{active:{booleanValue:true}}});return id==='boss'?Response.json({name:'projects/adm/databases/(default)/documents/admins/boss'}):new Response('{}',{status:404})};
+const O='https://workshop-beta.spower-tools.pages.dev';
+const call=async(m,p,t,b,o=O)=>{const r=await handle(new Request('https://w'+p,{method:m,headers:{origin:o,...(t?{authorization:'Bearer '+t}:{})},body:b&&JSON.stringify(b)}),env,net);return[r.status,r.status===204?null:await r.json()]};
+const A=tok('mem','ann'),B=tok('mem','ben'),X=tok('adm','boss'),age=()=>d.exec('UPDATE names SET updated_at=updated_at-9999');
+assert.equal((await call('GET','/me',A,null,'https://evil.test'))[0],403);assert.equal((await call('GET','/me'))[0],401);
+assert.equal((await call('GET','/me',tok('mem','ann',{forged:1})))[0],401);assert.equal((await call('GET','/me',tok('mem','ann',{exp:n-1})))[0],401);assert.equal((await call('GET','/me',X))[0],401);
+assert.deepEqual((await call('GET','/me',A))[1],{status:'none'});assert.equal((await call('POST','/request',A,{name:'<b>'}))[0],400);
+assert.deepEqual((await call('POST','/request',A,{name:' we i.'}))[1],{status:'pending',name:'WEI',reason:''});assert.equal((await call('POST','/request',A,{name:'WEI2'}))[0],429);
+for(const t of [A,tok('adm','staff'),tok('adm','gone')])assert.ok([401,403].includes((await call('GET','/admin/list',t))[0]));
+assert.equal((await call('POST','/admin/decide',tok('adm','staff'),{uid:'ann',action:'approved'}))[0],403);
+let row=(await call('GET','/admin/list',X))[1].items[0];assert.equal(row.email,'ann@x.test');
+age();await call('POST','/request',A,{name:'BOSS'});assert.equal((await call('POST','/admin/decide',X,{...row,action:'approved'}))[1].error,'changed');
+age();await call('POST','/request',A,{name:'WEI'});row=(await call('GET','/admin/list',X))[1].items[0];assert.equal((await call('POST','/admin/decide',X,{...row,action:'approved'}))[0],200);
+assert.equal((await call('GET','/me',A))[1].status,'approved');age();assert.equal((await call('POST','/request',A,{name:'NEW'}))[1].error,'approved');
+await call('POST','/request',B,{name:'wei'});row=(await call('GET','/admin/list',X))[1].items.find(x=>x.uid==='ben');assert.equal(row.taken,1);assert.equal((await call('POST','/admin/decide',X,{...row,action:'approved'}))[1].error,'taken');
+assert.equal((await call('POST','/admin/decide',X,{...row,action:'rejected',reason:'已有人用'}))[0],200);assert.deepEqual((await call('GET','/me',B))[1],{status:'rejected',name:'WEI',reason:'已有人用'});
+age();assert.equal((await call('POST','/request',B,{name:'BEN'}))[1].status,'pending');assert.equal(d.prepare('SELECT COUNT(*) c FROM log').get().c,2);console.log('all name-review checks passed');
