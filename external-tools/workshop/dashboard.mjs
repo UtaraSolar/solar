@@ -121,7 +121,7 @@ for(const card of document.querySelectorAll('#vgrid .vc')){
 
 
 // Local-only motion companion: decorative, no data, no tool iframe access.
-if(location.origin==='https://workshop-beta.spower-tools.pages.dev')(()=>{
+if(['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev'].includes(location.origin))(()=>{
  const root=document.documentElement, body=document.body;root.dataset.betaSolarMotion="1";
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const fine=matchMedia('(hover:hover) and (pointer:fine)');

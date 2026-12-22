@@ -66,8 +66,8 @@ mountPrivateQuoteHistory({prepareLive:()=>import('./quote-live-firebase.mjs?v=20
  const backup=[...nav.querySelectorAll('button')].find(b=>/^(备份本机报价|Back up quote inputs|Sandarkan sebut harga)/.test(b.textContent));
  backup?.classList.add('q-backup');
  const trimmed={
-  'Beta 验收中：原站版仍有金额差异待核实；Excel 版的低电费及档位空白区会显示无法计算。':'Excel 版的低电费及档位空白区会显示无法计算。',
-  'Beta: some reference-version amounts remain unverified. Excel versions show unavailable results for unsupported low bills or blank tiers.':'Excel versions show unavailable results for unsupported low bills or blank tiers.'
+  'Beta 验收中：原站版仍有金额差异待核实；Excel 版的低电费会显示无法计算。':'Excel 版的低电费会显示无法计算。',
+  'Beta: some reference-version amounts remain unverified. Excel versions show unavailable results for unsupported low bills.':'Excel versions show unavailable results for unsupported low bills.'
  };
  const tidy=()=>{
   for(const p of document.querySelectorAll('#quote-app p')){

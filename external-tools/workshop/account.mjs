@@ -27,7 +27,7 @@ export function mount({apply,lang,guest}) {
   agScope=Object.freeze({mode,generation:agRevision});
   document.dispatchEvent(new Event('spower-workshop-ag-scope'));
  }
- const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&location.origin==='https://workshop-beta.spower-tools.pages.dev'&&['/','/index.html'].includes(location.pathname)
+ const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev'].includes(location.origin)&&['/','/index.html'].includes(location.pathname)
 
  const reminder=document.createElement('aside')
  reminder.id='login-news'
