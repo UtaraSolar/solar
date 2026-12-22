@@ -120,7 +120,7 @@ export function mount(route,current){
   const season=document.documentElement.dataset.season==='christmas'?'christmas':'original'
   dialog.dataset.seam=season
   player=frame;playerParams={lang,second}
-  frame.src='/mochi30.html?'+new URLSearchParams({lang,second,v:'flow6',mode:'guide',seam:season})
+  frame.src='/mochi-world30.html?'+new URLSearchParams({lang,second,v:'world1',mode:'guide',seam:season})
   frame.onload=()=>{
    if(frame!==player)return
    let usable=false
