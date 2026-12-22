@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://spower-announcements.weiqianchan33.workers.dev blob: https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-ai-gateway-staging.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; frame-src https://spower-tools.pages.dev; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>SPOWER · Agreement</title>
+  <link rel="stylesheet" href="./workspace.css?v=17037">
+  <link rel="stylesheet" href="./entrance.css?v=17036">
+  <script type="module" src="../ai-client/maintenance.mjs?v=17023"></script>
+  <link rel="stylesheet" href="./file-import.css?v=17009">
+  <link rel="stylesheet" href="./equipment.css">
+  <link rel="stylesheet" href="./import-flow.css?v=17036">
+  <link rel="stylesheet" href="../ai-client/client.css?v=17006">
+  <script type="module" src="../ai-client/visits.mjs?v=17038"></script>
+  <link rel="stylesheet" href="./confirm.css?v=17005">
+  <script defer src="../vendor/jszip.min.js"></script>
+  <script defer src="../vendor/pdf-lib.min.js"></script>
+  <script defer src="../vendor/fontkit.umd.min.js"></script>
+  <script defer src="../ag-template-20261112.js?v=20261124"></script>
+  <script defer src="../ag-pdf-template-20261112.js?v=20261124"></script>
+  <script defer src="../ag-pdf-export.js?v=17036"></script>
+  <script defer src="../ag-core.js?v=20261221-sponsored-panels1"></script>
+  <script defer src="../ag-validation.js?v=17036"></script>
+  <script defer src="../ag-equipment.js?v=17006"></script>
+  <script defer src="./catalog.js?v=17036"></script>
+  <script defer src="../ag-clauses.js"></script>
+  <script defer src="./custom-word.js?v=17046"></script>
+  <script defer src="./custom-pdf.js?v=17036"></script>
+  <script defer src="./local-check.js?v=20261221-sponsored-panels1"></script>
+  <script defer src="./confirm.js?v=17005"></script>
+  <script defer src="./commercial.js?v=17046"></script>
+  <script defer src="./import-model.js?v=20261221-sponsored-panels1"></script>
+  <script defer src="./cross-check.js?v=17036"></script>
+  <script defer src="./import-flow.js?v=17036"></script>
+  <script defer src="./file-import.js?v=17009"></script>
+  <script defer src="./draft-safety.js?v=17046"></script>
+<script defer src="./guidance.js?v=17016"></script>
+  <script defer src="./workspace.js?v=promote30-1"></script>
+  <script defer src="./release-notes.js?v=17044"></script>
+  <script defer src="./motion.js?v=17036"></script>
+  <link rel="stylesheet" href="./ui-beta.css?v=17036">
+  <script defer src="./ui-beta-motion.js?v=17036"></script>
+  <script defer src="./shared-feedback.js?v=17036"></script>
+<link rel="stylesheet" href="feedback.css?v=17036"><link rel="stylesheet" href="./recovery.css?v=ag-recovery-latest-23">
+</head>
+<body>
+  <div class="ag-opening beta-opening" aria-hidden="true"><img class="beta-opening-logo" src="../spower-logo.svg" alt="" width="120" height="68"><strong>SPOWER</strong><span>AGREEMENT WORKSPACE</span><div class="beta-opening-line"></div></div>
+  <header class="topbar"><span class="ag-winter-fir" aria-hidden="true"></span><span class="ag-winter-edition" aria-hidden="true"><span lang="en">CHRISTMAS EDITION</span><span lang="zh">圣诞珍藏版</span></span><a href="/" class="brand">SPOWER <span>AG WORKSPACE</span></a><div class="top-actions"><span class="badge">AG 170.46</span><button id="language" type="button">EN</button></div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow" data-cn="协议与文件 · 独立工作台" data-en="AGREEMENTS · STANDALONE WORKSPACE"></p><h1 data-cn="把协议，准备好。" data-en="Your agreement. Ready."></h1><p data-cn="填写和文件生成在本机进行；选用 AI 时会先让你确认发送内容。" data-en="Entry and document generation stay on this device. Optional AI asks you to review what will be sent."></p></div><div class="template-stamp"><small data-cn="母版版本" data-en="TEMPLATE VERSION"></small><strong>12.11.2026</strong><span data-cn="Word + 18 页 PDF" data-en="Word + 18-page PDF"></span></div></section>
+    <div class="workspace">
+      <nav class="steps" aria-label="Agreement sections"><button type="button" data-step="0"><span>01</span><b data-cn="客户资料" data-en="Customer"></b></button><button type="button" data-step="1"><span>02</span><b data-cn="系统配置" data-en="System"></b></button><button type="button" data-step="2"><span>03</span><b data-cn="签署与见证" data-en="Signing"></b></button><button type="button" data-step="3"><span>04</span><b data-cn="自定义条款" data-en="Custom clauses"></b></button><div class="nav-footer"><button type="button" id="newDraft" data-cn="＋ 新客户草稿" data-en="＋ New customer"></button><button type="button" id="loadDraft" data-cn="打开本机草稿" data-en="Open saved draft"></button><button type="button" id="saveDraft" data-cn="保存本机草稿" data-en="Save on this device"></button><button type="button" id="exportDraft" data-cn="导出草稿文件" data-en="Export draft file"></button><button type="button" id="importDraft" data-cn="导入草稿文件" data-en="Import draft file"></button><input id="draftFile" type="file" accept=".json,application/json" hidden></div></nav>
+      <section class="editor">
+<form id="agForm" novalidate><div class="panel" data-panel="0"><div class="section-heading"><p>01 / CUSTOMER</p><h2 data-cn="这份协议，属于谁？" data-en="Who is this agreement for?"></h2></div><details class="import-box"><summary data-cn="粘贴 Quotation / Invoice" data-en="Paste Quotation / Invoice"></summary><textarea id="pasteText" rows="5" aria-label="Checklist / SP text"></textarea><button type="button" id="parseText" data-cn="识别并核对" data-en="Extract and review"></button><p class="muted" data-cn="复制单据文字后粘贴，先核对再填入。原文不会保存到草稿。PDF／截图可在本机识别，须对照原图核对后填入。" data-en="Paste copied document text, review, then apply. Source text is not saved in drafts. PDF/image extraction is local; compare the original image before applying."></p></details><div class="fields" id="customerFields"></div></div>
+        <div class="panel" data-panel="1" hidden><div class="section-heading"><p>02 / SYSTEM</p><h2 data-cn="配置清楚，文件一致。" data-en="One system. Consistent details."></h2></div><div class="fields" id="systemFields"></div><p class="muted" data-cn="金额填写现有测算／报价结果；这里不会重新计算价格。无电池时留空即可。" data-en="Use the amount from the existing calculator or quotation. This tool does not calculate prices. Leave battery details blank if not included."></p></div>
+        <div class="panel" data-panel="2" hidden><div class="section-heading"><p>03 / SIGNING</p><h2 data-cn="签署人，不等于销售姓名。" data-en="The authorised signer matters."></h2></div><p class="muted" data-cn="按公司要求填写授权签署人、职位及双方见证人。未获授权请勿代填为公司签署人。" data-en="Enter the company-authorised signer, their title and both witnesses as required by your company."></p><div class="fields" id="signerFields"></div></div>
+        <div class="panel" data-panel="3" hidden><div class="section-heading"><p>04 / CUSTOM CLAUSES</p><h2 data-cn="只改这一位客户的版本。" data-en="Changes for this customer only."></h2></div>
+          <p class="muted" data-cn="全部协议文字及 SCHEDULE I 均可修改，不会覆盖公司母版。导出前请完成两次确认，核对修改是否符合客户约定与公司要求；使用者需对自己确认后发出的内容负责。有疑问先向主管确认。" data-en="All agreement text and SCHEDULE I can be edited without overwriting the company master. Before export, complete two confirmations and check that changes match the customer agreement and company requirements. You are responsible for the content you confirm and send. Ask your supervisor if unsure."></p>
+          <p class="muted" data-cn="自定义 PDF 免费在本机生成，预览与下载相同；页数、分页及间距可能变化，较长内容可能增加页数。若需保留公司 Word 排版，请下载自定义 Word。未修改条款的原版 PDF 不受影响。" data-en="Custom PDFs are generated free on this device; preview and download match. Page count, breaks and spacing may change, and longer content may add pages. Download Custom Word to retain company Word formatting. Original PDFs without clause edits are unaffected."></p>
+          <details class="muted"><summary data-cn="填写与排版注意事项" data-en="Editing and layout notes"></summary><p data-cn="客户及设备资料优先在前面的表单填写。直接修改含资料的段落后，后续表单修改不会更新该段；恢复原文可重新关联。修改不会自动翻译正文或调整条款编号，文字变长可能增加页数。发送前请核对重复资料、引用和每页排版。" data-en="Use the earlier form for customer and equipment details. An edited paragraph no longer follows later form changes; reset it to reconnect. Edits do not automatically translate clauses or renumber references. Longer text can add pages. Check repeated details, references and every page before sending."></p></details>
+          <div class="clause-tools"><label><span data-cn="章节" data-en="Section"></span><select id="clauseSection"></select></label><button id="reviewChanges" type="button" data-cn="查看改动" data-en="Review changes"></button><button id="resetChanges" type="button" data-cn="全部恢复原文" data-en="Reset all changes"></button></div><div id="clauses"></div></div></form>
+        <div class="step-footer"><button type="button" id="previous" data-cn="← 上一步" data-en="← Previous"></button><span id="stepLabel"></span><button type="button" id="next" data-cn="下一步 →" data-en="Next →"></button></div>
+      </section>
+      <aside class="summary"><p class="eyebrow" data-cn="生成前核对" data-en="BEFORE EXPORT"></p><h2 id="summaryName"></h2><dl><div><dt data-cn="版本" data-en="Version"></dt><dd id="summaryMode"></dd></div><div><dt data-cn="待填必填项" data-en="Required fields left"></dt><dd><button type="button" id="jumpRequired"><span id="missingCount"></span><span aria-hidden="true"> ↗</span></button></dd></div><div><dt data-cn="条款改动" data-en="Clause changes"></dt><dd id="changeCount"></dd></div></dl><p class="muted" data-cn="单号可以留空。预览直接显示生成的 PDF，下载使用同一份文件。" data-en="Invoice number is optional. Preview displays the generated PDF; its download is the same file."></p><div class="export-actions"><button type="button" class="primary" id="previewPdf" data-cn="预览 PDF" data-en="Preview PDF"></button><button type="button" id="downloadPdf" data-cn="下载 PDF" data-en="Download PDF"></button><button type="button" id="downloadWord" data-cn="下载 Word" data-en="Download Word"></button></div><p id="exportGuard" class="guard" hidden></p><p id="status" role="status" aria-live="polite"></p></aside>
+    </div>
+  </main>
+  <dialog id="changesDialog"><div class="dialog-head"><h2 data-cn="本次客户改动" data-en="Changes for this customer"></h2><button id="closeChanges" type="button" data-cn="关闭" data-en="Close"></button></div><p class="muted" data-cn="修改和工具检查不代表公司批准，仍须人工核对。粘贴原文与来源核对记录仅保留在本次页面，不写入草稿。" data-en="Edits and tool checks are not company approval; human review is still required. Pasted source text and source-check records stay in this page session and are not saved in drafts."></p><div id="changesList"></div></dialog>
+<link rel="stylesheet" href="picker-beta.css?v=17036"><script defer src="picker-beta.js?v=17036"></script>
+<script type="module" src="../notice-client.mjs?v=20261107"></script><style>.ag-vote-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 16px}.ag-vote-actions #clauseExplanations{margin:0!important}#ag-update-vote{border:1px solid #e9be6544;background:#e9be650a;color:#eac374;font-size:.8rem;padding:7px 11px;min-height:36px;border-radius:9px}#ag-update-vote:hover{background:#e9be6521}#ag-vote-dialog{width:min(calc(100% - 24px),600px);max-height:90dvh;padding:0;background:#151d20;color:#f4f1e8;border:1px solid #e9be6555;border-radius:18px;overflow:hidden}#ag-vote-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #ffffff18}#ag-vote-dialog iframe{display:block;width:100%;height:min(68dvh,550px);border:0}#ag-vote-dialog::backdrop{background:#000a}@media print{#ag-update-vote,#ag-vote-dialog{display:none}}</style><script defer src="./update-vote-ui.js?v=4"></script><link rel="stylesheet" href="../beta.css"><link rel="stylesheet" href="../gold.css"><link rel="stylesheet" href="./christmas.css?v=blue21"><script type="module" src="./christmas.mjs?v=blue21"></script><link rel="stylesheet" href="/season21.css"><script defer src="../beta.js?v=release1"></script><script defer src="../gold.js?v=release1"></script><link rel="stylesheet" href="./release-layout.css?v=1"><script defer src="./release-layout.js?v=1"></script></body></html>

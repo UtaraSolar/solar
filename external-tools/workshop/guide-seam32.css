@@ -1,0 +1,37 @@
+
+@media screen {
+#guide30{--seam-top:#122937;--seam-mid:#0c1f24;--seam-floor:#09131d;--seam-gold:#ffd18f}
+#guide30[data-seam="christmas"]{--seam-top:#0c2849;--seam-mid:#10262f;--seam-floor:#071222}
+#guide30:is(.film,.waiting,.quote-seam),#guide30[data-warming]:not([open]){
+ background:radial-gradient(ellipse at 70% 35%,#ffc77b24,transparent 42%),linear-gradient(160deg,var(--seam-top),var(--seam-mid) 56%,var(--seam-floor));
+}
+#guide30:is(.film,.waiting)[open],#guide30[data-warming]:not([open]){
+ display:block;inset:0;margin:0;width:100vw;width:100dvw;height:100vh;height:100dvh;isolation:isolate
+}
+#guide30[data-warming]:not([open]){z-index:119;pointer-events:none}
+#guide30[data-warming]:not([open]) #later30{visibility:hidden}
+#guide30:is(.film,.waiting,.quote-seam)>.cinema,#guide30[data-warming]:not([open])>.cinema{
+ display:block;position:absolute;inset:0;animation:none;width:100%;height:100%;overflow:hidden;
+}
+#guide30.waiting::before{content:none}
+#guide30 .prelude32{display:none}
+#guide30:is(.film,.waiting,.quote-seam) iframe,#guide30[data-warming]:not([open]) iframe{position:absolute;inset:0}
+#guide30:not([data-frame-ready]) iframe{visibility:hidden}
+#guide30:not([data-frame-ready]) .prelude32{display:block;position:absolute;inset:0;pointer-events:none}
+#guide30 .prelude32 i{position:absolute;left:70%;top:35%;width:min(60vw,42vh);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffd79438,#ffcf7a09 64%,transparent);border-radius:50%}
+#guide30 .prelude32 span{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(19px,env(safe-area-inset-top));font:750 13px/1.2 system-ui;letter-spacing:.1em;color:var(--seam-gold)}
+#guide30:is(.film,.waiting) #later30{
+ position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0;min-height:44px;max-width:min(48vw,310px);z-index:4;
+ border-radius:10px;background:#081522e0;border-color:#d2b68c64;color:#ffdfaa;padding-inline:12px;font-size:12px
+}
+#guide30:is(.film,.waiting) #later30:focus-visible{outline:2px solid #ffd18f;outline-offset:2px}
+#guide30.flow31.quote-seam>.cinema{z-index:4;pointer-events:none}
+#guide30.flow31.quote-seam #later30{position:relative;z-index:5}
+#guide30.flow31 .example31-switch{justify-content:flex-start}
+#guide30.flow31 #back30{font-size:14px}
+@media(max-width:480px){
+ #guide30:is(.film,.waiting) #later30{font-size:11px;padding-inline:9px}
+ #guide30.flow31 .example31-switch button{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){#guide30.flow31.quote-seam>.cinema{display:none}}
+}

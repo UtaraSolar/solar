@@ -1,0 +1,55 @@
+
+@media screen {
+ #guide30.flow7-tools{--frame-accent:#ffdda2;--frame-surface:#112636}
+ #guide30.flow7-tools[open]>section{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;max-width:none;width:min(100%,1480px);height:100%;max-height:none;padding:0 clamp(10px,2.3vw,35px) max(9px,env(safe-area-inset-bottom));overflow:hidden;}
+ #guide30.flow7-tools>section>h2{margin:3px 0 4px;font-size:clamp(22px,3.5vw,33px)}
+ #guide30.flow7-tools>section>p{margin-bottom:8px;font-size:13px}
+ #guide30[open].flow7-tools>section>.example31{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;width:100%;min-height:0;overflow:hidden}
+ #guide30 .flow7-progress{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0;margin:0 0 6px;color:#d9e7ee}
+ #guide30 .flow7-progress li{background:#14283a;border:1px solid #4e6a70;border-radius:7px;padding:5px 6px;text-align:center;line-height:1.2;font-size:clamp(10px,1.65vw,13px)}
+ #guide30 .flow7-progress [aria-current=step]{background:#493629;color:#ffe7b3;border-color:#ca9c69}
+ #guide30 .flow7-progress b{font-variant-numeric:tabular-nums}
+ #guide30 .flow7-surface{position:relative;display:block;min-height:0;overflow:hidden;border-radius:10px;background:#112636;border:1px solid #65829385}
+ #guide30 .flow7-surface iframe{display:block;width:100%;height:100%;border:0;background:white}
+ #guide30 .flow7-surface:not([data-stage=ready]) iframe{visibility:hidden}
+ #guide30.flow7-tools .flow7-surface[data-stage=ready] iframe{visibility:visible}
+ #guide30 .flow7-stage-status{position:absolute;display:grid;place-content:center;justify-items:center;inset:0;text-align:center;gap:12px;padding:12px;color:#ffe3a8;font-size:14px;pointer-events:none}
+ #guide30 .flow7-stage-status button{pointer-events:auto}
+ #guide30 .flow7-surface[data-stage=ready] .flow7-stage-status{display:none}
+ #guide30 .flow7-stage-status [hidden]{display:none}
+ #guide30.flow7-tools>section>.actions31{position:static;background:none;padding-bottom:4px;min-height:56px}
+ #guide30 .login7-panel{display:none}
+ #guide30.login7{background:radial-gradient(ellipse at 65% 25%,#213547,#081525 75%);}
+ #guide30.login7[open]{display:grid;place-items:center;height:100dvh;width:100dvw}
+ #guide30.login7 .login7-panel{display:block;box-sizing:border-box;width:min(435px,calc(100% - 28px));padding:20px;background:#142b3c;border:1px solid #667f85;border-radius:15px;box-shadow:0 24px 80px #020b12a0;}
+ #guide30.login7 .login7-panel h2{font-size:clamp(23px,5vw,29px)}
+ #guide30.login7 .login7-panel>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+ #guide30.login7 .login7-panel button{padding:6px 9px;border-radius:9px;text-wrap:balance;color:#ffdf9e;background:#192b3c;border-color:#c6a269;}
+ #guide30.login7 #later30,#guide30.login7 .bridge30,#guide30.login7>section{display:none}
+ @media(max-width:520px){
+  #guide30.flow7-tools #later30{margin-top:4px;min-height:38px}
+  #guide30.flow7-tools>section>h2{margin:1px 0 3px}
+  #guide30.flow7-tools>section>p{margin-bottom:6px}
+ }
+}
+#guide30 #journey-audio:not([hidden]){position:absolute;top:max(6px,env(safe-area-inset-top));left:44%;z-index:8;padding:0 9px;min-width:44px;height:40px;min-height:40px;background:#0a2035;color:#fcd487;border:1px solid #ffd48355;border-radius:22px}
+#guide30 #journey-audio[hidden]{display:none!important}
+#guide30 .carry:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;background:radial-gradient(ellipse at 47% 44%,#153c52,#07162a 68%);pointer-events:none}
+#guide30 .carry b{font:800 clamp(46px,9vw,128px)/1.3 system-ui;color:#ffdb91;letter-spacing:-.05em;animation:scale-in-7 .65s cubic-bezier(.15,.83,.25,1.08)}
+#guide30 .carry span{font:600 clamp(17px,2.3vw,32px) system-ui;color:white}
+@keyframes scale-in-7{from{transform:scale(.65);opacity:.4}}
+#guide30.login7 .login7-panel{width:min(506px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(18px,4vw,30px);border-radius:24px;background:radial-gradient(ellipse at top right,#1c4156,transparent 55%),#0f2032;box-shadow:0 28px 80px #01091566;animation:login-in .38s ease-out}
+#guide30.login7 .login7-panel h2{margin:10px 0;line-height:1.24;text-wrap:balance}
+#guide30.login7 .login7-panel p{margin:0;color:#bdcedc;font:14px/1.6 system-ui}
+#guide30 .benefits7{list-style:none;margin:18px 0;padding:0;display:grid;gap:13px}
+#guide30 .benefits7 li{display:flex;align-items:center;gap:12px;font:500 14px/1.55 system-ui;color:#f1f7ff}
+#guide30 .benefits7 li:before{content:'★';flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#ffda9015;color:#ffda90;font-weight:700}
+#guide30 .benefits7 li+li:before{content:'文';color:#93e8db;background:#78dece15}
+#guide30 .soon7{display:grid;gap:4px;margin:0 0 17px;padding:12px 14px;background:#06132280;border-radius:13px;font:13px/1.55 system-ui;color:#c9d9ea}
+#guide30 .soon7 b{color:#97ded5}
+#guide30.login7 .login7-panel>div{grid-template-columns:1.45fr 1fr}
+#guide30.login7 .login7-panel button{min-height:46px;font:600 14px system-ui}
+#guide30.login7 .login7-panel [data-flow7-sign]{background:#ffda91;color:#102235}
+#guide30 .login7-panel footer{display:block;position:static;margin:13px 0 0;padding:0;border:none;background:none;font:12px/1.55 system-ui;color:#acbecd}
+@keyframes login-in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#guide30.login7 .login7-panel{animation:none}}

@@ -1,0 +1,232 @@
+
+import {RECOVERY,createRecoveryStore,recoverable,useful} from './recovery-store.mjs?v=20261221-ag-visitor2';
+const enabled=()=>parent!==window&&location.pathname.startsWith('/ag-beta/agreement/')&&
+ ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
+function verifiedParent(){
+ try{if(parent===window||parent!==top||parent.location.origin!==location.origin||!['/','/index.html'].includes(parent.location.pathname))return null;
+  const f=window.frameElement;
+  if(!f||f.tagName!=='IFRAME'||f.contentWindow!==window||!new URL(f.src,parent.location.href).pathname.startsWith('/ag-beta/agreement/'))return null;
+  return parent.document;
+ }catch{return null;}
+}
+const pauseKey=RECOVERY.prefix+'pause';
+export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,dirty,tr,resetForIdentity}){
+ if(!enabled())return null;
+ const parentDoc=verifiedParent();if(!parentDoc)return null;
+ let binding=new AbortController();
+ let guestEnabled=false,locked=false,scopeMode='checking',generation=null,confirmedMode=null;
+ function identity(){
+  if(verifiedParent()!==parentDoc)return null;
+  try{
+   const v=parent.getWorkshopAgRecoveryScope?.();
+   return v&&['checking','unavailable','guest','member'].includes(v.mode)&&Number.isSafeInteger(v.generation)&&v.generation>=0?v:null;
+  }catch{return null;}
+ }
+ const sameGuest=(at=generation)=>{const current=identity();return !locked&&guestEnabled&&current?.mode==='guest'&&current.generation===at;};
+ const text=(name,value='',cls='')=>{const e=document.createElement(name);if(value)e.textContent=value;if(cls)e.className=cls;return e};
+ const control=(value,handle,id)=>{const button=text('button',value);button.type='button';button.onclick=handle;if(id)button.id=id;return button};
+ const writer=crypto.randomUUID();let storage,store,paused=false;
+ function initGuest(){try{storage=window.localStorage;paused=storage.getItem(pauseKey)==='1';store=createRecoveryStore({storage,fields,revision});mode='idle';}catch{mode='error';}}
+ let active=null,covered=null,pending=false,timer=0,openingSeen=false,showing=false,loading=false,lastStage=null,lastTime=0,mode=store?'idle':'error';
+ let visible=false;
+ const strip=text('div','','ag-recovery-strip'),status=text('span');status.id='agRecoveryStatus';status.setAttribute('role','status');
+ const listBtn=control('',()=>open('list'),'agRecoveryOpen');strip.append(status,listBtn);
+ document.querySelector('.topbar').after(strip);
+ const localTime=t=>new Intl.DateTimeFormat(document.documentElement.lang.startsWith('en')?'en-MY':'zh-MY',{hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
+ function update(){
+  strip.hidden=locked||scopeMode==='member';
+  listBtn.hidden=!sameGuest();
+  if(!sameGuest()){
+   status.dataset.state=scopeMode==='unavailable'?'unavailable':'checking';
+   status.textContent=scopeMode==='unavailable'?tr('暂不能确认访客状态，自动恢复未开启','Guest status unavailable; recovery is off'):tr('正在核对访客状态…','Checking guest status…');
+   return;
+  }
+  const pair=paused?['已暂停此浏览器的自动保存','Autosave paused in this browser']:({
+   idle:['访客自动保存 · 本浏览器 · 7 天','Guest autosave · This browser · 7 days'],
+   pending:['等待自动保存…','Waiting to autosave…'],
+   saved:['已自动保存 · '+localTime(lastTime),'Autosaved · '+localTime(lastTime)],
+   manual:['手动草稿已保存 · 独立版本','Manual draft saved · separate history'],
+   error:['自动保存失败，请手动保存','Autosave failed. Please save manually.']
+  }[mode]);
+  const msg=tr(...pair);status.dataset.state=paused?'paused':mode;if(status.textContent!==msg)status.textContent=msg;
+  listBtn.textContent=tr('恢复草稿','Recovery drafts');
+ }
+ const snapshot=()=>recoverable(getSnapshot(),fields,revision);
+ const fingerprint=s=>JSON.stringify(s);
+ function cancel(){clearTimeout(timer);timer=0}
+ function queue(){
+  if(loading||paused||!sameGuest())return;
+  if(!store){mode='error';update();return;}
+  pending=true;mode='pending';update();cancel();timer=setTimeout(()=>flush(),RECOVERY.debounce);
+ }
+ function flush({stepChanged=false,departingGuest=false}={}){
+  cancel();
+  if(!sameGuest()&&!departingGuest)return false;
+  if(paused)return false;
+  if(!store){mode='error';update();return false;}
+  if(!pending&&(!stepChanged||(!active&&!covered)))return !dirty()||!!covered;
+  try{
+   const snap=snapshot(), sig=fingerprint(snap),step=getStep();
+   if(!pending&&covered?.sig===sig&&!active)return true; // compare only, no new revision merely by navigating on restored draft
+   if(!useful(snap)){pending=false;mode='idle';update();return !dirty();}
+   if(covered?.sig===sig&&(!active||lastStage===step)){
+    pending=false;mode='saved';update();return true;
+   }
+   const id=active?.id||crypto.randomUUID();
+   const saved=store.put({id,writer,step,snapshot:snap});
+   active=saved;covered={sig,saved};lastStage=step;lastTime=saved.savedAt;pending=false;mode='saved';update();return true;
+  }catch{
+   pending=true;mode='error';update();return false;
+  }
+ }
+ function boundary(){
+  if(!loading&&pending)flush();
+  cancel();active=covered=null;pending=false;lastStage=null;lastTime=0;mode=store?'idle':'error';update();
+ }
+ function manualSaved(){
+  cancel();const previous=active;active=covered=null;pending=false;
+  if(previous&&store&&sameGuest())try{store.remove(previous.id,previous);}catch{}
+  mode='manual';update();
+ }
+ function validVisible(){return visible&&!document.hidden&&!document.documentElement.classList.contains('brand-opening-active')&&!document.querySelector('dialog[open]');}
+ function request(){
+  if(!sameGuest()||!store||paused||openingSeen||!validVisible()||dirty())return;
+  try{const {data}=store.list();if(data.length)open('offer',data[0]);else openingSeen=true;}catch{mode='error';update();}
+ }
+ const displayName=n=>String(n||'').trim().split(/\s+/).slice(0,3).map(w=>Array.from(w)[0]+'•••').join(' ');
+ const factNumber=(s,label)=>{const cleaned=String(s||'').trim();return /^\d[\d,. ]{0,14}(?:\s*kWp)?$/i.test(cleaned)?(label==='size'?cleaned.replace(/\s*kWp$/i,'')+' kWp':'RM '+cleaned):'—'};
+ const size=r=>factNumber(r.snapshot.data.sysSize,'size');
+ const price=r=>factNumber(r.snapshot.data.sysPrice,'price');
+ function summary(r){
+  const row=text('dl','','ag-recovery-facts');
+  for(const [label,value] of [[tr('顾客（已隐藏部分）','Customer (masked)'),displayName(r.snapshot.data.custName)||tr('未命名','Unnamed')],[tr('系统','System'),size(r)],[tr('价格','Price'),price(r)],[tr('最后保存','Last saved'),new Date(r.savedAt).toLocaleString()]])row.append(text('dt',label),text('dd',value));
+  return row;
+ }
+ async function use(record,dialog,error){
+  if(showing||!store||!sameGuest())return;
+  const activeGeneration=generation;
+  showing=true;error.textContent='';
+  try{
+   const live=store.read(record.id);
+   if(!live||live.savedAt!==record.savedAt){error.textContent=tr('该副本已更新或过期，请重新查看。','This recovery changed or expired. Open the list again.');return;}
+   if(dirty()&&!confirm(tr('用这份恢复草稿替换当前表单？未保存内容会先尝试自动保存。','Replace current entries with this recovery? Unsaved entries will be autosaved if possible.')))return;
+   if(pending&&!flush()){
+    error.textContent=tr('无法安全保留目前表单，请先手动保存或导出。','The current entries could not be preserved. Save them manually or export them first.');return;}
+   loading=true;
+   const done=await replace(live.snapshot,()=>sameGuest(activeGeneration));
+   if(done===false||!sameGuest(activeGeneration))return;
+   // The restored copy has a separate immutable key. New edits get their
+   // own working version instead of racing a second browser tab.
+   cancel();active=null;pending=false;lastStage=live.step;lastTime=live.savedAt;
+   covered={sig:fingerprint(snapshot()),saved:live};mode='saved';update();
+   dialog.close();
+   void go(Math.min(2,live.step));
+   const field=document.querySelector('[data-panel="'+Math.min(2,live.step)+'"] input, [data-panel="'+Math.min(2,live.step)+'"] select');field?.focus({preventScroll:true});
+  }catch{error.textContent=tr('无法恢复这份副本。原有草稿与表单不会被覆盖。','This copy could not be restored. Existing drafts and entries were not overwritten.');}
+  finally{loading=false;showing=false;}
+ }
+ function open(kind,pick=null){
+  if(!sameGuest()||document.getElementById('agRecoveryDialog')||!validVisible())return;
+  openingSeen=true;
+  const dialog=text('dialog','','ag-recovery-dialog');dialog.id='agRecoveryDialog';dialog.setAttribute('aria-labelledby','agRecoveryTitle');
+  const title=text('h2',kind==='offer'?tr('继续上次的协议？','Continue the last agreement?'):tr('本机恢复草稿','Local recovery drafts'));title.id='agRecoveryTitle';
+  const about=text('p',tr('访客恢复副本只保存在此设备的浏览器，保留 7 天。换设备或清除浏览器资料后无法恢复。不会上传或保存原始文件。共用设备请删除副本或暂停自动保存。','Guest recovery stays in this browser on this device for 7 days. It cannot follow you to another device or survive cleared browser data. No uploads or original files are saved. On shared devices, delete copies or pause autosave.'));
+  const error=text('p','','ag-recovery-error');error.setAttribute('role','alert');
+  const actions=text('div','','ag-recovery-actions'),items=text('div','','ag-recovery-items');const scroll=text('div','','ag-recovery-scroll');
+  scroll.append(about,items);dialog.append(title,scroll,error,actions);
+  const dismiss=()=>{dialog.close();if(kind==='offer')document.getElementById('custName')?.focus({preventScroll:true});};
+  if(kind==='offer'&&pick){
+   items.append(summary(pick));actions.append(control(tr('继续填写','Restore'),()=>use(pick,dialog,error),'agRecoveryRestore'),control(tr('开始新协议','Start a new agreement'),dismiss,'agRecoveryNew'),control(tr('查看草稿','View drafts'),()=>{dialog.close();dialog.remove();open('list')},'agRecoveryView'));
+  }else{
+   function render(){
+    items.replaceChildren();error.textContent='';
+    if(!store){error.textContent=tr('浏览器存储不可用，请手动保存或导出。','Browser storage is unavailable. Save manually or export.');return;}
+    try{
+     const {data,invalid}=store.list();
+     if(invalid)error.textContent=tr('部分副本无法读取，未被覆盖。','Some copies could not be read and were not overwritten.');
+     if(!data.length)items.append(text('p',tr('没有未过期的恢复副本。','No unexpired recovery copies.')));
+     // The store returns newest first. Never group by the masked label.
+     const keyOf=r=>(r.snapshot.data.custName||'').trim().replace(/\s+/g,' ').toLowerCase();
+     const counts=new Map(),seen=new Set();
+     for(const r of data){const key=keyOf(r);if(key)counts.set(key,(counts.get(key)||0)+1);}
+     for(const r of data){
+      const card=text('article');card.dataset.recoveryItem=r.id;const btns=text('div','','ag-recovery-actions');
+      btns.append(control(tr('恢复这份','Restore this draft'),()=>use(r,dialog,error)),control(tr('删除恢复副本','Delete recovery copy'),()=>{
+       if(!sameGuest()||!confirm(tr('仅删除这份自动恢复副本？手动版本不受影响。','Delete only this automatic recovery copy? Manual versions are unaffected.')))return;
+       try{if(!store.remove(r.id,r)){render();return;}
+        if(active?.id===r.id){active=covered=null;pending=false;cancel();mode='idle';update();}
+        if(covered?.saved?.id===r.id)covered=null;render();
+       }catch{error.textContent=tr('浏览器拒绝删除，资料保持原样。','Browser storage refused to delete the copy. It was left intact.');}
+      }));
+      const key=keyOf(r);
+      if(counts.get(key)>1&&!seen.has(key)){
+       seen.add(key);
+       card.append(text('span',tr('最新版本','Latest version'),'ag-recovery-latest'));
+      }
+      card.append(summary(r),btns);items.append(card);
+     }
+    }catch{error.textContent=tr('无法读取本机恢复副本。','Cannot read local recovery copies.');}
+   }
+   const toggle=control(paused?tr('开启自动保存','Enable autosave'):tr('暂停自动保存','Pause autosave'),()=>{
+    if(!store||!sameGuest())return;
+    try{
+     if(paused)storage.removeItem(pauseKey);else storage.setItem(pauseKey,'1');
+     paused=!paused;cancel();pending=false;mode='idle';update();
+     toggle.textContent=paused?tr('开启自动保存','Enable autosave'):tr('暂停自动保存','Pause autosave');
+    }catch{error.textContent=tr('无法修改此浏览器的设置。','Unable to update the browser preference.');}
+   },'agRecoveryPause');
+   actions.append(toggle,control(tr('关闭','Close'),dismiss,'agRecoveryClose'));render();
+  }
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);dialog.showModal();(dialog.querySelector('#agRecoveryNew,#agRecoveryClose')||dialog.querySelector('button'))?.focus({preventScroll:true});
+ }
+ let wasReview=document.body.classList.contains('reviewing');
+ const observe=new MutationObserver(()=>{
+  const isReview=document.body.classList.contains('reviewing');
+  if(isReview!==wasReview){wasReview=isReview;if(!loading)flush({stepChanged:true});}
+  request();
+ });
+ observe.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:false});
+ observe.observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else request()});
+ addEventListener('pagehide',()=>{flush();binding.abort();});
+ addEventListener('storage',e=>{if(e.key!==pauseKey)return;paused=e.newValue==='1';if(paused){pending=false;cancel();}update();});
+ addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.type!=='spower-workspace-season'||typeof e.data.visible!=='boolean')return;
+  visible=e.data.visible;if(visible)request();else flush();
+ });
+ // The parent may have committed navigation before the deferred import ran.
+ try{visible=!!frameElement&&!frameElement.hidden&&parentDoc.body.dataset.activeTool==='ag';}catch{}
+ function applyScope(){
+  if(locked)return;
+  const next=identity();
+  if(!next){scopeMode='checking';guestEnabled=false;document.getElementById('agRecoveryDialog')?.close();update();return;}
+  const confirmed=['member','guest'].includes(next.mode);
+  if(generation!==null&&confirmedMode==='guest'&&next.mode==='member'&&next.generation!==generation){
+   // The visitor signed in while editing. It is the same person at the same
+   // form, so keep it on screen. Any pending edit is first kept as a guest copy;
+   // from here on nothing typed as a member is written to the guest store.
+   if(guestEnabled&&pending)flush({departingGuest:true});
+   cancel();active=covered=null;pending=false;lastStage=null;generation=next.generation;
+  }else if(generation!==null&&confirmed&&next.generation!==generation){
+   // A confirmed identity boundary, not just transient checking. Flush the
+   // departing guest's typed record, then discard old in-memory DOM, OCR,
+   // preview and form by reloading only the AG child. Member drafts are not
+   // written to the guest store and no previous-account form is auto-filled.
+   if(scopeMode==='guest'&&guestEnabled&&pending)flush({departingGuest:true});
+   locked=true;guestEnabled=false;cancel();document.getElementById('agRecoveryDialog')?.close();update();resetForIdentity();return;
+  }
+  if(confirmed){generation=next.generation;confirmedMode=next.mode;}
+  scopeMode=next.mode;
+  guestEnabled=scopeMode==='guest';
+  if(guestEnabled&&!store)initGuest();
+  if(!guestEnabled){cancel();document.getElementById('agRecoveryDialog')?.close();}
+  else if(pending&&!paused){cancel();timer=setTimeout(()=>flush(),RECOVERY.debounce);}
+  update();request();
+ }
+ function subscribe(){if(binding.signal.aborted)binding=new AbortController();parentDoc.addEventListener('spower-workshop-ag-scope',applyScope,{signal:binding.signal});}
+ window.addEventListener('pageshow',()=>{subscribe();applyScope();});
+ subscribe();applyScope();
+ return {queue,flush,boundary,manualSaved,language:update,step:()=>{if(!loading)flush({stepChanged:true});}};
+}
+

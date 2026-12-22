@@ -1,0 +1,7 @@
+/* AG release preview: keep announcements and the vote entry from pushing the workspace down. */
+.ag-vote-actions:not(:has(#clauseExplanations)):empty,.ag-vote-actions.release-empty{display:none!important}
+.topbar .top-actions #ag-update-vote{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #e9be6555;background:transparent;color:#f6d48a;font:600 13px/1 system-ui;white-space:nowrap;cursor:pointer}
+.topbar .top-actions #ag-update-vote:hover{background:#ffffff10}
+body>spower-notices{display:block;max-width:min(1100px,calc(100% - 32px));margin:10px auto 6px}
+html.release-in-centre body>spower-notices,html.release-in-centre #ag-update-vote{display:none!important}
+@media(max-width:700px){.topbar .top-actions #ag-update-vote{display:none}}

@@ -1,0 +1,56 @@
+.beta-opening,.intro{display:none!important}
+body{background:#0c1013!important;color:#eef0ee}
+body .topbar{min-height:64px!important;padding:12px 4%!important;background:#101518!important}
+body .brand{display:flex!important;flex-direction:row!important;align-items:center;gap:14px}
+.brand i{font:600 10px system-ui;letter-spacing:1px;padding:5px 8px;border:1px solid #856936;border-radius:6px}
+.brand span{font:500 15px system-ui!important;letter-spacing:0!important;color:#eee!important}
+body .top-actions button{min-height:36px!important;padding:7px 13px!important;font-size:14px}
+.top-actions .badge,#betaUpdates,.ag-feedback-link,.tabs{display:none!important}
+body main{max-width:1380px!important;width:94%!important;margin:auto!important;padding:0 0 80px!important}
+body main .workspace{display:grid!important;grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr)!important;gap:24px!important;margin:0!important;padding:0!important}
+body main .workspace .steps{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,1fr)!important;position:static!important;margin:0!important;padding:12px 0 0!important;border-bottom:1px solid #31373a;background:none!important}
+body .workspace .steps button{justify-content:center!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;min-height:56px!important;font-size:15px!important}
+body .workspace .steps button:is(.active,[aria-current=step],[aria-current=true]){box-shadow:inset 0 -3px #ebc274!important;color:#ebc274!important}
+body .workspace :is(.editor,.summary){min-width:0!important;width:100%!important;padding:clamp(20px,2.3vw,36px)!important;border-radius:20px!important;background:#141a1e!important;border:1px solid #293237!important}
+body .workspace .summary{position:sticky!important;top:84px!important;max-height:calc(100dvh - 104px)!important;overflow:auto!important;display:block!important}
+body .workspace .summary details>summary{display:none!important}
+body .workspace .summary details{display:block!important}
+body .editor .section-heading{margin-bottom:20px}
+body .editor .section-heading h2{font-size:26px!important}
+body .editor .field :is(input,textarea){background:#0d1216!important;border-radius:10px!important;font-size:16px!important;padding:13px!important;min-height:48px!important}
+body .editor textarea{height:87px}
+body .editor .import-box:not([open]){background:#24221d!important;border:1px dashed #92764b!important;border-radius:12px!important}
+body .step-footer{position:sticky;bottom:0;background:#141a1e;z-index:4;padding:14px 0!important}
+body #next{background:#efc570;color:#201804;font-weight:bold}
+.sheetbox header,.sheetbox footer,.mast,.progress,.line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheetbox header{font-size:14px;color:#d6dedf;margin-bottom:20px}
+.sheetbox header small{color:#74daba;letter-spacing:2px}
+.sheetbox header small:before{content:'● ';font-size:10px}
+.sheetbox article{background:#f8f6f0;color:#182832;padding:8%;border-radius:5px;box-shadow:0 9px 20px #0003;font:14px Arial;overflow-wrap:anywhere}
+.mast{font:900 17px system-ui;letter-spacing:2px;border-bottom:2px solid #bf913d;padding-bottom:14px}
+.mast small,.sheetbox footer{font:600 10px system-ui;letter-spacing:1.6px;color:#8c6831}
+.sheetbox article h3{font:600 clamp(24px,2.1vw,34px)/1.06 Georgia!important;color:#1c2c32!important;margin:22px 0 12px!important}
+.meta{color:#646b6c;font:12px monospace;margin-bottom:20px}
+.line{border-top:1px solid #dcdad3;padding:10px 0;font-size:13px}
+.line span{color:#5d6466;flex-shrink:0}
+.line b{text-align:right}
+.sheetbox footer{margin-top:23px}
+.progress{margin:18px 0 26px;font-size:13px;color:#bec8ce}
+meter{width:58%}meter::-webkit-meter-optimum-value{background:#deb568}
+.drawer{width:min(400px,94%);background:#141a1e;color:white;padding:26px;border:1px solid #414548;border-radius:18px}
+.drawer .nav-footer{display:grid!important;gap:8px}.close{float:right}
+body .workspace aside.summary{inset:auto!important;top:84px!important;transform:none!important;z-index:2!important;margin:0!important}
+body .workspace #agExportDetails>summary{display:none!important}
+body .workspace #agExportDetails .ag-export-body{max-height:none!important;overflow:visible!important}
+@media(max-width:1000px){
+body main .workspace{display:block!important}
+body .workspace .steps button{padding:6px 2px!important;font-size:12px!important;flex-direction:column!important;gap:4px!important}
+.brand span{display:none!important}.brand i{font-size:9px}.topbar .brand{gap:6px}
+body .top-actions button{padding:6px!important;font-size:12px}
+body .workspace .tabs{display:flex!important;gap:10px;margin:14px 0}
+.tabs button{flex:1;font-size:14px}
+body:not(.viewSheet) .tabs button:first-child,body.viewSheet .tabs button:last-child{color:#efc570;border-color:#efc570}
+body:not(.viewSheet) main .workspace .summary,body.viewSheet main .workspace .editor{display:none!important}
+body.viewSheet main .workspace .summary{position:static!important;max-height:none!important}
+body .workspace .fields{grid-template-columns:1fr!important}
+}
