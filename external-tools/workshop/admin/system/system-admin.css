@@ -19,3 +19,4 @@ main>#system-admin{margin-top:18px}
 #namesDialog form{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#namesDialog form input{flex:1 1 220px;max-width:none}#namesDialog [role=status]{min-height:1.6em;color:#ffc2b8}
 @media(max-width:560px){#namesDialog{padding:16px}#namesDialog li{grid-template-columns:1fr}#namesDialog .acts button{flex:1}}
 #namesDialog button:disabled{opacity:.38;cursor:not-allowed}
+#deskLimited{margin:0 0 18px;padding:12px 16px;border:1px solid #e9be6540;border-radius:12px;color:#f3dba6;font-size:14px}#deskLimited[hidden]{display:none}html[data-admin-limited] #scope{display:none}
