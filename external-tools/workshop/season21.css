@@ -108,8 +108,6 @@ html:is(#v3,#tool3,html):is([data-season=countdown],[data-season=cny],[data-seas
 @keyframes fest-firefly{0%,100%{transform:translate3d(0,0,0);opacity:.06}30%{opacity:.85}55%{transform:translate3d(26px,-22px,0);opacity:.15}80%{opacity:.7}}
 html#v3[data-workshop-ready]:is([data-season=countdown],[data-season=cny],[data-season=raya]) body #vrail#vrail{background:linear-gradient(180deg,var(--night),color-mix(in srgb,var(--shine) 42%,var(--night)) 72%,var(--night))!important;border-right-color:color-mix(in srgb,var(--glint) 24%,transparent)}
 #v3:is([data-season=countdown],[data-season=cny],[data-season=raya]) #vrail#vrail::before{opacity:.28}
-.seasonal-opening{background:var(--scene-open) right bottom/max(100vw,760px) auto no-repeat,radial-gradient(ellipse at 50% 32%,var(--sky),var(--season-shade) 90%)!important}
-.brand-opening-active .seasonal-opening.brand-opening{background:var(--scene-open) right bottom/max(100vw,760px) auto no-repeat,radial-gradient(ellipse at 50% 26%,var(--sky),var(--season-shade) 78%)!important}
 }
 @media screen and (prefers-reduced-motion:no-preference){
 #v3[data-season=countdown] body:not(.workspace-active) #vscene::after{animation:fest-bloom 5.2s ease-in-out infinite}

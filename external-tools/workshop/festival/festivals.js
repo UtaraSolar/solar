@@ -194,7 +194,7 @@ function createScene({theme,signal,overlay,showing=false,remaining=()=>0,say=(cn
    frame=requestAnimationFrame(paint);return dispose;
  }
 
- return {scene,burst,lantern,moon,star};
+ return {scene,burst,lantern,moon,star,customs};
 }
 function mountScene(container,options){
  if(options.signal?.aborted||!['cny','raya','countdown'].includes(options.theme)||matchMedia('(prefers-reduced-motion: reduce)').matches)return ()=>{};
@@ -212,7 +212,7 @@ function mountScene(container,options){
    return [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(two);
  }
 
- const {scene,burst,lantern,moon,star}=createScene({theme:season,overlay,showing,remaining,say,lunarDay});
+ const {scene,burst,lantern,moon,star,customs}=createScene({theme:season,overlay,showing,remaining,say,lunarDay});
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  for(const card of document.querySelectorAll('article.card')){
    const art=document.createElement('canvas');art.width=168;art.height=144;art.className='card-art';art.setAttribute('aria-hidden','true');card.append(art);
@@ -285,7 +285,10 @@ function mountScene(container,options){
    tick();
  }
 
- const delay=raya?3100:cny?4400:demo?15400:remaining()>0&&remaining()<=15000?remaining()+3500:4600;
+ // A visitor who opens the page in the last seconds of the year goes straight to the clock.
+ const clockOnly=!cny&&!raya&&(demo||remaining()>0&&remaining()<=15000);
+ const story=showing&&window.SpowerOpening?.play(overlay,{theme:season,skipTo:clockOnly?3.4:0,after:()=>-remaining()/1000,extra:cny&&lunarDay!==1?customs:null});
+ const delay=demo?15400:clockOnly?remaining()+3500:story?story.end:raya?3100:cny?4400:4600;
  if(showing){
    const title=document.createElement('div');title.className='greeting';
    title.innerHTML=cny?'<b>'+wish+'</b><span>'+line+'</span><small>'+occasion+' · '+(lunarDay<2?say('岁末迎春','Spring Festival'):say('丁未羊年','Year of the Goat'))+'</small>':raya?'<b>Selamat Hari Raya</b><span>Aidilfitri</span><small>MAAF ZAHIR & BATIN</small>':'<b>3</b><span>Happy New Year</span><small>SPOWER · 2027</small>';
@@ -298,10 +301,10 @@ function mountScene(container,options){
    if(cny&&!english&&wish.length>4)title.querySelector('b').style.fontSize='min(11.5vw,12vh,88px)';
    if(!cny&&!raya){
      countdown(title);
-   }else title.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:950});
+   }else if(!story)title.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:950});
    if(parent===window||!query.has("tour"))setTimeout(()=>{overlay.style.opacity='0';setTimeout(()=>skip.click(),420)},delay);
  }
- if(showing)scene(overlay,true);
+ if(showing&&!story)scene(overlay,true);
  // The home page uses still scenes and CSS motion instead of a second full-screen canvas.
  const root=document.documentElement,wishes={
   zh:()=>cny?(lunarDay?lunarCN[lunarDay][0]+' · ':'')+lunarCN[lunarDay][1]:raya?'开斋节快乐':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'迎接 2027':'新年快乐',
