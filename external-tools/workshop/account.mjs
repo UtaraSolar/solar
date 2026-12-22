@@ -16,7 +16,7 @@ export function mount({apply,lang,guest}) {
  // AG's visitor recovery may only use our confirmed session state. The
  // browser-local signal contains no UID, email, credential or cloud data.
  const agScopeEnabled=window===top&&['/','/index.html'].includes(location.pathname)&&
-  ['https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
+  ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
  let agIdentity,agRevision=0;
  let agScope=Object.freeze({mode:'checking',generation:0});
  if(agScopeEnabled)Object.defineProperty(window,'getWorkshopAgRecoveryScope',{value:()=>agScope});

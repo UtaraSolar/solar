@@ -1,7 +1,7 @@
 
 const doc=document,root=doc.documentElement,$=s=>doc.querySelector(s);
 const kind=root.dataset.flow7Tool,locale=window.FLOW7_LOCALE, lang=['zh','en','ms'].indexOf(locale),t=(...a)=>a[lang]||a[1];
-const origin='https://workshop-beta.spower-tools.pages.dev';
+const origin=location.origin; // the tour frame is always served by its parent's own host
 const options=Object.freeze([{price:25700,annual:4985,battery:0},{price:33200,annual:6221,battery:1}].map(Object.freeze));
 const note=$('.flow7-note'),fmt=n=>'RM '+n.toLocaleString('en-MY'),kindKey='spower:synthetic-tool:v1';
 const post=(fn,data={})=>{if(parent!==window)parent.postMessage({kind:kindKey,type:fn,station:kind,...data},origin)};

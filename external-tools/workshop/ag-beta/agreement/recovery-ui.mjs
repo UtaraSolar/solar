@@ -1,7 +1,7 @@
 
 import {RECOVERY,createRecoveryStore,recoverable,useful} from './recovery-store.mjs?v=20261221-ag-visitor2';
 const enabled=()=>parent!==window&&location.pathname.startsWith('/ag-beta/agreement/')&&
- (location.origin==='https://workshop-beta.spower-tools.pages.dev'||location.origin==='http://127.0.0.1:18806');
+ ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
 function verifiedParent(){
  try{if(parent===window||parent!==top||parent.location.origin!==location.origin||!['/','/index.html'].includes(parent.location.pathname))return null;
   const f=window.frameElement;
@@ -14,7 +14,7 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
  if(!enabled())return null;
  const parentDoc=verifiedParent();if(!parentDoc)return null;
  let binding=new AbortController();
- let guestEnabled=false,locked=false,scopeMode='checking',generation=null;
+ let guestEnabled=false,locked=false,scopeMode='checking',generation=null,confirmedMode=null;
  function identity(){
   if(verifiedParent()!==parentDoc)return null;
   try{
@@ -202,7 +202,13 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
   const next=identity();
   if(!next){scopeMode='checking';guestEnabled=false;document.getElementById('agRecoveryDialog')?.close();update();return;}
   const confirmed=['member','guest'].includes(next.mode);
-  if(generation!==null&&confirmed&&next.generation!==generation){
+  if(generation!==null&&confirmedMode==='guest'&&next.mode==='member'&&next.generation!==generation){
+   // The visitor signed in while editing. It is the same person at the same
+   // form, so keep it on screen. Any pending edit is first kept as a guest copy;
+   // from here on nothing typed as a member is written to the guest store.
+   if(guestEnabled&&pending)flush({departingGuest:true});
+   cancel();active=covered=null;pending=false;lastStage=null;generation=next.generation;
+  }else if(generation!==null&&confirmed&&next.generation!==generation){
    // A confirmed identity boundary, not just transient checking. Flush the
    // departing guest's typed record, then discard old in-memory DOM, OCR,
    // preview and form by reloading only the AG child. Member drafts are not
@@ -210,7 +216,7 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
    if(scopeMode==='guest'&&guestEnabled&&pending)flush({departingGuest:true});
    locked=true;guestEnabled=false;cancel();document.getElementById('agRecoveryDialog')?.close();update();resetForIdentity();return;
   }
-  if(confirmed)generation=next.generation;
+  if(confirmed){generation=next.generation;confirmedMode=next.mode;}
   scopeMode=next.mode;
   guestEnabled=scopeMode==='guest';
   if(guestEnabled&&!store)initGuest();
