@@ -15,13 +15,20 @@ let mode='auto';
 try{if(localStorage.getItem(themeKey)==='original')mode='original'}catch{}
 const demoTheme=new URLSearchParams(location.search).get('previewSeason');const previewing=(demoTheme==='original'||windows.some(w=>w[0]===demoTheme))&&!embeddedPoll;const season=previewing?demoTheme:embeddedPoll||mode==='original'?'original':seasonal();
 document.documentElement.dataset.season=season;
+/* New Year film (newyear.js): from 31 December until the lunar new year theme. On the test site ?nyAt=-20 pretends midnight is 20 seconds away. */
+const nyZero=Date.parse('2027-01-01T00:00:00+08:00'),nyAsk=location.hostname.startsWith('workshop-beta.')?new URLSearchParams(location.search).get('nyAt'):null;
+const nyShift=nyAsk===null||nyAsk===''||!Number.isFinite(+nyAsk)?0:nyZero+nyAsk*1000-Date.now(),nyNow=()=>Date.now()+nyShift;
+const nyLeft=(nyNow()-nyZero)/1000,nyOn=parent===window&&!embeddedPoll&&mode==='auto'&&(!previewing||nyShift!==0)&&['countdown','original'].includes(season)&&nyLeft>-86400&&nyLeft<29*86400;
+let nyFilm=false;
+try{nyFilm=nyOn&&nyLeft>-30&&['','#','#home'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'&&(nyShift!==0||localStorage.getItem('spower:ny2027')!=='1')}catch{}
 const skin='/festival/';
 if(season!=='christmas'&&!embeddedPoll)document.write('<script src="'+skin+'opening31.js"><\/script>');
+if(nyOn)document.write('<script src="'+skin+'newyear.js?v=1"><\/script>');
 if(season==='original'){
- document.write('<script src="/opening-boot.js?v=3.1"><\/script>');
+ if(!nyFilm)document.write('<script src="/opening-boot.js?v=3.1"><\/script>');
  if(!embeddedPoll)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>');
 }else{
- for(const file of ['locale.js','lunar.js','xmas26/start.js'])document.write('<script src="'+skin+file+'?v=ms18b"><\/script>');
+ for(const file of nyFilm?['locale.js','lunar.js']:['locale.js','lunar.js','xmas26/start.js'])document.write('<script src="'+skin+file+'?v=ms18b"><\/script>');
  const x=season==='christmas';
  if(x)document.write('<script defer src="'+skin+'xmas26/tree.js?v=1"><\/script>');
  if(!x)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>');

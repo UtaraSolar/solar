@@ -7,7 +7,7 @@ if (!['original', 'countdown', 'cny', 'raya', 'merdeka', 'midautumn'].includes(t
 const phone = !matchMedia('(hover:hover) and (pointer:fine)').matches || innerWidth < 760;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const lite = () => root.dataset.perf === 'lite' || calm.matches;
-const malaysia = () => new Date(Date.now() + 288e5);
+const malaysia = () => new Date((typeof nyNow === 'function' ? nyNow() : Date.now()) + 288e5);
 const hour = () => malaysia().getUTCHours() + malaysia().getUTCMinutes() / 60;
 
 function context(canvas, options) {
@@ -79,10 +79,16 @@ const hex = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
 const DAY = [[0, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0'], [5.6, '#0a1020', '#161f34', '#6a70b4', '#5a7dba', '#a0709c'], [6.8, '#141a30', '#3a2434', '#ff8a5e', '#ff9d6a', '#e06f8e'],
   [8.6, '#0e1e31', '#173447', '#ffbf7a', '#ffc36e', '#5cb4dc'], [12, '#0b2036', '#12405a', '#ffd98a', '#ffd070', '#45b8ea'], [16.4, '#0f1f35', '#1d3a50', '#ffc775', '#ffbe62', '#56a9dc'],
   [18.4, '#1b1631', '#46233a', '#ff7350', '#ff9156', '#c060a8'], [19.6, '#120f26', '#241a36', '#b4688e', '#d0808a', '#7a66b8'], [21, '#080d1a', '#101b2e', '#5f74b8', '#4f7ebc', '#8a70bc'], [24, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0']].map(([h, ...c]) => [h, ...c.map(hex)]);
+// 31 December: the last day of the year runs from morning to its last dusk, then into the countdown night.
+const EVE = [[0, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [5.6, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [7.4, '#141a3c', '#43274a', '#ff8a5e', '#ffb56a', '#ff7f9e'], [12, '#121c44', '#2f2a5c', '#ffb56a', '#ffc765', '#c58aff'], [17, '#161a44', '#4a2850', '#ff9a5e', '#ffc765', '#ff7f9e'], [18.9, '#1a1440', '#5e2446', '#ff6a4a', '#ffa45c', '#e8609a'], [21, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [24, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e']].map(([h, ...c]) => [h, ...c.map(hex)]);
 const FIXED = Object.fromEntries(Object.entries({ countdown: ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], cny: ['#24070f', '#430d17', '#b3262e', '#ffc267', '#ff6a4a'], raya: ['#031a22', '#07362f', '#0f7a5c', '#ffd98a', '#63e0b0'], merdeka: ['#080e30', '#24123c', '#c22a40', '#ff6a6e', '#6f92ff'], midautumn: ['#0a1236', '#1f2354', '#8f86d8', '#ffe2a0', '#a9c4ff'] }).map(([k, v]) => [k, v.map(hex)]));
 function colours() {
+  if (theme === 'countdown') { const h = window.SpowerNewYear?.eve() ?? -1; if (h > 5.6 && h < 21) return blend(EVE, h); return FIXED.countdown; }
   if (theme !== 'original') return FIXED[theme];
-  const h = hour(), i = DAY.findIndex(k => k[0] > h), a = DAY[i - 1], b = DAY[i], f = (h - a[0]) / (b[0] - a[0]);
+  return blend(DAY, hour());
+}
+function blend(DAY, h) {
+  const i = DAY.findIndex(k => k[0] > h), a = DAY[i - 1], b = DAY[i], f = (h - a[0]) / (b[0] - a[0]);
   return [1, 2, 3, 4, 5].map(n => a[n].map((v, k) => v + (b[n][k] - v) * f));
 }
 function sky(canvas, wide, view = window) {
@@ -119,11 +125,11 @@ void main(){E=0.;float k=K.x;
  else{float u=fract(R.y+T*.07);vec2 e=at(0.,.96);vec2 p=vec2(mix(e.x,e.x-.30,u),e.y+.03+.035*sin(u*7.+T*.5+R.x*.7)+(R.z-.5)*.018);put(p,2.+2.2*R.w,mix(X,W,u),.62*smoothstep(0.,.08,u)*(1.-smoothstep(.55,1.,u)));}
 }`;
 // Rockets climb from the skyline and open; every burst takes a new place, size and colour.
-const FIREWORKS = COMMON + `uniform vec4 I;uniform float F;
+const FIREWORKS = COMMON + `uniform vec4 I;uniform float F,Z;
 vec3 tint(float n){return n<.25?vec3(1.,.80,.40):n<.45?vec3(.50,.88,1.):n<.65?vec3(1.,.50,.58):n<.83?vec3(.76,.60,1.):vec3(1.,.95,.85);}
 void main(){E=0.;float k=K.x;
  if(k<.5){float P=5.6,off=K.y*P/7.,n=floor((T+off)/P),t=mod(T+off,P),s=K.y*13.+n*7.;
-  vec2 c=vec2(.66+.31*fract(h(s)*.45+K.y*.381966),.15+.20*h(s+1.));float R0=(.19+.13*h(s+2.)),up=.95;vec3 col=tint(h(s+3.)),two=tint(h(s+4.));vec2 p;float b,z;
+  vec2 c=vec2(.66+.31*fract(h(s)*.45+K.y*.381966),.15+.20*h(s+1.));float R0=(.19+.13*h(s+2.)),up=.95;vec3 col=tint(h(s+3.)),two=tint(h(s+4.));vec2 p;float b,z;if(K.y>Z-.5){gl_PointSize=1.;gl_Position=vec4(9.);C=vec4(0.);return;}
   if(t<up){float d=t-R.x*.34;float f=clamp(d/up,0.,1.);f=1.-(1.-f)*(1.-f);p=vec2(c.x+(1.-f)*.03*(h(s+5.)-.5)+(R.y-.5)*.006*R.x*4.,mix(.74,c.y,f)+R.x*R.x*.05);b=step(R.z,.22)*step(0.,d)*(1.-R.x)*.95;z=2.6;col=vec3(1.,.84,.55);}
   else{float d=max(t-up-R.x*.13,0.),e=1.-exp(-d*2.7);vec3 dir=normalize(K.zwy*vec3(1.,1.,0.)+vec3(0.,0.,(R.w-.5)*2.));float shell=step(.70,R.y);
    p=c+vec2(dir.x*I.w,dir.y)*R0*e*mix(1.,.52,shell)+vec2(0.,.055*d*d);b=(1.-smoothstep(1.1+R.z*.5,2.7+R.z,d))*(1.-.55*R.x);b*=mix(1.,.45+.55*sin(T*34.+R.w*90.),smoothstep(1.,1.7,d));col=mix(mix(vec3(1.),col,smoothstep(0.,.35,d)),two,shell);z=4.5-1.7*R.x+2.*exp(-d*6.);b*=1.55;if(R.z>.985){z+=34.*exp(-d*7.);b=max(b,.4*exp(-d*5.));p=c;}b*=step(0.,t-up);}
@@ -243,7 +249,7 @@ function particles(canvas) {
   return {
     size(w, h, r) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(p.u('V'), w, h); gl.uniform1f(p.u('Q'), r * Math.max(.8, Math.min(1.25, h / 250))); },
     aim(set) { for (const [k, v] of Object.entries(set)) gl['uniform' + (v.length ?? 1) + 'fv'](p.u(k), v.length ? v : [v]); },
-    draw(t) { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(p.u('T'), t); if (theme === 'countdown') { gl.uniform1f(p.u('F'), 1); gl.drawArrays(gl.POINTS, 0, count); gl.uniform1f(p.u('F'), 0); } gl.drawArrays(gl.POINTS, 0, count); }
+    draw(t) { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(p.u('T'), t); if (theme === 'countdown') { gl.uniform1f(p.u('Z'), window.SpowerNewYear?.shells() ?? 7); gl.uniform1f(p.u('F'), 1); gl.drawArrays(gl.POINTS, 0, count); gl.uniform1f(p.u('F'), 0); } gl.drawArrays(gl.POINTS, 0, count); }
   };
 }
 
@@ -399,7 +405,7 @@ function start(host) {
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(scene);
     art.addEventListener('webglcontextlost', () => { show = null; art.remove(); });
   }
-  const resting = () => lost || document.hidden || root.classList.contains('off') || root.classList.contains('brand-opening-active') && !document.querySelector('.brand-opening.opening-leaving');
+  const resting = () => lost || document.hidden || root.classList.contains('ny-playing') || root.classList.contains('off') || root.classList.contains('brand-opening-active') && !document.querySelector('.brand-opening.opening-leaving');
   // Inside a tool only the open one is drawn, darker and slower, and it holds still while someone scrolls or types.
   const inside = new WeakMap();
   function tool(now) {

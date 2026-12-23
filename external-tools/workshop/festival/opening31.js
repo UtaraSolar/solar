@@ -192,5 +192,5 @@ function play(stage,{theme,extra,after=()=>-1,skipTo=0}={}){
   one(skipTo);frame=requestAnimationFrame(paint);
   return {end:(T.end-skipTo)*1000,stop(){dead=true;cancelAnimationFrame(frame);art.remove()},still(t){dead=true;cancelAnimationFrame(frame);one(t)}};
 }
-window.SpowerOpening={play,TIMES};
+window.SpowerOpening={play,TIMES,kit:{SETS,TIMES,SKY,stageScene,glow,sheet,seg,clamp,out,io,rnd,TAU}};
 })();

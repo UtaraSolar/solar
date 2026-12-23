@@ -1,8 +1,8 @@
 // Test site only: a button that shows every theme. boot.js does not load this file anywhere else.
 (()=>{
- const T={zh:{open:'全部主题',title:'全部主题',tip:'点一下就换。只有您现在看到的画面会变，不影响别人。',play:'看开场动画',today:'回到今天的主题',close:'关闭',now:'现在看的'},
-  en:{open:'All themes',title:'All themes',tip:'Tap one to switch. Only your own view changes.',play:'Play opening',today:"Back to today's theme",close:'Close',now:'Showing now'},
-  ms:{open:'Semua tema',title:'Semua tema',tip:'Tekan untuk menukar. Hanya paparan anda berubah.',play:'Main pembukaan',today:'Kembali ke tema hari ini',close:'Tutup',now:'Sedang dipapar'}};
+ const T={zh:{open:'全部主题',title:'全部主题',tip:'点一下就换。只有您现在看到的画面会变，不影响别人。',play:'看开场动画',ny:['看跨年零点','看元旦后补看','看跨年夜 23:20'],today:'回到今天的主题',close:'关闭',now:'现在看的'},
+  en:{open:'All themes',title:'All themes',tip:'Tap one to switch. Only your own view changes.',play:'Play opening',ny:['Play midnight','Play the late sunrise','See 11:20 pm'],today:"Back to today's theme",close:'Close',now:'Showing now'},
+  ms:{open:'Semua tema',title:'Semua tema',tip:'Tekan untuk menukar. Hanya paparan anda berubah.',play:'Main pembukaan',ny:['Main tengah malam','Main matahari terbit','Lihat 11:20 malam'],today:'Kembali ke tema hari ini',close:'Tutup',now:'Sedang dipapar'}};
  const L=[['original',['原版 · 日光','Original · Sunlight','Asal · Cahaya'],['平时','Every other day','Hari biasa']],['christmas',['圣诞节','Christmas','Krismas']],['countdown',['新年倒数','New Year countdown','Kira detik Tahun Baru']],['cny',['农历新年','Chinese New Year','Tahun Baru Cina']],['raya',['开斋节','Hari Raya Aidilfitri','Hari Raya Aidilfitri']],['merdeka',['国庆日','National Day','Hari Merdeka']],['midautumn',['中秋节','Mid-Autumn Festival','Pesta Tanglung']]];
  const at=()=>{const l=document.documentElement.dataset.locale;return l==='ms'?2:l==='en'?1:0},t=()=>T[['zh','en','ms'][at()]];
  const style=document.createElement('style');style.textContent=`
@@ -25,8 +25,9 @@
  body.workspace-active #theme-peek{padding:0;width:44px;min-height:44px;justify-content:center;opacity:.85}body.workspace-active #theme-peek span{display:none}
  @media print{#theme-peek,#theme-sheet{display:none!important}}`;
  // A tool stays open while the theme changes. Openings only play from an address without a hash.
- function go(name,opening){
+ function go(name,opening,at){
   const u=new URL(location.href);if(name)u.searchParams.set('previewSeason',name);else u.searchParams.delete('previewSeason');
+  if(at===undefined)u.searchParams.delete('nyAt');else u.searchParams.set('nyAt',at);
   u.hash=opening?'':(location.hash.length>1?location.hash:'home');
   const same=u.pathname+u.search===location.pathname+location.search;if(opening){history.replaceState(history.state,'',u.pathname+u.search);location.reload();return}
   if(same&&u.hash===location.hash){sheet.close();return}
@@ -39,7 +40,7 @@
  function draw(){
   const c=t(),i=at();button.lastChild.textContent=c.open;button.setAttribute('aria-label',c.open);sheet.setAttribute('aria-label',c.title);
   const head=make('header'),x=make('button',c.close);x.onclick=()=>sheet.close();head.append(make('h2',c.title),x);const list=make('ul');
-  for(const [name,names,when] of L){const li=make('li','',name===season?'on':''),pick=make('button','','pick'),img=new Image(),play=make('button',c.play,'play');img.src='/festival/preview/'+name+'.webp';img.alt='';img.loading='lazy';img.width=480;img.height=200;pick.append(img,make('b',names[i]),make('small',name===season?c.now:when?when[i]:dates(name)));pick.onclick=()=>go(name,false);play.onclick=()=>go(name,true);play.setAttribute('aria-label',names[i]+' · '+c.play);li.append(pick,play);list.append(li)}
+  for(const [name,names,when] of L){const li=make('li','',name===season?'on':''),pick=make('button','','pick'),img=new Image(),play=make('button',c.play,'play');img.src='/festival/preview/'+name+'.webp';img.alt='';img.loading='lazy';img.width=480;img.height=200;pick.append(img,make('b',names[i]),make('small',name===season?c.now:when?when[i]:dates(name)));pick.onclick=()=>go(name,false);play.onclick=()=>go(name,true);play.setAttribute('aria-label',names[i]+' · '+c.play);li.append(pick,play);if(name==='countdown')[-16,130000,-2400].forEach((s,n)=>{const b=make('button',c.ny[n],'play');b.onclick=()=>go(name,true,s);li.append(b)});list.append(li)}
   const today=make('button',c.today,'today');today.onclick=()=>go('',false);sheet.replaceChildren(head,make('p',c.tip),list,today);
  }
  button.onclick=()=>{draw();sheet.showModal()};sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});

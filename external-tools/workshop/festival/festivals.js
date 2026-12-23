@@ -209,7 +209,7 @@ function mountScene(container,options){
  const newYear=Date.parse('2027-01-01T00:00:00+08:00');
  const demo=mode==='countdown'&&(query.get('demo')==='1'||query.has('tour'));
  const zero=demo?performance.now()+12000:newYear;
- const remaining=()=>zero-(demo?performance.now():Date.now());
+ const remaining=()=>zero-(demo?performance.now():nyNow());
  const two=n=>String(n).padStart(2,'0');
  function digits(ms){
    const s=Math.max(0,Math.ceil(ms/1000));
@@ -230,41 +230,17 @@ function mountScene(container,options){
    board.className='ny-clock';
    board.innerHTML='<div><b class="ny-name"></b> <small>MYT · UTC+8</small></div><div class="ny-units">'+'<span><em></em><i></i></span>'.repeat(4)+'</div>';
    board.querySelector('.ny-name').style.font='inherit';board.querySelectorAll('i').forEach(n=>n.style.fontStyle='normal');
-   const label=()=>{const name=board.querySelector('.ny-name');if(!name){if(Date.now()>=newYear+6000)board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027');return}
+   const label=()=>{const name=board.querySelector('.ny-name');if(!name){if(nyNow()>=newYear)board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027');return}
      name.textContent=say('距离 2027 年元旦','Countdown to 2027','Kiraan ke Tahun 2027');const units=say(['天','时','分','秒'],['d','h','m','s'],['hari','jam','min','saat']);board.querySelectorAll('i').forEach((n,i)=>n.textContent=units[i])};
    label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
    document.querySelector('.hero').after(board);
    const cells=board.querySelectorAll('em');
    function update(){
-     const left=newYear-Date.now();
+     const left=newYear-nyNow();
      if(left<=60000&&!demo&&!motion.matches)board.classList.add('final-minute');
      if(left<=0){
-       if(left>-6000&&!demo&&!motion.matches){
-         board.classList.add('midnight');
-         board.innerHTML='<strong>2027</strong><span>'+say('新年快乐','Happy New Year','Selamat Tahun Baharu')+'</span>';
-         const img=new Image();img.src='spower-opening-logo.png';img.alt='SPOWER';board.prepend(img);
-         const glitter=document.createElement('canvas');board.append(glitter);
-         const g=glitter.getContext('2d');glitter.width=innerWidth;glitter.height=innerHeight;
-         const points=[];
-         img.onload=()=>{
-           const stamp=document.createElement('canvas');stamp.width=160;stamp.height=80;
-           const pen=stamp.getContext('2d');pen.drawImage(img,0,0,160,80);
-           const pixels=pen.getImageData(0,0,160,80).data;
-           const rect=img.getBoundingClientRect(),base=glitter.getBoundingClientRect();
-           for(let y=0;y<80;y+=2)for(let x=0;x<160;x+=2)if(pixels[(y*160+x)*4+3]>100)
-             points.push([rect.left-base.left+x*rect.width/160,rect.top-base.top+y*rect.height/80,Math.random()*innerWidth,Math.random()*innerHeight]);
-         };
-         const fire=()=>{const t=(Date.now()-newYear)/1000;g.clearRect(0,0,glitter.width,glitter.height);
-           for(let j=0;j<9;j++)burst(g,glitter.width*((j*.37+.1)%1),glitter.height*((j*.67+.2)%1),Math.min(innerWidth,innerHeight)*.29,(t*.65+j*.32)%1,j);
-           if(t<2.2){
-             const k=Math.max(0,1-t/1.7)**2;
-             g.fillStyle='#ffdb72';g.globalAlpha=Math.min(1,(2.2-t)*2);
-             for(const [x,y,a,b] of points)g.fillRect(x+(a-x)*k,y+(b-y)*k,2,2);
-             g.globalAlpha=1
-           }
-           if(t<6)requestAnimationFrame(fire);else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027')}};
-         fire()
-       }else{board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027')}
+       /* the film in newyear.js takes the whole screen at midnight */
+       board.className='ny-clock';board.textContent=say('2027 · 新年快乐','Happy New Year 2027','Selamat Tahun Baharu 2027');
        return
      }
      digits(left).forEach((v,i)=>cells[i].textContent=v);
@@ -317,9 +293,9 @@ function mountScene(container,options){
  if(showing&&!story)scene(overlay,true);
  // The home page uses still scenes and CSS motion instead of a second full-screen canvas.
  const root=document.documentElement,wishes={
-  zh:()=>EXTRA?EXTRA.title[0]:cny?(lunarDay?lunarCN[lunarDay][0]+' · ':'')+lunarCN[lunarDay][1]:raya?'开斋节快乐':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'迎接 2027':'新年快乐',
-  en:()=>EXTRA?EXTRA.title[1]:cny?'Happy Lunar New Year':raya?'Happy Hari Raya':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Ring in 2027':'Happy New Year',
-  ms:()=>EXTRA?EXTRA.title[2]:cny?'Selamat Tahun Baharu Cina':raya?'Selamat Hari Raya Aidilfitri':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Menyambut 2027':'Selamat Tahun Baharu'};
+  zh:()=>EXTRA?EXTRA.title[0]:cny?(lunarDay?lunarCN[lunarDay][0]+' · ':'')+lunarCN[lunarDay][1]:raya?'开斋节快乐':nyNow()<nyZero?'迎接 2027':'新年快乐',
+  en:()=>EXTRA?EXTRA.title[1]:cny?'Happy Lunar New Year':raya?'Happy Hari Raya':nyNow()<nyZero?'Ring in 2027':'Happy New Year',
+  ms:()=>EXTRA?EXTRA.title[2]:cny?'Selamat Tahun Baharu Cina':raya?'Selamat Hari Raya Aidilfitri':nyNow()<nyZero?'Menyambut 2027':'Selamat Tahun Baharu'};
  const greet=()=>root.style.setProperty('--fest-wish',JSON.stringify((wishes[root.dataset.locale]||wishes.zh)()));
  greet();new MutationObserver(greet).observe(root,{attributes:true,attributeFilter:['data-locale']});
 })();
