@@ -10,7 +10,8 @@ const groups=[
  ['view','显示与重播','Display & replay',':scope > div','M4 10a8 8 0 1 1 2 8M4 4v6h6']
 ];
 let active='notice';
-const liveOnly=['notice','votes','feedback','rates'];
+// The test site has its own announcement service, so notices can be tried there.
+const liveOnly=['votes','feedback','rates',...(location.hostname==='workshop-beta.spower-tools.pages.dev'?[]:['notice'])];
 const en=()=>root.lang.startsWith('en');
 function select(key,move){
  active=key;
@@ -26,7 +27,7 @@ function layout(){
  document.title='SPOWER · '+(en()?'Admin':'管理中心');
  by('title').textContent=en()?'Admin workspace':'管理中心';
  by('deskRelease').querySelector('summary').textContent=(en()?'Release notes':'更新说明')+' · '+release.version;
- by('deskRelease').querySelector('p').textContent=en()?'Manage voting rounds and reschedule weekend and Monday notices.':'支持分轮投票、续期和周末及周一公告排期。';
+ by('deskRelease').querySelector('p').textContent=en()?'Announcements: one at a time, three languages, live preview, scheduling and a notice box for readers.':'公告重新做过：每条分开发布、三种语言、边写边预览、可以排期，同事有公告箱可以回看。';
  if(editor.hidden){active='notice';if(by('deskLimited'))by('deskLimited').hidden=true;return}
  const logout=by('logout');
  if(logout.parentElement!==nav)nav.append(logout);
@@ -34,7 +35,7 @@ function layout(){
  if(!hint){hint=document.createElement('p');hint.id='deskLimited';by('scope').after(hint)}
  hint.hidden=!limited;const live=location.hostname==='spower-tools.pages.dev';
  hint.textContent=live?(en()?'Notices, voting, feedback and rates cannot be reached right now. Sign in again later. System tools still work.':'公告、投票、意见和费率暂时连不上，请稍后重新登录。系统功能照常可用。'):(en()?'This is a test address. Items marked ↗ open the live admin.':'这里是测试网址。带 ↗ 的功能会打开正式网址的后台。');
- if(limited&&active==='notice')active='system';
+ if(limited&&liveOnly.includes(active))active='system';
  for(const [key,zh,eng,selector,path] of groups){
   const nodes=[...editor.querySelectorAll(selector)].map(el=>{while(el.parentElement!==editor)el=el.parentElement;return el});
   if(!nodes.length)continue;

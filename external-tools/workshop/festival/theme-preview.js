@@ -16,7 +16,7 @@
  #theme-sheet button{font:inherit;color:inherit;cursor:pointer}
  #theme-sheet header button,#theme-sheet .today,#theme-sheet .play{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff3d;background:#ffffff12;font-weight:700;font-size:14px}
  #theme-sheet ul{list-style:none;margin:0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
- #theme-sheet li{display:grid;border:1px solid #ffffff26;border-radius:16px;overflow:hidden;background:#ffffff0a}#theme-sheet li.on{border:2px solid #f3b233}
+ #theme-sheet li{display:grid;align-content:start;border:1px solid #ffffff26;border-radius:16px;overflow:hidden;background:#ffffff0a}#theme-sheet li.on{border:2px solid #f3b233}
  #theme-sheet .pick{display:grid;gap:4px;padding:0 0 10px;border:0;background:none;text-align:left}#theme-sheet .pick img{display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:cover;object-position:right}
  #theme-sheet .pick b{padding:8px 14px 0;font-size:16px}#theme-sheet .pick small{padding:0 14px;font-size:13px;color:#c9c3b8}#theme-sheet .play{margin:0 14px 14px}
  #theme-sheet .today{display:block;margin:16px 18px 18px;background:#f3b233;color:#221505;border-color:#f3b233}
