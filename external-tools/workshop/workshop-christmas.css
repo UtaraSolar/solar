@@ -240,9 +240,10 @@
  }
 }
 html#tool3[data-tool-workshop][data-workshop-season=christmas]{
- --skyline:url(/village-rose.svg);--night:#301d32;--ws-bg:#091625;--ws-card:#122437;--ws-edge:#365468;--ws-amber:#ffe3a3;
- &:has(#annual){--skyline:url(/village-pine.svg);--night:#0a3638}
- &:has(#amount):not(:has(#annual,#bill)){--skyline:url(/village-ice.svg);--night:#112e51}
+ --skyline:url(/village-rose.svg);--night:#0a3140;--ws-bg:#091625;--ws-card:#122437;--ws-edge:#365468;--ws-amber:#ffe3a3;
+ & spower-notices{--notice-face:linear-gradient(110deg,#07303a,#08202f);--notice-more:#071d29}
+ &:has(#annual){--skyline:url(/village-pine.svg);--night:#0a3b3d}
+ &:has(#amount):not(:has(#annual,#bill)){--skyline:url(/village-ice.svg);--night:#0d3350}
  /* A separate layer stays still while the page scrolls; a fixed body background is repainted on every scroll step. */
  & body{background:transparent!important}
  &::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:linear-gradient(105deg,#071728ee,#11253ad6),url(/workshop-christmas-aurora.jpg) center top/cover,#091625}

@@ -22,6 +22,7 @@ if(season==='original'){
 }else{
  for(const file of ['locale.js','lunar.js','xmas26/start.js'])document.write('<script src="'+skin+file+'?v=ms18b"><\/script>');
  const x=season==='christmas';
+ if(x)document.write('<script defer src="'+skin+'xmas26/tree.js?v=1"><\/script>');
  document.write('<link rel="stylesheet" href="'+skin+(x?'xmas26/holiday':'festivals')+'.css"><script defer src="'+skin+(x?'xmas26/theme':'festivals')+'.js?v=208"><\/script>');
 }
 function checkSeason(){

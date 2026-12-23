@@ -54,6 +54,12 @@
       `;
       document.head.append(css);
     }
+    // The banner draws its own tree; the 1.4 MB film is only for browsers that cannot.
+    if (root.classList.contains('noel-banner')) {
+      if (bg) { stop(bg); bg = null; }
+      if (!root.classList.contains('xmas26')) root.classList.add('xmas26');
+      return;
+    }
     if (inTool()) {
       if (bg && bg.readyState < 4) { stop(bg); bg = null; }
       else bg?.pause();
@@ -73,7 +79,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     const overlay = document.querySelector('.brand-opening');
     const skip = overlay?.querySelector('.opening-skip');
-    if (active() && skip && root.classList.contains('brand-opening-active')) {
+    if (active() && window.NoelTree) {
+      // The home layer is built by workspace.mjs a moment later.
+      const wait = new MutationObserver(() => { if (NoelTree.home()) wait.disconnect(); });
+      if (!NoelTree.home()) wait.observe(document.body, { childList: true });
+    }
+    if (active() && skip && root.classList.contains('brand-opening-active') && window.NoelTree?.play(overlay, () => skip.click())) {
+      // The particle tree is playing; the film below stays as the fallback.
+    } else if (active() && skip && root.classList.contains('brand-opening-active')) {
       intro = video('intro');
       const movie = intro;
       movie.poster = new URL('first.jpg',assets);
