@@ -27,6 +27,8 @@ if(season==='original'){
  if(!x)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>');
  document.write('<link rel="stylesheet" href="'+skin+(x?'xmas26/holiday':'festivals')+'.css"><script defer src="'+skin+(x?'xmas26/theme':'festivals')+'.js?v=208"><\/script>');
 }
+// Test site only: a button that shows every theme.
+if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=1"><\/script>');
 function checkSeason(){
  if(embeddedPoll||mode!=='auto'||document.querySelector('.workspace-host iframe'))return;
  if(!Array.from(document.querySelectorAll('textarea')).some(el=>el.value.trim())&&!document.hidden&&!previewing&&seasonal()!==season&&!document.body.classList.contains('workspace-active')&&!document.querySelector('dialog[open],textarea:focus,input:focus,[contenteditable=true]:focus'))location.reload()
