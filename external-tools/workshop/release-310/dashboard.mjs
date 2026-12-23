@@ -10,7 +10,7 @@ const items={
  energy:['能源模拟','Energy Studio','模拟住家与工厂用电','Model home and factory usage','#ffbf67'],
  snapdoc:['文件扫描','SnapDoc AI','扫描并整理文件','Scan and organize documents','#83dce8']}
 const t=window.myText
-const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
+const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器 Agreement'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
 const rail=document.createElement('nav')
 rail.id='vrail'
 rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','card','roi','ag'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/instalment/','/roi/','/#ag'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.1</small>'

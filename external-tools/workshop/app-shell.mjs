@@ -48,7 +48,7 @@ function mountShell(){
     for(const [id,cn,en,url] of pages){const item=nav.querySelector('[data-shell-page='+id+']');item.lastElementChild.textContent=t(cn,en);if(url)item.href=url+'?lang='+lang;if(id===active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current')}
     dialog.querySelector('h2').textContent=t('更多','More');
     dialog.querySelector('.more-close').setAttribute('aria-label',t('关闭','Close'));
-    const agree=dialog.querySelector('[data-more=ag]');agree.textContent=t('协议生成器（AG）','Agreement generator');agree.href=home?'/ag-beta/agreement/?lang='+lang:'/?lang='+lang+'#ag';
+    const agree=dialog.querySelector('[data-more=ag]');agree.textContent=t('协议生成器 Agreement（AG）','Agreement generator');agree.href=home?'/ag-beta/agreement/?lang='+lang:'/?lang='+lang+'#ag';
     feedback.textContent=t('意见反馈','Feedback');feedback.href='/feedback/?lang='+lang+'&tool='+({home:'centre',credit:'credit',roi:'roi'}[active]);
     const admin=dialog.querySelector('[data-more=admin]');admin.href='/admin/?lang='+lang;admin.textContent=t('管理员','Administration');
     install.textContent=t('安装到主屏幕','Install on this device');
