@@ -1,7 +1,7 @@
 // The company's customer proposal, in a two-page and a five-page version, built around the sun in the company logo.
 // It is deliberately different from the maintainer's own Quillar proposal; keep the two apart.
 // Every number is read from the finished calculation; nothing is calculated again here except simple totals.
-// Who may see the button on the live site: approved sales names from the centre's own name review.
+// Who may see this edition on the live site: approved sales names from the centre's own name review.
 // The name comes from the signed-in Google account and is confirmed by the server, never typed here.
 const ALLOWED = ['QW'], OPEN = location.hostname.startsWith('workshop-beta.');
 const allowed = () => { if (OPEN) return true; try { return ALLOWED.includes(String(parent.spowerApprovedName || '').normalize('NFKC').toUpperCase().replace(/[.\s]/gu, '')); } catch { return false; } };
@@ -12,19 +12,19 @@ const W = 1240, H = 1754, M = 90, IW = W - 2 * M;
 const C = { ink: '#1f1512', soft: '#75655c', line: '#eadccb', red: '#b8292b', gold: '#f3b233', deep: '#e8871e', cream: '#fff6e3', night: '#1a100d', wine: '#4a1a14', green: '#1f9d55' };
 const rm = v => 'RM' + Math.round(v).toLocaleString('en-MY');
 const TEXT = {
- zh: { ui: ['顾客方案', '简单版或详细版', '主推哪一套', '您的名字', 'WhatsApp 号码', '下载', '分享', '名字和号码会印在最后一页，只记在这台设备。', '正在制作…', '做好了。', '没有可用的方案，请先计算并选至少一套。', '制作失败，请再试一次。', '版本', '简单版 · 2 页', '详细版 · 5 页'],
+ zh: { ui: ['QUI 专属', '主推哪一套', 'QUI 专属 · 预览', '下载 PDF', '分享 PDF', '正在准备预览…', '正在制作 PDF…', '做好了。', '制作失败，请再试一次。'],
   file: '太阳能方案', long: '详细', hello: n => n ? `${n}，您好` : '您的太阳能方案', save: '每月省', bill: (a, b) => `电费 ${a} → ${b}`, price: '系统价格', net: '扣 SuRIA 回扣后', deal: '优惠后价格', back: '回本', years: v => `${v} 年`, sys: '系统大小', pcs: n => `${n} 片`, promo: (p, f) => `Promo ${p} + ${f}`, estimate: '价格以上门勘察后的正式报价为准。',
   t2: '让太阳帮您付电费', less: '电费少了', now: '现在每月', after: '装了以后', year: '一年省下', backIn: v => `约 ${v} 年回本`, twenty: '20 年一共省', yr: n => n ? `${n} 年` : '安装', cum: '按现在的电价和用电量估算，没有计入电价变动、设备老化和更换。',
   t3: '装在您家的设备', make: k => `每月大约发 ${k} 度电`, dev: ['太阳板', '逆变器', '电池'], fact: ['少怕遮挡，30 年后还有约 88.85% 功率', '手机 App 看得到每天发多少电', '白天存起来，晚上拿来用'], war: '保固', wPv: '产品 15 年 · 发电 30 年', w: n => `${n} 年`, more: ['支架', '安装工程', '屋顶防漏'], real: '公司安装现场', warN: '电池保固 10 年，或 70% SOH / 8,000 次循环，以先到者为准。保固条款以原厂和合约为准。', warS: '保固条款以原厂和合约为准。',
   t4: '选适合您的一套', plan: n => n ? `${n} 粒电池` : '不装电池', best: '推荐', same: '每套的太阳板数量一样，差别在电池。电池越多，晚上越少用 TNB。',
   t5: '我们装过的屋顶', next: '接下来四步', step: ['确认方案', '上门勘察', '申请安装', '开始发电'], ask: '想了解更多，找我就可以', wa: 'WhatsApp 联系', t6: '您的方案', basis: (b, s, d) => `估算根据：每月电费 ${b}，日照 ${s} 小时，白天用电 ${d}%。实际结果会因天气、屋顶和用电习惯而不同。` },
- en: { ui: ['Customer proposal', 'Short or detailed', 'Plan to feature', 'Your name', 'WhatsApp number', 'Download', 'Share', 'Your name and number go on the last page and stay on this device.', 'Preparing…', 'Ready.', 'No plan available. Calculate and select at least one plan first.', 'Could not create the PDF. Please try again.', 'Version', 'Short · 2 pages', 'Detailed · 5 pages'],
+ en: { ui: ['QUI Exclusive', 'Plan to feature', 'QUI Exclusive · Preview', 'Download PDF', 'Share PDF', 'Preparing preview…', 'Creating PDF…', 'Ready.', 'Could not create the PDF. Please try again.'],
   file: 'Solar proposal', long: 'detailed', hello: n => n ? `Prepared for ${n}` : 'Your solar plan', save: 'Save every month', bill: (a, b) => `Bill ${a} → ${b}`, price: 'System price', net: 'After SuRIA rebate', deal: 'Price after offer', back: 'Payback', years: v => `${v} years`, sys: 'System size', pcs: n => `${n} panels`, promo: (p, f) => `Promo ${p} + ${f}`, estimate: 'Final price follows the site survey and formal quotation.',
   t2: 'Let the sun pay your bill', less: 'lower bill', now: 'Bill now', after: 'With solar', year: 'Saved in a year', backIn: v => `Paid back in about ${v} years`, twenty: 'Saved over 20 years', yr: n => n ? `Year ${n}` : 'Install', cum: 'Estimated from today’s tariff and usage. Tariff changes, equipment ageing and replacement are not included.',
   t3: 'What goes into your home', make: k => `About ${k} kWh generated each month`, dev: ['Solar panels', 'Inverter', 'Battery'], fact: ['Less affected by shade, about 88.85% power left after 30 years', 'See daily output in the phone app', 'Stores daytime power for the night'], war: 'Warranty', wPv: 'Product 15 · Output 30 years', w: n => `${n} year${n > 1 ? 's' : ''}`, more: ['Mounting', 'Workmanship', 'Roof leaks'], real: 'Installed by our team', warN: 'Battery warranty: 10 years, or 70% SOH / 8,000 cycles, whichever comes first. Manufacturer and contract terms apply.', warS: 'Manufacturer and contract warranty terms apply.',
   t4: 'Choose the plan that suits you', plan: n => n ? `${n} ${n > 1 ? 'batteries' : 'battery'}` : 'No battery', best: 'Recommended', same: 'Every plan has the same panels. More batteries mean less TNB power at night.',
   t5: 'Roofs we have installed', next: 'Four steps from here', step: ['Confirm plan', 'Site survey', 'Installation', 'Switch on'], ask: 'Questions? Just ask me', wa: 'Chat on WhatsApp', t6: 'Your plan', basis: (b, s, d) => `Based on a ${b} monthly bill, ${s} sun hours and ${d}% daytime use. Actual results vary with weather, roof and usage.` },
- ms: { ui: ['Cadangan pelanggan', 'Ringkas atau terperinci', 'Pelan utama', 'Nama anda', 'Nombor WhatsApp', 'Muat turun', 'Kongsi', 'Nama dan nombor dicetak di halaman akhir dan disimpan pada peranti ini sahaja.', 'Sedang disediakan…', 'Siap.', 'Tiada pelan. Kira dan pilih sekurang-kurangnya satu pelan dahulu.', 'PDF gagal dibuat. Sila cuba lagi.', 'Versi', 'Ringkas · 2 halaman', 'Terperinci · 5 halaman'],
+ ms: { ui: ['QUI Eksklusif', 'Pelan utama', 'QUI Eksklusif · Pratonton', 'Muat turun PDF', 'Kongsi PDF', 'Menyediakan pratonton…', 'Menjana PDF…', 'Siap.', 'PDF gagal dijana. Sila cuba lagi.'],
   file: 'Cadangan solar', long: 'terperinci', hello: n => n ? `Untuk ${n}` : 'Pelan solar anda', save: 'Jimat setiap bulan', bill: (a, b) => `Bil ${a} → ${b}`, price: 'Harga sistem', net: 'Selepas rebat SuRIA', deal: 'Harga selepas tawaran', back: 'Balik modal', years: v => `${v} tahun`, sys: 'Saiz sistem', pcs: n => `${n} panel`, promo: (p, f) => `Promo ${p} + ${f}`, estimate: 'Harga akhir tertakluk pada tinjauan tapak dan sebut harga rasmi.',
   t2: 'Biar matahari bayar bil anda', less: 'bil berkurang', now: 'Bil sekarang', after: 'Dengan solar', year: 'Jimat setahun', backIn: v => `Balik modal kira-kira ${v} tahun`, twenty: 'Jumlah jimat 20 tahun', yr: n => n ? `Tahun ${n}` : 'Pasang', cum: 'Anggaran berdasarkan tarif dan penggunaan semasa. Perubahan tarif, penuaan dan penggantian peralatan tidak dikira.',
   t3: 'Peralatan di rumah anda', make: k => `Menjana kira-kira ${k} kWh sebulan`, dev: ['Panel solar', 'Inverter', 'Bateri'], fact: ['Kurang terjejas oleh teduhan, kira-kira 88.85% kuasa selepas 30 tahun', 'Lihat penjanaan harian dalam aplikasi', 'Simpan tenaga siang untuk malam'], war: 'Waranti', wPv: 'Produk 15 · Kuasa 30 tahun', w: n => `${n} tahun`, more: ['Struktur', 'Pemasangan', 'Kebocoran'], real: 'Dipasang oleh pasukan kami', warN: 'Waranti bateri: 10 tahun, atau 70% SOH / 8,000 kitaran, mengikut mana yang dahulu. Tertakluk pada terma pengeluar dan kontrak.', warS: 'Waranti tertakluk pada terma pengeluar dan kontrak.',
@@ -56,7 +56,8 @@ function pen(g) {
   return { g, text, wrap, wide, box, photo, whole, line, disc, round, rays, pill };
 }
 
-export async function make(result, { star, adviser = {}, name = '', detail = false }) {
+// Draws the pages; `k` is the sharpness: 1.5 for the PDF, less for the preview on screen.
+export async function render(result, { star, adviser = {}, name = '', detail = false }, k = 1.5) {
   const T = TEXT[lang()], use = result.input.plans.map(i => ({ ...result.plans[i], i })).filter(p => p.available && p.annual > 0), p = use.find(q => q.i === star) || use[0];
   if (!p) throw Error('empty');
   const lead = result.input.paybackNet === false ? p.original : p.final, bill = result.input.bill, kwp = +result.kwp.toFixed(2), promo = result.panelPromotion, cutOf = q => q.original - q.final > 1, netWord = result.input.rebateEnabled && result.settings.rebate > 0 ? T.net : T.deal;
@@ -65,7 +66,7 @@ export async function make(result, { star, adviser = {}, name = '', detail = fal
   if (detail) { need.c1 = 'r50.webp'; need.c2 = 'r59.webp'; need.wall = store && dyness ? (sungrow ? 'wall-a.webp' : 'wall-b.webp') : 'r39.webp'; for (const [n] of ROOFS) need[n] = n + '.webp'; }
   await Promise.all(Object.entries(need).filter(([, v]) => v).map(async ([k, v]) => { pics[k] = await load(v); })); await document.fonts?.ready;
   const phone = String(adviser.phone || '').replace(/\D/g, '').replace(/^0/, '60'), nice = '+' + phone.replace(/^(60)(\d{2})(\d{3,4})(\d{4})$/, '$1 $2-$3 $4'), today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), out = [], total = detail ? 5 : 2, basis = T.basis(rm(bill), result.sun, Math.round(result.input.dayShare * 100));
-  const page = draw => { const c = document.createElement('canvas'), k = 1.5, links = []; c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fffdf9'; g.fillRect(0, 0, W, H); draw(pen(g), links); out.push({ c, links }); };
+  const page = draw => { const c = document.createElement('canvas'), links = []; c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fffdf9'; g.fillRect(0, 0, W, H); draw(pen(g), links); out.push({ c, links }); };
   const mix = (g, x, y, x2, y2, ...stops) => { const q = g.createLinearGradient(x, y, x2, y2); stops.forEach((c, i) => q.addColorStop(i / (stops.length - 1), c)); return q; };
   // Page top: a dark curve with the logo, and the sun rising from its right end.
   const head = (P, t) => { const g = P.g; P.rays(W - 170, 158, 74, 34, 22, C.gold); P.disc(W - 170, 158, 62, C.gold); g.fillStyle = mix(g, 0, 0, W, 0, C.night, C.wine); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 132); g.quadraticCurveTo(W / 2, 200, 0, 158); g.fill(); P.whole(pics.logo, M - 6, 24, 220, 110); P.text(name || today, W - M, 86, 23, 500, '#ecd9c6', 'right', 620); P.text(t, M, 286, 58, 800, C.ink, 'left', IW - 175); return 330; };
@@ -132,7 +133,11 @@ export async function make(result, { star, adviser = {}, name = '', detail = fal
     const y = head(P, T.t6), n = gear.length, cw = IW / n; gear.forEach(([pic, k, kind, title, size, war], i) => { const x = M + cw * (i + .5); inSun(P, pic, k, x, y + 146, 112); P.text(title, x, y + 334, 29, 800, C.ink, 'center', cw - 24); P.text(size, x, y + 370, 23, 500, C.soft, 'center', cw - 24); P.pill(`${T.war} ${war}`, x, y + 390, 21, C.gold, C.ink, 'center', cw - 16); });
     const end = cards(P, y + 476, 510), cy = Math.max(end + 34, 1130); contact(P, links, cy, 1604 - cy); foot(P, 2, `${basis} ${T.warS}`);
   });
-  return new File([await bind(out)], [name.replace(/[\\/:*?"<>|]/g, ' ').trim(), T.file, detail ? T.long : ''].filter(Boolean).join(' ') + '.pdf', { type: 'application/pdf' });
+  return out;
+}
+export async function make(result, options) {
+  const T = TEXT[lang()], out = await render(result, options);
+  return new File([await bind(out)], [(options.name || '').replace(/[\\/:*?"<>|]/g, ' ').trim(), T.file, options.detail ? T.long : ''].filter(Boolean).join(' ') + '.pdf', { type: 'application/pdf' });
 }
 
 // Each page is one picture inside a small hand-written PDF, so all three languages look the same everywhere.
@@ -151,49 +156,81 @@ async function bind(pages) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 
-/* ---------- The button and its small panel ---------- */
+/* ---------- One more edition in the full proposal editor, with live preview ---------- */
+// The editor in app.js stays as it is. It keeps believing the edition is "personal"; this file swaps the
+// pages it draws for ours while our edition is chosen, and takes over the download button.
 const style = document.createElement('style');
-style.textContent = `.customer-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin:12px 0;padding:16px;border:1px solid #e9c87d66;border-radius:14px;background:#ffd98a12}
-.customer-panel[hidden]{display:none}.customer-panel label{display:grid;gap:6px;font-size:13px;min-width:0}.customer-panel :is(input,select){width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
-#quote-app .customer-panel input{padding:0 14px;border:1px solid #9db4c680;border-radius:10px;background:#0f1b26cc;color:inherit}.customer-panel>div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.customer-panel>div button{min-height:46px;padding:0 20px;border-radius:12px;border:1px solid #e9c87d8c;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-.customer-panel>div .go{background:linear-gradient(110deg,#ffe3a1,#f7bd58);color:#2a1b04;border-color:#ffe3a1}.customer-panel button:disabled{opacity:.6;cursor:wait}.customer-panel small{flex:1 1 220px;font-size:13px;opacity:.85}
-@media(max-width:1100px){.customer-panel{grid-template-columns:1fr 1fr}}@media(max-width:560px){.customer-panel{grid-template-columns:1fr}}@media print{.customer-panel{display:none}}`;
+style.textContent = `.sun-mode .proposal-fields>:not(h2,.sun-keep,#proposal-save,#proposal-export){display:none!important}.sun-mode .proposal-field-group.sun-keep>label:not(.sun-keep){display:none!important}
+.proposal-editor:not(.sun-mode) .sun-only{display:none!important}#proposal-pages .sun-sheet{padding:0;overflow:hidden;background:#fffdf9}#proposal-pages .sun-sheet img{display:block;width:794px;height:1122px;max-width:none}#proposal-pages .sun-wait{display:grid;place-items:center;color:#75655c;font-size:22px}`;
 document.head.append(style);
-let shown = false, star = null, busy = false; const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, store = v => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...v })); } catch {} };
 const live = () => [...app.querySelectorAll('#results-slot > *')].find(n => n.quoteResult)?.quoteResult;
-const ready = r => r.input.plans.filter(i => r.plans[i]?.available && r.plans[i].annual > 0);
-const favourite = r => { const list = ready(r), rec = r.input.recommendedPlan; return list.includes(star) ? star : rec !== null && rec !== '' && list.includes(Number(rec)) ? Number(rec) : list.includes(1) ? 1 : list[0]; };
-function dress() {
-  const row = app.querySelector('.proposal-format-picker'), slot = row?.children[1], r = live(); if (!slot || !r) return;
-  if (!allowed()) { slot.querySelector('.customer-format')?.remove(); app.querySelector('.customer-panel')?.remove(); return; }
-  const T = TEXT[lang()], U = T.ui; let b = slot.querySelector('.customer-format');
-  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'customer-format'; b.append(document.createElement('b'), document.createElement('small')); b.onclick = e => { e.stopPropagation(); shown = !shown; dress(); }; slot.append(b); }
-  const set = (e, v) => { if (e.textContent !== v) e.textContent = v; }; set(b.children[0], U[0]); set(b.children[1], U[1]); b.setAttribute('aria-expanded', String(shown));
-  let f = row.nextElementSibling?.classList.contains('customer-panel') ? row.nextElementSibling : null;
-  if (!f) {
-    f = document.createElement('section'); f.className = 'customer-panel'; f.setAttribute('data-html2canvas-ignore', 'true');
-    f.innerHTML = '<label class="kind"><span></span><select><option value=""></option><option value="1"></option></select></label><label><span></span><select></select></label><label><span></span><input autocomplete="off" maxlength="40"></label><label><span></span><input inputmode="tel" autocomplete="off" maxlength="18"></label><div><button type="button" class="go"></button><button type="button" class="send"></button><small role="status"></small></div>';
-    const [name, phone] = f.querySelectorAll('input'), who = saved(); name.value = who.name || ''; phone.value = who.phone || '';
-    // Typing here must not reach the quotation form, which would start a new calculation.
-    for (const k of ['input', 'change', 'click', 'keydown']) f.addEventListener(k, e => e.stopPropagation());
-    for (const i of [name, phone]) i.addEventListener('input', () => keep());
-    const [kind, pick] = f.querySelectorAll('select'); kind.value = who.detail ? '1' : ''; pick.addEventListener('change', e => { star = Number(e.target.value); });
-    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), detail: !!kind.value })); } catch {} }; kind.addEventListener('change', keep);
-    const run = async share => {
-      if (busy) return; const now = live(), W2 = TEXT[lang()].ui, note = f.querySelector('small'), all = f.querySelectorAll('button'); if (!now || !ready(now).length) { note.textContent = W2[10]; return; }
-      busy = true; all.forEach(x => { x.disabled = true; }); note.textContent = W2[8]; await new Promise(ok => setTimeout(ok, 30));
-      try {
-        const file = await make(now, { detail: !!kind.value, star: favourite(now), adviser: { name: name.value.trim(), phone: phone.value.trim() }, name: (app.querySelector('#name')?.value || now.input.name || '').trim() });
-        if (share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: file.name }).catch(e => { if (e.name !== 'AbortError') throw e; });
-        else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-        note.textContent = W2[9];
-      } catch (e) { console.error(e); note.textContent = W2[11]; } finally { busy = false; all.forEach(x => { x.disabled = false; }); }
-    };
-    f.querySelector('.go').onclick = () => run(false); f.querySelector('.send').onclick = () => run(true); row.after(f);
+const ready = r => r?.input?.plans ? r.input.plans.filter(i => r.plans[i]?.available && r.plans[i].annual > 0) : [];
+const native = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+const mounted = new WeakMap();
+
+function mount(editor) {
+  const find = k => editor.querySelector(`[data-proposal="${k}"]`), edition = find('edition'), look = find('style'), length = find('qLength'), pages = editor.querySelector('#proposal-pages'), exportButton = editor.querySelector('#proposal-export'), state = editor.querySelector('#proposal-state'), result = structuredClone(live() || null), plans = ready(result);
+  if (!edition || !look || !length || !pages || !exportButton || !plans.length) return null;
+  const fields = editor.querySelector('.proposal-fields'), words = () => TEXT[lang()], option = new Option('', 'sun'); edition.append(option);
+  let on = false, open = false, star = null, turn = 0, timer = 0, busy = false, sheets = [], urls = [], signature = '';
+  // Only the picker itself sees the real choice; the editor's own code reads "personal" and a style it can page through.
+  Object.defineProperty(edition, 'value', { configurable: true, get() { const v = native.get.call(this); return v === 'sun' && !open ? 'personal' : v; }, set(v) { native.set.call(this, v); } });
+  Object.defineProperty(look, 'value', { configurable: true, get() { const v = native.get.call(this); return on && !['flag', 'white'].includes(v) ? 'flag' : v; }, set(v) { native.set.call(this, v); } });
+  editor.addEventListener('click', e => { if (e.target.closest?.('.own-select-trigger')) { open = true; setTimeout(() => { open = false; }, 0); } }, true);
+
+  const label = document.createElement('label'), caption = document.createTextNode(''), pick = document.createElement('select'); label.className = 'sun-only sun-keep'; label.append(caption, pick); length.closest('label').after(label); pick.addEventListener('change', () => { star = Number(pick.value); draw(); });
+  const share = document.createElement('button'); share.type = 'button'; share.className = 'sun-only sun-keep'; share.hidden = !navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); share.onclick = () => run(true); exportButton.after(share);
+  for (const k of ['edition', 'qLength', 'salesName', 'salesPhone', 'customerName']) { const row = find(k)?.closest('label'); row?.classList.add('sun-keep'); row?.closest('.proposal-field-group')?.classList.add('sun-keep'); }
+  const favourite = () => { const rec = result.input.recommendedPlan; return plans.includes(star) ? star : rec !== null && rec !== '' && plans.includes(Number(rec)) ? Number(rec) : plans.includes(1) ? 1 : plans[0]; };
+  const values = () => ({ detail: length.value === 'detail', star: favourite(), adviser: { name: find('salesName').value.trim(), phone: find('salesPhone').value.trim() }, name: find('customerName').value.trim() });
+  const set = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+  function names() {
+    const T = words(), U = T.ui; set(option, U[0]); if (caption.data !== U[1]) caption.data = U[1];
+    plans.forEach((i, n) => { if (!pick.options[n]) pick.append(new Option('', i)); set(pick.options[n], T.plan(result.plans[i].batteries)); }); native.set.call(pick, String(favourite()));
+    if (!on) return; set(editor.querySelector('.proposal-bar strong'), U[2]); set(exportButton, U[3]); set(share, U[4]);
   }
-  if (f.hidden === shown) f.hidden = !shown;
-  f.querySelectorAll('label>span').forEach((e, i) => set(e, U[i ? 1 + i : 12])); set(f.querySelector('.go'), U[5]); set(f.querySelector('.send'), U[6]); f.querySelector('.send').hidden = !navigator.canShare; const note = f.querySelector('small'); if (!note.textContent) note.textContent = U[7];
-  const [kindBox, s] = f.querySelectorAll('select'); set(kindBox.options[0], U[13]); set(kindBox.options[1], U[14]); const list = ready(r), mark = list.join() + lang(); if (s.dataset.mark !== mark) { s.dataset.mark = mark; s.replaceChildren(...list.map(i => new Option(T.plan(r.plans[i].batteries), i))); note.textContent = U[7]; } s.value = String(favourite(r));
+  const fit = () => { const b = editor.querySelectorAll('.paper-tools button')[3]; if (b && innerWidth <= 700) b.click(); };
+  function put(list) { sheets = list; watch.disconnect(); pages.replaceChildren(...pages.querySelectorAll(':scope>style'), ...list); watch.observe(pages, { childList: true }); fit(); }
+  function draw() {
+    if (!on) return; names(); const now = values(), key = JSON.stringify([now, lang()]); if (key === signature && sheets.length) return; clearTimeout(timer); const mine = ++turn;
+    if (!sheets.length) { const s = document.createElement('section'); s.className = 'qsheet sun-sheet sun-wait'; s.textContent = words().ui[5]; put([s]); }
+    timer = setTimeout(async () => {
+      try {
+        const made = await render(result, now, innerWidth <= 700 ? .85 : 1), list = [], fresh = []; if (mine !== turn || !on) return;
+        for (const { c } of made) { const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); c.width = c.height = 0; const u = URL.createObjectURL(blob), s = document.createElement('section'), i = new Image(); fresh.push(u); i.src = u; i.alt = `${list.length + 1} / ${made.length}`; s.className = 'qsheet sun-sheet'; s.append(i); list.push(s); await i.decode().catch(() => {}); }
+        if (mine !== turn || !on) { fresh.forEach(u => URL.revokeObjectURL(u)); return; } const old = urls; urls = fresh; signature = key; put(list); old.forEach(u => URL.revokeObjectURL(u)); if (!busy) set(state, '');
+      } catch (e) { console.error(e); if (mine === turn) set(state, words().ui[8]); }
+    }, sheets.length ? 350 : 30);
+  }
+  // The editor redraws its own pages after every field; ours go back in before the screen is painted.
+  const watch = new MutationObserver(() => { if (on && !pages.contains(sheets[0] || null)) { put(sheets); draw(); } else if (on) draw(); });
+  watch.observe(pages, { childList: true });
+  function choose() {
+    const next = native.get.call(edition) === 'sun'; if (next === on) return; on = next; editor.classList.toggle('sun-mode', on); store({ mode: on ? 'sun' : '' });
+    if (on) { const w = saved(); store({ look: native.get.call(look) }); for (const [k, v] of [['salesName', w.name], ['salesPhone', w.phone]]) if (v && !find(k).value) find(k).value = v; signature = ''; sheets = []; } else { turn++; clearTimeout(timer); sheets = []; urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
+  }
+  edition.addEventListener('input', () => { choose(); }, true);
+  edition.addEventListener('input', () => queueMicrotask(() => { if (on) draw(); }));
+  editor.addEventListener('input', () => { if (on) queueMicrotask(draw); });
+  async function run(sharing) {
+    if (busy) return; busy = true; const U = words().ui, all = [exportButton, share]; all.forEach(b => { b.disabled = true; }); set(state, U[6]); await new Promise(ok => setTimeout(ok, 30));
+    try {
+      const file = await make(result, values()); if (sharing) await navigator.share({ files: [file], title: file.name }).catch(e => { if (e.name !== 'AbortError') throw e; });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } set(state, U[7]); store({ name: values().adviser.name, phone: values().adviser.phone });
+    } catch (e) { console.error(e); set(state, U[8]); } finally { busy = false; all.forEach(b => { b.disabled = false; }); }
+  }
+  editor.addEventListener('click', e => { if (on && e.target === exportButton) { e.stopImmediatePropagation(); e.preventDefault(); run(false); } }, true);
+  const select = v => { native.set.call(edition, v); edition.dispatchEvent(new Event('input', { bubbles: true })); edition.dispatchEvent(new Event('change', { bubbles: true })); };
+  names(); if (saved().mode === 'sun') { if (saved().look) native.set.call(look, saved().look); select('sun'); }
+  return { names: () => { names(); draw(); }, end() { if (on) { select('personal'); store({ mode: 'sun' }); } option.remove(); label.remove(); share.remove(); } };
 }
-let queued = false; const later = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; dress(); }); };
-if (app) { new MutationObserver(later).observe(app, { childList: true, subtree: true }); new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); try { if (parent !== window) parent.document.addEventListener('spower-approved-name', later); } catch {} dress(); }
+function dress() {
+  const editor = document.querySelector('.proposal-editor'); if (!editor) return; const here = mounted.get(editor);
+  if (!allowed()) { if (here) { here.end(); mounted.delete(editor); } return; }
+  if (here) return; const made = mount(editor); if (made) mounted.set(editor, made);
+}
+new MutationObserver(dress).observe(document.body, { childList: true });
+new MutationObserver(() => { const e = document.querySelector('.proposal-editor'); if (e) mounted.get(e)?.names(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+try { parent.document.addEventListener('spower-approved-name', dress); } catch {}
+dress();
