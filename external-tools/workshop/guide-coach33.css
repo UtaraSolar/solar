@@ -1,0 +1,49 @@
+/* 3.0 tour stations: dusk from the film, step dots, island flight. */
+@media screen{
+#guide30[open].flow31.flow7-tools{background:radial-gradient(ellipse at 88% -12%,#f0a26a8c,transparent 46%),radial-gradient(ellipse at 10% 112%,#2f6f7a55,transparent 45%),linear-gradient(#2a4568,#16283f 48%,#0c1a2b)}
+#guide30.flow31.flow7-tools>section>p{color:#e3ecf4}
+#guide30.flow7-tools>section>.actions31{align-items:center;gap:10px}
+#guide30.flow7-tools>section>.example31{grid-row:4}
+#guide30.flow7-tools>section>.actions31{grid-row:5}
+#guide30 .coach-dots{display:none}
+#guide30.flow7-tools .coach-dots{display:flex;flex:1 1 0;justify-content:center;align-items:center;gap:7px;min-width:0}
+#guide30 .coach-dots span{font:600 13px system-ui;color:#e3ecf4;font-variant-numeric:tabular-nums;margin-right:4px;white-space:nowrap}
+#guide30 .coach-dots i{width:9px;height:9px;border-radius:9px;background:#ffffff38;transition:width .25s,background .25s}
+#guide30 .coach-dots i.on{background:#ffda91;width:20px}
+#guide30.flow7-tools .actions31 button{white-space:nowrap}
+#guide30 .hub30{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:6;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+#guide30 .hub30.on{opacity:1;visibility:visible;transition:opacity .22s}
+#guide30 .carry:not([hidden]){z-index:7;pointer-events:auto;cursor:pointer}
+#guide30 .carry.world:not([hidden]){background:none;align-items:flex-start;justify-content:flex-end;padding:0 clamp(20px,5vw,76px) clamp(56px,11vh,110px);text-align:left;text-shadow:0 2px 22px #04101cb0;animation:carry-in .5s .12s both cubic-bezier(.2,.75,.2,1)}
+#guide30 .carry.world b{font-size:clamp(44px,7vw,92px);line-height:1.15;letter-spacing:-.03em;animation:none}
+#guide30 .carry.world span{font-size:clamp(20px,2.6vw,34px);font-weight:750;text-wrap:balance}
+@keyframes carry-in{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:no-preference){#guide30 #next30.nudge{animation:nudge33 .55s .35s 2}@keyframes nudge33{40%{transform:translateX(5px) scale(1.04);box-shadow:0 0 0 7px #ffda9140}}}
+@media(max-width:520px){#guide30.flow7-tools>section>p{display:none}#guide30.flow7-tools .actions31 button{padding-inline:14px}#guide30.flow7-tools #back30{font-size:13px}#guide30 .coach-dots span{display:none}}
+@media(max-height:560px){#guide30.flow7-tools>section>:is(p,small){display:none}#guide30.flow7-tools>section>h2{font-size:18px}#guide30.flow7-tools>section>.actions31{min-height:46px}}
+/* The end of the tour: the visitor's own result, in the film's world. */
+#guide30 .recap33{display:none}
+#guide30 .mochi-finale path{animation:none;stroke-dasharray:none}
+#guide30.final30{background:radial-gradient(ellipse at 60% 30%,#f0a26a66,transparent 52%),linear-gradient(#2a4568,#16283f 55%,#0c1a2b)}
+#guide30.final30 .bridge30{justify-content:flex-start;padding-top:max(70px,11vh)}
+#guide30.final30 .bridge30>:not(.mochi-finale){display:none}
+#guide30.final30.world33 .bridge30{display:none}
+#guide30.final30.world33 .hub30{z-index:1}
+#guide30.final30.world33.flying .hub30{z-index:6}
+#guide30.login7 .hub30{display:none}
+#guide30.final30>section{z-index:2;top:auto!important;bottom:0;left:0!important;transform:none;width:100%;max-width:none;padding:90px clamp(20px,5vw,76px) max(26px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#07121fb8 34%,#07121feb);border:0;border-radius:0;box-shadow:none;transition:opacity .4s}
+#guide30.final30.flying>section{opacity:0;visibility:hidden}
+#guide30.final30>section>.recap33{display:block}
+#guide30.final30 .recap33 h2{margin:0 0 14px;font-size:clamp(26px,4vw,48px);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 22px #04101cb0}
+#guide30 .recap33 dl{display:flex;flex-wrap:wrap;gap:10px clamp(22px,4vw,54px);margin:0}
+#guide30 .recap33 dl div{display:block}
+#guide30 .recap33 dt{font-size:13px;color:#dbe6f0}
+#guide30 .recap33 dd{margin:2px 0 0;font:800 clamp(20px,2.4vw,30px)/1.25 system-ui;color:#ffd98f;font-variant-numeric:tabular-nums;white-space:nowrap}
+#guide30.final30 .recap33 p{margin:12px 0 16px;font-size:13px;color:#dbe6f0}
+#guide30.final30 .actions31{display:block;min-height:0}
+#guide30.final30 .coach-dots{display:none}
+@media(max-width:600px){#guide30.final30 .recap33 dl{display:grid;gap:0}#guide30.final30 .recap33 dl div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff2b}#guide30 .recap33 dt{font-size:15px}#guide30.final30 #next30{width:100%}}
+@media(min-width:601px){#guide30.final30>section{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px}}
+@media(max-height:480px){#guide30.final30>section{padding-top:40px;padding-bottom:14px}#guide30.final30 .recap33 h2{font-size:22px;margin-bottom:6px}#guide30.final30 .recap33 p{margin:5px 0 0}#guide30.final30 .bridge30{padding-top:8px}}
+@media(prefers-reduced-motion:no-preference){#guide30.final30:not(.flying) .recap33>*{animation:carry-in .5s both cubic-bezier(.2,.75,.2,1)}#guide30.final30:not(.flying) .recap33>:nth-child(2){animation-delay:.12s}#guide30.final30:not(.flying) .recap33>:nth-child(3){animation-delay:.22s}}
+}

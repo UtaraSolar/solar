@@ -1,4 +1,5 @@
-import {createStations} from './guide-stations-flow7.mjs';
+import {createStations} from './guide-stations-flow7.mjs?v=coach1';
+import {CASES,STEPS} from './tour-case/tour-cases.mjs?v=1';
 import {createMochi} from './mochi-acts.mjs?v=1';
 export function mount(route,current){
  const q=s=>document.querySelector(s), rail=q('#vrail'), home=q('#vscene')
@@ -7,7 +8,7 @@ export function mount(route,current){
  function follow(){let a=rail.querySelector('[aria-current=page]');if(a)lamp.style.transform='translateY('+(a.offsetTop+a.offsetHeight/2-11)+'px)'}
  new MutationObserver(follow).observe(rail,{attributes:true,subtree:true,attributeFilter:['aria-current']})
  new ResizeObserver(follow).observe(rail);follow()
- for(const href of ['/guide30.css?v=flow3','/guide-detail31.css?v=flow5','/guide-seam32.css?v=flow6','/guide-stations-flow7.css?v=flow7','/mochi-acts.css?v=1']){const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)}
+ for(const href of ['/guide30.css?v=flow3','/guide-detail31.css?v=flow5','/guide-seam32.css?v=flow6','/guide-stations-flow7.css?v=flow7','/mochi-acts.css?v=1','/guide-coach33.css?v=2']){const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)}
  const open=document.createElement('button');open.id='discover30';const appearance=q('#workshop-appearance');if(appearance)appearance.prepend(open);else home.after(open)
  const dialog=document.createElement('dialog');dialog.id='guide30';dialog.setAttribute('aria-label','SPOWER · Mochi 3.0');document.body.append(dialog)
  dialog.innerHTML='<div class="cinema"><div class="prelude32" aria-hidden="true"><i></i><span>✦ SPOWER / 3.0</span></div></div><div class="halo"></div><section aria-live="polite"><small></small><h2></h2><p></p><div class="example31"></div><div class="actions31"><button id="back30">‹</button><button id="next30"></button></div></section><button id="later30"></button>'
@@ -15,25 +16,15 @@ export function mount(route,current){
  bridge.className='bridge30';bridge.setAttribute('role','status')
  bridge.innerHTML='<div class="seal30"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path pathLength="1"/></svg></div><small></small><strong></strong><div class="track30"></div>'
  dialog.append(bridge)
- // Mochi walks the four stations with the visitor. Decoration only: a failure here
- // must never stop the tour, so every call goes through `mochi?.`.
- const lane=document.createElement('div'),finale=document.createElement('div');lane.className='mochi-lane';finale.className='mochi-finale'
- for(const el of [lane,finale])el.setAttribute('aria-hidden','true')
+ // In the stations Mochi lives inside the tool (tour-coach.mjs). Out here: the step dots, and his bow at the end.
+ const lane=document.createElement('div'),finale=document.createElement('div');lane.className='coach-dots';finale.className='mochi-finale';finale.setAttribute('aria-hidden','true')
+ lane.innerHTML='<span></span><i></i><i></i><i></i>'
  dialog.querySelector('#back30').after(lane);bridge.prepend(finale)
- let mochi=null,cueTimer;try{mochi=createMochi(lane)}catch{}
- function rest(){clearInterval(cueTimer);mochi?.clear()}
- function perform(name){
-  rest();if(!mochi)return
-  mochi.mount(lane)
-  // Start only when the visitor can see it: after the number card, on a ready tool.
-  cueTimer=setInterval(()=>{
-   if(!dialog.classList.contains('flow7-tools'))return rest()
-   if(document.hidden||!carry.hidden||dialog.classList.contains('quote-seam')||!dialog.querySelector('.flow7-surface[data-stage=ready]'))return
-   clearInterval(cueTimer);mochi.play(name)
-  },90)
- }
- function bow(){rest();mochi?.mount(finale);mochi?.play('done')}
- dialog.addEventListener('close',rest)
+ let mochi=null;try{mochi=createMochi(finale)}catch{}
+ function rest(){mochi?.clear()}
+ function bow(){rest();mochi?.play('done')}
+ dialog.addEventListener('close',()=>{rest();dropHub()})
+ const recap=document.createElement('div');recap.className='recap33';dialog.querySelector('section .actions31').before(recap)
  const stationHost=dialog.querySelector('.example31'), stations=createStations(stationHost);
  const moments=[
  ["M11 40V7H29L37 15V24M29 7V16H37M17 21H29M17 27H22M25 39L27 33L38 22L42 26L31 37Z","先把协议准备好。","Let’s get the agreement ready.","Kita sediakan perjanjian dulu."],
@@ -42,7 +33,7 @@ export function mount(route,current){
  ["M6 11H42V37H6ZM6 19H42M12 30H19M32 30H36","每个月要付多少？","What’s the monthly payment?","Berapa ansuran sebulan?"],
  ["M9 25L19 35L40 13","准备好了，轮到你了。","You’re all set.","Dah bersedia. Giliran anda!"]]
  function cue(i){
- bridge.querySelector('path').setAttribute('d',moments[i][0])
+ bridge.querySelector('.seal30 path').setAttribute('d',moments[i][0])
  bridge.querySelector('small').textContent=i===4?'SPOWER   /   3.0':'0'+(i+1)+'   /   04'
  bridge.querySelector('strong').textContent=t(...moments[i].slice(1))
  bridge.dataset.step=i
@@ -54,7 +45,7 @@ export function mount(route,current){
  const save=()=>{if(prior)return;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
  let lang,player,playerParams,ready=false,epoch=0,timeout,retire
  const order=[1,2,3,0] // semantic tool IDs unchanged for previously saved progress
- let selectedDemo=1,sampleMonths=60
+ let selectedDemo=1,sampleMonths=60,sampleBill=1,sub=0
  const t=(...a)=>a[langs.indexOf(lang)]||a[0]
  function label(){
  lang=document.documentElement.dataset.locale||'zh'
@@ -120,7 +111,7 @@ export function mount(route,current){
   const season=document.documentElement.dataset.season==='christmas'?'christmas':'original'
   dialog.dataset.seam=season
   player=frame;playerParams={lang,second}
-  frame.src='/mochi30.html?'+new URLSearchParams({lang,second,v:'flow6',mode:'guide',seam:season})
+  frame.src='/mochi-world30.html?'+new URLSearchParams({lang,second,v:'world3',mode:'guide',seam:season})
   frame.onload=()=>{
    if(frame!==player)return
    let usable=false
@@ -130,29 +121,44 @@ export function mount(route,current){
   }
   screen.append(frame)
  }
- let advanceTimer
  const carry=document.createElement('div')
  carry.className='carry';carry.hidden=true;dialog.append(carry)
- function advance(pos){
- clearTimeout(advanceTimer)
- if(!dialog.classList.contains('flow7-tools'))return
- if(!dialog.querySelector('.flow7-surface[data-stage=ready]')||document.hidden){advanceTimer=setTimeout(()=>advance(pos),350);return}
- advanceTimer=setTimeout(()=>{if(document.hidden)return advance(pos);if(dialog.classList.contains('flow7-tools'))next.click()},pos===3?5700:5100)
+ // ---- between stations: a short flight across the islands of the film
+ let hub=null,hubReady=false,hubTimer,hubWarm
+ function dropHub(){clearTimeout(hubTimer);clearTimeout(hubWarm);hub?.remove();hub=null;hubReady=false}
+ function warmHub(){
+  if(hub||reduced.matches||navigator.connection?.saveData)return
+  clearTimeout(hubWarm);hubWarm=setTimeout(()=>{
+   if(hub||!dialog.open||!dialog.classList.contains('flow7-tools'))return
+   if(player){warmHub();return}
+   hub=document.createElement('iframe');hub.className='hub30';hub.title='SPOWER 3.0';hub.tabIndex=-1;hub.setAttribute('aria-hidden','true')
+   hub.src='/mochi-world30.html?mode=hub&v=world3';carry.before(hub)
+  },900)
  }
+ function land(){clearTimeout(hubTimer);if(carry.hidden)return;carry.hidden=true;dialog.classList.remove('flying');if(dialog.classList.contains('world33'))hub?.contentWindow.postMessage({stage:'hub-final'},location.origin);else hub?.classList.remove('on');next.focus({preventScroll:true})}
+ carry.onclick=land
+ dialog.addEventListener('pointerdown',e=>{if(dialog.classList.contains('world33')&&!e.target.closest('button'))hub?.contentWindow.postMessage({stage:'hub-tap'},location.origin)})
  function pass(pos){
- const price=selectedDemo?33200:25700,annual=selectedDemo?6221:4985
- const titles=[t('这套系统，多久回本？','How long to break even?','Berapa lama untuk balik modal?'),t('换成分期，每月付多少？','How much per month?','Berapa ansuran sebulan?'),t('最后，核对协议。','One last check.','Semak perjanjian.')]
- const values=['RM '+price.toLocaleString('en-US'),(price/annual).toFixed(2)+t(' 年',' years',' tahun'),sampleMonths+t(' 个月',' months',' bulan')]
+ const p=CASES[sampleBill].plans[selectedDemo]
+ const titles=[t('这套系统，多久回本？','How long to break even?','Berapa lama untuk balik modal?'),t('换成分期，每月付多少？','How much per month?','Berapa ansuran sebulan?'),t('最后，核对协议。','One last check.','Semak perjanjian.'),t('从电费单到协议，都连起来了。','From bill to agreement, all connected.','Daripada bil hingga perjanjian, semuanya bersambung.')]
+ const values=['RM '+p.price.toLocaleString('en-US'),(p.price/p.annual).toFixed(2)+t(' 年',' years',' tahun'),sampleMonths+t(' 个月',' months',' bulan'),'']
+ const labels=[t('系统价格','System price','Harga sistem'),t('预计回本','Est. payback','Anggaran balik modal'),t('分期期数','Payment term','Tempoh ansuran'),'SPOWER / 3.0']
  carry.replaceChildren()
- for(const [tag,txt] of [['small',t('系统价格','System price','Harga sistem')],['b',values[pos]],['span',titles[pos]]]){
+ for(const [tag,txt] of [['small',labels[pos]],['b',values[pos]],['span',titles[pos]]]){if(!txt)continue
  let n=document.createElement(tag);n.textContent=txt;carry.append(n)}
- carry.firstChild.textContent=[carry.firstChild.textContent,t('预计回本','Est. payback','Anggaran balik modal'),t('分期期数','Payment term','Tempoh ansuran')][pos]
  carry.hidden=false
- carry.getAnimations().forEach(a=>a.cancel())
- const anim=carry.animate([{opacity:0,transform:'translateY(12px)'},{offset:.15,opacity:1,transform:'none'},{offset:.76,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{duration:1650})
- anim.onfinish=()=>carry.hidden=true
+ const world=hub&&hubReady;carry.classList.toggle('world',Boolean(world))
+ if(world){dialog.classList.add('flying');hub.classList.add('on');hub.contentWindow.postMessage({stage:'hub-fly',from:pos,to:pos+1},location.origin)}
+ // The number card alone when there is no 3D; also the safety net if a frame stalls.
+ hubTimer=setTimeout(land,world?4200:1500)
  }
- function clear(keepFrame=false,keepStation=false){rest();clearTimeout(advanceTimer);carry.hidden=true;
+ window.addEventListener('message',e=>{
+  if(!hub||e.source!==hub.contentWindow||e.origin!==location.origin)return
+  if(e.data?.stage==='hub-ready')hubReady=true
+  if(e.data?.stage==='hub-none')dropHub()
+  if(e.data?.stage==='hub-done')land()
+ })
+ function clear(keepFrame=false,keepStation=false){rest();land();
   if(!keepStation)stations.stop();
   clearTimeout(timeout);clearTimeout(retire);++epoch
   for(const animation of screen.getAnimations())animation.cancel()
@@ -216,21 +222,40 @@ export function mount(route,current){
  box.querySelector('small').textContent='SPOWER / 0'+(pos+1)+' / 04'
  box.querySelector('h2').textContent=t(...copy.slice(0,3))
  box.querySelector('p').textContent=t(
-  ['同一份报价，四项检查。','比较一个案例的两个方案。','把报价数字带进回本计算。','同一个系统金额，比较两种期数。'][state.step],
-  ['Carry the same quotation into four checks.','Compare two options for the same home.','Use the same quote figures for the payback.','Compare two terms using the same system price.'][state.step],
-  ['Semak empat butiran sebut harga yang sama.','Bandingkan dua pilihan rumah yang sama.','Guna angka sebut harga yang sama untuk balik modal.','Bandingkan dua tempoh bagi harga sistem yang sama.'][state.step])
+  ['客户、系统、签署，三步核对。','选电费，比较两个方案。','看看哪一年开始赚回来。','同一个系统金额，比较两种期数。'][state.step],
+  ['Customer, system and signer: three checks.','Pick a bill, then compare two options.','See which year it pays for itself.','Compare two terms using the same system price.'][state.step],
+  ['Pelanggan, sistem dan penandatangan: tiga semakan.','Pilih bil, kemudian bandingkan dua pilihan.','Lihat tahun mana ia balik modal.','Bandingkan dua tempoh bagi harga sistem yang sama.'][state.step])
  host.hidden=false;box.scrollTop=0
- stations.show({station:steps[state.step][0],pos,lang,plan:selectedDemo,months:sampleMonths,
+ sub=0;stations.show({station:steps[state.step][0],pos,lang,plan:selectedDemo,months:sampleMonths,bill:sampleBill,
+  onBill:value=>{sampleBill=value},onJump:value=>{sub=value;dots()},onActed:()=>{next.classList.remove('nudge');void next.offsetWidth;next.classList.add('nudge')},
   onPlan:value=>{selectedDemo=value},onMonths:value=>{sampleMonths=value}})
  next.hidden=false;prev.hidden=false
- prev.textContent=t('‹ 上一站','‹ Back','‹ Kembali')
- next.textContent=pos===3?t('完成导览','Finish tour','Tamatkan lawatan'):t('下一站 →','Next →','Seterusnya →')
- prev.onclick=()=>{state.step=pos===0?-1:order[pos-1];state.second=0;save();run()}
- perform(steps[state.step][0]);advance(pos);next.onclick=()=>{
-  clearTimeout(advanceTimer);if(pos===3){
+ function dots(){
+  next.classList.remove('nudge')
+  lane.querySelector('span').textContent=(sub+1)+' / '+STEPS;lane.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<=sub))
+  const last=sub===STEPS-1
+  prev.textContent=sub?t('‹ 上一步','‹ Back','‹ Kembali'):t('‹ 上一站','‹ Last stop','‹ Hentian lalu')
+  prev.setAttribute('aria-label',prev.textContent.slice(2))
+  next.textContent=!last?t('下一步 →','Next →','Seterusnya →'):pos===3?t('完成导览','Finish tour','Tamatkan lawatan'):t('下一站 →','Next stop →','Hentian seterusnya →')
+ }
+ const move=n=>{sub=n;dots();stations.step(n)}
+ dots();warmHub()
+ prev.onclick=()=>{if(sub)return move(sub-1);state.step=pos===0?-1:order[pos-1];state.second=0;save();run()}
+ next.onclick=()=>{
+  if(sub<STEPS-1)return move(sub+1)
+  if(pos===3){
    stations.stop();host.hidden=true;cue(4);dialog.className='final30';bow();prev.hidden=true
    next.textContent=t('开始使用','Get started','Mula guna')
-   next.onclick=()=>finishTour();next.focus({preventScroll:true});return
+   next.onclick=()=>finishTour();next.focus({preventScroll:true});
+   // What the visitor just worked out, in one glance.
+   const c=CASES[sampleBill],p=c.plans[selectedDemo],rows=[
+    [t('每月电费','Monthly bill','Bil bulanan'),'RM '+c.bill.toLocaleString('en-US')+' → '+p.left],
+    [t('预计回本','Payback','Balik modal'),(p.price/p.annual).toFixed(2)+t(' 年',' years',' tahun')],
+    [t('分 '+sampleMonths+' 个月',sampleMonths+' months',sampleMonths+' bulan'),'RM '+Math.round(p.price/.928/sampleMonths).toLocaleString('en-US')+t(' / 月',' / mo',' / bln')]]
+   recap.replaceChildren();const h=document.createElement('h2');h.textContent=t('一套方案，你刚刚做完了。','You just built a full proposal.','Anda baru siapkan satu cadangan penuh.');recap.append(h)
+   const list=document.createElement('dl');for(const [a,b] of rows){const d=document.createElement('div'),x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;d.append(x,y);list.append(d)}
+   const foot=document.createElement('p');foot.textContent=t('以上是虚构案例。接下来，换你的顾客。','Fictional case. Next up, your own customer.','Kes rekaan. Seterusnya, pelanggan anda.');recap.append(list,foot)
+   if(!reduced.matches&&hubReady){dialog.classList.add('world33');pass(3)}return
   }
   state.step=order[pos+1];save();run();if(!reduced.matches)pass(pos)
  }
@@ -261,7 +286,7 @@ export function mount(route,current){
  if(!dialog.open||!dialog.classList.contains('film'))return
  if(stage==='second'&&Number.isInteger(value)&&value>=0&&value<20){
   state.second=value;save();
-  if(value>=15&&!document.hidden&&!navigator.connection?.saveData&&!reduced.matches)stations.prime({lang,plan:selectedDemo,months:sampleMonths});
+  if(value>=15&&!document.hidden&&!navigator.connection?.saveData&&!reduced.matches)stations.prime({lang,plan:selectedDemo,months:sampleMonths,bill:sampleBill});
  }
  if(stage==='spower-mochi-language'&&langs.includes(language)){lang=language;const choice=q('#vlang');choice.value=lang;choice.dispatchEvent(new Event('change'));actions()}
  if(stage==='spower-mochi-finished'){state.step=order[0];state.second=0;save();run({fromFilm:true})}

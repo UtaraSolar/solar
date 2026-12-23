@@ -1,0 +1,98 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+/roi/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'self'; form-action 'none'
+
+/instalment/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://spower-tools-rates.weiqianchan33.workers.dev https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'self'; form-action 'none'
+
+/admin/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://spower-sales-names.weiqianchan33.workers.dev https://securetoken.googleapis.com https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-update-voting.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://spower-tools-rates.weiqianchan33.workers.dev https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'
+
+/feedback/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://spower-tools-rates.weiqianchan33.workers.dev https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-src 'none'; frame-ancestors 'self' https://spower-internal.pages.dev; form-action 'none'
+
+/energy-studio/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'none'
+
+/factory-energy/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://spower-announcements.weiqianchan33.workers.dev; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'none'
+
+/home.js
+  Cache-Control: no-store, max-age=0
+
+/index.html
+  Cache-Control: no-store, max-age=0
+
+/mobile-history.mjs
+  Cache-Control: no-store, max-age=0
+
+/mochi.css
+  Cache-Control: no-store, max-age=0
+
+/mochi-greeting.mjs
+  Cache-Control: no-store, max-age=0
+
+/mochi-presets.mjs
+  Cache-Control: no-store, max-age=0
+
+/mobile.mjs
+  Cache-Control: no-store, max-age=0
+
+/mochi.mjs
+  Cache-Control: no-store, max-age=0
+
+/release-version.js
+  Cache-Control: no-store, max-age=0
+
+/release-notes.json
+  Cache-Control: no-store, max-age=0
+
+/update-watch.mjs
+  Cache-Control: no-store, max-age=0
+
+/
+  Cache-Control: no-store, max-age=0
+
+/factory-energy/workspace.json
+  Cache-Control: no-store
+
+/team-return-mochi.js
+  Cache-Control: no-store, max-age=0
+
+/notice-client.mjs
+  Cache-Control: no-store, max-age=0
+
+/notice-client.css
+  Cache-Control: no-store, max-age=0
+
+/admin/notice-admin.mjs
+  Cache-Control: no-store, max-age=0
+
+/admin/notice-admin.css
+  Cache-Control: no-store, max-age=0
+
+/quote-pilot.mjs
+  Cache-Control: no-store, max-age=0
+
+/quote-pilot-data.mjs
+  Cache-Control: no-store, max-age=0
+
+/quotation/backup-migration.mjs
+  Cache-Control: no-store, max-age=0
+
+
+/ag-beta/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com/firebasejs/10.14.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: https://spower-ai-gateway.weiqianchan33.workers.dev https://spower-update-voting.weiqianchan33.workers.dev https://spower-announcements.weiqianchan33.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; media-src 'none'; font-src 'self' data:; frame-src 'self' blob: https://spower-tools.pages.dev; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'
+/index.html
+  Cache-Control: no-store, max-age=0
+
+/tour-case/*
+  Cache-Control: no-store
+  Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'self'; frame-src 'none'; base-uri 'none'; object-src 'none'

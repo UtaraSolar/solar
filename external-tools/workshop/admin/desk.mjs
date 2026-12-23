@@ -10,6 +10,7 @@ const groups=[
  ['view','显示与重播','Display & replay',':scope > div','M4 10a8 8 0 1 1 2 8M4 4v6h6']
 ];
 let active='notice';
+const liveOnly=['notice','votes','feedback','rates'];
 const en=()=>root.lang.startsWith('en');
 function select(key,move){
  active=key;
@@ -26,14 +27,20 @@ function layout(){
  by('title').textContent=en()?'Admin workspace':'管理中心';
  by('deskRelease').querySelector('summary').textContent=(en()?'Release notes':'更新说明')+' · '+release.version;
  by('deskRelease').querySelector('p').textContent=en()?'Manage voting rounds and reschedule weekend and Monday notices.':'支持分轮投票、续期和周末及周一公告排期。';
- if(editor.hidden){active='notice';return}
+ if(editor.hidden){active='notice';if(by('deskLimited'))by('deskLimited').hidden=true;return}
  const logout=by('logout');
  if(logout.parentElement!==nav)nav.append(logout);
+ const limited='adminLimited' in root.dataset;let hint=by('deskLimited');
+ if(!hint){hint=document.createElement('p');hint.id='deskLimited';by('scope').after(hint)}
+ hint.hidden=!limited;const live=location.hostname==='spower-tools.pages.dev';
+ hint.textContent=live?(en()?'Notices, voting, feedback and rates cannot be reached right now. Sign in again later. System tools still work.':'公告、投票、意见和费率暂时连不上，请稍后重新登录。系统功能照常可用。'):(en()?'This is a test address. Notices, voting, feedback and rates are managed on the live site.':'这里是测试网址。公告、投票、意见和费率请到正式网址管理。');
+ if(limited&&active==='notice')active='system';
  for(const [key,zh,eng,selector,path] of groups){
   const nodes=[...editor.querySelectorAll(selector)].map(el=>{while(el.parentElement!==editor)el=el.parentElement;return el});
   if(!nodes.length)continue;
   for(const n of nodes)n.dataset.group=key;
   let btn=nav.querySelector('[data-tab="'+key+'"]');
+  if(limited&&liveOnly.includes(key)){btn?.remove();continue}
   if(!btn){
     btn=document.createElement('button');btn.type='button';btn.dataset.tab=key;
     btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span></span>';

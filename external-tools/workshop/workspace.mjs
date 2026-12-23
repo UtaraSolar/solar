@@ -37,4 +37,4 @@ const syncAg=()=>{const frame=frames.get('ag');if(!frame?.classList.contains('lo
 new MutationObserver(syncAg).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
 
 /* Workshop 3.0 guided preview */
-import('/guide30.mjs?v=mochi1').then(({mount})=>mount(key=>navigate(key,false),()=>current)).catch(()=>{})
+import('/guide30.mjs?v=coach2').then(({mount})=>mount(key=>navigate(key,false),()=>current)).catch(()=>{})

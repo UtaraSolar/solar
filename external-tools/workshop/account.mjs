@@ -1,5 +1,5 @@
-import {mountQuotePilot} from './quote-pilot.mjs'
 import config from './firebase-config.mjs'
+const NAMES='https://spower-sales-names.weiqianchan33.workers.dev' // Sales name review; approval happens in Admin > System & AI
 import {mountSoftLoginInvite,SOFT_LOGIN} from './soft-login-invite.mjs?v=visual-1'
 export function mount({apply,lang,guest}) {
  const entry=document.createElement('button'),box=document.createElement('dialog')
@@ -10,8 +10,7 @@ export function mount({apply,lang,guest}) {
  box.innerHTML='<form method="dialog"><button aria-label="Close / 关闭" class="close">×</button></form><small>SPOWER　/　BETA</small><h2 id="acc-title"></h2><p id="explain"></p><button id="sign"><svg aria-hidden="true" style="vertical-align:middle;margin-right:8px" width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.45 0 6.55 1.19 8.99 3.52l6.69-6.69C35.63 2.55 30.42 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.82 6.07C12.26 13.67 17.64 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94a11.08 11.08 0 0 1-4.79 7.18l7.74 6C44.4 38.02 46.98 31.86 46.98 24.55Z"/><path fill="#FBBC05" d="M10.38 28.71a14.9 14.9 0 0 1 0-9.42l-7.82-6.07a24 24 0 0 0 0 21.56Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.8l-7.74-6c-2.16 1.45-4.92 2.3-8.15 2.3-6.36 0-11.74-4.17-13.62-9.79l-7.82 6.07A24 24 0 0 0 24 48Z"/></svg> <span></span></button><form id="sales"><label for="alias"></label><input id="alias" placeholder="Q.W." maxlength="64" required autocomplete="off"><button></button></form><p id="note" role="status"></p><button id="stay"></button>'
  document.body.append(box)
  const el=s=>box.querySelector(s),sign=el('#sign'),sales=el('#sales'),note=el('#note'),stay=el('#stay')
- let pilot, invite; let user=null,active=false,api,auth,db,watch=[],pending=false,submitted=false,linked=false,busy=false,ready=false,err='',version=0
- pilot=mountQuotePilot(box,lang,()=>auth && db && user ? {api,auth,db,user}:null);
+ let invite, review=null; let user=null,active=false,api,auth,db,watch=[],pending=false,busy=false,ready=false,err='',version=0
  const tr=window.myText
  // AG's visitor recovery may only use our confirmed session state. The
  // browser-local signal contains no UID, email, credential or cloud data.
@@ -27,7 +26,7 @@ export function mount({apply,lang,guest}) {
   agScope=Object.freeze({mode,generation:agRevision});
   document.dispatchEvent(new Event('spower-workshop-ag-scope'));
  }
- const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&location.origin==='https://workshop-beta.spower-tools.pages.dev'&&['/','/index.html'].includes(location.pathname)
+ const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev'].includes(location.origin)&&['/','/index.html'].includes(location.pathname)
 
  const reminder=document.createElement('aside')
  reminder.id='login-news'
@@ -59,18 +58,25 @@ export function mount({apply,lang,guest}) {
   invite?.update({known,ready,busy,checking:!known,signedIn:!!user,canLogin:!sign.disabled})
   sign.querySelector('span').textContent=busy?tr('等待 Google…','Waiting for Google…'):tr('使用 Google 登录','Sign in with Google')
   stay.textContent=user?tr('退出登录','Sign out'):tr('继续以访客使用','Continue as guest')
-  sales.hidden=!user||!active||submitted||linked||pending
-  el('label').textContent=tr('Sales 名称或代号（可稍后填写）','Sales name or code (optional)')
-  sales.querySelector('button').textContent=tr('提交审核','Request verification')
-  note.textContent=err||(user?(active?tr('语言与收藏已连接','Preferences connected')+(linked?tr(' · 已绑定',' · Verified'):submitted?tr(' · 名称待审核',' · Pending review'):''):tr('正在连接…','Connecting…')):ready?'':tr('正在加载登录服务…','Loading sign-in…'))
+  sales.hidden=!user||!active||!review||pending||review.status==='approved'
+  el('label').textContent=review?.status==='pending'?ms('要改名称，可以重新提交','Change it by submitting again','Hantar semula untuk menukar nama'):ms('Sales 名称或代号。管理员会看到它和你的 Google 邮箱','Sales name or code. Admins see it with your Google email','Nama atau kod Sales. Admin akan nampak nama ini dan e-mel Google anda')
+  sales.querySelector('button').textContent=review?.status==='pending'?ms('更改名称','Change name','Tukar nama'):ms('提交审核','Request verification','Hantar untuk semakan')
+  note.textContent=err||(user?(active?tr('语言与收藏已连接','Preferences connected')+(!review||review.status==='none'?'':review.status==='approved'?ms(' · 名称已通过：',' · Name approved: ',' · Nama diluluskan: ')+review.name:review.status==='pending'?ms(' · 名称审核中：',' · In review: ',' · Dalam semakan: ')+review.name:ms(' · 名称未通过：',' · Name not approved: ',' · Nama ditolak: ')+review.name+(review.reason?ms('（',' (',' (')+review.reason+ms('）',')',')'):'')):tr('正在连接…','Connecting…')):ready?'':tr('正在加载登录服务…','Loading sign-in…'))
  }
  entry.addEventListener('mousedown',e=>{if(document.activeElement?.matches('.library-search input'))e.preventDefault()})
- entry.onclick=()=>{paint();box.showModal()}
+ entry.onclick=()=>{paint();box.showModal();if(user&&active)checkName()}
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']})
  if(visualBeta&&!['auto','login'].includes(new URLSearchParams(location.search).get('tour')))invite=mountSoftLoginInvite({lang,accountEntry:entry,config:SOFT_LOGIN,requestLogin:()=>{if(known&&ready&&!busy&&!user&&!box.open)entry.click();}});
  stay.onclick=async()=>{if(user)await api.signOut(auth);box.close()}
  paint()
  function fail(){if(!known)agRecoveryScope('unavailable');err=tr('暂时无法同步，请检查网络或账号权限。','Sync unavailable. Check your connection or account access.');paint()}
+ function ms(zh,en,bm){return document.documentElement.dataset.locale==='ms'?bm:tr(zh,en)}
+ async function names(path,name){
+  const u=user,v=version,res=await fetch(NAMES+path,{method:name?'POST':'GET',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken(),...(name?{'Content-Type':'application/json'}:{})},body:name?JSON.stringify({name}):undefined,cache:'no-store',signal:AbortSignal.timeout(12000)})
+  const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'server');if(v!==version||u!==user)throw Error('stale');return d
+ }
+ // An approval made while this page is open shows up the next time the sheet is opened.
+ async function checkName(old){const v=version;try{let d=await names('/me');if(d.status==='none'&&old)d=await names('/request',old);if(v===version){review=d;paint()}}catch{if(v===version&&!review){review={status:'none'};paint()}}}
  function ref(name){return api.doc(db,name,user.uid)}
  function write(patch){if(patch.language==="ms")return;
   if(!user||!active||auth.currentUser?.uid!==user.uid)return
@@ -82,15 +88,15 @@ export function mount({apply,lang,guest}) {
   e.preventDefault()
   const name=el('input').value.normalize('NFKC').toUpperCase().replace(/[.\s]/gu,'')
   if(!/^[A-Z0-9一-龥'_-]{1,48}$/u.test(name)){err=tr('请检查名称，最多 48 个字符。','Check your name, up to 48 characters.');paint();return}
-  if(!active||pending||submitted||linked)return
+  if(!active||pending||review?.status==='approved')return
   const v=version;pending=true;err='';paint()
-  try{await api.setDoc(ref('salesRequests'),{name,createdAt:api.serverTimestamp()});if(v===version)submitted=true}
-  catch{if(v===version)fail()}finally{if(v===version){pending=false;paint()}}
+  try{const d=await names('/request',name);if(v===version){review=d;sales.reset()}}
+  catch(e){if(v===version){if(e.message==='approved')checkName();else err=e.message==='slow_down'?ms('提交太快，请稍等几秒。','Too fast. Wait a few seconds.','Terlalu cepat. Tunggu beberapa saat.'):ms('暂时无法提交，请稍后再试。','Could not submit. Try again later.','Tidak dapat dihantar. Cuba lagi nanti.')}}finally{if(v===version){pending=false;paint()}}
  }
  function session(u){
   const v=++version
   watch.splice(0).forEach(off=>off())
-  busy=active=pending=submitted=linked=false;err='';sales.reset();user=u;known=true;agRecoveryScope(u?'member':'guest',u?.uid??null);pilot.session();paint()
+  busy=active=pending=false;err='';sales.reset();user=u;known=true;agRecoveryScope(u?'member':'guest',u?.uid??null);review=null;paint()
   if(!u){guest();return}
   apply([],null,true,false)
   const failure=()=>{if(v===version){active=false;apply([],null,true,false);fail()}}
@@ -102,8 +108,8 @@ export function mount({apply,lang,guest}) {
    if(!s.exists()){api.runTransaction(db,async tx=>{const r=api.doc(db,'preferences',u.uid);if(!(await tx.get(r)).exists())tx.set(r,{favorites:[],language:lang()==="ms"?"en":lang()})}).catch(failure);return}
    active=true;err='';const p=s.data();apply(p.favorites,p.language,false,true)
   })
-  listen('salesRequests',s=>submitted=s.exists())
-  listen('bindings',s=>linked=s.exists()&&s.data().active===true)
+  // Names sent before the review desk existed are carried over once.
+  api.getDoc(ref('salesRequests')).then(x=>checkName(x.exists()?x.data().name:''),()=>checkName())
  }
  async function init(){
   try{
