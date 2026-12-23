@@ -3,6 +3,8 @@
  html[data-festival]{--night:#07182e;--pine:#125441;--accent:#a62638;--gold:#e9c77b;--motif:"❄"}
  html[data-festival=countdown]{--night:#11142e;--pine:#433f85;--accent:#652f70;--gold:#ffda92;--motif:"✧"}
  html[data-festival=cny]{--night:#300f19;--pine:#902020;--accent:#c53922;--gold:#ffce70;--motif:"福"}
+ html[data-festival=merdeka]{--night:#0a1030;--pine:#23306e;--accent:#a81f35;--gold:#ffd36b;--motif:"✦"}
+ html[data-festival=midautumn]{--night:#0a1232;--pine:#2f3c7c;--accent:#7a4a2c;--gold:#ffe0a0;--motif:"☾"}
  html[data-festival=raya]{--night:#062422;--pine:#106348;--accent:#366349;--gold:#ffe4a6;--motif:"☾"}
  html[data-festival] body{background:radial-gradient(ellipse at 85% 0,color-mix(in srgb,var(--pine) 65%,transparent),transparent 60%),var(--night)!important}
  html[data-festival] body :is(.topbar,.standalone-nav,.app-header,.energy-mode-switch,.top-tabs,.calculator .inputs,.input-panel,.steps,.editor,.summary,.result-panel,.weather-buttons){

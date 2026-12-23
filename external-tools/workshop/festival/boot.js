@@ -1,4 +1,4 @@
-const windows=[["christmas","2026-12-15","2026-12-27"],["countdown","2026-12-27","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"]];
+const windows=[["christmas","2026-12-15","2026-12-27"],["countdown","2026-12-27","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"],["merdeka","2027-08-24","2027-09-01"],["midautumn","2027-09-08","2027-09-16"]];
 function seasonal(date=new Date()){
  const day=new Date(date.getTime()+28800000).toISOString().slice(0,10);
  return windows.find(([,from,to])=>day>=from&&day<to)?.[0]||'original';

@@ -1,5 +1,7 @@
 (()=>{
- const cny=season==='cny',raya=season==='raya';
+ const cny=season==='cny',raya=season==='raya',countdownOn=season==='countdown';
+ // Festivals that only need words here; their pictures, opening and sky live in their own files.
+ const EXTRA={merdeka:{title:['国庆日快乐','Happy National Day','Selamat Hari Merdeka'],line:['马来西亚，生日快乐','Happy birthday, Malaysia','Selamat ulang tahun, Malaysia'],small:['8 月 31 日 · 1957–2027','31 August · 1957–2027','31 Ogos · 1957–2027']},midautumn:{title:['中秋快乐','Happy Mid-Autumn','Selamat Pesta Tanglung'],line:['月圆，人团圆','A full moon, a warm reunion','Bulan penuh, keluarga bersama'],small:['八月十五 · 2027 年 9 月 15 日','15 September 2027','15 September 2027']}}[season];
  // Follows the language menu, also after the page has loaded.
  const say=(zh,en,ms=en)=>{const l=document.documentElement.dataset.locale;return l==='ms'?ms:l==='zh'?zh:en};
  const [occasion,wish,line,seal]=lunar[lunarDay];
@@ -223,7 +225,7 @@ function mountScene(container,options){
    else if(raya){moon(c,49,30,20);star(c,22,21,4,'#fff2ab');star(c,68,50,3,'#fff2ab')}
    else{burst(c,45,30,34,.56,0);star(c,44,31,8,'#fff0ab');star(c,73,13,4,'#ffeab4')}
  }
- if(!cny&&!raya){
+ if(countdownOn){
    const board=document.createElement('div');
    board.className='ny-clock';
    board.innerHTML='<div><b class="ny-name"></b> <small>MYT · UTC+8</small></div><div class="ny-units">'+'<span><em></em><i></i></span>'.repeat(4)+'</div>';
@@ -292,12 +294,12 @@ function mountScene(container,options){
  }
 
  // A visitor who opens the page in the last seconds of the year goes straight to the clock.
- const clockOnly=!cny&&!raya&&(demo||remaining()>0&&remaining()<=15000);
+ const clockOnly=countdownOn&&(demo||remaining()>0&&remaining()<=15000);
  const story=showing&&window.SpowerOpening?.play(overlay,{theme:season,skipTo:clockOnly?3.4:0,after:()=>-remaining()/1000,extra:cny&&lunarDay!==1?customs:null});
  const delay=demo?15400:clockOnly?remaining()+3500:story?story.end:raya?3100:cny?4400:4600;
  if(showing){
    const title=document.createElement('div');title.className='greeting';
-   title.innerHTML=cny?'<b>'+wish+'</b><span>'+line+'</span><small>'+occasion+' · '+(lunarDay===1?say('岁末迎春','Reunion night','Malam bersama keluarga'):say('丁未羊年','Year of the Goat','Tahun Kambing'))+'</small>':raya?'<b>'+say('开斋节快乐','Happy Hari Raya','Selamat Hari Raya')+'</b><span>'+say('Selamat Hari Raya','Aidilfitri','Aidilfitri')+'</span><small>MAAF ZAHIR & BATIN</small>':'<b>3</b><span>Happy New Year</span><small>SPOWER · 2027</small>';
+   title.innerHTML=EXTRA?'<b>'+say(...EXTRA.title)+'</b><span>'+say(...EXTRA.line)+'</span><small>'+say(...EXTRA.small)+'</small>':cny?'<b>'+wish+'</b><span>'+line+'</span><small>'+occasion+' · '+(lunarDay===1?say('岁末迎春','Reunion night','Malam bersama keluarga'):say('丁未羊年','Year of the Goat','Tahun Kambing'))+'</small>':raya?'<b>'+say('开斋节快乐','Happy Hari Raya','Selamat Hari Raya')+'</b><span>'+say('Selamat Hari Raya','Aidilfitri','Aidilfitri')+'</span><small>MAAF ZAHIR & BATIN</small>':'<b>3</b><span>Happy New Year</span><small>SPOWER · 2027</small>';
    overlay.append(title);
    if(cny&&bothLang){
      title.querySelector('b').textContent=lunarCN[lunarDay][1];
@@ -306,7 +308,8 @@ function mountScene(container,options){
    }
    if(raya&&say(0,1,1)||cny&&english&&wish.length>12)title.querySelector('b').style.fontSize='min(9.6vw,10vh,76px)';
    if(cny&&!english&&wish.length>4)title.querySelector('b').style.fontSize='min(11.5vw,12vh,88px)';
-   if(!cny&&!raya){
+   if(EXTRA)title.querySelector('b').style.fontSize=say(1,0,0)?'min(12.5vw,12vh,92px)':'min(8.6vw,9vh,70px)';
+   if(countdownOn){
      countdown(title);
    }else if(!story)title.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:950});
    if(parent===window||!query.has("tour"))setTimeout(()=>{overlay.style.opacity='0';setTimeout(()=>skip.click(),420)},delay);
@@ -314,9 +317,9 @@ function mountScene(container,options){
  if(showing&&!story)scene(overlay,true);
  // The home page uses still scenes and CSS motion instead of a second full-screen canvas.
  const root=document.documentElement,wishes={
-  zh:()=>cny?(lunarDay?lunarCN[lunarDay][0]+' · ':'')+lunarCN[lunarDay][1]:raya?'开斋节快乐':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'迎接 2027':'新年快乐',
-  en:()=>cny?'Happy Lunar New Year':raya?'Happy Hari Raya':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Ring in 2027':'Happy New Year',
-  ms:()=>cny?'Selamat Tahun Baharu Cina':raya?'Selamat Hari Raya Aidilfitri':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Menyambut 2027':'Selamat Tahun Baharu'};
+  zh:()=>EXTRA?EXTRA.title[0]:cny?(lunarDay?lunarCN[lunarDay][0]+' · ':'')+lunarCN[lunarDay][1]:raya?'开斋节快乐':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'迎接 2027':'新年快乐',
+  en:()=>EXTRA?EXTRA.title[1]:cny?'Happy Lunar New Year':raya?'Happy Hari Raya':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Ring in 2027':'Happy New Year',
+  ms:()=>EXTRA?EXTRA.title[2]:cny?'Selamat Tahun Baharu Cina':raya?'Selamat Hari Raya Aidilfitri':Date.now()<Date.parse('2027-01-01T00:00:00+08:00')?'Menyambut 2027':'Selamat Tahun Baharu'};
  const greet=()=>root.style.setProperty('--fest-wish',JSON.stringify((wishes[root.dataset.locale]||wishes.zh)()));
  greet();new MutationObserver(greet).observe(root,{attributes:true,attributeFilter:['data-locale']});
 })();

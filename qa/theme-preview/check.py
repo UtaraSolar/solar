@@ -13,12 +13,12 @@ async def main():
       if not await g.locator('#theme-peek').count():print('no button on',O);await c.close();continue
       await g.screenshot(path=f'/tmp/th_{tag}0.png');await g.locator('#theme-peek').click();await g.wait_for_timeout(1200);await g.screenshot(path=f'/tmp/th_{tag}1.png')
       st="[document.documentElement.dataset.season,location.search+location.hash,!!document.querySelector('.opening-skip,[class*=opening]:not(script)'),document.querySelector('#vscene')?.offsetHeight>0]"
-      for n in range(5):
+      for n in range(7):
         if not await g.locator('#theme-sheet[open]').count():await g.locator('#theme-peek').click()
-        await g.locator('#theme-sheet .pick').nth(n).click();await g.wait_for_timeout(3500);print(tag,n,await g.evaluate(st))
-      for n in(0,3):
+        await g.locator('#theme-sheet .pick').nth(n).click();await g.wait_for_timeout(2500);print(tag,n,await g.evaluate(st))
+      for n in(5,6) if tag=='d' else(5,):
         await g.locator('#theme-peek').click();await g.locator('#theme-sheet .play').nth(n).click();await g.wait_for_timeout(1500);print(tag,'opening',n,await g.evaluate(st));await g.screenshot(path=f'/tmp/th_{tag}o{n}.png');await g.wait_for_timeout(9000)
-      await g.goto(O+'/?lang=zh#quotation');await g.wait_for_timeout(4000);await g.locator('#theme-peek').click();await g.locator('#theme-sheet .pick').nth(4).click();await g.wait_for_timeout(6000);print(tag,'tool',await g.evaluate(st),[f.url[-40:] for f in g.frames[1:]]);await g.screenshot(path=f'/tmp/th_{tag}q.png')
-      await g.locator('#theme-peek').click();await g.locator('#theme-sheet .today').click();await g.wait_for_timeout(3500);print(tag,'today',await g.evaluate(st),er);await c.close()
+      await g.goto(O+'/?lang=zh#quotation');await g.wait_for_timeout(4000);await g.locator('#theme-peek').click();await g.locator('#theme-sheet .pick').nth(5).click();await g.wait_for_timeout(6000);print(tag,'tool',await g.evaluate(st),[f.url[-40:] for f in g.frames[1:]]);await g.screenshot(path=f'/tmp/th_{tag}q.png')
+      await g.locator('#theme-peek').click();await g.locator('#theme-sheet .today').click();await g.wait_for_timeout(2500);print(tag,'today',await g.evaluate(st),er);await c.close()
     await b.close()
 asyncio.run(main())
