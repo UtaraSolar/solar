@@ -23,6 +23,6 @@ async def main():
   async with async_playwright() as p:
     D={'width':1400,'height':900};M={'width':390,'height':844}
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
-    await one(b,'',0,'zh',D,'guest');await one(b,'QW QUILLAN WEI',1,'zh',D,'zh5');await one(b,'QW QUILLAN WEI',0,'ms',M,'ms2');await b.close()
-    b=await p.webkit.launch();await one(b,'QW QUILLAN WEI',1,'en',M,'safari5');await b.close()
+    await one(b,'',0,'zh',D,'guest');await one(b,'QW',1,'zh',D,'zh5');await one(b,'QW',0,'ms',M,'ms2');await b.close()
+    b=await p.webkit.launch();await one(b,'QW',1,'en',M,'safari5');await b.close()
 asyncio.run(main())

@@ -3,8 +3,8 @@
 // Every number is read from the finished calculation; nothing is calculated again here except simple totals.
 // Who may see the button on the live site: approved sales names from the centre's own name review.
 // The name comes from the signed-in Google account and is confirmed by the server, never typed here.
-const ALLOWED = ['QW QUILLAN WEI'], OPEN = location.hostname.startsWith('workshop-beta.');
-const allowed = () => { if (OPEN) return true; try { return ALLOWED.includes(String(parent.spowerApprovedName || '').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toUpperCase()); } catch { return false; } };
+const ALLOWED = ['QW'], OPEN = location.hostname.startsWith('workshop-beta.');
+const allowed = () => { if (OPEN) return true; try { return ALLOWED.includes(String(parent.spowerApprovedName || '').normalize('NFKC').toUpperCase().replace(/[.\s]/gu, '')); } catch { return false; } };
 const app = document.getElementById('quote-app'), KEY = 'spower.quote.adviser';
 const lang = () => { const l = document.documentElement.lang; return l === 'ms' ? 'ms' : l.startsWith('en') ? 'en' : 'zh'; };
 const BASE = new URL('./customer/', import.meta.url).href;
