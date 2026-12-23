@@ -86,7 +86,7 @@ function decorate(doc){
  const style=doc.createElement('style');style.id='vnote'
  style.textContent=`
  :host{width:100%;margin:8px auto 16px}
- .bar{background:#1c1e25!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
+ .bar{background:var(--notice-face,#1c1e25)!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
  .important .bar{border-color:#ff77788c!important}
  .tag,.summary{display:none!important}
  .title{font-size:14px!important;line-height:1.5}

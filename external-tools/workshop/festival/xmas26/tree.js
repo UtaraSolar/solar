@@ -38,7 +38,7 @@ void main(){vec2 p=gl_FragCoord.xy/S.y;float a=S.x/S.y;p.x=(p.x-a*.5);float y=gl
  c*=D;float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5;gl_FragColor=vec4(c+g/170.,1.);}`;
 const QUAD = 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}';
 
-function sky(canvas, wide) {
+function sky(canvas, wide, view = window) {
   const gl = context(canvas, { alpha: false, powerPreference: 'low-power' });
   const p = gl && program(gl, QUAD, SKY);
   if (!p) return null;
@@ -46,7 +46,7 @@ function sky(canvas, wide) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'P'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'P'), 2, gl.FLOAT, false, 0, 0);
   return (time, dim) => {
-    const w = wide, h = Math.max(1, Math.round(wide * innerHeight / innerWidth));
+    const w = wide, h = Math.max(1, Math.round(wide * view.innerHeight / (view.innerWidth || 1)));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     gl.uniform2f(p.u('S'), w, h); gl.uniform1f(p.u('T'), time); gl.uniform1f(p.u('D'), dim); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -132,6 +132,7 @@ function build(scale) {
   return { data: new Float32Array(tree.concat(rest).flat()), tree: tree.length, rest: rest.length };
 }
 
+const FONT = '"Noel Greeting","Noel Greeting Latin",Georgia,"Songti SC",serif';
 const GREETING = { zh: '圣诞快乐', en: 'Merry Christmas', ms: 'Selamat Hari Krismas' };
 const STYLE = `.brand-opening.noel>canvas{visibility:visible!important;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .brand-opening.noel>.noel-tree{z-index:2;transform-origin:0 0}
@@ -143,7 +144,25 @@ const STYLE = `.brand-opening.noel>canvas{visibility:visible!important;position:
 .brand-opening.noel.leaving>.noel-sky{opacity:0;transition:opacity .5s ease .3s}
 .workshop-snow>.noel-sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 .workshop-snow>.noel-sky.on{opacity:1}
-@media print{.noel-sky{display:none}}`;
+#vscene>.noel-lines{position:absolute;z-index:1;top:50%;transform:translateY(-52%);display:grid;justify-items:center;gap:6px;text-align:center;pointer-events:none;white-space:nowrap}
+#vscene>.noel-lines[hidden]{display:none}
+.noel-lines p{margin:0;padding:.12em .3em;font-family:${FONT};font-weight:400;line-height:1.2;color:#fff2d2;text-shadow:0 0 16px #ffcf7d80,0 0 2px #fff5;clip-path:inset(-20% 100% -20% 0);grid-area:1/1}
+.noel-lines small{grid-area:2/1;color:#cdeeea;letter-spacing:.04em;opacity:0;text-shadow:0 1px 6px #031019}
+.noel-lines i{grid-area:1/1;align-self:center;justify-self:center;width:0;height:0;opacity:0}
+.noel-lines i::before{content:"";position:absolute;width:9px;height:9px;margin:-5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ffe3a3,0 0 26px 9px #ffc65f80}
+.noel-lines i::after{content:"";position:absolute;right:0;top:-1px;width:74px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe2a0)}
+.noel-lines.on p{clip-path:inset(-20% -4% -20% 0);transition:clip-path 1.15s cubic-bezier(.45,.1,.35,1)}
+.noel-lines.on small{opacity:1;transition:opacity .6s ease .85s}
+.noel-lines.on:not(.still) i{animation:noel-spark 1.25s cubic-bezier(.45,.1,.35,1)}
+@keyframes noel-spark{0%{opacity:0;transform:translate(calc(var(--go)*-.56),4px)}12%{opacity:1}45%{transform:translate(0,-5px)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--go)*.56),2px)}}
+.noel-lines.still :is(p,small){transition:none!important}
+.noel-lines.off{opacity:0;transition:opacity .5s}
+@media print{.noel-sky,.noel-lines{display:none}}`;
+const INSIDE = `@media screen{.noel-sky{position:fixed!important;inset:0;width:100%!important;height:100%!important;z-index:-1;pointer-events:none;will-change:transform;animation:noel-in 1.2s ease both}
+@keyframes noel-in{from{opacity:0}}
+html#tool3#tool3 body :is(.input-card,.result-panel,.hero-panel){--ws-card:#0b2636e6}
+html:not(#tool3) body:not(.reviewing,.viewSheet) .workspace>:is(.editor,.steps,.summary){background:linear-gradient(150deg,#0a2a3ad1,#071a2adb)!important}}
+@media not screen{.noel-sky{display:none!important}}`;
 let styled; const style = () => { if (styled) return; styled = document.createElement('style'); styled.textContent = STYLE; document.head.append(styled); };
 
 // Draws the tree into any canvas; the opening and the home banner share it.
@@ -170,6 +189,50 @@ function tree(canvas, amount) {
   };
 }
 
+const faces = {};
+const greetingFont = lang => faces[lang === 'zh' ? 'zh' : 'latin'] ??= new FontFace(lang === 'zh' ? 'Noel Greeting' : 'Noel Greeting Latin', `url(/festival/xmas26/noel-${lang === 'zh' ? 'zh' : 'latin'}.woff2)`).load().then(f => { document.fonts.add(f); }).catch(() => {});
+
+/* ---------- Lines in the banner ---------- */
+const LINES = {
+  zh: [['一路有光', '愿你每一单都顺顺利利'], ['平安喜乐', '辛苦了，记得休息一下'], ['阳光满屋', '把太阳能带给更多家庭']],
+  en: [['Bright Days Ahead', 'May every deal go smoothly'], ['Peace and Joy', 'You have worked hard. Take a short break'], ['Sunshine at Home', 'Bringing solar to more families']],
+  ms: [['Hari Yang Cerah', 'Semoga setiap urusan berjalan lancar'], ['Damai dan Ceria', 'Anda sudah berusaha. Rehatlah sekejap'], ['Cahaya di Rumah', 'Bawa solar kepada lebih banyak keluarga']]
+};
+// The first line follows the Malaysian calendar day.
+function today(lang) {
+  const day = Number(new Date(Date.now() + 288e5).toISOString().slice(8, 10)), left = 25 - day, hi = GREETING[lang];
+  if (left > 1) return [hi, { zh: `距离圣诞节还有 ${left} 天`, en: `${left} days to Christmas`, ms: `${left} hari lagi sebelum Krismas` }[lang]];
+  if (left === 1) return [{ zh: '平安夜快乐', en: 'Merry Christmas Eve', ms: 'Selamat Malam Krismas' }[lang], { zh: '明天就是圣诞节', en: 'Christmas is tomorrow', ms: 'Esok Hari Krismas' }[lang]];
+  if (left === 0) return [hi, { zh: '今天是圣诞节，愿你平安喜乐', en: 'Christmas is here. Peace and joy to you', ms: 'Hari ini Hari Krismas. Semoga damai dan ceria' }[lang]];
+  return [hi, { zh: '新年也快到了', en: 'The new year is almost here', ms: 'Tahun baharu hampir tiba' }[lang]];
+}
+function captions(scene) {
+  const box = document.createElement('div'); box.className = 'noel-lines'; box.setAttribute('aria-hidden', 'true');
+  const main = document.createElement('p'), spark = document.createElement('i'), sub = document.createElement('small');
+  box.append(main, spark, sub); scene.append(box);
+  let turn = 0, timer = 0, room = 0, tall = 0, lang = '', still = false;
+  const speak = () => { const l = (root.dataset.locale || root.lang || 'zh').slice(0, 2); return LINES[l] ? l : 'zh'; };
+  function write() {
+    lang = speak(); const list = [today(lang), ...LINES[lang]], [a, b] = list[turn % list.length];
+    main.textContent = a; sub.textContent = b; main.lang = sub.lang = lang;
+    // One size for the set, so the lines do not jump from turn to turn.
+    let size = Math.min(tall * .27, 52); main.style.fontSize = size + 'px'; sub.style.fontSize = Math.max(12, Math.min(15, size * .36)) + 'px';
+    const widest = Math.max(...list.map(x => { main.textContent = x[0]; return main.scrollWidth; })); main.textContent = a;
+    if (widest > room) main.style.fontSize = (size = size * room / widest) + 'px';
+    box.hidden = room < 210 || size < 20 || sub.scrollWidth > room; box.style.setProperty('--go', main.scrollWidth + 'px');
+  }
+  function show() {
+    write(); if (box.hidden) return;
+    still = lite(); if (still) { box.className = 'noel-lines on still'; return; }
+    box.className = 'noel-lines'; void box.offsetWidth; box.classList.add('on');
+  }
+  function next() { if (box.hidden || lite()) return; box.classList.add('off'); setTimeout(() => { turn++; show(); }, 520); }
+  return {
+    place(left, width, height) { room = Math.floor(width); tall = height; box.style.left = left + 'px'; box.style.width = room + 'px'; greetingFont(speak()).then(show); },
+    run(on) { if (on && !timer) timer = setInterval(next, 7500); if (!on && timer) { clearInterval(timer); timer = 0; } if (on && still !== lite()) show(); }
+  };
+}
+
 const LENGTH = 4.95;
 let epoch = 0;
 function play(overlay, done) {
@@ -182,9 +245,9 @@ function play(overlay, done) {
   const lang = (root.dataset.locale || root.lang || 'zh').slice(0, 2), text = GREETING[lang] || GREETING.zh;
   words.lang = lang; words.textContent = text;
   overlay.classList.add('noel'); overlay.prepend(back, canvas, words);
-  const face = new FontFace('Noel Greeting', `url(/festival/xmas26/greet-${lang === 'zh' ? 'zh' : 'latin'}.woff2)`);
-  let ready = false; face.load().then(f => { document.fonts.add(f); }).catch(() => {}).then(() => { ready = true; });
-  words.style.fontFamily = '"Noel Greeting",Georgia,"Songti SC",serif';
+  const face = greetingFont(lang);
+  let ready = false; face.then(() => { ready = true; });
+  words.style.fontFamily = FONT;
   let share = low ? .5 : 1, ratio = low ? 1 : Math.min(devicePixelRatio || 1, 2), W, H, fit, lift;
   function layout() {
     W = overlay.clientWidth || innerWidth; H = overlay.clientHeight || innerHeight;
@@ -230,7 +293,7 @@ function home() {
   const canvas = document.createElement('canvas'); canvas.className = 'noel-sky'; canvas.setAttribute('aria-hidden', 'true');
   const paint = sky(canvas, phone ? 160 : 384); if (!paint) return true;
   style(); host.prepend(canvas);
-  let id = 0, last = 0, lost = false, seen = true, banner = null, show = null;
+  let id = 0, last = 0, lost = false, seen = true, banner = null, show = null, lines = null;
   const plant = () => {
     const scene = document.getElementById('vscene'); if (banner || !scene) return;
     banner = document.createElement('canvas'); banner.className = 'noel-hero'; banner.setAttribute('aria-hidden', 'true');
@@ -243,10 +306,12 @@ function home() {
       const row = [...scene.querySelectorAll('.library-search,#vgift')].map(e => e.getBoundingClientRect()).filter(r => r.width);
       const end = list => Math.max(box.left, ...list.map(r => r.right)), room = box.right - end([...text, ...row]);
       const beside = room > box.height * .8, left = beside ? end([...text, ...row]) : end(text), top = row.length ? Math.min(...row.map(r => r.top)) : box.bottom;
-      const h = beside ? box.height : top - box.top - 2, w = Math.min(box.right - left, h * 2.4);
-      const shift = beside ? Math.min((box.right - left - w) / 2, box.width * .05) : 0;
+      const h = beside ? box.height : top - box.top - 2, w = Math.min(box.right - left, h * (beside ? 1.8 : 2.4));
+      const shift = beside ? Math.min((box.right - left - w) / 2, box.width * .05 - h * .38) : 0;
       banner.style.display = w < 46 || h < 46 ? 'none' : ''; if (banner.style.display) return;
       banner.style.setProperty('--w', w + 'px'); banner.style.setProperty('--h', h + 'px'); banner.style.setProperty('--r', shift + 'px');
+      const trunk = box.right - shift - w / 2, free = trunk - h * .40 - left - 36;
+      lines ??= captions(scene); lines.place(left - box.left + 18, beside ? free : 0, h);
       const r = Math.min(devicePixelRatio || 1, 2), a = w / h;
       if (show) { show.size(w * r, h * r, a, HERO.fit, HERO.lift, Math.max(1, 1.5 - h / 900)); last = 0; wake(); }
     };
@@ -256,18 +321,45 @@ function home() {
     // If the picture is ever lost, the film's still image returns.
     banner.addEventListener('webglcontextlost', () => { show = null; banner.remove(); root.classList.remove('noel-banner'); });
   };
-  const resting = () => lost || document.hidden || root.classList.contains('off') || root.classList.contains('brand-opening-active') && !document.querySelector('.brand-opening.leaving') || document.body.classList.contains('workspace-active');
+  const resting = () => lost || document.hidden || root.classList.contains('off') || root.classList.contains('brand-opening-active') && !document.querySelector('.brand-opening.leaving');
+  // Inside a tool the same sky lies behind the page, darker and slower. Only the open tool is drawn,
+  // and it holds still while someone scrolls or types.
+  const inside = new WeakMap();
+  function tool(now) {
+    const frame = [...document.querySelectorAll('.workspace-host iframe')].find(f => f.offsetWidth && getComputedStyle(f).visibility === 'visible' && f.classList.contains('loaded'));
+    let doc; try { doc = frame?.contentDocument; } catch {}
+    if (!doc?.body) return null;
+    if (!inside.has(doc)) {
+      const c = doc.createElement('canvas'), css = doc.createElement('style'), t = { quiet: 0, paint: sky(c, phone ? 128 : 256, frame.contentWindow), first: true };
+      inside.set(doc, t); if (!t.paint) return t;
+      c.className = 'noel-sky'; c.setAttribute('aria-hidden', 'true'); css.textContent = INSIDE; doc.head.append(css); doc.documentElement.append(c);
+      const hush = ms => () => { t.quiet = performance.now() + ms; };
+      doc.addEventListener('scroll', hush(260), { capture: true, passive: true }); doc.addEventListener('wheel', hush(260), { passive: true }); doc.addEventListener('touchmove', hush(260), { passive: true });
+      doc.addEventListener('keydown', hush(1200), true); doc.addEventListener('input', hush(1200), true);
+      c.addEventListener('webglcontextlost', () => { t.paint = null; c.remove(); });
+    }
+    const t = inside.get(doc);
+    if (t.paint && (t.first || now > t.quiet)) { t.paint(clock(), .74); t.first = false; }
+    return t;
+  }
   const loop = now => {
-    id = 0; if (resting()) return;
+    id = 0; if (resting()) { lines?.run(false); return; }
+    const working = document.body.classList.contains('workspace-active');
+    lines?.run(!working && seen);
+    if (working) {
+      if (now - last > 48) { last = now; const t = tool(now); if (!t || !lite()) id = requestAnimationFrame(loop); else if (t.first) id = requestAnimationFrame(loop); return; }
+      id = requestAnimationFrame(loop); return;
+    }
     // A slow drift looks the same at 30 frames and costs half as much.
     if (now - last > 31) { last = now; paint(clock(), 1); if (show && seen) show.draw(Math.max(6, (now - epoch) / 1000), 1); canvas.classList.add('on'); }
+    else { id = requestAnimationFrame(loop); return; }
     if (!lite()) id = requestAnimationFrame(loop);
   };
   const wake = () => { if (!id && !resting()) id = requestAnimationFrame(loop); };
   plant(); if (!banner) { const wait = new MutationObserver(() => { plant(); if (banner) wait.disconnect(); }); wait.observe(root, { childList: true, subtree: true }); }
   canvas.addEventListener('webglcontextlost', () => { lost = true; canvas.remove(); });
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['class', 'data-perf'] });
-  new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-active-tool'] });
   document.addEventListener('visibilitychange', wake); addEventListener('resize', wake); wake();
   return true;
 }

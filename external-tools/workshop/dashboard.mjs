@@ -13,7 +13,7 @@ const t=window.myText
 const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
 const rail=document.createElement('nav')
 rail.id='vrail'
-rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','card','roi','ag'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/instalment/','/roi/','/#ag'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.0</small>'
+rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','card','roi','ag'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/instalment/','/roi/','/#ag'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.0 BETA</small>'
 document.body.append(rail)
 const top=document.createElement('div');top.id='vtop'
 top.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><div id="vcrumb"></div><div id="vactions"></div>'
@@ -45,7 +45,7 @@ for(const card of cards){
  card.append(content,a,pin)
 }
 const foot=$('.updates')
-if(foot){const details=document.createElement('details');details.id='vrel';details.innerHTML='<summary>3.0　·　更新说明 / Updates</summary><p>统一工作台、报价、分期与投资回报的导航和界面。支持 Google 登录同步语言与收藏。<br>Unified navigation and tool layouts. Sync favorites and language with Google.</p>';foot.before(details);details.append(foot)}
+if(foot){const details=document.createElement('details');details.id='vrel';details.innerHTML='<summary>3.0 Beta　·　更新说明 / Updates</summary><p>统一工作台、报价、分期与投资回报的导航和界面。支持 Google 登录同步语言与收藏。<br>Unified navigation and tool layouts. Sync favorites and language with Google.</p>';foot.before(details);details.append(foot)}
 function setPair(node,zh,en){
  if(html.dataset.locale!=='both'){node.textContent=t(zh,en);return}
  const sep=document.createElement('span'),translation=document.createElement('span')
@@ -57,7 +57,7 @@ function paint(){
  choice.value=html.dataset.locale||'zh'
  document.title=t('SPOWER · 销售工作台','SPOWER · '+t('销售工作台','Sales workspace'))
  rail.querySelector('small').textContent=choice.value==='ms'?'RUANG KERJA':t('工作区','WORKSPACE')
- const rel=$('#vrel');if(rel){rel.querySelector('summary').textContent='3.0 · '+(choice.value==='ms'?'Kemas kini':t('更新说明','Updates'));rel.querySelector('p').textContent=choice.value==='ms'?'Sebut harga, pulangan, ansuran dan perjanjian dalam satu ruang kerja. Lawatan 3D dan Bahasa Melayu kini tersedia.':t('报价、回本、分期和协议都在同一个工作台。新增 3D 导览和马来文。','Quotes, payback, instalments and agreements in one workspace. New 3D tour and Malay.')}
+ const rel=$('#vrel');if(rel){rel.querySelector('summary').textContent='3.0 Beta · '+(choice.value==='ms'?'Kemas kini':t('更新说明','Updates'));rel.querySelector('p').textContent=choice.value==='ms'?'Bahasa Melayu kini tersedia untuk ruang jualan dan sebut harga.':t('工作台和报价新增马来文。','Malay is now available in the workspace and quotations.')}
  for(const card of cards){const ext=['energy','snapdoc'].includes(card.dataset.vid);card.querySelector('.vlink').setAttribute('aria-label',label(card.dataset.vid)+' · '+(ext?t('独立打开','Open separately'):t('进入工具','Open tool')))}
  
  const current=document.body.dataset.activeTool||'home',key=current==='credit'?'card':current
@@ -67,7 +67,7 @@ function paint(){
  $('#vvote span').textContent=t('下一版，你来选','Vote for updates')
  $('#vtitle').textContent=t('销售工作台','Sales workspace')
  $('#vdate').textContent=new Intl.DateTimeFormat(html.dataset.locale==='ms'?'ms-MY':html.dataset.locale==='en'?'en-GB':'zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Kuala_Lumpur'}).format(new Date())
- for(const c of cards){let k=c.dataset.vid,d=items[k];if(k==='ag'){c.querySelector('strong').textContent=label(k);c.querySelector('.vdesc').textContent=({zh:'生成 Word 与 PDF 协议',en:'Word and PDF agreements',ms:'Perjanjian Word dan PDF'})[choice.value];c.querySelector('.vgo span').textContent=choice.value==='ms'?'Buka (EN)':t('进入工具','Open tool');continue}setPair(c.querySelector('.vdetail strong'),d[0],d[1]);setPair(c.querySelector('.vdesc'),d[2],d[3]);c.querySelector('.vgo span').textContent=choice.value==='ms'&&k!=='quotation'?'Buka (EN)':['energy','snapdoc'].includes(k)?t('独立打开','Open separately'):t('进入工具','Open tool')}
+ for(const c of cards){let k=c.dataset.vid,d=items[k];if(k==='ag'){c.querySelector('strong').textContent=label(k);c.querySelector('.vdesc').textContent=({zh:'转正前预览 · 正式模板',en:'Pre-release preview · Official template',ms:'Pratonton · Templat rasmi'})[choice.value];c.querySelector('.vgo span').textContent=choice.value==='ms'?'Buka (EN)':t('进入工具','Open tool');continue}setPair(c.querySelector('.vdetail strong'),d[0],d[1]);setPair(c.querySelector('.vdesc'),d[2],d[3]);c.querySelector('.vgo span').textContent=choice.value==='ms'&&k!=='quotation'?'Buka (EN)':['energy','snapdoc'].includes(k)?t('独立打开','Open separately'):t('进入工具','Open tool')}
 }
 paint()
 html.dataset.workshopReady='1'
@@ -86,7 +86,7 @@ function decorate(doc){
  const style=doc.createElement('style');style.id='vnote'
  style.textContent=`
  :host{width:100%;margin:8px auto 16px}
- .bar{background:#1c1e25!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
+ .bar{background:var(--notice-face,#1c1e25)!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
  .important .bar{border-color:#ff77788c!important}
  .tag,.summary{display:none!important}
  .title{font-size:14px!important;line-height:1.5}
