@@ -48,7 +48,10 @@ export function mount({apply,lang,guest}) {
  }
  document.addEventListener('visibilitychange',news)
  if(until>Date.now()&&until-Date.now()<2147483647)setTimeout(news,until-Date.now()+100)
- function paint(){ news();entry.dataset.flow7Account=known?(user?'signed':'guest'):'checking';
+ // The approved sales name, for tools that are only open to named colleagues. Empty when signed out.
+ window.spowerApprovedName=''
+ function shareName(){const name=user&&active&&review?.status==='approved'?review.name:'';if(name!==window.spowerApprovedName){window.spowerApprovedName=name;document.dispatchEvent(new Event('spower-approved-name'))}}
+ function paint(){ news();shareName();entry.dataset.flow7Account=known?(user?'signed':'guest'):'checking';
   entry.textContent=user?tr('账号','Account'):tr('登录','Sign in')
   entry.title=user?user.email:tr('访客模式','Guest mode')
   el('h2').textContent=user?tr('我的工作台','My workspace'):tr('换台设备，收藏还在','Take your favorites with you')
