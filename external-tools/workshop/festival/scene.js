@@ -1,9 +1,9 @@
-/* The original theme and the New Year countdown: a moving sky behind the home page and every open tool,
+/* The original theme, the New Year countdown, Chinese New Year and Raya: a moving sky behind the home page and every open tool,
    live particles over the banner, and rotating lines. Christmas has its own file (xmas26/tree.js).
    Without a real graphics chip nothing here starts, and the earlier still design stays. */
 (() => {
 const root = document.documentElement, theme = root.dataset.season;
-if (theme !== 'original' && theme !== 'countdown') return;
+if (!['original', 'countdown', 'cny', 'raya'].includes(theme)) return;
 const phone = !matchMedia('(hover:hover) and (pointer:fine)').matches || innerWidth < 760;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const lite = () => root.dataset.perf === 'lite' || calm.matches;
@@ -46,20 +46,35 @@ void main(){vec2 q=gl_FragCoord.xy/S;float a=S.x/S.y,x=q.x*a,y=q.y;vec3 c=mix(B,
   float disc=smoothstep(r,r*.72,d)*(.55+.45*smoothstep(r*.45,r,d));float tw=.45+.55*sin(T*(.35+.5*e)+e*40.);
   c+=mix(L,M,step(.62,h(id+5.5)))*disc*step(.52,e)*max(tw,0.)*(.17-.035*i);}
  ` + TAIL;
+// Chinese New Year: dark red silk, its folds catching gold light.
+const SILK = HEAD + `void main(){vec2 q=gl_FragCoord.xy/S;float x=q.x*S.x/S.y,y=q.y;vec3 c=mix(B,A,smoothstep(0.,1.,y));
+ float w=x*.9+.55*sin(y*2.1+T*.09)+.32*sin(x*1.3-y*1.7+T*.07),f=0.,shine=0.;
+ for(int n=0;n<4;n++){float i=float(n);float v=sin(w*(1.7+i*1.15)+y*(2.2-i*.7)+T*(.12+.03*i)+i*1.8);f+=pow(.5+.5*v,3.)*(.42-.07*i);shine+=pow(.5+.5*v,26.)*(.36-.05*i);}
+ c+=G*f*.34;c+=mix(M,L,.5+.5*sin(w*1.3+T*.05))*shine*.30*(.35+.65*y);
+ ` + TAIL;
+// Raya: an emerald night with an eight-pointed star lattice, lit as light passes over it.
+const LATTICE = HEAD + `float star(vec2 p){p=abs(p);return min(max(p.x,p.y),(p.x+p.y)*.7071);}
+void main(){vec2 q=gl_FragCoord.xy/S;float x=q.x*S.x/S.y,y=q.y;vec3 c=mix(B,A,smoothstep(0.,.95,y));
+ c+=G*.30*exp(-pow((y-.30-.07*sin(x*1.4+T*.08))*3.,2.));
+ vec2 p=vec2(x+T*.006,y+T*.004)*3.1,a=fract(p)-.5,b=fract(p+.5)-.5;float d=star(a),e=star(b);
+ float line=exp(-pow((d-.355)*34.,2.))+.75*exp(-pow((d-.225)*38.,2.))+.55*exp(-pow((e-.145)*40.,2.));
+ float pass=pow(.5+.5*sin(x*1.5+y*1.1-T*.24),4.)+.7*pow(.5+.5*sin(x*.9-y*1.7+T*.17+2.),5.);
+ c+=mix(L,M,.5+.5*sin(x*1.1+T*.1))*line*(.035+.30*pass);c+=G*pass*.10;
+ ` + TAIL;
 const hex = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
 // hour, upper sky, lower sky, sun glow, first current, second current
 const DAY = [[0, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0'], [5.6, '#0a1020', '#161f34', '#6a70b4', '#5a7dba', '#a0709c'], [6.8, '#141a30', '#3a2434', '#ff8a5e', '#ff9d6a', '#e06f8e'],
   [8.6, '#0e1e31', '#173447', '#ffbf7a', '#ffc36e', '#5cb4dc'], [12, '#0b2036', '#12405a', '#ffd98a', '#ffd070', '#45b8ea'], [16.4, '#0f1f35', '#1d3a50', '#ffc775', '#ffbe62', '#56a9dc'],
   [18.4, '#1b1631', '#46233a', '#ff7350', '#ff9156', '#c060a8'], [19.6, '#120f26', '#241a36', '#b4688e', '#d0808a', '#7a66b8'], [21, '#080d1a', '#101b2e', '#5f74b8', '#4f7ebc', '#8a70bc'], [24, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0']].map(([h, ...c]) => [h, ...c.map(hex)]);
-const NIGHT = ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'].map(hex);
+const FIXED = Object.fromEntries(Object.entries({ countdown: ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], cny: ['#24070f', '#430d17', '#b3262e', '#ffc267', '#ff6a4a'], raya: ['#031a22', '#07362f', '#0f7a5c', '#ffd98a', '#63e0b0'] }).map(([k, v]) => [k, v.map(hex)]));
 function colours() {
-  if (theme === 'countdown') return NIGHT;
+  if (theme !== 'original') return FIXED[theme];
   const h = hour(), i = DAY.findIndex(k => k[0] > h), a = DAY[i - 1], b = DAY[i], f = (h - a[0]) / (b[0] - a[0]);
   return [1, 2, 3, 4, 5].map(n => a[n].map((v, k) => v + (b[n][k] - v) * f));
 }
 function sky(canvas, wide, view = window) {
   const gl = context(canvas, { alpha: false, powerPreference: 'low-power' });
-  const p = gl && program(gl, 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}', theme === 'original' ? SUNLIGHT : MIDNIGHT);
+  const p = gl && program(gl, 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}', { original: SUNLIGHT, countdown: MIDNIGHT, cny: SILK, raya: LATTICE }[theme]);
   if (!p) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const i = gl.getAttribLocation(p, 'P'); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0);
@@ -103,14 +118,56 @@ void main(){E=0.;float k=K.x;
   p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),col,b);}
  else{float w=.5+.5*sin(K.z*26.-T*1.7),j=h(R.x+floor(T*.7+R.y));vec2 p=K.zw+(R.zw-.5)*vec2(.0052,.018);put(vec2(I.x+p.x*I.y,p.y*I.z),I.z<.95?0.:2.+2.*R.y+3.*step(.965,j),mix(vec3(1.,.72,.32),vec3(1.,.97,.86),w*.75),F>.5?0.:.42+.58*w);}
 }`;
+// A dragon of gold light crosses above the shophouses; blossoms fall and the lanterns breathe. I = artwork frame.
+const DRAGON = COMMON + `uniform vec4 I;
+vec2 way(float s){return vec2(.33+s,.225+.075*sin(s*14.-T*.55)+.022*sin(s*27.+T*.4));}
+void frame(float s,out vec2 p,out vec2 n,out vec2 t){p=way(s);vec2 q=way(s+.004)-p;t=normalize(vec2(q.x/I.w,q.y));n=vec2(-t.y,t.x);}
+vec2 off(vec2 v){return vec2(v.x*I.w,v.y);}
+void main(){E=0.;float k=K.x,run=mod(T,15.)/15.,head=run*1.55-.05;vec2 p,n,t;vec3 gold=vec3(1.,.76,.32),fire=vec3(1.,.42,.22);float z=2.4,b=0.;vec3 c=gold;
+ if(k<.5){float u=K.y,s=head-u*.46;frame(s,p,n,t);float w=.046*smoothstep(0.,.07,u+.035)*pow(1.-u,.6)+.002,a=K.z*6.2832;p+=off(n*sin(a)*w);float lit=.5+.5*cos(a+.7),scale=.5+.5*sin(u*150.+cos(a)*2.4);
+  b=(.30+.70*lit)*(.45+.55*scale)*1.35;c=mix(fire,mix(gold,vec3(1.,.95,.75),scale*lit),.35+.65*lit);z=2.7+1.5*R.x;}
+ else if(k<1.5){float u=K.y,s=head-u*.46;frame(s,p,n,t);float w=.046*pow(1.-u,.6),h1=fract(u*30.);p-=off(n*w*(1.+.75*(1.-h1)*R.x)+t*(-.010*h1));b=.95*(1.-.5*u);c=mix(fire,gold,R.x);z=2.2+R.y;}
+ else if(k<2.5){frame(head+.004,p,n,t);vec2 v=K.yz;v.y+=step(14.,abs(v.x))*sin(T*3.2+v.x*.22)*1.6;p+=off((t*v.x+n*v.y)*.0052);b=1.35;c=mix(gold,vec3(1.,.96,.8),R.x);z=2.8+1.3*R.y;if(K.w>.5){c=vec3(1.,1.,.92);z=11.;b=1.8;}if(K.w<-.5){b=.24;c=mix(fire,gold,.30+.4*R.x);}}
+ else if(k<3.5){float life=fract(T*.35+R.x),born=head-R.y*.46-life*.05;frame(born,p,n,t);p+=vec2((R.z-.5)*.03,life*life*.20+(R.w-.5)*.03);b=(1.-life)*.75*step(.02,life);c=mix(gold,fire,life);z=1.8+1.8*R.z;}
+ else if(k<4.5){float f=fract(T*(.045+.035*R.x)+R.y);p=vec2(.80+.24*R.z-f*(.10+.16*R.w)+.018*sin(f*17.+R.x*20.),.02+f*1.02);b=.85*smoothstep(0.,.06,f)*(1.-smoothstep(.85,1.,f));c=mix(vec3(1.,.56,.68),vec3(1.,.84,.88),R.w);z=3.2+2.6*abs(sin(T*1.6+R.x*30.));}
+ else{p=K.yz;b=.13+.07*sin(T*1.5+K.w*2.1)+.03*sin(T*5.3+K.w);c=vec3(1.,.50,.20);z=74.;}
+ if(k<3.5)b*=smoothstep(.40,.53,p.x);p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),c,b);}`;
+// Moonlight drifts down to the roof panels; fireflies over the paddy, embers from the oil lamps.
+const MOONLIGHT = COMMON + `uniform vec4 I;
+void main(){E=0.;float k=K.x;vec2 p;vec3 c;float b=0.,z=2.4;vec2 moon=vec2(.678,.242);
+ if(k<.5){float L=5.+R.x*3.,t=fract(T/L+R.y),g=R.z*6.2832,q=h(R.w*91.+floor(T/L+R.y));vec2 s=moon+vec2(cos(g)*.036,sin(g)*.124),e=vec2(mix(.778,.862,q)-.018*R.x,mix(.495,.595,R.x));float f=clamp(t/.88,0.,1.);
+  p=mix(s,e,f*f*(1.5-.5*f));p.x+=sin(f*6.+R.z*9.)*.016*(1.-f)+sin(f*3.1416)*(R.z-.35)*.05;float hit=smoothstep(.86,.89,t)*(1.-smoothstep(.89,1.,t));if(t>.88)p=e;
+  c=mix(vec3(1.,.90,.62),vec3(.75,1.,.88),R.w*.6);b=smoothstep(0.,.1,t)*(1.-smoothstep(.95,1.,t))*(.85-.6*step(.88,t))+hit*.7;z=mix(2.2,3.6,R.w)+hit*11.;}
+ else if(k<1.5){float a=T*(.12+.12*R.x)+R.y*40.;vec2 o=vec2(.40+.58*R.z,.50+.40*R.w);p=o+vec2(sin(a)*.030+sin(a*2.3+R.x*7.)*.012,cos(a*1.3)*.055);float blink=pow(.5+.5*sin(T*1.7+R.z*5.+R.x*1.4),5.);b=.10+1.3*blink;c=mix(vec3(.75,1.,.40),vec3(1.,.92,.45),R.x);z=4.5+7.*blink;if(I.z<.95)b*=smoothstep(.72,.58,p.y);}
+ else if(k<2.5){float f=fract(T*(.30+.25*R.x)+R.y);p=K.yz+vec2((R.z-.5)*.010+.010*sin(f*7.+R.x*20.+T)*f,-f*(.10+.14*R.w));b=(1.-f)*(1.-f)*1.1;c=mix(vec3(1.,.86,.46),vec3(1.,.42,.16),f);z=3.6-2.*f;}
+ else if(k<3.5){float g=R.x*6.2832+T*(.03+.05*R.y),d=1.05+.75*R.z*R.z;p=moon+vec2(cos(g)*.036,sin(g)*.124)*d;b=(.55-.38*R.z)*(.55+.45*sin(T*1.4+R.w*50.));c=vec3(1.,.91,.66);z=2.+2.2*R.w;}
+ else if(k<4.5){p=K.yz;b=K.w*(.8+.2*sin(T*1.9+p.x*40.));c=K.y>.72&&K.y<.725?vec3(1.,.95,.78):vec3(1.,.60,.22);z=K.y>.72&&K.y<.725?26.+8.*sin(T*2.3):46.;}
+ else{float v=(floor(R.x*4.)+.5)/4.,u=fract(R.y+T*.10);p=vec2(mix(.779,.871,u)-.018*v,mix(.487,.605,v));float q=.5+.5*sin(u*16.-T*2.4+v*8.);b=(.2+.7*q*q)*smoothstep(0.,.08,u)*smoothstep(1.,.92,u);c=mix(vec3(.45,1.,.86),vec3(1.,.88,.5),R.z);z=2.+1.4*R.w;}
+ p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),c,b);}`;
 const DOT = 'precision mediump float;varying vec4 C;varying float E;void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);float a=max(exp(-r*3.4)-.034,0.)*C.a;vec3 o=C.rgb*a;gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));}';
 function particles(canvas) {
   const gl = context(canvas, { alpha: true, premultipliedAlpha: true });
-  const p = gl && program(gl, theme === 'original' ? PANELS : FIREWORKS, DOT); if (!p) return null;
+  const p = gl && program(gl, { original: PANELS, countdown: FIREWORKS, cny: DRAGON, raya: MOONLIGHT }[theme], DOT); if (!p) return null;
   let seed = 20270101; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, data = [], share = phone ? .6 : 1;
   const add = (...k) => data.push(rnd(), rnd(), rnd(), rnd(), ...k);
   if (theme === 'original') [[0, 300], [1, 620], [2, 240], [3, 110]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
-  else {
+  else if (theme === 'cny') {
+    for (let i = 0; i < 4200 * share; i++) add(0, Math.pow(rnd(), .85), rnd(), 0);
+    for (let i = 0; i < 900 * share; i++) add(1, rnd() * .93, 0, 0);
+    // The head is traced along strokes: jaw, brow, horns, whiskers and mane, facing right.
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [d, dense] of [['M-15 8Q-6 11 2 9L15 8Q20 6 16 3L5 2', 3], ['M5 2Q13 1 22 -1Q26 -4 21 -7L9 -8Q3 -13 -7 -10', 3], ['M-1 -10Q-7 -18 -20 -21M-6 -9Q-14 -14 -24 -13', 2.4], ['M21 -3Q31 -11 27 -21M18 5Q28 8 31 17', 1.6], ['M-8 -8Q-19 -6 -28 -11M-10 -2Q-21 0 -31 -4M-11 5Q-21 8 -28 5', 2.2], ['M5 -5L11 -4', 2]]) {
+      line.setAttribute('d', d); const long = line.getTotalLength(), n = Math.round(long * dense);
+      for (let i = 0; i < n; i++) { const q = line.getPointAtLength(long * i / n); add(2, q.x + (rnd() - .5), q.y + (rnd() - .5), 0); }
+    }
+    for (let i = 0; i < 420 * share; i++) { const x = -14 + 36 * rnd(), top = x > 8 ? -7 + (x - 8) * .05 : -10 + (x + 14) * .06, low = x > 4 ? -1 : 7; add(2, x, top + (low - top) * rnd(), -1); if (x < 15) add(2, x, 4 + 4 * rnd(), -1); }
+    add(2, 8, -5, 1); for (let i = 0; i < 260 * share; i++) add(3, 0, 0, 0); for (let i = 0; i < 80 * share; i++) add(4, 0, 0, 0);
+    [[.522, .177], [.600, .270], [.680, .285], [.760, .220], [.840, .180], [.918, .215]].forEach((l, i) => add(5, ...l, i));
+  } else if (theme === 'raya') {
+    [[0, 420], [1, 110], [3, 200], [5, 260]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
+    for (const x of [560, 592, 624, 656, 830, 862]) { for (let i = 0; i < 26 * share; i++) add(2, x / 900, .79, 0); add(4, x / 900, .80, .20); }
+    add(4, .7222, .200, .9);
+  } else {
     for (let s = 0; s < 7; s++) for (let i = 0; i < 96 * share; i++) { const a = rnd() * 6.2832; for (let j = 0; j < 7; j++) add(0, s, Math.cos(a), Math.sin(a)); }
     // The year is traced along the strokes of the drawn sign.
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -141,6 +198,14 @@ function lines() {
       : [pick('感恩有你', 'With Gratitude', 'Terima Kasih'), pick('谢谢你这一年的努力', 'Thank you for this year', 'Atas segala usaha anda tahun ini')];
     return [first, [pick('步步高升', 'Onward and Upward', 'Terus Maju'), pick('新的一年，单单顺利', 'May every deal go well', 'Semoga setiap urusan lancar tahun depan')], [pick('平安顺遂', 'Peace and Health', 'Damai dan Sihat'), pick('愿你和家人平安健康', 'Good health to you and yours', 'Semoga anda sekeluarga sihat sejahtera')]];
   }
+  if (theme === 'cny') {
+    // lunar.js already knows the day's greeting in all three languages.
+    let day; try { day = lunar[lunarDay]; } catch {}
+    return [day ? [day[1], day[2]] : [pick('新年快乐', 'Happy New Year', 'Selamat Tahun Baharu'), pick('恭喜发财', 'Gong Xi Fa Cai', 'Gong Xi Fa Cai')],
+      [pick('三阳开泰', 'Year of the Goat', 'Tahun Kambing'), pick('羊年行大运', 'A gentle and lucky year ahead', 'Semoga tuah sentiasa bersama')], [pick('事事顺心', 'All Goes Well', 'Semuanya Lancar'), pick('新的一年，单单顺利', 'May every deal go smoothly', 'Semoga setiap urusan berjalan lancar')]];
+  }
+  if (theme === 'raya') return [[pick('开斋节快乐', 'Selamat Hari Raya', 'Selamat Hari Raya'), pick('愿你平安喜乐，阖家团圆', 'Peace and joy to you and your family', 'Maaf zahir dan batin')],
+    [pick('平安回乡', 'Safe Journey Home', 'Selamat Pulang'), pick('路上小心，慢慢开', 'Drive safely on the road', 'Pandu dengan cermat')], [pick('灯火可亲', 'Light in Every Home', 'Cahaya di Rumah'), pick('愿家家户户都有光', 'May every home shine', 'Semoga setiap rumah bersinar')]];
   const h = hour(), hello = h < 5 || h >= 18.5 ? [pick('晚上好', 'Good evening', 'Selamat malam'), pick('今天辛苦了，早点休息', 'Well done today. Rest early', 'Syabas hari ini. Rehat awal')]
     : h < 12 ? [pick('早上好', 'Good morning', 'Selamat pagi'), pick('新的一天，从阳光开始', 'A new day starts with sunshine', 'Hari baharu bermula dengan cahaya')]
     : h < 14 ? [pick('中午好', 'Good afternoon', 'Selamat tengah hari'), pick('记得吃饭，下午继续', 'Remember to have lunch', 'Jangan lupa makan tengah hari')]
@@ -148,17 +213,17 @@ function lines() {
   return [hello, [pick('一路有光', 'Light all the way', 'Cahaya sepanjang jalan'), pick('愿你每一单都顺顺利利', 'May every deal go smoothly', 'Semoga setiap urusan berjalan lancar')], [pick('阳光满屋', 'Sunshine at home', 'Cahaya di rumah'), pick('把太阳能带给更多家庭', 'Bringing solar to more families', 'Bawa solar kepada lebih banyak keluarga')]];
 }
 const fonts = {};
-const lettering = () => theme === 'original' ? Promise.resolve() : fonts[tongue() === 'zh' ? 'zh' : 'latin'] ??= new FontFace(tongue() === 'zh' ? 'Scene Zh' : 'Scene Latin', `url(/festival/${tongue() === 'zh' ? 'newyear-zh' : 'xmas26/noel-latin'}.woff2)`).load().then(f => { document.fonts.add(f); }).catch(() => {});
+const lettering = () => theme === 'original' ? Promise.resolve() : fonts[tongue() === 'zh' ? 'zh' : 'latin'] ??= new FontFace(tongue() === 'zh' ? 'Scene Zh' : 'Scene Latin', `url(/festival/${tongue() === 'zh' ? 'festive-zh' : 'xmas26/noel-latin'}.woff2)`).load().then(f => { document.fonts.add(f); }).catch(() => {});
 function captions(host) {
   const box = document.createElement('div'); box.className = 'scene-lines'; box.setAttribute('aria-hidden', 'true');
   const main = document.createElement('p'), spark = document.createElement('i'), sub = document.createElement('small'); box.append(main, spark, sub); host.append(box);
   let turn = 0, timer = 0, room = 0, tall = 0, still = false;
   function show() {
-    const list = lines(), [a, b] = list[turn % list.length]; let size = Math.min(tall * (theme === 'original' ? .15 : .19), 50);
+    const list = lines(), [a, b] = list[turn % list.length]; let size = Math.min(tall * (theme === 'original' ? .15 : .18), 50);
     main.style.fontSize = size + 'px'; sub.style.fontSize = Math.max(12, Math.min(15, size * .38)) + 'px'; sub.textContent = b;
     const widest = Math.max(...list.map(x => { main.textContent = x[0]; return main.scrollWidth; })); main.textContent = a;
     if (widest > room) main.style.fontSize = (size = size * room / widest) + 'px';
-    box.hidden = room < 170 || size < 19 || sub.scrollWidth > room; if (box.hidden) return;
+    box.hidden = room < 170 || size < 19 || sub.scrollWidth > room; root.classList.toggle('scene-talks', !box.hidden); if (box.hidden) return;
     box.style.setProperty('--go', main.scrollWidth + 'px'); still = lite(); box.className = 'scene-lines'; void box.offsetWidth; box.classList.add('on'); box.classList.toggle('still', still);
   }
   function next() { if (box.hidden || lite()) return; box.classList.add('off'); setTimeout(() => { turn++; show(); }, 520); }
@@ -169,7 +234,9 @@ function captions(host) {
 }
 
 /* ---------- Colours of the pages ---------- */
-const O = '#v3#v3[data-workshop-ready][data-season=original].scene-live', N = '#v3#v3[data-workshop-ready][data-season=countdown].scene-live';
+const O = '#v3#v3[data-workshop-ready][data-season=original].scene-live', N = `#v3#v3[data-workshop-ready][data-season=${theme}].scene-live`;
+// side bar top, middle; card face from, to; fields; page glass from, to; dark edge for the lettering
+const SHADE = { original: ['', '', '', '', '', '#152433', '#0e1824', '#0b1626'], countdown: ['#0c0f2e', '#1a1138', '#231a52', '#151339', '#0c0e2c', '#1a1546', '#100f33', '#0a0d2a'], cny: ['#24080f', '#3b0d18', '#5a1522', '#380d18', '#1d070d', '#4a111d', '#2b0a13', '#24070f'], raya: ['#04202a', '#06332f', '#0c4a41', '#07302f', '#03181c', '#0a3d38', '#05262b', '#031a22'] }[theme];
 const STYLE = `.workshop-snow>.scene-sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}.workshop-snow>.scene-sky.on{opacity:1}
 html.scene-live body:not(.workspace-active)>.workshop-snow{display:block}
 html#v3#v3.scene-live #vscene#vscene>canvas.scene-live-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;opacity:1!important;display:block!important;background:none!important;pointer-events:none;mask-image:none}
@@ -184,8 +251,9 @@ html.scene-live #vscene>canvas:not(.scene-live-art){display:none!important}
 @keyframes scene-spark{0%{opacity:0;transform:translate(calc(var(--go)*-.56),4px)}12%{opacity:1}45%{transform:translate(0,-5px)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--go)*.56),2px)}}
 [data-season=original] .scene-lines p{font-weight:750;letter-spacing:.02em;color:#ffe9b8;text-shadow:0 1px 14px #0b1626cc,0 0 22px #ffc65f59}
 [data-season=original] .scene-lines small{color:#f3f7ff;text-shadow:0 1px 8px #0b1626,0 0 3px #0b1626}
-[data-season=countdown] .scene-lines p{font-family:"Scene Zh","Scene Latin",Georgia,"Songti SC",serif;font-weight:400;color:#fff0cc;text-shadow:0 0 16px #ffc76a99,0 0 3px #0a0d2a}
-[data-season=countdown] .scene-lines small{color:#e9e2ff;text-shadow:0 1px 8px #0a0d2a,0 0 3px #0a0d2a}
+html:not([data-season=original]) .scene-lines p{font-family:"Scene Zh","Scene Latin",Georgia,"Songti SC",serif;font-weight:400;color:#fff0cc;text-shadow:0 0 16px #ffc76a99,0 0 3px ${SHADE[7]}}
+html:not([data-season=original]) .scene-lines small{color:#fff3e4;text-shadow:0 1px 8px ${SHADE[7]},0 0 3px ${SHADE[7]}}
+html.scene-talks:is([data-season=cny],[data-season=raya])#v3 body #vscene #vdate::after{content:none!important}
 @media print{.scene-sky,.scene-lines,.scene-live-art{display:none!important}}
 @media screen{
 html${O}{
@@ -204,17 +272,16 @@ html${O}{
  & :is(.library-search,#vactions .sp-select-trigger,.appearance-options){background:#0b1420db!important;border-color:#ffd98a38!important}
  & #discover30{background:linear-gradient(105deg,#1d3446e6,#142233e6)!important;border-color:#ffd98a4d!important}
 }
-html${N}{
- & #vrail#vrail{background:linear-gradient(#0c0f2ed1,#1a1138d9 70%,#0d0f2cd1)!important}
- & #vscene::after{display:none!important}
- & #vgrid .vc{background-color:#17123cde!important}
+${theme === 'original' ? '' : `html${N}{
+ & #vrail#vrail{background:linear-gradient(${SHADE[0]}d1,${SHADE[1]}d9 70%,${SHADE[0]}d1)!important}
+ ${theme === 'countdown' ? '& #vscene::after{display:none!important}' : ''}
  & #tool-library .library-tabs button[aria-pressed=true]{background:linear-gradient(110deg,#ffe3a1,#f7bd58)!important;color:#2a1b04!important}
- & spower-notices{--notice-face:linear-gradient(110deg,#231a52ed,#151339ed);--notice-more:#17143d}
- & .soft-login-content{background:linear-gradient(110deg,#231a52ed,#151339ed)!important;border-color:#ffd98a3d!important}
- & :is(.library-search,#vactions .sp-select-trigger,.appearance-options){background:#0c0e2ce0!important;border-color:#ffd98a38!important}
- & #discover30{background:linear-gradient(105deg,#33226ae6,#1c1748e6)!important;border-color:#ffd98a4d!important}
-}}`;
-const GLASS = theme === 'original' ? ['#152433d9', '#0e1824e0'] : ['#1a1546d9', '#100f33e0'];
+ & spower-notices{--notice-face:linear-gradient(110deg,${SHADE[2]}ed,${SHADE[3]}ed);--notice-more:${SHADE[3]}}
+ & .soft-login-content{background:linear-gradient(110deg,${SHADE[2]}ed,${SHADE[3]}ed)!important;border-color:#ffd98a3d!important}
+ & :is(.library-search,#vactions .sp-select-trigger,.appearance-options){background:${SHADE[4]}e0!important;border-color:#ffd98a38!important}
+ & #discover30{background:linear-gradient(105deg,${SHADE[2]}e6,${SHADE[3]}e6)!important;border-color:#ffd98a4d!important}
+}`}}`;
+const GLASS = [SHADE[5] + 'd9', SHADE[6] + 'e0'];
 const INSIDE = `@media screen{.scene-sky{position:fixed!important;inset:0;width:100%!important;height:100%!important;z-index:-1;pointer-events:none;will-change:transform;animation:scene-in 1.2s ease both}
 @keyframes scene-in{from{opacity:0}}
 html#tool3#tool3 body{background:transparent!important}
@@ -224,13 +291,13 @@ html#tool3#tool3 body nav.standalone-nav #open-full-proposal{background:linear-g
 html#tool3#tool3 body main .brief-ribbon :is(button,a):not(:disabled){background:linear-gradient(110deg,#ffe3a1,#f7bd58)!important;color:#2a1b04!important;box-shadow:none!important}
 html#tool3#tool3 body main :is(.monthly strong,.amount-field span){color:#ffd98a!important}
 html#tool3#tool3 body nav.standalone-nav{background:linear-gradient(100deg,#0e1a28,#14293b)!important}
-html:not(#tool3) body:not(.reviewing,.viewSheet) header.topbar{background:linear-gradient(100deg,#0e1a28,#14293b)!important}` : `html#tool3#tool3 spower-notices{--notice-face:linear-gradient(110deg,#231a52,#151339);--notice-more:#17143d}`}}
+html:not(#tool3) body:not(.reviewing,.viewSheet) header.topbar{background:linear-gradient(100deg,#0e1a28,#14293b)!important}` : `html#tool3#tool3 spower-notices{--notice-face:linear-gradient(110deg,${SHADE[2]},${SHADE[3]});--notice-more:${SHADE[3]}}`}}
 @media not screen{.scene-sky{display:none!important}}`;
 
 /* ---------- Home ---------- */
 function start(host) {
   const canvas = document.createElement('canvas'); canvas.className = 'scene-sky'; canvas.setAttribute('aria-hidden', 'true');
-  const paint = sky(canvas, phone ? 160 : 384); if (!paint) return;
+  const paint = sky(canvas, phone ? 200 : theme === 'raya' ? 640 : 384); if (!paint) return;
   const style = document.createElement('style'); style.textContent = STYLE; document.head.append(style);
   host.prepend(canvas); root.classList.add('scene-live');
   let id = 0, last = 0, lost = false, seen = true, art = null, show = null, talk = null;
@@ -253,7 +320,7 @@ function start(host) {
         // On a phone the artwork is a 150 px strip along the top, without the year.
         const strip = getComputedStyle(scene).backgroundSize.includes('150px'), high = strip ? 150 : box.height, wide = high * 900 / 260, edge = box.width + (strip ? 6 : 0);
         if (show) show.aim({ I: [(edge - wide) / box.width, wide / box.width, high / box.height, 260 / 900] });
-        right = strip ? 0 : edge - wide + wide * 538 / 900;
+        right = strip ? 0 : edge - wide + wide * { countdown: 538 / 900, cny: .47, raya: .505 }[theme];
       }
       const roof = (row?.width ? row.top - box.top : box.height * .7) - 4, top = Math.min(box.height * .36, roof - box.height * .15);
       talk.place(left + 24, Math.max(0, right - left - 48), box.height, top); last = 0; wake();
@@ -273,7 +340,7 @@ function start(host) {
     let doc; try { doc = frame?.contentDocument; } catch {}
     if (!doc?.body) return null;
     if (!inside.has(doc)) {
-      const c = doc.createElement('canvas'), css = doc.createElement('style'), t = { quiet: 0, paint: sky(c, phone ? 128 : 256, frame.contentWindow), first: true };
+      const c = doc.createElement('canvas'), css = doc.createElement('style'), t = { quiet: 0, paint: sky(c, phone ? 160 : theme === 'raya' ? 512 : 256, frame.contentWindow), first: true };
       inside.set(doc, t); if (!t.paint) return t;
       c.className = 'scene-sky'; c.setAttribute('aria-hidden', 'true'); css.textContent = INSIDE; doc.head.append(css); doc.documentElement.append(c);
       const hush = ms => () => { t.quiet = performance.now() + ms; };
