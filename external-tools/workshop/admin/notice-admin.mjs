@@ -83,7 +83,12 @@ export function mountAnnouncements({host,getToken}){
   redraw=null;const heads={list:t('公告','Announcements'),edit:form?.fresh?t('写公告','New notice'):t('编辑公告','Edit notice'),festivals:t('节日祝福','Festival greetings'),record:t('发布记录','Publishing record')};
   const top=h('div',{class:'na-top'},h('h2',{},heads[view]),view==='list'&&state&&[h('button',{onclick:()=>{view='festivals';tell('');draw()}},t('节日祝福','Greetings')),h('button',{onclick:()=>{view='record';tell('');draw()}},t('发布记录','Record')),h('button',{class:'gold',onclick:()=>edit()},t('写公告','New notice'))]);
   area.replaceChildren(!state?h('div',{class:'na-empty'},h('p',{},busy?t('正在读取公告…','Loading notices…'):t('公告还没读出来。','Notices are not loaded yet.')),!busy&&h('p',{style:'margin-top:14px'},h('button',{onclick:start},t('再读一次','Try again')))):view==='edit'?editor():view==='festivals'?festivals():view==='record'?record():list());box.replaceChildren(top,note,area)}
- function start(){tell('');void work(async()=>{draw();await refresh()}).then(draw)}
+ function start(){tell('');void work(async()=>{draw();await refresh()}).then(()=>{draw();if(state&&handed)receive()})}
+ // The voting console hands over a first draft. It opens in the editor; publishing stays a separate step.
+ let handed=null;
+ window.addEventListener('spower-write-notice',e=>{document.querySelector('#deskNav [data-tab=notice]')?.click();handed=e.detail;state?receive():start()});
+ async function receive(){const d=handed;handed=null;const w=form||held();if((w?.title?.zh||w?.body?.zh)&&!await ask(t('换成投票公告？','Replace with the vote notice?'),[t('您还有一条公告没写完，换了就不会保留：','You have an unfinished notice. It will not be kept: ')+(w.title?.zh||'')],t('换','Replace')))return;
+  edit({title:d.title,body:d.body,link:d.link});form.days='at';form.endAt=d.endAt;draw()}
  const watch=()=>{if(host.hidden){state=null;form=null;view='list';tell('');draw()}else if(!state&&getToken())start()};
  new MutationObserver(watch).observe(host,{attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(!busy)draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw();watch();
  return{clear(){state=null;form=null;draw()}}}

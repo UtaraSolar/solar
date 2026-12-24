@@ -1,8 +1,8 @@
 import releases from '/release-data.mjs';
 const by=id=>document.getElementById(id),root=document.documentElement,editor=by('editor'),nav=by('deskNav');
 const groups=[
- ['notice','公告与节日','Announcements','.notice-admin','M3 10v4h4l11 4V6L7 10H3Zm4 4 2 6h3l-2-5M21 10v4'],
- ['votes','投票与提案','Ideas & voting','#vote-admin-new','M4 19h16M6 15v-4m6 4V5m6 10V8'],
+ ['notice','公告与节日','Announcements','.notice-admin:not(.vote-admin)','M3 10v4h4l11 4V6L7 10H3Zm4 4 2 6h3l-2-5M21 10v4'],
+ ['votes','投票与提案','Ideas & voting','.vote-admin','M4 19h16M6 15v-4m6 4V5m6 10V8'],
  ['feedback','意见反馈','Feedback','#feedback-admin','M4 4h16v12H9l-5 4Z M8 9h8m-8 3h5'],
  ['rates','分期费率','Instalment rates','#bank,#export','M5 19 19 5M9 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M19 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'],
  ['share','分享链接','Share links','#shareLinks','M10 14l4-4M11 6l2-2a5 5 0 0 1 7 7l-3 3M13 18l-2 2a5 5 0 0 1-7-7l3-3'],
@@ -10,8 +10,8 @@ const groups=[
  ['view','显示与重播','Display & replay',':scope > div','M4 10a8 8 0 1 1 2 8M4 4v6h6']
 ];
 let active='notice';
-// The test site has its own announcement service, so notices can be tried there.
-const liveOnly=['votes','feedback','rates',...(location.hostname==='workshop-beta.spower-tools.pages.dev'?[]:['notice'])];
+// The test site has its own announcement and voting services, so both can be tried there.
+const liveOnly=['feedback','rates',...(location.hostname==='workshop-beta.spower-tools.pages.dev'?[]:['notice','votes'])];
 const en=()=>root.lang.startsWith('en');
 function select(key,move){
  active=key;

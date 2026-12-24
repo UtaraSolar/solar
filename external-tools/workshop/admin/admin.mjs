@@ -28,82 +28,8 @@ addEventListener('pagehide',()=>{token='';});setInterval(()=>{if(token&&Date.now
 
 function metadata(){return {reason:$('reason').value.trim(),effectiveDate:$('effectiveDate').value,quickAmounts:$('quickAmounts').value.split(/[,，]/).map(v=>Number(v.trim()))};}function metadataValid(){const m=metadata();return m.reason.length>0&&m.reason.length<=500&&/^\d{4}-\d{2}-\d{2}$/.test(m.effectiveDate)&&m.effectiveDate<=$('effectiveDate').max&&m.quickAmounts.length>=1&&m.quickAmounts.length<=8&&new Set(m.quickAmounts).size===m.quickAmounts.length&&m.quickAmounts.every(a=>Number.isInteger(a)&&a>=1&&a<=99999999);}for(const id of ['reason','effectiveDate','quickAmounts'])$(id).addEventListener('input',state);
 
-import {mountAnnouncements} from './notice-admin.mjs?v=round2';
+import {mountAnnouncements} from './notice-admin.mjs?v=votes1';
 mountAnnouncements({host:document.getElementById('editor'),getToken:()=>Date.now()<expires?token:''});
 
-const votingAPI = 'https://spower-update-voting.weiqianchan33.workers.dev';
-const voteAdmin = document.createElement('section');
-voteAdmin.innerHTML = '<h2>更新投票 / Update voting</h2><div class="actions"><button type="button" id="vote-admin-refresh">读取投票 / Load votes</button><button type="button" id="vote-admin-new">新增选项 / Add option</button></div><p role="status" id="vote-admin-status"></p><div id="vote-admin-list"></div>';
-document.getElementById('editor').prepend(voteAdmin);
-const voteStatus = voteAdmin.querySelector('#vote-admin-status');
-const voteList = voteAdmin.querySelector('#vote-admin-list');
-function optionEditor(item) {
-  const box = document.createElement('section');
-  const title = document.createElement('input');
-  const help = document.createElement('input');
-  const status = document.createElement('select');
-  const save = document.createElement('button');
-  title.value = item.title;
-  title.maxLength = 90;
-  title.setAttribute('aria-label','选项名称 / Option name');
-  help.value = item.help;
-  help.maxLength = 140;
-  help.setAttribute('aria-label','说明 / Description');
-  status.setAttribute('aria-label','状态 / Status');
-  for (const [key,label] of [['pending','待审核 / Pending'],['active','开放投票 / Active'],['archived','下架 / Archived']]) status.add(new Option(label,key));
-  status.value = item.status;
-  save.type = 'button';
-  save.textContent = '保存 / Save';
-  const count = document.createElement('p');
-  count.textContent = '票数 / Votes: ' + (item.votes || 0);
-  save.onclick = async () => {
-    save.disabled = true;
-    try {
-      await call('/admin',{method:'POST',body:JSON.stringify({id:item.id,title:title.value,help:help.value,status:status.value})},votingAPI);
-      await loadVoteAdmin();
-      voteStatus.textContent = '已保存 / Saved';
-    } catch { voteStatus.textContent = '无法保存 / Unable to save'; }
-    finally { save.disabled = false; }
-  };
-  box.dataset.state=item.status;box.append(count,title,help,status,save);
-  return box;
-}
-async function loadVoteAdmin() {
-  voteStatus.textContent = '读取中 / Loading';
-  try {
-    const result = await call('/admin',{},votingAPI);
-    voteList.replaceChildren(...result.ideas.map(optionEditor));renderRound(result);
-    voteStatus.textContent = '';
-  } catch { voteStatus.textContent = '无法读取 / Unable to load'; }
-}
-voteAdmin.querySelector('#vote-admin-refresh').onclick = loadVoteAdmin;
-voteAdmin.querySelector('#vote-admin-new').onclick = () => voteList.prepend(optionEditor({id:crypto.randomUUID(),title:'',help:'',status:'active'}));
-
-const controls=document.createElement('section');
-controls.id='round-controls';
-voteList.before(controls);
-function renderRound(data){
- const en=document.documentElement.lang==='en',t=(zh,eng)=>en?eng:zh;
- const local=iso=>new Date(Date.parse(iso)+28800000).toISOString().slice(0,16);
- const ended=Date.parse(data.closesAt)<=data.serverTime;
- const summary=document.createElement('strong'),label=document.createElement('label'),dt=document.createElement('input'),actions=document.createElement('div'),note=document.createElement('p');
- summary.textContent=t('第 '+data.round+' 轮','Round '+data.round)+' · '+(ended?t('已结束','Closed'):t('进行中','Open'))+' · '+data.ideas.reduce((n,i)=>n+Number(i.votes||0),0)+t(' 票',' votes')+' · '+data.ideas.filter(i=>i.status==='pending').length+t(' 项待审核',' pending');
- label.textContent=t('截止时间（马来西亚）','Deadline (Malaysia time)');
- dt.type='datetime-local';dt.value=local(data.closesAt);label.append(dt);actions.className='actions';
- note.textContent=t('续期保留票数。新一轮沿用开放选项，票数从零开始，旧票仍保留。','Extending keeps votes. A new round starts with active ideas and zero votes. Previous votes are retained.');
- controls.replaceChildren(summary,label,actions,note);
- for(const action of ended?['deadline','next']:['deadline']){
-  const btn=document.createElement('button');btn.type='button';
-  btn.textContent=action==='next'?t('开启新一轮','Start new round'):ended?t('续期本轮','Extend round'):t('更新截止时间','Update deadline');
-  btn.onclick=async()=>{
-   const at=Date.parse(dt.value+':00+08:00');
-   if(!Number.isFinite(at)||at<=Date.now()||at>Date.now()+366*86400000){note.textContent=t('请选择未来一年内的截止时间。','Choose a future deadline within one year.');return}
-   if(!confirm(btn.textContent+' · '+dt.value.replace('T',' ')+' MYT?'))return;
-   try{for(const el of actions.children)el.disabled=true;
-    await call('/admin',{method:'POST',body:JSON.stringify({action,round:data.round,previous:data.closesAt,closesAt:new Date(at).toISOString()})},votingAPI);
-    await loadVoteAdmin()
-   }catch{note.textContent=t('请确认有开放选项，重新读取后再试。','Check for active ideas and reload the poll.')}
-   finally{for(const el of actions.children)el.disabled=false}
-  };actions.append(btn)
- }
-}
+import {mountVotes} from './vote-admin.mjs?v=1';
+mountVotes({host:document.getElementById('editor'),getToken:()=>Date.now()<expires?token:''});

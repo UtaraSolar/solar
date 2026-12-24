@@ -23,7 +23,7 @@ const choice=document.createElement('select');choice.id='vlang';choice.setAttrib
 choice.onchange=()=>{lang.querySelector('[data-work-lang="'+choice.value+'"]').click();document.dispatchEvent(new CustomEvent('v-language',{detail:choice.value}))}
 $('#vactions').append(choice,account)
 $('#vfeedback').onclick=()=>$('.workspace-header .feedback-entry')?.click()
-$('#vvote').onclick=()=>{rail.querySelector('a[data-quick-tool]').click();setTimeout(()=>$('#update-vote')?.scrollIntoView({block:'center',behavior:'smooth'}),350)}
+$('#vvote').onclick=()=>{rail.querySelector('a[data-quick-tool]').click();setTimeout(()=>document.getElementById('vote-card')?.shadowRoot?.querySelector('button')?.click(),350)}
 const hero=$('main .hero'),scene=document.createElement('section')
 scene.id='vscene'
 scene.innerHTML='<div class="scenery"></div><canvas aria-hidden="true"></canvas><div class="vcopy"><div id="vdate"></div><h1 id="vtitle"></h1></div><button id="vgift" hidden><img src="/notice-mochi.webp" alt="">Mochi ✧</button>'
