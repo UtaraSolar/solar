@@ -11,7 +11,7 @@ library.innerHTML = '<label class="library-search"><svg viewBox="0 0 24 24" aria
 grid.before(library);
 if (support) { support.querySelectorAll('.card').forEach(card => grid.append(card)); support.remove(); }
 library.append(grid);
-const poll = document.querySelector('#update-vote');
+const poll = document.querySelector('#vote-card');
 if (poll && new URLSearchParams(location.search).get('embed') !== '1') library.after(poll);
 const search = library.querySelector('input');
 hero.append(search.closest('label'));

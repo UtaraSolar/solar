@@ -1,4 +1,4 @@
-const windows=[["christmas","2026-12-15","2026-12-27"],["countdown","2026-12-27","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"],["merdeka","2027-08-24","2027-09-01"],["midautumn","2027-09-08","2027-09-16"]];
+const windows=[["christmas","2026-12-15","2026-12-26"],["countdown","2026-12-26","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"],["merdeka","2027-08-24","2027-09-01"],["midautumn","2027-09-08","2027-09-16"]];
 function seasonal(date=new Date()){
  const day=new Date(date.getTime()+28800000).toISOString().slice(0,10);
  return windows.find(([,from,to])=>day>=from&&day<to)?.[0]||'original';
@@ -21,8 +21,12 @@ const nyShift=nyAsk===null||nyAsk===''||!Number.isFinite(+nyAsk)?0:nyZero+nyAsk*
 const nyLeft=(nyNow()-nyZero)/1000,nyOn=parent===window&&!embeddedPoll&&mode==='auto'&&(!previewing||nyShift!==0)&&['countdown','original'].includes(season)&&nyLeft>-86400&&nyLeft<29*86400;
 let nyFilm=false;
 try{nyFilm=nyOn&&nyLeft>-30&&['','#','#home'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'&&(nyShift!==0||localStorage.getItem('spower:ny2027')!=='1')}catch{}
+/* Christmas to New Year (bridge.js): the first opening someone sees from 26 to 30 December. On the test site ?bridge=1 shows it any time. */
+const bridgeTest=location.hostname.startsWith('workshop-beta.')&&new URLSearchParams(location.search).get('bridge')==='1';let bridgeDue=false;
+try{bridgeDue=season==='countdown'&&parent===window&&!nyOn&&(bridgeTest||!previewing&&Date.now()<Date.parse('2026-12-31T00:00:00+08:00')&&(localStorage.getItem('spower:bridge26')!=='1'||sessionStorage.getItem('festival-replay')==='1'))}catch{}
 const skin='/festival/';
 if(season!=='christmas'&&!embeddedPoll)document.write('<script src="'+skin+'opening31.js"><\/script>');
+const afterStart=bridgeDue?'<script defer src="'+skin+'bridge.js?v=1"><\/script>':'';
 if(nyOn)document.write('<script src="'+skin+'newyear.js?v=1"><\/script>');
 if(season==='original'){
  if(!nyFilm)document.write('<script src="/opening-boot.js?v=3.1"><\/script>');
@@ -31,11 +35,11 @@ if(season==='original'){
  for(const file of nyFilm?['locale.js','lunar.js']:['locale.js','lunar.js','xmas26/start.js'])document.write('<script src="'+skin+file+'?v=ms18b"><\/script>');
  const x=season==='christmas';
  if(x)document.write('<script defer src="'+skin+'xmas26/tree.js?v=1"><\/script>');
- if(!x)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>');
+ if(!x)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>'+afterStart);
  document.write('<link rel="stylesheet" href="'+skin+(x?'xmas26/holiday':'festivals')+'.css"><script defer src="'+skin+(x?'xmas26/theme':'festivals')+'.js?v=208"><\/script>');
 }
 // Test site only: a button that shows every theme.
-if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=1"><\/script>');
+if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=2"><\/script>');
 function checkSeason(){
  if(embeddedPoll||mode!=='auto'||document.querySelector('.workspace-host iframe'))return;
  if(!Array.from(document.querySelectorAll('textarea')).some(el=>el.value.trim())&&!document.hidden&&!previewing&&seasonal()!==season&&!document.body.classList.contains('workspace-active')&&!document.querySelector('dialog[open],textarea:focus,input:focus,[contenteditable=true]:focus'))location.reload()
