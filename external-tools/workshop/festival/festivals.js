@@ -1,7 +1,7 @@
 (()=>{
  const cny=season==='cny',raya=season==='raya',countdownOn=season==='countdown';
  // Festivals that only need words here; their pictures, opening and sky live in their own files.
- const EXTRA={merdeka:{title:['国庆日快乐','Happy National Day','Selamat Hari Merdeka'],line:['马来西亚，生日快乐','Happy birthday, Malaysia','Selamat ulang tahun, Malaysia'],small:['8 月 31 日 · 1957–2027','31 August · 1957–2027','31 Ogos · 1957–2027']},midautumn:{title:['中秋快乐','Happy Mid-Autumn','Selamat Pesta Tanglung'],line:['月圆，人团圆','A full moon, a warm reunion','Bulan penuh, keluarga bersama'],small:['八月十五 · 2027 年 9 月 15 日','15 September 2027','15 September 2027']}}[season];
+ const EXTRA={haji:{title:['哈芝节快乐','Selamat Hari Raya Haji','Selamat Hari Raya Haji'],line:['愿你平安，阖家安康','Peace and good health to your family','Semoga anda sekeluarga sejahtera'],small:['AIDILADHA','AIDILADHA','AIDILADHA']},wesak:{title:['卫塞节快乐','Happy Wesak Day','Selamat Hari Wesak'],line:['愿你平安自在','Peace and ease to you','Semoga anda damai dan tenang'],small:['2027 年 5 月 20 日','20 May 2027','20 Mei 2027']},merdeka:{title:['国庆日快乐','Happy National Day','Selamat Hari Merdeka'],line:['马来西亚，生日快乐','Happy birthday, Malaysia','Selamat ulang tahun, Malaysia'],small:['8 月 31 日 · 1957–2027','31 August · 1957–2027','31 Ogos · 1957–2027']},midautumn:{title:['中秋快乐','Happy Mid-Autumn','Selamat Pesta Tanglung'],line:['月圆，人团圆','A full moon, a warm reunion','Bulan penuh, keluarga bersama'],small:['八月十五 · 2027 年 9 月 15 日','15 September 2027','15 September 2027']}}[season];
  // Follows the language menu, also after the page has loaded.
  const say=(zh,en,ms=en)=>{const l=document.documentElement.dataset.locale;return l==='ms'?ms:l==='zh'?zh:en};
  const [occasion,wish,line,seal]=lunar[lunarDay];

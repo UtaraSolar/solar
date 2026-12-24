@@ -1,4 +1,4 @@
-const windows=[["christmas","2026-12-15","2026-12-26"],["countdown","2026-12-26","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"],["merdeka","2027-08-24","2027-09-01"],["midautumn","2027-09-08","2027-09-16"]];
+const windows=[["christmas","2026-12-15","2026-12-26"],["countdown","2026-12-26","2027-01-04"],["cny","2027-01-30","2027-02-21"],["raya","2027-03-08","2027-03-13"],["haji","2027-05-12","2027-05-19"],["wesak","2027-05-19","2027-05-21"],["merdeka","2027-08-24","2027-09-01"],["midautumn","2027-09-08","2027-09-16"]];
 function seasonal(date=new Date()){
  const day=new Date(date.getTime()+28800000).toISOString().slice(0,10);
  return windows.find(([,from,to])=>day>=from&&day<to)?.[0]||'original';
@@ -39,7 +39,7 @@ if(season==='original'){
  document.write('<link rel="stylesheet" href="'+skin+(x?'xmas26/holiday':'festivals')+'.css"><script defer src="'+skin+(x?'xmas26/theme':'festivals')+'.js?v=208"><\/script>');
 }
 // Test site only: a button that shows every theme.
-if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=3"><\/script>');
+if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=4"><\/script>');
 function checkSeason(){
  if(embeddedPoll||mode!=='auto'||document.querySelector('.workspace-host iframe'))return;
  if(!Array.from(document.querySelectorAll('textarea')).some(el=>el.value.trim())&&!document.hidden&&!previewing&&seasonal()!==season&&!document.body.classList.contains('workspace-active')&&!document.querySelector('dialog[open],textarea:focus,input:focus,[contenteditable=true]:focus'))location.reload()

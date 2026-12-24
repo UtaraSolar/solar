@@ -3,7 +3,7 @@
    Without a real graphics chip nothing here starts, and the earlier still design stays. */
 (() => {
 const root = document.documentElement, theme = root.dataset.season;
-if (!['original', 'countdown', 'cny', 'raya', 'merdeka', 'midautumn'].includes(theme)) return;
+if (!['original', 'countdown', 'cny', 'raya', 'merdeka', 'midautumn', 'haji', 'wesak'].includes(theme)) return;
 const phone = !matchMedia('(hover:hover) and (pointer:fine)').matches || innerWidth < 760;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const lite = () => root.dataset.perf === 'lite' || calm.matches;
@@ -74,6 +74,19 @@ const MOONMIST = HEAD + `void main(){vec2 q=gl_FragCoord.xy/S;float a=S.x/S.y,x=
   float e=(y-r)/.115,body=smoothstep(1.,.0,abs(e))*(.5+.5*sin(x*1.1-s*6.+i*1.9)),rim=exp(-pow((e-.30)*5.,2.));
   float near=.30+.95*exp(-d*1.5);c+=mix(G,M,.5+.5*sin(i*2.))*max(body,0.)*.12;c+=mix(M,L,near*.8)*rim*(.5+.5*sin(x*1.1-s*6.+i*1.9))*.17*near;}
  ` + TAIL;
+// Hari Raya Haji: dunes under a clear night, their crests catching the first light.
+const DUNES = HEAD + `void main(){vec2 q=gl_FragCoord.xy/S;float a=S.x/S.y,x=q.x*a,y=q.y;vec3 c=mix(B,A,smoothstep(.10,.95,y));c+=G*.26*exp(-pow((y-.16)*3.4,2.))*(.6+.4*sin(x*.6+T*.03));
+ for(int n=0;n<5;n++){float i=float(n);float s=T*(.012+.006*i),r=.56-.125*i+.060*sin(x*(1.1+.25*i)+s+i*2.3)+.022*sin(x*(3.1+.5*i)-s*1.6+i*4.1);
+  float d=r-y,body=smoothstep(0.,.012,d),shade=exp(-max(d,0.)*(9.+2.*i));c=mix(c,mix(A,B,.35+.10*i)*(.85+.10*i),body*.62);
+  c+=mix(L,G,.25*i)*shade*body*.20*(.35+.65*pow(.5+.5*sin(x*1.7-s*4.+i*1.9),2.));}
+ ` + TAIL;
+// Wesak: rings spreading over still water, with moonlight and a breath of lotus pink.
+const RIPPLES = HEAD + `float ring(vec2 p,vec2 o,float t){float d=length((p-o)*vec2(1.,1.9)),r=t*.62;return exp(-pow((d-r)*26.,2.))*(1.-t)*smoothstep(0.,.10,t)+.5*exp(-pow((d-r*.72)*30.,2.))*(1.-t)*smoothstep(0.,.2,t);}
+void main(){vec2 q=gl_FragCoord.xy/S;float a=S.x/S.y;vec2 p=vec2(q.x*a,q.y);float y=q.y;vec3 c=mix(B,A,smoothstep(0.,.95,y));
+ float m=length((p-vec2(a*.70,.92))*vec2(.8,1.));c+=L*(.15*exp(-m*2.4)+.10*exp(-m*6.5));c+=G*.16*exp(-pow((y-.30)*2.3,2.))*(.6+.4*sin(p.x*.9-T*.05));
+ for(int n=0;n<6;n++){float i=float(n),t=fract(T*.050+i*.1667),k=floor(T*.050+i*.1667);vec2 o=vec2(a*fract(sin((k+i*7.3)*91.7)*437.5),.08+.42*fract(sin((k+i*3.1)*47.3)*913.1));c+=mix(M,L,fract(i*.37))*ring(p,o,t)*.30;}
+ float w=sin(p.x*7.+sin(y*24.-T*.35)*1.2+T*.18)*sin(y*38.-T*.55+p.x*1.7);c+=M*smoothstep(.72,1.,w)*.075*(1.-smoothstep(.10,.62,y));
+ ` + TAIL;
 const hex = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255);
 // hour, upper sky, lower sky, sun glow, first current, second current
 const DAY = [[0, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0'], [5.6, '#0a1020', '#161f34', '#6a70b4', '#5a7dba', '#a0709c'], [6.8, '#141a30', '#3a2434', '#ff8a5e', '#ff9d6a', '#e06f8e'],
@@ -81,7 +94,7 @@ const DAY = [[0, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0'], [5.6, '
   [18.4, '#1b1631', '#46233a', '#ff7350', '#ff9156', '#c060a8'], [19.6, '#120f26', '#241a36', '#b4688e', '#d0808a', '#7a66b8'], [21, '#080d1a', '#101b2e', '#5f74b8', '#4f7ebc', '#8a70bc'], [24, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0']].map(([h, ...c]) => [h, ...c.map(hex)]);
 // 31 December: the last day of the year runs from morning to its last dusk, then into the countdown night.
 const EVE = [[0, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [5.6, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [7.4, '#141a3c', '#43274a', '#ff8a5e', '#ffb56a', '#ff7f9e'], [12, '#121c44', '#2f2a5c', '#ffb56a', '#ffc765', '#c58aff'], [17, '#161a44', '#4a2850', '#ff9a5e', '#ffc765', '#ff7f9e'], [18.9, '#1a1440', '#5e2446', '#ff6a4a', '#ffa45c', '#e8609a'], [21, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [24, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e']].map(([h, ...c]) => [h, ...c.map(hex)]);
-const FIXED = Object.fromEntries(Object.entries({ countdown: ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], cny: ['#24070f', '#430d17', '#b3262e', '#ffc267', '#ff6a4a'], raya: ['#031a22', '#07362f', '#0f7a5c', '#ffd98a', '#63e0b0'], merdeka: ['#080e30', '#24123c', '#c22a40', '#ff6a6e', '#6f92ff'], midautumn: ['#0a1236', '#1f2354', '#8f86d8', '#ffe2a0', '#a9c4ff'] }).map(([k, v]) => [k, v.map(hex)]));
+const FIXED = Object.fromEntries(Object.entries({ countdown: ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], cny: ['#24070f', '#430d17', '#b3262e', '#ffc267', '#ff6a4a'], raya: ['#031a22', '#07362f', '#0f7a5c', '#ffd98a', '#63e0b0'], merdeka: ['#080e30', '#24123c', '#c22a40', '#ff6a6e', '#6f92ff'], midautumn: ['#0a1236', '#1f2354', '#8f86d8', '#ffe2a0', '#a9c4ff'], haji: ['#06182a', '#123c50', '#e0955a', '#ffcf92', '#6fb6c8'], wesak: ['#170c30', '#3f2462', '#d07aa8', '#ffe0b4', '#c79aff'] }).map(([k, v]) => [k, v.map(hex)]));
 function colours() {
   if (theme === 'countdown') { const h = window.SpowerNewYear?.eve() ?? -1; if (h > 5.6 && h < 21) return blend(EVE, h); return FIXED.countdown; }
   if (theme !== 'original') return FIXED[theme];
@@ -93,7 +106,7 @@ function blend(DAY, h) {
 }
 function sky(canvas, wide, view = window) {
   const gl = context(canvas, { alpha: false, powerPreference: 'low-power' });
-  const p = gl && program(gl, 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}', { original: SUNLIGHT, countdown: MIDNIGHT, cny: SILK, raya: LATTICE, merdeka: RIBBONS, midautumn: MOONMIST }[theme]);
+  const p = gl && program(gl, 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}', { original: SUNLIGHT, countdown: MIDNIGHT, cny: SILK, raya: LATTICE, merdeka: RIBBONS, midautumn: MOONMIST, haji: DUNES, wesak: RIPPLES }[theme]);
   if (!p) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const i = gl.getAttribLocation(p, 'P'); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0);
@@ -191,10 +204,34 @@ void main(){E=0.;float k=K.x;vec2 p;vec3 c;float b=0.,z=2.4;vec2 moon=vec2(.6933
  else if(k<6.5){float g=fract(T*(.10+.10*R.x)+R.y);p=vec2(.6933+(R.z-.5)*(.05+.13*R.w)+.004*sin(T*1.4+R.x*30.),.875+.115*R.w);b=.75*sin(g*3.1416)*(1.-.7*abs(R.z-.5)*2.);c=vec3(1.,.90,.62);z=2.+2.4*R.x;}
  else{p=K.yz;b=.13+.07*sin(T*1.5+K.w*2.1);c=vec3(1.,.66,.30);z=64.;}
  p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),c,b);}`;
+// Stars wheel slowly round the sky while a river of lanterns winds over the dunes to the lit gate.
+const PILGRIMS = COMMON + `uniform vec4 I;
+vec2 road(float s){float k=pow(s,.62);return vec2(mix(.500,.7067,s)+.040*sin(s*6.)*(1.-s),mix(1.02,.757,k));}
+void main(){E=0.;float k=K.x;vec2 p;vec3 c;float b=0.,z=2.4;
+ if(k<.5){float r=.10+1.05*pow(R.x,.7),g=R.y*6.2832+T*(.022+.010*(1.-R.x))-K.y*(.030+.05/(r+.25));p=vec2(.7067,.30)+vec2(cos(g)*r*I.w,sin(g)*r);b=(1.-K.y*.92)*(.42+.58*R.z)*(.75+.25*sin(T*1.6+R.w*50.))*smoothstep(.66,.44,p.y);c=mix(vec3(1.,.90,.68),vec3(.70,.90,1.),step(.6,R.w));z=mix(1.5,3.1,R.z)*(1.-K.y*.45);}
+ else if(k<1.5){float s=fract(T*(.026+.010*R.x)+R.y);vec2 q=road(s);float near=1.-s;p=q+vec2((R.z-.5)*(.052*near+.006),(R.w-.5)*.030*near-.012*near);b=smoothstep(0.,.06,s)*(1.-smoothstep(.94,1.,s))*(.62+.38*sin(T*2.4+R.x*60.));c=mix(vec3(1.,.72,.32),vec3(1.,.95,.76),R.w);z=1.6+3.4*near;}
+ else if(k<2.5){p=K.yz;b=K.w*(.84+.16*sin(T*1.5+K.y*70.));c=vec3(1.,.68,.32);z=K.w>.2?26.:60.;}
+ else if(k<3.5){float f=fract(T*(.05+.04*R.x)+R.y);p=vec2(.44+f*.60,.80+.17*R.z-.035*sin(f*6.+R.w*9.));b=.55*sin(f*3.1416)*(.5+.5*sin(T*3.+R.x*40.));c=mix(vec3(1.,.74,.42),vec3(1.,.92,.70),R.w);z=1.6+1.4*R.z;}
+ else if(k<4.5){float v=(floor(R.x*3.)+.5)/3.,u=fract(R.y+T*.10);p=vec2(mix(.843,.931,u)-.0142*v,mix(.667,.757,v));float q=.5+.5*sin(u*16.-T*2.4+v*8.);b=(.2+.7*q*q)*smoothstep(0.,.08,u)*smoothstep(1.,.92,u);c=mix(vec3(.45,.90,1.),vec3(1.,.88,.5),R.z);z=2.+1.4*R.w;}
+ else{float f=fract(T*(.09+.07*R.x)+R.y);p=vec2(.7067+(R.z-.5)*(.030+.13*f),.40-f*(.20+.16*R.w));b=(1.-f)*(1.-f)*smoothstep(0.,.10,f)*.85;c=mix(vec3(1.,.93,.70),vec3(1.,.72,.36),f);z=1.8+2.*R.w;}
+ if(k<3.5||k>4.5)b*=smoothstep(.43,.54,p.x);p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),c,b);}`;
+// A lotus of light opens and closes on the water; petals drift, lamps float past the moon's reflection.
+const LOTUS = COMMON + `uniform vec4 I;
+void main(){E=0.;float k=K.x;vec2 p;vec3 c;float b=0.,z=2.4;vec2 moon=vec2(.6978,.354),rim=vec2(.0511,.1769),seat=vec2(.6444,.952);
+ if(k<.5){float open=.34+.66*smoothstep(-.75,.75,sin(T*.30-1.2)),v=R.x,row=K.z,L=mix(.300,.190,row),g=K.y*open*(1.05-.10*row);float w=(R.y-.5)*2.*.052*sin(3.1416*pow(v,.80))*mix(1.,.85,row);
+  float s=sin(g),o=cos(g);vec2 q=vec2(w*o+v*L*s,w*s-v*L*o);p=seat+vec2(q.x*I.w,q.y);float edge=pow(abs(R.y-.5)*2.,3.);b=(.40+.60*edge+.35*smoothstep(.75,1.,v))*(.82+.18*sin(T*2.2+R.z*40.));c=mix(vec3(1.,.42,.68),vec3(1.,.93,.95),clamp(v*.55+edge*.45,0.,1.));z=2.+1.5*R.w;}
+ else if(k<1.5){float f=fract(T*(.10+.10*R.x)+R.y);p=seat+vec2((R.z-.5)*(.02+.10*f),-.05-f*(.30+.30*R.w));p.x+=sin(f*7.+R.x*20.)*.010;b=(1.-f)*(1.-f)*smoothstep(0.,.08,f)*.95;c=mix(vec3(1.,.86,.42),vec3(1.,.70,.80),f);z=1.8+2.2*R.w;}
+ else if(k<2.5){float g=R.x*6.2832+T*(.04+.05*R.y),d=1.03+.62*R.z*R.z;p=moon+vec2(cos(g)*rim.x,sin(g)*rim.y)*d;b=(.52-.34*R.z)*(.55+.45*sin(T*1.4+R.w*50.));c=vec3(1.,.90,.66);z=2.+2.2*R.w;}
+ else if(k<3.5){float f=fract(T*(.030+.026*R.x)+R.y);p=vec2(.99-.50*f*(.5+R.z)+.018*sin(f*17.+R.x*20.),.06+.10*R.w+f*.78);b=.9*smoothstep(0.,.06,f)*(1.-smoothstep(.84,1.,f));c=mix(vec3(1.,.52,.72),vec3(1.,.86,.92),R.w);z=3.+2.6*abs(sin(T*1.5+R.x*30.));}
+ else if(k<4.5){float f=fract(T*.012*(1.+.4*R.x*0.)+K.y);vec2 q=vec2(.46+f*.36,K.z+.006*sin(T*.9+K.y*30.));float in1=smoothstep(0.,.10,f)*(1.-smoothstep(.88,1.,f));if(K.w<.5){p=q;z=30.;b=.42*in1;c=vec3(1.,.62,.34);}else{p=q+vec2((R.z-.5)*.012,K.w<1.5?-R.w*.045:.02+R.w*.075);b=in1*(K.w<1.5?.85:.34*(1.-R.w));c=mix(vec3(1.,.62,.40),vec3(1.,.93,.70),R.w);z=K.w<1.5?2.8:2.2;}}
+ else if(k<5.5){float v=(floor(R.x*3.)+.5)/3.,u=fract(R.y+T*.10);p=vec2(mix(.843,.931,u)-.0142*v,mix(.667,.757,v));float q=.5+.5*sin(u*16.-T*2.4+v*8.);b=(.2+.7*q*q)*smoothstep(0.,.08,u)*smoothstep(1.,.92,u);c=mix(vec3(.60,.86,1.),vec3(1.,.88,.5),R.z);z=2.+1.4*R.w;}
+ else if(k<6.5){float g=fract(T*(.10+.10*R.x)+R.y);p=vec2(.6978+(R.z-.5)*(.04+.12*R.w)+.004*sin(T*1.4+R.x*30.),.775+.200*R.w);b=.8*sin(g*3.1416)*(1.-1.4*abs(R.z-.5));c=vec3(1.,.90,.68);z=2.+2.2*R.x;}
+ else{float t=fract(T*.13+K.y),g=R.x*6.2832,r=.015+.150*t;p=seat+vec2(cos(g)*r,-.020+sin(g)*r*.62);b=(1.-t)*(1.-t)*.55*smoothstep(0.,.1,t)*step(.72,p.y);c=vec3(1.,.78,.88);z=1.8;}
+ p.x=I.x+p.x*I.y;p.y*=I.z;put(p,z*mix(.7,1.,I.z),c,b);}`;
 const DOT = 'precision mediump float;varying vec4 C;varying float E;void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);float a=max(exp(-r*3.4)-.034,0.)*C.a;vec3 o=C.rgb*a;gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));}';
 function particles(canvas) {
   const gl = context(canvas, { alpha: true, premultipliedAlpha: true });
-  const p = gl && program(gl, { original: PANELS, countdown: FIREWORKS, cny: DRAGON, raya: MOONLIGHT, merdeka: FLAG, midautumn: JADE }[theme], DOT); if (!p) return null;
+  const p = gl && program(gl, { original: PANELS, countdown: FIREWORKS, cny: DRAGON, raya: MOONLIGHT, merdeka: FLAG, midautumn: JADE, haji: PILGRIMS, wesak: LOTUS }[theme], DOT); if (!p) return null;
   let seed = 20270101; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, data = [], share = phone ? .6 : 1;
   const add = (...k) => data.push(rnd(), rnd(), rnd(), rnd(), ...k);
   if (theme === 'original') [[0, 300], [1, 620], [2, 240], [3, 110]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
@@ -233,6 +270,17 @@ function particles(canvas) {
     [[1, 240], [2, 260], [3, 90], [5, 300], [6, 200]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
     [[.02, .50], [.21, .575], [.40, .79], [.59, .535], [.78, .86], [.93, .625]].forEach(([at, x]) => { add(4, at, x, 0); for (let i = 0; i < 22; i++) add(4, at, x, 1); });
     [[.522, .192], [.578, .277], [.796, .177], [.849, .369], [.902, .131]].forEach((l, i) => add(7, ...l, i));
+  } else if (theme === 'haji') {
+    // Each star is drawn five times along its own arc, so the turning leaves a short trail.
+    for (let i = 0; i < 210 * share; i++) { const own = [rnd(), rnd(), rnd(), rnd()]; for (let j = 0; j < 5; j++) data.push(...own, 0, j / 5, 0, 0); }
+    [[1, 520], [3, 130], [4, 260], [5, 130]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
+    for (const x of [586, 604, 617, 655, 668, 686]) add(2, x / 900, 184 / 260, .34); add(2, 636 / 900, 180 / 260, .16); add(2, 636 / 900, 182 / 260, .5);
+    for (const [x, y] of [[494, 56], [744, 72], [862, 96]]) add(2, x / 900, y / 260, .15);
+  } else if (theme === 'wesak') {
+    for (const [row, angles, n] of [[0, [-1.30, -.88, -.44, 0, .44, .88, 1.30], 120], [1, [-1.05, -.62, -.21, .21, .62, 1.05], 90]]) for (const a of angles) for (let i = 0; i < n * share; i++) add(0, a, row, 0);
+    [[1, 110], [2, 220], [3, 90], [5, 260], [6, 190]].forEach(([k, n]) => { for (let i = 0; i < n * share; i++) add(k, 0, 0, 0); });
+    [[.04, .830], [.30, .812], [.52, .842], [.78, .820]].forEach(([at, y]) => { add(4, at, y, 0); for (let i = 0; i < 20; i++) { add(4, at, y, 1); if (i % 2) add(4, at, y, 2); } });
+    for (let n = 0; n < 3; n++) for (let i = 0; i < 90 * share; i++) add(7, n / 3, 0, 0);
   } else {
     for (let s = 0; s < 7; s++) for (let i = 0; i < 96 * share; i++) { const a = rnd() * 6.2832; for (let j = 0; j < 7; j++) add(0, s, Math.cos(a), Math.sin(a)); }
     // The year is traced along the strokes of the drawn sign.
@@ -279,6 +327,10 @@ function lines() {
   }
   if (theme === 'midautumn') return [[pick('中秋快乐', 'Happy Mid-Autumn', 'Selamat Pesta Tanglung'), pick('月圆，人团圆', 'A full moon, a warm reunion', 'Bulan penuh, keluarga bersama')],
     [pick('千里共明月', 'One Moon for All', 'Satu Bulan untuk Semua'), pick('再远，也看着同一个月亮', 'However far, we share the same moon', 'Walau jauh, bulan kita sama')], [pick('花好月圆', 'All Things Lovely', 'Semuanya Indah'), pick('愿你和家人平安相聚', 'Peace and time with your family', 'Semoga anda sekeluarga sejahtera')]];
+  if (theme === 'haji') return [[pick('哈芝节快乐', 'Selamat Hari Raya Haji', 'Selamat Hari Raya Haji'), pick('愿你平安，阖家安康', 'Peace and good health to your family', 'Semoga anda sekeluarga sejahtera')],
+    [pick('心怀感恩', 'With a Grateful Heart', 'Penuh Kesyukuran'), pick('把好的，分给身边的人', 'Share what is good with those around you', 'Kongsi kebaikan dengan mereka di sekeliling')], [pick('一路平安', 'Safe Travels', 'Selamat Jalan'), pick('愿远行的人，都平安回家', 'May every traveller come home safely', 'Semoga setiap musafir pulang dengan selamat')]];
+  if (theme === 'wesak') return [[pick('卫塞节快乐', 'Happy Wesak Day', 'Selamat Hari Wesak'), pick('愿你平安自在', 'Peace and ease to you', 'Semoga anda damai dan tenang')],
+    [pick('心灯常明', 'A Light Within', 'Cahaya di Hati'), pick('一盏灯，也能照亮别人', 'One small lamp can light the way for others', 'Satu pelita kecil menerangi jalan orang lain')], [pick('莲开自在', 'Like a Lotus', 'Bak Teratai'), pick('心静了，路就清楚', 'A calm mind sees the way', 'Hati yang tenang melihat jalan')]];
   const h = hour(), hello = h < 5 || h >= 18.5 ? [pick('晚上好', 'Good evening', 'Selamat malam'), pick('今天辛苦了，早点休息', 'Well done today. Rest early', 'Syabas hari ini. Rehat awal')]
     : h < 12 ? [pick('早上好', 'Good morning', 'Selamat pagi'), pick('新的一天，从阳光开始', 'A new day starts with sunshine', 'Hari baharu bermula dengan cahaya')]
     : h < 14 ? [pick('中午好', 'Good afternoon', 'Selamat tengah hari'), pick('记得吃饭，下午继续', 'Remember to have lunch', 'Jangan lupa makan tengah hari')]
@@ -286,7 +338,7 @@ function lines() {
   return [hello, [pick('一路有光', 'Light all the way', 'Cahaya sepanjang jalan'), pick('愿你每一单都顺顺利利', 'May every deal go smoothly', 'Semoga setiap urusan berjalan lancar')], [pick('阳光满屋', 'Sunshine at home', 'Cahaya di rumah'), pick('把太阳能带给更多家庭', 'Bringing solar to more families', 'Bawa solar kepada lebih banyak keluarga')]];
 }
 const fonts = {};
-const lettering = () => theme === 'original' ? Promise.resolve() : fonts[tongue() === 'zh' ? 'zh' : 'latin'] ??= new FontFace(tongue() === 'zh' ? 'Scene Zh' : 'Scene Latin', `url(/festival/${tongue() === 'zh' ? 'festive-zh2' : 'xmas26/noel-latin'}.woff2)`).load().then(f => { document.fonts.add(f); }).catch(() => {});
+const lettering = () => theme === 'original' ? Promise.resolve() : fonts[tongue() === 'zh' ? 'zh' : 'latin'] ??= new FontFace(tongue() === 'zh' ? 'Scene Zh' : 'Scene Latin', `url(/festival/${tongue() === 'zh' ? 'festive-zh3' : 'xmas26/noel-latin'}.woff2)`).load().then(f => { document.fonts.add(f); }).catch(() => {});
 function captions(host) {
   const box = document.createElement('div'); box.className = 'scene-lines'; box.setAttribute('aria-hidden', 'true');
   const main = document.createElement('p'), spark = document.createElement('i'), sub = document.createElement('small'); box.append(main, spark, sub); host.append(box);
@@ -309,7 +361,7 @@ function captions(host) {
 /* ---------- Colours of the pages ---------- */
 const O = '#v3#v3[data-workshop-ready][data-season=original].scene-live', N = `#v3#v3[data-workshop-ready][data-season=${theme}].scene-live`;
 // side bar top, middle; card face from, to; fields; page glass from, to; dark edge for the lettering
-const SHADE = { original: ['', '', '', '', '', '#152433', '#0e1824', '#0b1626'], countdown: ['#0c0f2e', '#1a1138', '#231a52', '#151339', '#0c0e2c', '#1a1546', '#100f33', '#0a0d2a'], cny: ['#24080f', '#3b0d18', '#5a1522', '#380d18', '#1d070d', '#4a111d', '#2b0a13', '#24070f'], merdeka: ['#0a1030', '#1c1238', '#253274', '#141b47', '#0a0f2c', '#18204f', '#0e1438', '#080d2a'], midautumn: ['#0a1232', '#1a1f4c', '#2c386e', '#171f48', '#0b1230', '#1c2552', '#111839', '#0a1130'], raya: ['#04202a', '#06332f', '#0c4a41', '#07302f', '#03181c', '#0a3d38', '#05262b', '#031a22'] }[theme];
+const SHADE = { original: ['', '', '', '', '', '#152433', '#0e1824', '#0b1626'], countdown: ['#0c0f2e', '#1a1138', '#231a52', '#151339', '#0c0e2c', '#1a1546', '#100f33', '#0a0d2a'], cny: ['#24080f', '#3b0d18', '#5a1522', '#380d18', '#1d070d', '#4a111d', '#2b0a13', '#24070f'], merdeka: ['#0a1030', '#1c1238', '#253274', '#141b47', '#0a0f2c', '#18204f', '#0e1438', '#080d2a'], midautumn: ['#0a1232', '#1a1f4c', '#2c386e', '#171f48', '#0b1230', '#1c2552', '#111839', '#0a1130'], haji: ['#071626', '#0f2c3e', '#1c4d62', '#0f2f42', '#06131f', '#123649', '#0a2231', '#061523'], wesak: ['#160d2c', '#2c1748', '#54306f', '#2b194a', '#120a26', '#361f58', '#1f1238', '#150c2a'], raya: ['#04202a', '#06332f', '#0c4a41', '#07302f', '#03181c', '#0a3d38', '#05262b', '#031a22'] }[theme];
 const STYLE = `.workshop-snow>.scene-sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}.workshop-snow>.scene-sky.on{opacity:1}
 html.scene-live body:not(.workspace-active)>.workshop-snow{display:block}
 html#v3#v3.scene-live #vscene#vscene>canvas.scene-live-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;opacity:1!important;display:block!important;background:none!important;pointer-events:none;mask-image:none}
@@ -326,7 +378,7 @@ html.scene-live #vscene>canvas:not(.scene-live-art){display:none!important}
 [data-season=original] .scene-lines small{color:#f3f7ff;text-shadow:0 1px 8px #0b1626,0 0 3px #0b1626}
 html:not([data-season=original]) .scene-lines p{font-family:"Scene Zh","Scene Latin",Georgia,"Songti SC",serif;font-weight:400;color:#fff0cc;text-shadow:0 0 16px #ffc76a99,0 0 3px ${SHADE[7]}}
 html:not([data-season=original]) .scene-lines small{color:#fff3e4;text-shadow:0 1px 8px ${SHADE[7]},0 0 3px ${SHADE[7]}}
-html.scene-talks:is([data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn])#v3 body #vscene #vdate::after{content:none!important}
+html.scene-talks:is([data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak])#v3 body #vscene #vdate::after{content:none!important}
 @media print{.scene-sky,.scene-lines,.scene-live-art{display:none!important}}
 @media screen{
 html${O}{
@@ -393,7 +445,7 @@ function start(host) {
         // On a phone the artwork is a 150 px strip along the top, without the year.
         const strip = getComputedStyle(scene).backgroundSize.includes('150px'), high = strip ? 150 : box.height, wide = high * 900 / 260, edge = box.width + (strip ? 6 : 0);
         if (show) show.aim({ I: [(edge - wide) / box.width, wide / box.width, high / box.height, 260 / 900] });
-        right = strip ? 0 : edge - wide + wide * { countdown: 538 / 900, cny: .47, raya: .505, merdeka: .515, midautumn: .49 }[theme];
+        right = strip ? 0 : edge - wide + wide * { countdown: 538 / 900, cny: .47, raya: .505, merdeka: .515, midautumn: .49, haji: .50, wesak: .49 }[theme];
       }
       const roof = (row?.width ? row.top - box.top : box.height * .7) - 4, top = Math.min(box.height * .36, roof - box.height * .15);
       talk.place(left + 24, Math.max(0, right - left - 48), box.height, top); last = 0; wake();

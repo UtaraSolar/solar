@@ -6,7 +6,7 @@ const doc = document.documentElement;
 let last = '';
 function activeSeason(){
   const selected = new URL(location.href).searchParams.get('theme');
-  if(['countdown','cny','raya','merdeka','midautumn'].includes(selected))return false; if(selected==='original'||selected==='off'||selected==='none') return false;
+  if(['countdown','cny','raya','merdeka','midautumn','haji','wesak'].includes(selected))return false; if(selected==='original'||selected==='off'||selected==='none') return false;
   if(selected==='christmas') return true;
   const now = Date.now();
   return START<=now && now<END;
@@ -23,4 +23,4 @@ window.addEventListener('pageshow',reconcile);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile();});
 
 const chosen=new URL(location.href).searchParams.get('theme');
-if(['countdown','cny','raya','merdeka','midautumn'].includes(chosen))doc.dataset.workshopSeason=chosen;
+if(['countdown','cny','raya','merdeka','midautumn','haji','wesak'].includes(chosen))doc.dataset.workshopSeason=chosen;

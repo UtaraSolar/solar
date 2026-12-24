@@ -1,5 +1,7 @@
 :root[data-season=countdown]{--sky:#141036;--season-shade:#04081b;--accent:#e4ccff;--glass:#161333ea;--action:#5941ad;--gilt:#ffdd96}
 :root[data-season=cny]{--sky:#8e161a;--season-shade:#280408;--accent:#ffe193;--glass:#4f0c13eb;--action:#ac171d;--gilt:#ffdb86}
+:root[data-season=haji]{--sky:#1a4a60;--season-shade:#061421;--accent:#ffe0b8;--glass:#0f2c3eeb;--action:#9a5a34;--gilt:#ffd99a}
+:root[data-season=wesak]{--sky:#55317a;--season-shade:#120a26;--accent:#ffd3e2;--glass:#2a1a48eb;--action:#a3447a;--gilt:#ffd9b0}
 :root[data-season=merdeka]{--sky:#22307a;--season-shade:#070c28;--accent:#ffd0d4;--glass:#141b47eb;--action:#a81f35;--gilt:#ffdd8a}
 :root[data-season=midautumn]{--sky:#33418a;--season-shade:#080e2b;--accent:#d9e2ff;--glass:#171f48eb;--action:#8a5630;--gilt:#ffe3a0}
 :root[data-season=raya]{--sky:#075f51;--season-shade:#031d20;--accent:#c6f9d3;--glass:#073735eb;--action:#126a56;--gilt:#fce19b}
@@ -49,4 +51,4 @@ body .ny-clock.midnight{position:fixed;inset:0;z-index:110;flex-direction:column
 @keyframes form-logo{from{opacity:0;filter:blur(18px);transform:scale(1.5)}to{opacity:1;filter:blur(0);transform:none}}
 
 /* v2026-12-21 Claude: on phones the Mochi pill sits over the hero bottom-right; keep the search box clear of it. */
-@media(max-width:600px){:root:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn]) #vscene .vcopy .library-search{width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important;box-sizing:border-box}}
+@media(max-width:600px){:root:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) #vscene .vcopy .library-search{width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important;box-sizing:border-box}}

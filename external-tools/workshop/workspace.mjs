@@ -1,5 +1,5 @@
 document.documentElement.classList.add('tools-workspace');const tools={ag:'ag-beta/agreement/',roi:'roi/',credit:'instalment/',quotation:'quotation/workbench'};const frames=new Map();/* Workshop owns the selected season for its same-origin retained tools. */
-const seasonOK=new Set(['original','christmas','countdown','cny','raya','merdeka','midautumn']);
+const seasonOK=new Set(['original','christmas','countdown','cny','raya','merdeka','midautumn','haji','wesak']);
 const workspaceSeason=()=>{const theme=document.documentElement.dataset.season;return seasonOK.has(theme)?theme:'original';};
 const sendSeason=(frame,visible)=>frame?.contentWindow?.postMessage({type:'spower-workspace-season',theme:workspaceSeason(),visible},location.origin);
 new MutationObserver(()=>{for(const [key,frame] of frames)sendSeason(frame,key===current);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-season']});

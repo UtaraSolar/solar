@@ -3,6 +3,8 @@
  html[data-festival]{--night:#07182e;--pine:#125441;--accent:#a62638;--gold:#e9c77b;--motif:"❄"}
  html[data-festival=countdown]{--night:#11142e;--pine:#433f85;--accent:#652f70;--gold:#ffda92;--motif:"✧"}
  html[data-festival=cny]{--night:#300f19;--pine:#902020;--accent:#c53922;--gold:#ffce70;--motif:"福"}
+ html[data-festival=haji]{--night:#071626;--pine:#1b4a60;--accent:#9a5a34;--gold:#ffd99a;--motif:"✦"}
+ html[data-festival=wesak]{--night:#160d2c;--pine:#523071;--accent:#a3447a;--gold:#ffd9b0;--motif:"❀"}
  html[data-festival=merdeka]{--night:#0a1030;--pine:#23306e;--accent:#a81f35;--gold:#ffd36b;--motif:"✦"}
  html[data-festival=midautumn]{--night:#0a1232;--pine:#2f3c7c;--accent:#7a4a2c;--gold:#ffe0a0;--motif:"☾"}
  html[data-festival=raya]{--night:#062422;--pine:#106348;--accent:#366349;--gold:#ffe4a6;--motif:"☾"}

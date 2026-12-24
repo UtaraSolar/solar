@@ -3,7 +3,7 @@ const s=document.documentElement.dataset.season;
 if(s!=='original'&&!document.documentElement.classList.contains('touring')){
  let host=document.createElement('div');host.id='mochi-gifts';
  document.querySelector('.hero').append(host);
- const greeting=s==='cny'?pairText(lunarCN[lunarDay][1],newYearWishes[lunarDay][1]):({merdeka:say('国庆日快乐','Happy National Day','Selamat Hari Merdeka'),midautumn:say('中秋快乐','Happy Mid-Autumn','Selamat Pesta Tanglung'),raya:'Selamat Hari Raya',christmas:'Merry Christmas',countdown:say('喜迎 2027','Welcome 2027')})[s];
+ const greeting=s==='cny'?pairText(lunarCN[lunarDay][1],newYearWishes[lunarDay][1]):({haji:say('哈芝节快乐','Selamat Hari Raya Haji','Selamat Hari Raya Haji'),wesak:say('卫塞节快乐','Happy Wesak Day','Selamat Hari Wesak'),merdeka:say('国庆日快乐','Happy National Day','Selamat Hari Merdeka'),midautumn:say('中秋快乐','Happy Mid-Autumn','Selamat Pesta Tanglung'),raya:'Selamat Hari Raya',christmas:'Merry Christmas',countdown:say('喜迎 2027','Welcome 2027')})[s];
 
  let dispose=mountJoy(host,{theme:s,greeting,day:lunarDay});
  let previous=localeMode;
