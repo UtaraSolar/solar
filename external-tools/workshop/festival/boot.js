@@ -9,6 +9,14 @@ function lunarIndex(d=new Date()){
  if(day===8&&ms%86400000>=18*3600000)return 17;
  return Math.max(0,Math.min(16,day+1));
 }
+/* The working week in Malaysia time (week.js, scene.js): Saturday until 1 pm, Sunday off, Monday back. Public holidays keep their own greeting. ?week=sat|off|rest|mon on the test site. */
+const weekPreview=location.hostname.startsWith('workshop-beta.')&&/^(sat|off|rest|mon)$/.exec(new URLSearchParams(location.search).get('week')||'')?.[0]||'';
+function weekMoment(now=Date.now()){
+ if(weekPreview)return weekPreview;
+ const d=new Date(now+288e5),day=d.getUTCDay(),h=d.getUTCHours();
+ if(['2027-02-06','2027-02-08','2027-05-01','2027-05-17','2027-06-07','2027-08-16','2027-12-25'].includes(d.toISOString().slice(0,10)))return null;
+ return day===6?h<5?null:h<13?'sat':'off':day===0?'rest':day===1&&h>=5&&h<18?'mon':null;
+}
 const embeddedPoll=new URLSearchParams(location.search).get('embed')==='1';
 const themeKey='spower.workshop.appearance.v1';
 let mode='auto';
@@ -38,6 +46,7 @@ if(season==='original'){
  if(!x)document.write('<script defer src="'+skin+'scene.js?v=1"><\/script>'+afterStart);
  document.write('<link rel="stylesheet" href="'+skin+(x?'xmas26/holiday':'festivals')+'.css"><script defer src="'+skin+(x?'xmas26/theme':'festivals')+'.js?v=208"><\/script>');
 }
+if(parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'week.js?v=1"><\/script>');
 // Test site only: a button that shows every theme.
 if(location.hostname.startsWith('workshop-beta.')&&parent===window&&!embeddedPoll)document.write('<script defer src="'+skin+'theme-preview.js?v=4"><\/script>');
 function checkSeason(){

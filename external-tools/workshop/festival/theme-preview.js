@@ -25,9 +25,9 @@
  body.workspace-active #theme-peek{padding:0;width:44px;min-height:44px;justify-content:center;opacity:.85}body.workspace-active #theme-peek span{display:none}
  @media print{#theme-peek,#theme-sheet{display:none!important}}`;
  // A tool stays open while the theme changes. Openings only play from an address without a hash.
- function go(name,opening,at){
+ function go(name,opening,at,week){
   const u=new URL(location.href);if(name)u.searchParams.set('previewSeason',name);else u.searchParams.delete('previewSeason');
-  if(at===undefined)u.searchParams.delete('nyAt');else u.searchParams.set('nyAt',at);if(opening==='bridge')u.searchParams.set('bridge','1');else u.searchParams.delete('bridge');
+  if(at===undefined)u.searchParams.delete('nyAt');else u.searchParams.set('nyAt',at);if(opening==='bridge')u.searchParams.set('bridge','1');else u.searchParams.delete('bridge');if(week)u.searchParams.set('week',week);else u.searchParams.delete('week');
   u.hash=opening?'':(location.hash.length>1?location.hash:'home');
   const same=u.pathname+u.search===location.pathname+location.search;if(opening){history.replaceState(history.state,'',u.pathname+u.search);location.reload();return}
   if(same&&u.hash===location.hash){sheet.close();return}
@@ -40,7 +40,7 @@
  function draw(){
   const c=t(),i=at();button.lastChild.textContent=c.open;button.setAttribute('aria-label',c.open);sheet.setAttribute('aria-label',c.title);
   const head=make('header'),x=make('button',c.close);x.onclick=()=>sheet.close();head.append(make('h2',c.title),x);const list=make('ul');
-  for(const [name,names,when] of L){const li=make('li','',name===season?'on':''),pick=make('button','','pick'),img=new Image(),play=make('button',c.play,'play');img.src='/festival/preview/'+name+'.webp';img.alt='';img.loading='lazy';img.width=480;img.height=200;pick.append(img,make('b',names[i]),make('small',name===season?c.now:when?when[i]:dates(name)));pick.onclick=()=>go(name,false);play.onclick=()=>go(name,true);play.setAttribute('aria-label',names[i]+' · '+c.play);li.append(pick,play);if(name==='countdown'){const b=make('button',['圣诞接跨年','Christmas to New Year','Krismas ke Tahun Baharu'][i],'play');b.onclick=()=>go(name,'bridge');li.append(b)}if(name==='countdown')[-16,130000,-2400].forEach((s,n)=>{const b=make('button',c.ny[n],'play');b.onclick=()=>go(name,true,s);li.append(b)});list.append(li)}
+  for(const [name,names,when] of L){const li=make('li','',name===season?'on':''),pick=make('button','','pick'),img=new Image(),play=make('button',c.play,'play');img.src='/festival/preview/'+name+'.webp';img.alt='';img.loading='lazy';img.width=480;img.height=200;pick.append(img,make('b',names[i]),make('small',name===season?c.now:when?when[i]:dates(name)));pick.onclick=()=>go(name,false);play.onclick=()=>go(name,true);play.setAttribute('aria-label',names[i]+' · '+c.play);li.append(pick,play);if(name==='countdown'){const b=make('button',['圣诞接跨年','Christmas to New Year','Krismas ke Tahun Baharu'][i],'play');b.onclick=()=>go(name,'bridge');li.append(b)}if(name==='original')[['sat',['周六开工','Saturday morning','Pagi Sabtu']],['off',['周六放工','Saturday 1 pm','Sabtu 1 petang']],['rest',['周日休息','Sunday off','Ahad rehat']],['mon',['周一开工','Monday','Isnin']]].forEach(([w,label])=>{const b=make('button',label[i],'play');b.onclick=()=>go(name,false,undefined,w);li.append(b)});if(name==='countdown')[-16,130000,-2400].forEach((s,n)=>{const b=make('button',c.ny[n],'play');b.onclick=()=>go(name,true,s);li.append(b)});list.append(li)}
   const today=make('button',c.today,'today');today.onclick=()=>go('',false);sheet.replaceChildren(head,make('p',c.tip),list,today);
  }
  button.onclick=()=>{draw();sheet.showModal()};sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});

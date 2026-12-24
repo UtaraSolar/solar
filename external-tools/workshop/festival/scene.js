@@ -95,10 +95,13 @@ const DAY = [[0, '#070c18', '#0f1a2c', '#5f74b8', '#4a78b8', '#7a6fc0'], [5.6, '
 // 31 December: the last day of the year runs from morning to its last dusk, then into the countdown night.
 const EVE = [[0, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [5.6, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [7.4, '#141a3c', '#43274a', '#ff8a5e', '#ffb56a', '#ff7f9e'], [12, '#121c44', '#2f2a5c', '#ffb56a', '#ffc765', '#c58aff'], [17, '#161a44', '#4a2850', '#ff9a5e', '#ffc765', '#ff7f9e'], [18.9, '#1a1440', '#5e2446', '#ff6a4a', '#ffa45c', '#e8609a'], [21, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], [24, '#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e']].map(([h, ...c]) => [h, ...c.map(hex)]);
 const FIXED = Object.fromEntries(Object.entries({ countdown: ['#0a0d2a', '#23123f', '#6a3fb0', '#ffc765', '#ff7f9e'], cny: ['#24070f', '#430d17', '#b3262e', '#ffc267', '#ff6a4a'], raya: ['#031a22', '#07362f', '#0f7a5c', '#ffd98a', '#63e0b0'], merdeka: ['#080e30', '#24123c', '#c22a40', '#ff6a6e', '#6f92ff'], midautumn: ['#0a1236', '#1f2354', '#8f86d8', '#ffe2a0', '#a9c4ff'], haji: ['#06182a', '#123c50', '#e0955a', '#ffcf92', '#6fb6c8'], wesak: ['#170c30', '#3f2462', '#d07aa8', '#ffe0b4', '#c79aff'] }).map(([k, v]) => [k, v.map(hex)]));
+const weekday = () => typeof weekMoment === 'function' ? weekMoment() : null;
+const WEEK = Object.fromEntries(Object.entries({ sat: ['#1a1c34', '#4a2c30', '#ff9a4f', '#ffc765', '#ff8a6a'], off: ['#1c1436', '#4c2140', '#ff6f6a', '#ffb072', '#c86ad0'], rest: ['#0c2230', '#1d4048', '#58b8a4', '#bfe6b0', '#7fa8e0'], mon: ['#0c1c38', '#183a5c', '#3fb0e0', '#ffd98a', '#58d8c4'] }).map(([k, v]) => [k, v.map(hex)]));
 function colours() {
   if (theme === 'countdown') { const h = window.SpowerNewYear?.eve() ?? -1; if (h > 5.6 && h < 21) return blend(EVE, h); return FIXED.countdown; }
   if (theme !== 'original') return FIXED[theme];
-  return blend(DAY, hour());
+  // Saturday, Sunday and Monday have a light of their own, laid over the hour's colours.
+  const base = blend(DAY, hour()), week = WEEK[weekday()]; return week ? base.map((c, n) => c.map((v, k) => v + (week[n][k] - v) * (n < 2 ? .34 : .55))) : base;
 }
 function blend(DAY, h) {
   const i = DAY.findIndex(k => k[0] > h), a = DAY[i - 1], b = DAY[i], f = (h - a[0]) / (b[0] - a[0]);
@@ -331,10 +334,11 @@ function lines() {
     [pick('心怀感恩', 'With a Grateful Heart', 'Penuh Kesyukuran'), pick('把好的，分给身边的人', 'Share what is good with those around you', 'Kongsi kebaikan dengan mereka di sekeliling')], [pick('一路平安', 'Safe Travels', 'Selamat Jalan'), pick('愿远行的人，都平安回家', 'May every traveller come home safely', 'Semoga setiap musafir pulang dengan selamat')]];
   if (theme === 'wesak') return [[pick('卫塞节快乐', 'Happy Wesak Day', 'Selamat Hari Wesak'), pick('愿你平安自在', 'Peace and ease to you', 'Semoga anda damai dan tenang')],
     [pick('心灯常明', 'A Light Within', 'Cahaya di Hati'), pick('一盏灯，也能照亮别人', 'One small lamp can light the way for others', 'Satu pelita kecil menerangi jalan orang lain')], [pick('莲开自在', 'Like a Lotus', 'Bak Teratai'), pick('心静了，路就清楚', 'A calm mind sees the way', 'Hati yang tenang melihat jalan')]];
-  const h = hour(), hello = h < 5 || h >= 18.5 ? [pick('晚上好', 'Good evening', 'Selamat malam'), pick('今天辛苦了，早点休息', 'Well done today. Rest early', 'Syabas hari ini. Rehat awal')]
+  const week = { sat: [pick('周六好', 'Happy Saturday', 'Selamat hari Sabtu'), pick('今天到 1pm，稳稳收尾', 'Until 1 pm today. Finish strong', 'Hingga 1 petang. Tamat dengan kemas')], off: [pick('放工啦', 'Time to go home', 'Masa pulang'), pick('这周辛苦了，周一见', 'Well done. See you Monday', 'Syabas. Jumpa Isnin')], rest: [pick('周日好好休息', 'Enjoy your Sunday', 'Selamat berehat'), pick('电池要充电，你也是', 'Batteries need charging, and so do you', 'Bateri perlu dicas, anda juga')], mon: [pick('新的一周', 'A fresh week', 'Minggu baharu'), pick('太阳上班了，我们也开始', 'The sun is at work. Let’s begin', 'Matahari sudah bekerja. Jom mula')] }[weekday()];
+  const h = hour(), hello = week ?? (h < 5 || h >= 18.5 ? [pick('晚上好', 'Good evening', 'Selamat malam'), pick('今天辛苦了，早点休息', 'Well done today. Rest early', 'Syabas hari ini. Rehat awal')]
     : h < 12 ? [pick('早上好', 'Good morning', 'Selamat pagi'), pick('新的一天，从阳光开始', 'A new day starts with sunshine', 'Hari baharu bermula dengan cahaya')]
     : h < 14 ? [pick('中午好', 'Good afternoon', 'Selamat tengah hari'), pick('记得吃饭，下午继续', 'Remember to have lunch', 'Jangan lupa makan tengah hari')]
-    : [pick('下午好', 'Good afternoon', 'Selamat petang'), h >= 17 ? pick('收工前，喝口水', 'Have some water before you finish', 'Minum air dahulu sebelum pulang') : pick('今天的阳光，正在变成电', 'Today’s sunshine is becoming power', 'Cahaya hari ini sedang menjadi tenaga')];
+    : [pick('下午好', 'Good afternoon', 'Selamat petang'), h >= 17 ? pick('收工前，喝口水', 'Have some water before you finish', 'Minum air dahulu sebelum pulang') : pick('今天的阳光，正在变成电', 'Today’s sunshine is becoming power', 'Cahaya hari ini sedang menjadi tenaga')]);
   return [hello, [pick('一路有光', 'Light all the way', 'Cahaya sepanjang jalan'), pick('愿你每一单都顺顺利利', 'May every deal go smoothly', 'Semoga setiap urusan berjalan lancar')], [pick('阳光满屋', 'Sunshine at home', 'Cahaya di rumah'), pick('把太阳能带给更多家庭', 'Bringing solar to more families', 'Bawa solar kepada lebih banyak keluarga')]];
 }
 const fonts = {};
