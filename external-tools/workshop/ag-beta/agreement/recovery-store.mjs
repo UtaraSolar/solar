@@ -5,13 +5,15 @@ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const validID=id=>typeof id==='string'&&uuid.test(id);
 const map=(obj)=>obj&&typeof obj==='object'&&!Array.isArray(obj);
 const format='spower-ag-beta', nativeTemplate='2026-09-03';
+// Unsaved work begun on an earlier master stays recoverable; restore() asks before moving it to the current one.
+const earlier=['2026-09-03','2026-11-12'];
 export function recoverable(input,fields,revision){
- if(!input||input.format!==format||input.version!==1||input.template!==nativeTemplate||input.templateRevision!==revision||!map(input.data)||!map(input.changes))throw Error('invalid native recovery snapshot');
+ if(!input||input.format!==format||input.version!==1||input.template!==nativeTemplate||(input.templateRevision!==revision&&!earlier.includes(input.templateRevision))||!map(input.data)||!map(input.changes))throw Error('invalid native recovery snapshot');
  const data=Object.create(null),changes=Object.create(null);
  for(const id of fields){const v=input.data[id]??'';if(typeof v!=='string'||v.length>10000)throw Error('recovery field exceeds limit');data[id]=v;}
  if(!['hybrid','string','micro'].includes(data.systemType))throw Error('invalid inverter type');
  for(const [k,v] of Object.entries(input.changes)){if(!/^p\d{1,4}$/.test(k)||typeof v!=='string'||v.length>20000)throw Error('invalid clause edit');changes[k]=v;}
- const snapshot={format,version:1,template:nativeTemplate,templateRevision:revision,data,changes};
+ const snapshot={format,version:1,template:nativeTemplate,templateRevision:input.templateRevision,data,changes};
  if(JSON.stringify(snapshot).length>270000)throw Error('recovery exceeds local limit');
  return snapshot;
 }

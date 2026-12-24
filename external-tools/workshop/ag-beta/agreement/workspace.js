@@ -319,7 +319,7 @@ function review(){
 async function restore(raw,{recoveryChoice=false,canApply=()=>true}={}){
  if(!raw||raw.format!=='spower-ag-beta'||raw.version!==1||raw.template!=='2026-09-03')throw Error(tr('不是受支持的 AG 草稿；不同母版的草稿不会混用。','Unsupported AG draft. Drafts from different templates are not mixed.'));
  const draftRevision=raw.templateRevision||raw.data?.agreementTemplateVersion||'2026-09-03',currentRevision=window.AGTemplateRevision||'2026-09-03';
- if(!['2026-09-03',currentRevision].includes(draftRevision))throw Error(tr('该草稿使用不同的母版修订版本，请先核对。','This draft uses a different template revision. Review it before proceeding.'));
+ if(!['2026-09-03','2026-11-12',currentRevision].includes(draftRevision))throw Error(tr('该草稿使用不同的母版修订版本，请先核对。','This draft uses a different template revision. Review it before proceeding.'));
  if(!raw.data||typeof raw.data!=='object'||Array.isArray(raw.data))throw Error('Invalid draft data');
  const d={};
  for(const [id]of schema){const v=raw.data[id]??'';if(typeof v!=='string'||v.length>10000)throw Error('Invalid field: '+id);d[id]=v;}
@@ -327,7 +327,7 @@ async function restore(raw,{recoveryChoice=false,canApply=()=>true}={}){
  const nextChanges=await AGClauses.clean(raw.changes??{});
  const corrected=window.AGDraftSafety.review({...raw,changes:nextChanges});
  if(corrected.length&&!confirm(tr('旧草稿的自定义条款包含已修正的旧文字：\n','This draft contains older custom clause wording:\n')+corrected.map(item=>curLang==='en'?item.en:item.zh).join('\n')+tr('\n不会自动覆盖你的条款。继续载入后，请在自定义条款中逐项核对或恢复对应原文；生成前仍需确认。原保存草稿不会被修改。是否继续？','\nYour clauses will not be overwritten automatically. Review or reset the corresponding custom paragraphs after loading, then confirm before generation. The saved draft stays unchanged. Continue?')))return false;
- if(draftRevision!==currentRevision&&!confirm(tr('此草稿来自 '+draftRevision+' 母版。继续将使用 '+currentRevision+' 新母版；第 1.4 条的标准安装材料描述已更新。自定义段落仍会优先采用，请重新核对后生成。原保存记录不会被修改。是否继续？','This draft uses template '+draftRevision+'. Continuing will use the updated '+currentRevision+' template with revised standard installation materials in clause 1.4. Custom paragraphs still override the master; review them before generation. The saved record stays unchanged. Continue?')))return false;
+ if(draftRevision!==currentRevision&&!confirm(tr('此草稿来自 '+draftRevision+' 母版。继续将使用 '+currentRevision+' 新母版；'+(draftRevision==='2026-09-03'?'第 1.4 条的标准安装材料描述已更新，':'')+'签名页新增客户授权公司代办太阳能申请的声明。自定义段落仍会优先采用，请重新核对后生成。原保存记录不会被修改。是否继续？','This draft uses template '+draftRevision+'. Continuing will use the updated '+currentRevision+' template'+(draftRevision==='2026-09-03'?', which revises the standard installation materials in clause 1.4 and':', which')+' adds the customer\'s authorisation for the solar application on the signing page. Custom paragraphs still override the master; review them before generation. The saved record stays unchanged. Continue?')))return false;
  if(!recoveryChoice&&!confirm(tr('载入将替换当前表单和条款草稿，是否继续？','Replace the current form and clause draft?')))return false;
  if(!canApply())return false;
  recovery?.boundary();populate(d);changes=nextChanges;dirty=false;pdfCache=null;go(0);language();notice('草稿已载入，请核对签署人及条款。','Draft loaded. Review the signer and clause changes.');
@@ -414,14 +414,14 @@ function initialise(){
  AGClauses.entries().then(list=>{clauses=list;for(const s of new Set(list.map(c=>c.section))){const o=text('option',s);o.value=s;$('clauseSection').append(o);}renderClauses();}).catch(e=>{$('clauses').textContent=e.message;});
 }
 initialise();
-void import('./recovery-ui.mjs?v=promote30-1').then(({mountRecovery})=>{
+void import('./recovery-ui.mjs?v=20261224-auth1').then(({mountRecovery})=>{
  recovery=mountRecovery({getSnapshot:snapshot,fields:schema.map(s=>s[0]).concat(['agreementTemplateVersion','apStorageMode']),
   revision:window.AGTemplateRevision||'2026-09-03',replace:(raw,canApply)=>restore(raw,{recoveryChoice:true,canApply}),go,
   resetForIdentity:()=>{dirty=false;document.documentElement.style.visibility='hidden';location.replace(location.href);},
   getStep:()=>document.body.classList.contains('reviewing')?4:step,dirty:()=>dirty,tr});
  if(dirty)recovery?.queue();
 }).catch(()=>{});
-void import('./workbench.mjs?v=20261221-ag-visitor2').then(({mountWorkbench})=>{
+void import('./workbench.mjs?v=20261224-auth1').then(({mountWorkbench})=>{
  workbench=mountWorkbench({getData:data,getSnapshot:snapshot,onManualSaved:()=>recovery?.manualSaved(),getIssues:()=>AGLocalCheck.inspect(data(),Object.keys(changes).length),focusField:focusIssue,restoreSnapshot:restore,labels:(id,english)=>schema.find(s=>s[0]===id)?.[english?3:2]||(id==='clauses'?(english?'Custom clauses':'自定义条款'):id),notice:value=>$('status').textContent=value});
  const remove=$('deleteDraft');remove.dataset.cn='管理／删除草稿';remove.dataset.en='Manage / delete drafts';remove.textContent=tr(remove.dataset.cn,remove.dataset.en);
 }).catch(()=>console.warn('Workbench unavailable; existing agreement controls remain available.'));

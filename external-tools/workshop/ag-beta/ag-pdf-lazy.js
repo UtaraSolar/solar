@@ -2,7 +2,7 @@
 // Load them after the form is usable; every PDF entry point waits for them.
 (()=>{
   const base=new URL('.',document.currentScript.src);
-  const files=['vendor/pdf-lib.min.js','vendor/fontkit.umd.min.js','ag-pdf-template-20261112.js?v=20261124'];
+  const files=['vendor/pdf-lib.min.js','vendor/fontkit.umd.min.js','ag-pdf-template-20261224.js?v=1'];
   const done=new Set();let pending;
   const load=file=>done.has(file)?Promise.resolve():new Promise((resolve,reject)=>{
     const el=document.createElement('script');el.src=new URL(file,base);el.async=true;

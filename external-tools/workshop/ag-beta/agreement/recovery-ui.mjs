@@ -1,5 +1,5 @@
 
-import {RECOVERY,createRecoveryStore,recoverable,useful} from './recovery-store.mjs?v=20261221-ag-visitor2';
+import {RECOVERY,createRecoveryStore,recoverable,useful} from './recovery-store.mjs?v=20261224-auth1';
 const enabled=()=>parent!==window&&location.pathname.startsWith('/ag-beta/agreement/')&&
  ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
 function verifiedParent(){

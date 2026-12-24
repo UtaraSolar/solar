@@ -1,5 +1,5 @@
 import {createDocumentProgress,explainIssue,validCalendarDate} from './workflow-model.mjs';
-import {createDraftLibrary,copyForNewCustomer} from './draft-library.mjs';
+import {createDraftLibrary,copyForNewCustomer} from './draft-library.mjs?v=20261224-auth1';
 
 export function mountWorkbench({getData,getSnapshot,getIssues,focusField,restoreSnapshot,labels,notice,onManualSaved=()=>{}}){
  const en=()=>document.documentElement.lang==='en',tr=(zh,english)=>en()?english:zh;
