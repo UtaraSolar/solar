@@ -9,3 +9,5 @@
 
 /* The agreement tool hides the bottom bar, so it uses the full height on phones. */
 #v3[data-workshop-ready] body[data-active-tool=ag] .workspace-host:not([hidden]){bottom:0!important}
+@media(max-width:700px){html.has-app-shell .app-tabbar:has([data-shell-page=ag]){grid-template-columns:repeat(6,minmax(0,1fr))!important}html.has-app-shell .app-tabbar span{white-space:nowrap}}
+@media(max-width:380px){html.has-app-shell .app-tabbar:has([data-shell-page=ag]) button span{font-size:10px;letter-spacing:-.25px}}

@@ -20,7 +20,10 @@ export function recoverable(input,fields,revision){
 export function useful(snapshot){
  return Object.keys(snapshot.changes).length>0||Object.entries(snapshot.data).some(([k,v])=>!['agreementTemplateVersion','systemType','apStorageMode','agreeDateIso'].includes(k)&&v.trim().length>0);
 }
-export function createRecoveryStore({storage,fields,revision,clock=()=>Date.now()}){
+/** A signed-in colleague's copies live under their own space on this device, apart from visitors and other accounts. */
+export const memberPrefix=space=>/^[0-9a-f]{16}$/.test(space||'')?'spower-workshop-ag-member-recovery-v1:'+space+':':null;
+// keepNewest: drop the oldest copy when full instead of refusing to save.
+export function createRecoveryStore({storage,fields,revision,clock=()=>Date.now(),prefix=PREFIX,max=RECOVERY.max,keepNewest=false}){
  const clean=value=>recoverable(value,fields,revision);
  const readRaw=(raw,id)=>{if(typeof raw!=='string'||raw.length>280000)throw Error('invalid recovery encoding');
   const r=JSON.parse(raw),now=clock();
@@ -28,12 +31,12 @@ export function createRecoveryStore({storage,fields,revision,clock=()=>Date.now(
   if(now-r.savedAt>=RECOVERY.ttl)return null;
   return {...r,snapshot:clean(r.snapshot)};
  };
- const key=id=>{if(!validID(id))throw Error('invalid recovery id');return PREFIX+id};
+ const key=id=>{if(!validID(id))throw Error('invalid recovery id');return prefix+id};
  function entries(){
-  const keys=[];for(let i=0,n=storage.length;i<n;i++){const k=storage.key(i);if(k?.startsWith(PREFIX)&&validID(k.slice(PREFIX.length)))keys.push(k)}
+  const keys=[];for(let i=0,n=storage.length;i<n;i++){const k=storage.key(i);if(k?.startsWith(prefix)&&validID(k.slice(prefix.length)))keys.push(k)}
   const data=[];let invalid=0;
   for(const k of keys){const raw=storage.getItem(k);if(raw===null)continue;
-   try{const v=readRaw(raw,k.slice(PREFIX.length));if(v)data.push(v);else if(storage.getItem(k)===raw)storage.removeItem(k);}catch{invalid++;}
+   try{const v=readRaw(raw,k.slice(prefix.length));if(v)data.push(v);else if(storage.getItem(k)===raw)storage.removeItem(k);}catch{invalid++;}
   }
   return {data:data.sort((a,b)=>b.savedAt-a.savedAt),invalid};
  }
@@ -46,7 +49,7 @@ export function createRecoveryStore({storage,fields,revision,clock=()=>Date.now(
    if(!validID(writer)||![0,1,2,3,4].includes(step))throw Error('invalid writer');
    const k=key(id),old=storage.getItem(k);
    if(old){const known=readRaw(old,id);if(known&&known.writer!==writer)throw Error('another editor owns recovery');}
-   else if(entries().data.length>=RECOVERY.max)throw Error('all recovery slots in use');
+   else{const kept=entries().data;if(kept.length>=max){if(!keepNewest)throw Error('all recovery slots in use');for(const r of kept.slice(max-1))storage.removeItem(key(r.id));}}
    const item={version:1,id,writer,savedAt:clock(),step,snapshot:clean(snapshot)},raw=JSON.stringify(item);
    storage.setItem(k,raw);
    if(storage.getItem(k)!==raw)throw Error('unable to verify saved recovery');

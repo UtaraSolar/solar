@@ -2,7 +2,7 @@ const root = document.documentElement;
 const hero = document.querySelector('main .hero');
 const grid = document.querySelector('main > .grid');
 const support = document.querySelector('#support-tools')?.parentElement;
-const rank=['quotation','card','roi','ag','energy','snapdoc'];const cards = [...document.querySelectorAll('main .grid .card')].sort((a,b)=>rank.indexOf(a.querySelector('[data-tool]').dataset.tool)-rank.indexOf(b.querySelector('[data-tool]').dataset.tool));
+const rank=['quotation','ag','card','roi','energy','snapdoc'];const cards = [...document.querySelectorAll('main .grid .card')].sort((a,b)=>rank.indexOf(a.querySelector('[data-tool]').dataset.tool)-rank.indexOf(b.querySelector('[data-tool]').dataset.tool));
 const t = window.myText;
 const library = document.createElement('section');
 library.className = 'tool-library';
@@ -97,7 +97,7 @@ library.querySelector('.library-empty').after(reset);
 function refreshReset(){reset.hidden=library.querySelector('.library-empty').hidden;reset.textContent=t('查看全部工具','Show all tools')}
 new MutationObserver(refreshReset).observe(library.querySelector('.library-empty'),{attributes:true,childList:true});refreshReset();
 
-import {mount} from './account.mjs?v=300'
+import {mount} from './account.mjs?v=names1'
 const account=mount({
  lang:()=>root.dataset.locale||'zh',
  apply(list,language,reset,ready){

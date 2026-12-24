@@ -13,7 +13,9 @@ export function mount({apply,lang,guest}) {
  let invite, review=null; let user=null,active=false,api,auth,db,watch=[],pending=false,busy=false,ready=false,err='',version=0
  const tr=window.myText
  // AG's visitor recovery may only use our confirmed session state. The
- // browser-local signal contains no UID, email, credential or cloud data.
+ // browser-local signal contains no UID, email, credential or cloud data. For a
+ // member it names a private space, so accounts on one device keep separate copies.
+ const agSpace=id=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of 'spower-ag:'+id){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0');};
  const agScopeEnabled=window===top&&['/','/index.html'].includes(location.pathname)&&
   ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
  let agIdentity,agRevision=0;
@@ -23,7 +25,7 @@ export function mount({apply,lang,guest}) {
   if(!agScopeEnabled)return;
   if(identity!==undefined){if(agIdentity!==undefined&&agIdentity!==identity)++agRevision;agIdentity=identity;}
   if(agScope.mode===mode&&agScope.generation===agRevision)return;
-  agScope=Object.freeze({mode,generation:agRevision});
+  agScope=Object.freeze({mode,generation:agRevision,...(mode==='member'&&agIdentity?{space:agSpace(agIdentity)}:{})});
   document.dispatchEvent(new Event('spower-workshop-ag-scope'));
  }
  const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev'].includes(location.origin)&&['/','/index.html'].includes(location.pathname)
