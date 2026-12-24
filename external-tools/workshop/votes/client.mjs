@@ -1,6 +1,6 @@
 /* The voting card on the home page and the panel behind it. Guests may vote; this device is remembered by a random number, nothing else. */
 import {language} from '../notice-client.mjs?library=1';
-import {ICON,date,drawBar,drawChoices,drawLine,drawResult,dress,make,remaining,say,text,winners} from './view.mjs?v=1';
+import {ICON,date,drawBar,drawChoices,drawLine,drawResult,dress,glide,make,remaining,say,text,winners} from './view.mjs?v=2';
 const LIVE='https://spower-update-voting.weiqianchan33.workers.dev',TEST='https://spower-update-voting-beta.weiqianchan33.workers.dev';
 export const VOTE_API=location.hostname==='workshop-beta.spower-tools.pages.dev'?TEST:LIVE;
 const KEY='spower-update-vote-v1',DAY=864e5,isID=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/i.test(x);
@@ -23,7 +23,7 @@ function boot(host){
   card.replaceChildren(drawBar({...o,open:openTray}))}
  function openTray(){
   if(tray)return;const L=language();tray=make('dialog','tray sheet');const head=make('header'),x=make('button','x'),list=make('div','list');tray.setAttribute('aria-label',say('ideas',L));x.type='button';x.innerHTML=ICON.x;x.setAttribute('aria-label',say('close',L));x.onclick=()=>tray.close();head.append(make('h2','',say('ideas',L)),x);tray.append(head,list);tray.list=list;
-  tray.onclick=e=>{if(e.target===tray)tray.close()};tray.onclose=()=>{tray.remove();tray=null;drawCard()};layer.append(tray);fill();tray.showModal();if(Date.now()-got>3e4)load()}
+  tray.onclick=e=>{if(e.target===tray)tray.close()};tray.onclose=()=>{tray.remove();tray=null;drawCard()};layer.append(tray);glide(tray,head);fill();tray.showModal();if(Date.now()-got>3e4)load()}
  function fill(message,bad){
   if(!tray||!data)return;const L=language(),list=tray.list,at=list.scrollTop,r=data.round,kids=[];
   if(isOpen()){

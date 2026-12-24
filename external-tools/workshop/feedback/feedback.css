@@ -1,0 +1,8 @@
+:root{color-scheme:dark}html{background:#0b1216}
+body{margin:0;min-height:100dvh;color:#f6efe2;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+#feedback-page{box-sizing:border-box;width:min(640px,100%);margin:auto;padding:max(16px,env(safe-area-inset-top)) 18px 0}
+#feedback-page>header{display:flex;align-items:center;gap:12px;padding:0 6px 14px;border-bottom:1px solid color-mix(in srgb,var(--glint,#ffd98a) 30%,transparent);margin-bottom:14px}
+#back{display:grid;place-items:center;min-width:44px;min-height:44px}#back img{display:block;height:44px;width:auto}
+#title{flex:1;font-size:21px;margin:0;color:#fff6e4}#langs{display:flex;gap:2px}#langs button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:none;color:#d8d2c4;font:600 14px system-ui;cursor:pointer}#langs button[aria-pressed=true]{background:#ffffff1c;color:#fff}
+#feedback-page :is(a,button):focus-visible{outline:3px solid var(--glint,#ffd98a);outline-offset:2px;border-radius:10px}
+html.framed #feedback-page{padding-top:4px}html.framed #back{display:none}

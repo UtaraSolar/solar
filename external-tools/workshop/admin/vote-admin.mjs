@@ -1,6 +1,6 @@
 /* The voting console: the running vote on top, then ideas by where they stand. Each idea is saved by itself. */
 import {VOTE_API} from '../votes/client.mjs?library=1';
-import {date,dress,drawBar,drawChoices,drawResult,remaining,say,text,winners} from '../votes/view.mjs?v=1';
+import {date,dress,drawBar,drawChoices,drawResult,remaining,say,text,winners} from '../votes/view.mjs?v=2';
 const en=()=>document.documentElement.lang.startsWith('en'),t=(zh,e)=>en()?e:zh,L=()=>en()?'en':'zh',DAY=864e5;
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(k in e&&typeof v!=='string')e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const k of kids.flat())if(k!=null&&k!==false)e.append(k);if(tag==='button'&&!p?.type)e.type='button';return e};
 const nice=v=>new Date(v).toLocaleString(en()?'en-MY':'zh-CN',{timeZone:'Asia/Kuala_Lumpur',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),toMY=v=>new Date(Date.parse(v)+288e5).toISOString().slice(0,16),fromMY=v=>{const d=Date.parse(v+':00+08:00');return Number.isFinite(d)?new Date(d).toISOString():null};

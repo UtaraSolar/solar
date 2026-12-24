@@ -1,7 +1,7 @@
 /* Reads the published notices and decides which one to show, where and how often.
    Home: one bar at most. The rest wait in the notice box behind the bell. Inside a tool only important ones speak up, in a small card under the bell.
    "Please read" opens once as a window and is done when "Got it" is pressed. A read notice is remembered on this device by id and revision. */
-import {CSS,ICON,dress,drawBar,drawItem,drawMust,drawPop,levelOf,make,say} from './notices/view.mjs?v=1';
+import {CSS,ICON,dress,drawBar,drawItem,drawMust,drawPop,glide,levelOf,make,say} from './notices/view.mjs?v=2';
 const LIVE='https://spower-announcements.weiqianchan33.workers.dev',TEST='https://spower-announcements-beta.weiqianchan33.workers.dev';
 export const NOTICE_API=location.hostname==='workshop-beta.spower-tools.pages.dev'?TEST:LIVE;
 export const noticeCSS=CSS;
@@ -32,7 +32,7 @@ function boot(){
   part(say('unread',lang),unread,{fresh:true});part(say('read',lang),live().filter(n=>!newIds.has(n.id)),{});part(say('past',lang),past,{past:true});
   if(!list.children.length)list.append(make('p','empty',say(good?'none':'offline',lang)));
   all.onclick=()=>{fresh().forEach(setRead);list.querySelectorAll('.item.new').forEach(d=>d.classList.replace('new','old'));sync()};
-  const sync=()=>{foot.hidden=!fresh().length;badge()};foot.append(all);tray.append(head,list,foot);over.append(tray);tray.onclick=e=>{if(e.target===tray&&(e.clientX||e.clientY)){const r=tray.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)tray.close()}};tray.onclose=()=>{tray.remove();tray=null;draw();bell?.focus({preventScroll:true})};tray.showModal();sync();if(first)list.querySelector('.item[open]')?.scrollIntoView({block:'nearest'})}
+  const sync=()=>{foot.hidden=!fresh().length;badge()};foot.append(all);tray.append(head,list,foot);over.append(tray);glide(tray,head);tray.onclick=e=>{if(e.target===tray&&(e.clientX||e.clientY)){const r=tray.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)tray.close()}};tray.onclose=()=>{tray.remove();tray=null;draw();bell?.focus({preventScroll:true})};tray.showModal();sync();if(first)list.querySelector('.item[open]')?.scrollIntoView({block:'nearest'})}
  function badge(){if(!bell)return;const n=fresh().length,i=bell.querySelector('i'),lang=language();i.hidden=!n;i.textContent=n>9?'9+':n;bell.setAttribute('aria-label',say('box',lang)+(n?' · '+say('newCount',lang,n):''));bell.title=say('box',lang)}
  function ring(){if(bell)return;const slot=document.getElementById('vactions');if(!slot)return;bell=document.createElement('button');bell.type='button';bell.id='notice-bell';bell.innerHTML=ICON.bell+'<i hidden></i>';bell.setAttribute('aria-haspopup','dialog');bell.onclick=()=>openTray();slot.prepend(bell);badge()}
  /* A window may open only when nothing else has the screen and nobody is typing. */
@@ -40,7 +40,7 @@ function boot(){
  function draw(){
   ring();badge();if(tray)return;const lang=language(),list=fresh().filter(here),home=place()==='centre';
   const window_=home?list.find(n=>levelOf(n)==='must'):null;
-  if(window_&&!must&&calm()){must=drawMust(window_,{lang,done:n=>{const d=must;must=null;d.close();d.remove();read(n)}});over.append(must);must.showModal()}
+  if(window_&&!must&&calm()){must=drawMust(window_,{lang,more:list.filter(n=>levelOf(n)==='must').length-1,done:n=>{const d=must;d.onclose=()=>{d.remove();must=null;read(n)};d.close()}});over.append(must);must.showModal()}
   const inline=shell?home:true,top=inline?list.find(n=>levelOf(n)!=='must'&&(levelOf(n)==='important'||!quiet)):null,more=top?fresh().length-1:0,sign=top?[top.id,top.revision,more,lang].join():'';
   if(sign!==shownBar){shownBar=sign;bar.replaceChildren();host.hidden=!top;document.documentElement.classList.toggle('notice-on',!!top);if(top)bar.append(drawBar(top,{lang,more,open:openTray,close:n=>{if(levelOf(n)==='normal'){quiet=true;try{sessionStorage.setItem('spower-notice-quiet','1')}catch{}}read(n)}}));document.dispatchEvent(new CustomEvent('spower-active-notice',{detail:{id:top?.id||null}}))}
   const loud=(shell?!home:true)?list.find(n=>levelOf(n)==='must'||shell&&levelOf(n)==='important'):null,mark=loud?[loud.id,loud.revision,lang,!!bell].join():'';

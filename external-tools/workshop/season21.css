@@ -153,3 +153,5 @@ html:is(#v3,#tool3,html):is([data-season=countdown],[data-season=cny],[data-seas
 @media screen and (min-width:781px){html#v3#v3[data-workshop-ready]:is([data-season=merdeka],[data-season=midautumn]) body{
  & #vscene{min-height:clamp(268px,22.5vw,336px);padding-bottom:62px}
  & #vgift{top:auto!important;bottom:14px!important;right:auto!important;left:4.05%!important}}}
+/* The small picture in the head of every side panel (notices/view.mjs). Other seasons use --art. */
+@media screen{html:is([data-season=christmas],[data-workshop-season=christmas],[data-ag-sample-season=christmas]){--panel-art:url(/festival/art/panel-christmas.svg)}html:is([data-season=original],[data-workshop-season=original]){--panel-art:url(/festival/art/panel-sun.svg)}}
