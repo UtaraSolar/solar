@@ -1,7 +1,7 @@
 /* Reads the published notices and decides which one to show, where and how often.
    Home: one bar at most. The rest wait in the notice box behind the bell. Inside a tool only important ones speak up, in a small card under the bell.
    "Please read" opens once as a window and is done when "Got it" is pressed. A read notice is remembered on this device by id and revision. */
-import {CSS,ICON,dress,drawBar,drawItem,drawMust,drawPop,glide,levelOf,make,say} from './notices/view.mjs?v=2';
+import {CSS,ICON,dress,drawBar,drawItem,drawMust,drawPop,glide,levelOf,make,say} from './notices/view.mjs?v=3';
 const LIVE='https://spower-announcements.weiqianchan33.workers.dev',TEST='https://spower-announcements-beta.weiqianchan33.workers.dev';
 export const NOTICE_API=location.hostname==='workshop-beta.spower-tools.pages.dev'?TEST:LIVE;
 export const noticeCSS=CSS;

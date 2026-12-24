@@ -44,6 +44,6 @@
   const today=make('button',c.today,'today');today.onclick=()=>go('',false);sheet.replaceChildren(head,make('p',c.tip),list,today);
  }
  button.onclick=()=>{draw();sheet.showModal()};sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
- const start=()=>{document.head.append(style);document.body.append(button,sheet);draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']})};
+ const start=()=>{document.head.append(style);document.body.append(button,sheet);import('/notices/demo.mjs?v=1').then(m=>m.mountDemo()).catch(()=>{});draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']})};
  document.body?start():document.addEventListener('DOMContentLoaded',start);
 })();

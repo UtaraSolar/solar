@@ -1,5 +1,5 @@
 /* How voting looks. The home page and the admin preview draw with the same functions. */
-import {CSS as BASE,glide,make,words} from '../notices/view.mjs?v=2';
+import {CSS as BASE,glide,make,words} from '../notices/view.mjs?v=3';
 export {glide,make,words};
 const W={
  open:['投票进行中','Voting is open','Undian dibuka'],vote:['去投票','Vote now','Undi sekarang'],yours:['您投了','You voted for','Anda mengundi'],change:['看票数、改票','See votes or change','Lihat undian / tukar'],

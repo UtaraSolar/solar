@@ -1,8 +1,8 @@
 /* The feedback form. The home page panel and the page at /feedback/ draw the same form.
    The service knows four tools and three kinds; a finer tool name and the device line travel inside the text
    as "【…】" on the first line and "—— …" on the last, and the console (admin/feedback-admin.mjs) reads them back. */
-import {CSS as BASE,make} from '../notices/view.mjs?v=2';
-export {glide,make} from '../notices/view.mjs?v=2';
+import {CSS as BASE,make} from '../notices/view.mjs?v=3';
+export {glide,make} from '../notices/view.mjs?v=3';
 const API='https://spower-tools-rates.weiqianchan33.workers.dev/api/feedback',TEST=location.hostname==='workshop-beta.spower-tools.pages.dev',KEPT='spower:feedback-draft';
 const W={
  title:['意见反馈','Feedback','Maklum balas'],lead:['写给我们，每一条都会看。','Write to us. We read every one.','Tulis kepada kami. Setiap satu dibaca.'],

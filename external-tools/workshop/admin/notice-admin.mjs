@@ -1,6 +1,6 @@
 /* The announcement console. One notice is written, previewed, published and withdrawn by itself. */
 import {NOTICE_API} from '../notice-client.mjs?library=1';
-import {TOOLS,dress,drawBar,drawItem,drawMust,drawPop,words} from '../notices/view.mjs?v=2';
+import {TOOLS,dress,drawBar,drawItem,drawMust,drawPop,words} from '../notices/view.mjs?v=3';
 const en=()=>document.documentElement.lang.startsWith('en'),t=(zh,e)=>en()?e:zh,ALL=Object.keys(TOOLS),DAY=864e5,HELD='spower-notice-writing';
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(k in e&&typeof v!=='string')e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const k of kids.flat())if(k!=null&&k!==false)e.append(k);if(tag==='button'&&!p?.type)e.type='button';return e};
 const toMY=iso=>iso?new Date(Date.parse(iso)+288e5).toISOString().slice(0,16):'',fromMY=v=>{const d=Date.parse(v+':00+08:00');return Number.isFinite(d)?new Date(d).toISOString():null};
