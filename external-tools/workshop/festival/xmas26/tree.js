@@ -351,7 +351,7 @@ function home() {
       id = requestAnimationFrame(loop); return;
     }
     // A slow drift looks the same at 30 frames and costs half as much.
-    if (now - last > 31) { last = now; paint(clock(), 1); if (show && seen) show.draw(Math.max(6, (now - epoch) / 1000), 1); canvas.classList.add('on'); }
+    if (now - last > 31) { last = now; paint(clock(), 1); if (now - epoch < 6e3) epoch = now - 6e3; if (show && seen) show.draw((now - epoch) / 1000, 1); canvas.classList.add('on'); }
     else { id = requestAnimationFrame(loop); return; }
     if (!lite()) id = requestAnimationFrame(loop);
   };

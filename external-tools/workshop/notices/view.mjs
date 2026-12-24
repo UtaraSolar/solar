@@ -4,7 +4,7 @@ const W={
  notice:['公告','Notice','Pengumuman'],important:['重要','Important','Penting'],must:['必读','Please read','Wajib baca'],festival:['节日祝福','Greetings','Ucapan'],
  view:['查看','View','Lihat'],close:['关闭','Close','Tutup'],got:['知道了','Got it','Faham'],later:['稍后','Later','Kemudian'],next:['知道了，看下一条','Got it, next one','Faham, seterusnya'],box:['公告箱','Notices','Peti pengumuman'],
  unread:['未读','Unread','Belum dibaca'],read:['已读','Read','Sudah dibaca'],past:['以前的公告','Earlier notices','Pengumuman terdahulu'],all:['全部标为已读','Mark all as read','Tanda semua dibaca'],
- none:['现在没有公告。','No notices right now.','Tiada pengumuman buat masa ini.'],more:['还有 # 条','# more','# lagi'],source:['官方日历','Official calendar','Kalendar rasmi'],offline:['暂时读不到公告，请稍后再看。','Notices cannot be loaded right now. Try again later.','Pengumuman tidak dapat dimuatkan sekarang. Cuba lagi nanti.'],
+ none:['现在没有公告。','No notices right now.','Tiada pengumuman buat masa ini.'],more:['还有 # 条','# more','# lagi'],offline:['暂时读不到公告，请稍后再看。','Notices cannot be loaded right now. Try again later.','Pengumuman tidak dapat dimuatkan sekarang. Cuba lagi nanti.'],
  today:['今天','Today','Hari ini'],yesterday:['昨天','Yesterday','Semalam'],newCount:['# 条未读公告','# unread notices','# pengumuman belum dibaca']};
 export const say=(k,lang,n)=>W[k][lang==='ms'?2:lang==='en'?1:0].replace('#',n);
 /* Chinese is always there. Malay falls back to English first, then Chinese. */
@@ -75,7 +75,7 @@ export function drawMust(n,{lang,done,more=0}){
  const d=make('dialog','mustbox must'),box=make('div','in'),acts=make('div','acts'),ok=make('button','btn gold',say(more?'next':'got',lang)),h=make('h2','',words(n.title,lang));d.setAttribute('aria-label',words(n.title,lang));ok.onclick=()=>done?.(n);d.oncancel=e=>e.preventDefault();const a=linkOf(n,lang,done);if(a)acts.append(a);acts.append(ok);box.append(icon(n),make('span','tag',say('must',lang)),h,rich(words(n.body,lang)));d.append(box,acts);sprinkle(d);return glide(d)}
 export function drawItem(n,{lang,fresh=false,open=false,past=false,onread,go}){
  const d=make('details','item '+classOf(n)+(fresh?' new':' old')),s=make('summary'),t=make('span'),m=make('span','meta'),c=make('span','chev'),body=make('div','txt');m.append(make('span','tag',say(tagOf(n),lang)),document.createTextNode(when(past?n.endAt:n.startAt,lang)));t.append(m,make('b','',words(n.title,lang)));c.innerHTML=ICON.arrow;s.append(icon(n),t,c);body.append(rich(words(n.body,lang)));
- const acts=make('div','acts'),a=past?null:linkOf(n,lang,go);if(a)acts.append(a);if(n.source){const o=make('a','btn',say('source',lang));o.href=n.source;o.target='_blank';o.rel='noopener noreferrer';acts.append(o)}if(acts.children.length)body.append(acts);d.append(s,body);d.open=open;d.ontoggle=()=>{if(d.open)onread?.(n,d)};return d}
+ const acts=make('div','acts'),a=past?null:linkOf(n,lang,go);if(a)acts.append(a);if(acts.children.length)body.append(acts);d.append(s,body);d.open=open;d.ontoggle=()=>{if(d.open)onread?.(n,d)};return d}
 /* Every panel leaves the way it came: Esc, the button, a tap outside, or a pull down on a phone. d.close() works as before, a moment later. */
 export function glide(d,handle){
  const shut=v=>{d.classList.remove('going');d.style.translate='';if(d.open)HTMLDialogElement.prototype.close.call(d,v)};let timer=0;
