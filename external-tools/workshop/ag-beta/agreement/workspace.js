@@ -414,7 +414,7 @@ function initialise(){
  AGClauses.entries().then(list=>{clauses=list;for(const s of new Set(list.map(c=>c.section))){const o=text('option',s);o.value=s;$('clauseSection').append(o);}renderClauses();}).catch(e=>{$('clauses').textContent=e.message;});
 }
 initialise();
-void import('./recovery-ui.mjs?v=20261224-member1').then(({mountRecovery})=>{
+void import('./recovery-ui.mjs?v=20261225-cloud1').then(({mountRecovery})=>{
  recovery=mountRecovery({getSnapshot:snapshot,fields:schema.map(s=>s[0]).concat(['agreementTemplateVersion','apStorageMode']),
   revision:window.AGTemplateRevision||'2026-09-03',replace:(raw,canApply)=>restore(raw,{recoveryChoice:true,canApply}),go,
   resetForIdentity:()=>{dirty=false;document.documentElement.style.visibility='hidden';location.replace(location.href);},

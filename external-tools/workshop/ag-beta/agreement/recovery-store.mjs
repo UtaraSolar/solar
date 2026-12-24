@@ -55,6 +55,14 @@ export function createRecoveryStore({storage,fields,revision,clock=()=>Date.now(
    if(storage.getItem(k)!==raw)throw Error('unable to verify saved recovery');
    return item;
   },
+  // A copy made on another device of the same account. The newer one stays; it is checked like any local record.
+  adopt(raw){
+   const id=JSON.parse(raw)?.id,k=key(id),r=readRaw(raw,id);if(!r)return false;
+   let old=null;try{old=readRaw(storage.getItem(k)??'',id);}catch{}
+   if(old&&old.savedAt>=r.savedAt)return false;
+   if(!old)for(const x of entries().data.slice(max-1)){if(x.savedAt>=r.savedAt)return false;storage.removeItem(key(x.id));}
+   storage.setItem(k,raw);return storage.getItem(k)===raw;
+  },
   remove(id,expected=null){const k=key(id),raw=storage.getItem(k);if(!raw)return true;const item=readRaw(raw,id);
    if(expected&&item&&(item.writer!==expected.writer||item.savedAt!==expected.savedAt))return false;
    if(storage.getItem(k)!==raw)return false;storage.removeItem(k);return storage.getItem(k)===null;
