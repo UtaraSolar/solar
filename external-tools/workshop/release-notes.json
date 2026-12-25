@@ -1,0 +1,738 @@
+[
+  {
+    "version": "3.0.0",
+    "date": "2026-12-22",
+    "zh": {
+      "title": "工具中心 3.0",
+      "body": "报价、回本、分期和协议都在同一个工作台，不用再换网站。新增 3D 导览和马来文；协议没填完，下次可以接着填。"
+    },
+    "en": {
+      "title": "Tools centre 3.0",
+      "body": "Quotes, payback, instalments and agreements now share one workspace. New 3D tour and Malay. Pick up unfinished agreements where you left off."
+    },
+    "ms": {
+      "title": "Pusat alat 3.0",
+      "body": "Sebut harga, pulangan, ansuran dan perjanjian kini dalam satu ruang kerja. Lawatan 3D dan Bahasa Melayu baharu. Perjanjian yang belum siap boleh disambung semula."
+    }
+  },
+  {
+    "version": "2.0.5",
+    "date": "2026-12-17",
+    "zh": {
+      "title": "工作台与报价优化",
+      "body": "搜索工具更方便，报价页可直接跳到电费输入。优化手机排版。"
+    },
+    "en": {
+      "title": "Workspace and quotes",
+      "body": "Find tools faster, jump to the bill field and enjoy a more compact mobile layout."
+    }
+  },
+  {
+    "version": "2.0.4",
+    "date": "2026-12-15",
+    "zh": {
+      "title": "报价工作台",
+      "body": "新增报价快捷入口，可在报价、分期与 ROI 之间切换。优化手机导航与节日动效。"
+    },
+    "en": {
+      "title": "Quotation workspace",
+      "body": "Switch between quotes, instalments and ROI. Improved mobile navigation and seasonal animations."
+    }
+  },
+  {
+    "version": "2.0.3",
+    "date": "2026-12-15",
+    "zh": {
+      "title": "工具中心双语显示",
+      "body": "新增中英对照，刷新页面不再重复播放开屏。"
+    },
+    "en": {
+      "title": "Bilingual tools centre",
+      "body": "View tools in Chinese and English together. Refreshing no longer repeats the intro."
+    }
+  },
+  {
+    "version": "2.0.2",
+    "date": "2026-12-15",
+    "zh": {
+      "title": "体验优化",
+      "body": "优化开屏与手机横屏显示，修复已知问题。"
+    },
+    "en": {
+      "title": "Display improvements",
+      "body": "Improved the intro and phone landscape layout. Fixed known issues."
+    }
+  },
+  {
+    "version": "2.0.1",
+    "date": "2026-12-14",
+    "zh": {
+      "title": "投票体验优化",
+      "body": "支持分轮投票，改票和提案提交提示更清楚。"
+    },
+    "en": {
+      "title": "Voting improvements",
+      "body": "Voting now runs in rounds, with clearer feedback for vote changes and suggestions."
+    }
+  },
+  {
+    "version": "2.0.0",
+    "date": "2026-12-14",
+    "zh": {
+      "title": "销售工作台焕新",
+      "body": "新增工具搜索、收藏和最近使用，支持复制分期与 ROI 摘要。优化手机布局和节日主题。"
+    },
+    "en": {
+      "title": "Updated sales workspace",
+      "body": "Search, save and reopen tools. Copy instalment and ROI summaries. Updated mobile layouts and seasonal themes."
+    }
+  },
+  {
+    "version": "1.0.61",
+    "date": "2026-11-29",
+    "zh": {
+      "title": "投票状态更清楚",
+      "body": "显示投票截止时间及本机已投选项。"
+    },
+    "en": {
+      "title": "Clearer voting status",
+      "body": "Shows the deadline and your saved choice."
+    }
+  },
+  {
+    "version": "1.0.60",
+    "date": "2026-11-26",
+    "zh": {
+      "title": "下一版，你来选",
+      "body": "新增更新投票。可投票、改票或提交下一版建议。"
+    },
+    "en": {
+      "title": "Pick what’s next",
+      "body": "Vote, change your vote or suggest an update."
+    }
+  },
+  {
+    "version": "1.0.59",
+    "date": "2026-11-13",
+    "zh": {
+      "title": "工具中心优化",
+      "body": "更新报价工具图标，新增最近使用入口，优化公告与手机体验。 修复手机底栏裁切，优化分期页布局。"
+    },
+    "en": {
+      "title": "Tools Centre improvements",
+      "body": "Updated the quotation icon, added recently used tools, and improved announcements and mobile usability. Fixed mobile navigation clipping and improved the instalment layout."
+    }
+  },
+  {
+    "version": "1.0.58",
+    "date": "2026-11-09",
+    "zh": {
+      "title": "体验优化",
+      "body": "优化开屏与页面衔接，新增重播开屏和重新显示公告入口。"
+    },
+    "en": {
+      "title": "Experience improvements",
+      "body": "Improved intro transitions and added controls to replay the intro and show announcements again."
+    }
+  },
+  {
+    "version": "1.0.57",
+    "date": "2026-11-07",
+    "zh": {
+      "title": "节日与公告体验",
+      "body": "新增节日主题动效，优化公告展示和切换，并修复已知问题。"
+    },
+    "en": {
+      "title": "Festive themes and announcements",
+      "body": "Added festive themes, improved announcement display and rotation, and fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.56",
+    "date": "2026-11-07",
+    "zh": {
+      "title": "体验优化",
+      "body": "优化使用体验。"
+    },
+    "en": {
+      "title": "Experience improvements",
+      "body": "Improved the experience."
+    }
+  },
+  {
+    "version": "1.0.55",
+    "date": "2026-11-06",
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fix",
+      "body": "Fixed a known issue."
+    }
+  },
+  {
+    "version": "1.0.54",
+    "date": "2026-11-06",
+    "zh": {
+      "title": "Mochi 互动优化",
+      "body": "优化 Mochi 助手的互动与工具入口。"
+    },
+    "en": {
+      "title": "Mochi improvements",
+      "body": "Improved Mochi interactions and tool navigation."
+    }
+  },
+  {
+    "version": "1.0.53",
+    "date": "2026-11-02",
+    "zh": {
+      "title": "体验优化",
+      "body": "优化使用体验。"
+    },
+    "en": {
+      "title": "Experience improvements",
+      "body": "Improved the experience."
+    }
+  },
+  {
+    "version": "1.0.52",
+    "date": "2026-10-29",
+    "zh": {
+      "title": "报价入口与统一公告",
+      "body": "开放报价与个人方案入口，新增统一公告和全国节日祝福。"
+    },
+    "en": {
+      "title": "Quotation entry and shared notices",
+      "body": "Opened quotations and proposals; added shared notices and nationwide festival greetings."
+    }
+  },
+  {
+    "version": "1.0.51",
+    "date": "2026-10-27",
+    "zh": {
+      "title": "团建横幅",
+      "body": "工具中心、ROI 与信用卡页接入限时团建横幅，支持中英文及减少动态效果。"
+    },
+    "en": {
+      "title": "Team reunion banner",
+      "body": "Added the limited-time team banner to the tools centre, ROI and instalments, with bilingual copy and reduced-motion support."
+    }
+  },
+  {
+    "version": "1.0.48",
+    "date": "2026-10-14",
+    "zh": {
+      "title": "更新提醒与体验优化",
+      "body": "新增新版更新提醒，优化手机面板滚动与短屏布局。刷新前请保存正在填写的内容。"
+    },
+    "en": {
+      "title": "Update notice and mobile refinements",
+      "body": "Added update notifications and improved mobile scrolling and short-screen layout. Save your work before refreshing."
+    }
+  },
+  {
+    "version": "1.0.47",
+    "date": "2026-10-14",
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Known issue fixes."
+    }
+  },
+  {
+    "version": "1.0.46",
+    "date": "2026-10-14",
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Known issue fixes."
+    }
+  },
+  {
+    "version": "1.0.45",
+    "date": "2026-10-14",
+    "zh": {
+      "title": "Mochi 问候与排版优化",
+      "body": "优化 Mochi 助手问候与窄屏排版。"
+    },
+    "en": {
+      "title": "Mochi greeting and layout refinements",
+      "body": "Refined Mochi greetings and narrow-screen spacing."
+    }
+  },
+  {
+    "version": "1.0.44",
+    "date": "2026-10-14",
+    "zh": {
+      "title": "Mochi 小助手上线",
+      "body": "新增毛绒小助手、分时段问候和点按反馈，提供 15 类中英文预设帮助。默认静音，可在本设备隐藏；不接入 AI，不读取客户或计算资料。"
+    },
+    "en": {
+      "title": "Mochi assistant",
+      "body": "Added a plush assistant with time-based greetings, tap feedback and 15 bilingual preset help topics. Silent by default and can be hidden on this device. No AI integration or access to customer or calculation data."
+    }
+  },
+  {
+    "version": "1.0.39",
+    "date": "2026-10-13",
+    "zh": {
+      "title": "新增辅助工具入口",
+      "body": "新增 SnapDoc AI 独立入口；原有工具继续独立操作，资料不会自动同步。"
+    },
+    "en": {
+      "title": "Supporting tool entry",
+      "body": "Added an independent SnapDoc AI entry. Existing tools remain separate without automatic data transfer."
+    }
+  },
+  {
+    "version": "1.0.38",
+    "date": "2026-10-13",
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.37",
+    "date": "2026-10-13",
+    "zh": {
+      "title": "更新说明统一",
+      "body": "电脑与手机共用中英文更新记录；最新版本直接显示，历史按版本折叠。"
+    },
+    "en": {
+      "title": "Unified release notes",
+      "body": "Desktop and mobile now share bilingual release notes. The latest update is visible and previous versions are collapsible."
+    }
+  },
+  {
+    "version": "1.0.36",
+    "date": "2026-10-13",
+    "zh": {
+      "title": "手机版历史记录整理",
+      "body": "历史更新改为逐版展示，默认折叠，支持中英文切换。"
+    },
+    "en": {
+      "title": "Mobile release history",
+      "body": "Previous versions are listed individually in a collapsed history with Chinese and English support."
+    }
+  },
+  {
+    "version": "1.0.35",
+    "date": "2026-10-13",
+    "zh": {
+      "title": "手机版布局更新",
+      "body": "新增横向工具卡、简洁语言切换与固定底部工具／意见／管理导航。电脑布局保持原样。"
+    },
+    "en": {
+      "title": "Mobile layout update",
+      "body": "Compact tool cards, a language switch and fixed Tools / Feedback / Admin navigation. Desktop layout preserved."
+    }
+  },
+  {
+    "version": "1.0.34",
+    "date": "2026-10-10",
+    "zh": {
+      "title": "工具入口排序",
+      "body": "入口按 AG、信用卡分期、能源模拟、ROI 测算排列。10 月 12 日后续更新：能源模拟语言菜单直接选择语言，移除搜索框。"
+    },
+    "en": {
+      "title": "Tool entry order",
+      "body": "Tools appear as AG, card instalments, Energy Studio and ROI. Follow-up on 12 Oct: the Energy Studio language menu offers direct selection without a search field."
+    }
+  },
+  {
+    "version": "1.0.33",
+    "date": "2026-10-10",
+    "zh": {
+      "title": "报价链接分享",
+      "body": "报价入口改为链接分享，管理员可复制相应语言的报价工具链接。"
+    },
+    "en": {
+      "title": "Quotation link sharing",
+      "body": "Quotation access is shared by link. Administrators can copy the quotation tool link in the selected language."
+    }
+  },
+  {
+    "version": "1.0.32",
+    "date": "2026-10-09",
+    "zh": {
+      "title": "开屏与卡片衔接",
+      "body": "缩短开屏时间，卡片入场、图标和扫光在揭幕后段衔接。正式开屏无音效，支持跳过及减少动态效果。"
+    },
+    "en": {
+      "title": "Opening and card transitions",
+      "body": "Shorter opening with coordinated card, icon and shimmer transitions. The production opening is silent, supports skipping and respects reduced motion."
+    }
+  },
+  {
+    "version": "1.0.31",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.30",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.29",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.28",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.26",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "正式三列面板与轨道背景，无声自动开屏。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "Production three-column panels and orbital background, silent opening."
+    }
+  },
+  {
+    "version": "1.0.17",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.16",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.15",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.14",
+    "date": "2026-10-09",
+    "zh": {
+      "title": "历史更新",
+      "body": "完整官方 Logo 光幕开屏。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "Full official-logo curtain opening."
+    }
+  },
+  {
+    "version": "1.0.13",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "Steam启动节奏参考的金色光幕揭幕。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "Gold light-curtain opening inspired by the Steam startup rhythm."
+    }
+  },
+  {
+    "version": "1.0.12",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "原位品牌三秒开场与固定导航内容过渡。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "In-place brand opening and fixed navigation content transitions."
+    }
+  },
+  {
+    "version": "1.0.11",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.10",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.9",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "新增独立 Energy Studio 能源模拟工具，8am 至次日 8am 模拟与视频导出，无需登录。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "Added standalone Energy Studio with an 8am to next day 8am simulation and video export. No sign-in required."
+    }
+  },
+  {
+    "version": "1.0.7",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.6",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "新增双语意见反馈入口及提交回执；管理员登录后可查看意见、分页浏览并标记处理状态。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "Added bilingual feedback and submission receipts. Signed-in administrators can browse responses and update their review status."
+    }
+  },
+  {
+    "version": "1.0.5",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.4",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "使用者自行选择银行方案对比。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "user-selected bank comparison."
+    }
+  },
+  {
+    "version": "1.0.3",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.2",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.1",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "1.0.0",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "正式发布方案对比、独立草稿、双语摘要和管理员配置。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "production launch with comparisons, independent drafts, bilingual summaries and admin configuration."
+    }
+  },
+  {
+    "version": "0.4.1",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "去除工具编号与顺序栏。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "equal tool entries without numbering."
+    }
+  },
+  {
+    "version": "0.4.0",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "固定工作台、保留输入与滚动、手机及费率更新优化。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "persistent workspace, retained inputs and scroll, mobile and rate update improvements."
+    }
+  },
+  {
+    "version": "0.3.3",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "加入首次开屏动画。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "first-entry brand opening."
+    }
+  },
+  {
+    "version": "0.3.2",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "0.3.1",
+    "date": null,
+    "zh": {
+      "title": "修复已知问题",
+      "body": "修复已知问题。"
+    },
+    "en": {
+      "title": "Known issue fixes",
+      "body": "Fixed known issues."
+    }
+  },
+  {
+    "version": "0.3.0",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "新增管理员共享费率管理、历史版本及发布确认。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "shared rate administration, history and publishing confirmation."
+    }
+  },
+  {
+    "version": "0.2.1",
+    "date": null,
+    "zh": {
+      "title": "历史更新",
+      "body": "操作细节及手机布局优化。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "interaction and mobile polish."
+    }
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-10-07",
+    "zh": {
+      "title": "历史更新",
+      "body": "接入财务预测 ROI，增强背景、卡片、触控、结果动效与快捷导航。"
+    },
+    "en": {
+      "title": "Previous update",
+      "body": "financial ROI integrated with richer motion and quick navigation."
+    }
+  }
+]

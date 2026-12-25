@@ -1,0 +1,5 @@
+import {Miniflare} from 'miniflare';
+const root='/home/claude/solar/external-tools/services/drafts';import {readFileSync} from 'node:fs';
+const mf=new Miniflare({port:18931,workers:[{name:'drafts',compatibilityDate:'2026-06-01',modules:[{type:'ESModule',path:root+'/worker.mjs',contents:readFileSync(root+'/worker.mjs','utf8')},{type:'ESModule',path:root+'/store.mjs',contents:readFileSync(root+'/store.mjs','utf8')}],modulesRoot:root,bindings:{DRAFT_KEY:'z'.repeat(64)},durableObjects:{STORE:{className:'Drafts',useSQLite:true}},serviceBindings:{NAMES:'names'}},
+{name:'names',compatibilityDate:'2026-06-01',modules:true,script:`export default{fetch(r){const t=r.headers.get('authorization').split(' ')[1];let s;try{s=JSON.parse(atob(t.split('.')[1])).sub}catch{return new Response('{}',{status:401})}if(t.split('.')[2]!=='good')return new Response('{}',{status:401});return Response.json({status:s.startsWith('new')?'pending':'approved'})}}`}]});
+await mf.ready;console.log('ready');setInterval(()=>{},1e6);

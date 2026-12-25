@@ -1,5 +1,5 @@
 document.documentElement.classList.add('tools-workspace');const tools={ag:'ag-beta/agreement/',roi:'roi/',credit:'instalment/',quotation:'quotation/workbench'};const frames=new Map();/* Workshop owns the selected season for its same-origin retained tools. */
-const seasonOK=new Set(['original','christmas','countdown','cny','raya']);
+const seasonOK=new Set(['original','christmas','countdown','cny','raya','merdeka','midautumn','haji','wesak']);
 const workspaceSeason=()=>{const theme=document.documentElement.dataset.season;return seasonOK.has(theme)?theme:'original';};
 const sendSeason=(frame,visible)=>frame?.contentWindow?.postMessage({type:'spower-workspace-season',theme:workspaceSeason(),visible},location.origin);
 new MutationObserver(()=>{for(const [key,frame] of frames)sendSeason(frame,key===current);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-season']});
@@ -37,4 +37,10 @@ const syncAg=()=>{const frame=frames.get('ag');if(!frame?.classList.contains('lo
 new MutationObserver(syncAg).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
 
 /* Workshop 3.0 guided preview */
-import('/guide30.mjs?v=coach2').then(({mount})=>mount(key=>navigate(key,false),()=>current)).catch(()=>{})
+import('/guide30.mjs?v=coach3-auto1').then(({mount})=>mount(key=>navigate(key,false),()=>current)).catch(()=>{})
+
+/* One quotation, no retyping: receives a plan and fills the next tool. */
+import('/carry.mjs?v=1').then(({mount})=>mount({frames,navigate})).catch(()=>{});
+
+/* Computers only: lighter effects when this machine cannot keep up. */
+import('/adaptive.mjs').then(({mount})=>mount({frames,current:()=>current})).catch(()=>{});
