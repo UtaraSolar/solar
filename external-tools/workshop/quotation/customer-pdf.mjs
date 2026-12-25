@@ -7,6 +7,8 @@ const ALLOWED = ['QW'], OPEN = location.hostname.startsWith('workshop-beta.');
 const allowed = () => { if (OPEN) return true; try { return ALLOWED.includes(String(parent.spowerApprovedName || '').normalize('NFKC').toUpperCase().replace(/[.\s]/gu, '')); } catch { return false; } };
 const app = document.getElementById('quote-app'), KEY = 'spower.quote.adviser';
 const lang = () => { const l = document.documentElement.lang; return l === 'ms' ? 'ms' : l.startsWith('en') ? 'en' : 'zh'; };
+// The document speaks the language chosen for the customer in the quotation form; the buttons around it keep the site's.
+const forCustomer = () => { const l = app.querySelector('[data-language].selected')?.dataset.language; return TEXT[l] ? l : lang(); };
 const BASE = new URL('./customer/', import.meta.url).href;
 const W = 1240, H = 1754, M = 90, IW = W - 2 * M;
 const C = { ink: '#1f1512', soft: '#75655c', line: '#eadccb', red: '#b8292b', gold: '#f3b233', deep: '#e8871e', cream: '#fff6e3', night: '#1a100d', wine: '#4a1a14', green: '#1f9d55' };
@@ -57,8 +59,8 @@ function pen(g) {
 }
 
 // Draws the pages; `k` is the sharpness: 1.5 for the PDF, less for the preview on screen.
-export async function render(result, { star, adviser = {}, name = '', detail = false }, k = 1.5) {
-  const T = TEXT[lang()], use = result.input.plans.map(i => ({ ...result.plans[i], i })).filter(p => p.available && p.annual > 0), p = use.find(q => q.i === star) || use[0];
+export async function render(result, { star, adviser = {}, name = '', detail = false, language }, k = 1.5) {
+  const T = TEXT[language] || TEXT[forCustomer()], use = result.input.plans.map(i => ({ ...result.plans[i], i })).filter(p => p.available && p.annual > 0), p = use.find(q => q.i === star) || use[0];
   if (!p) throw Error('empty');
   const lead = result.input.paybackNet === false ? p.original : p.final, bill = result.input.bill, kwp = +result.kwp.toFixed(2), promo = result.panelPromotion, cutOf = q => q.original - q.final > 1, netWord = result.input.rebateEnabled && result.settings.rebate > 0 ? T.net : T.deal;
   const store = Math.max(0, ...use.map(q => q.batteries)), dyness = /dyness/i.test(result.battery?.brand), sungrow = /sungrow/i.test(result.device.brand), less = Math.round((1 - p.after / bill) * 100), rec = result.input.recommendedPlan, isRec = q => rec !== null && rec !== '' && rec !== undefined && Number(rec) === q.i;
@@ -136,7 +138,7 @@ export async function render(result, { star, adviser = {}, name = '', detail = f
   return out;
 }
 export async function make(result, options) {
-  const T = TEXT[lang()], out = await render(result, options);
+  const T = TEXT[options.language] || TEXT[forCustomer()], out = await render(result, options);
   return new File([await bind(out)], [(options.name || '').replace(/[\\/:*?"<>|]/g, ' ').trim(), T.file, options.detail ? T.long : ''].filter(Boolean).join(' ') + '.pdf', { type: 'application/pdf' });
 }
 
@@ -180,14 +182,16 @@ function mount(editor) {
   editor.addEventListener('click', e => { if (e.target.closest?.('.own-select-trigger')) { open = true; setTimeout(() => { open = false; }, 0); } }, true);
 
   const label = document.createElement('label'), caption = document.createTextNode(''), pick = document.createElement('select'); label.className = 'sun-only sun-keep'; label.append(caption, pick); length.closest('label').after(label); pick.addEventListener('change', () => { star = Number(pick.value); draw(); });
+  let tongue = ''; const tongueRow = document.createElement('label'), tongueName = document.createTextNode(''), tonguePick = document.createElement('select'); tongueRow.className = 'sun-only sun-keep'; for (const [v, t] of [['zh', '中文'], ['en', 'English'], ['ms', 'Bahasa Melayu']]) tonguePick.append(new Option(t, v)); tongueRow.append(tongueName, tonguePick); length.closest('label').after(tongueRow); tonguePick.addEventListener('change', () => { tongue = tonguePick.value; draw(); });
   const share = document.createElement('button'); share.type = 'button'; share.className = 'sun-only sun-keep'; share.hidden = !navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); share.onclick = () => run(true); exportButton.after(share);
   for (const k of ['edition', 'qLength', 'salesName', 'salesPhone', 'customerName']) { const row = find(k)?.closest('label'); row?.classList.add('sun-keep'); row?.closest('.proposal-field-group')?.classList.add('sun-keep'); }
   const favourite = () => { const rec = result.input.recommendedPlan; return plans.includes(star) ? star : rec !== null && rec !== '' && plans.includes(Number(rec)) ? Number(rec) : plans.includes(1) ? 1 : plans[0]; };
-  const values = () => ({ detail: length.value === 'detail', star: favourite(), adviser: { name: find('salesName').value.trim(), phone: find('salesPhone').value.trim() }, name: find('customerName').value.trim() });
+  const values = () => ({ language: tongue || forCustomer(), detail: length.value === 'detail', star: favourite(), adviser: { name: find('salesName').value.trim(), phone: find('salesPhone').value.trim() }, name: find('customerName').value.trim() });
   const set = (e, v) => { if (e.textContent !== v) e.textContent = v; };
   function names() {
     const T = words(), U = T.ui; set(option, U[0]); if (caption.data !== U[1]) caption.data = U[1];
     plans.forEach((i, n) => { if (!pick.options[n]) pick.append(new Option('', i)); set(pick.options[n], T.plan(result.plans[i].batteries)); }); native.set.call(pick, String(favourite()));
+    const inWords = { zh: 'PDF 语言', en: 'PDF language', ms: 'Bahasa PDF' }[lang()]; if (tongueName.data !== inWords) tongueName.data = inWords; native.set.call(tonguePick, tongue || forCustomer());
     if (!on) return; set(editor.querySelector('.proposal-bar strong'), U[2]); set(exportButton, U[3]); set(share, U[4]);
   }
   const fit = () => { const b = editor.querySelectorAll('.paper-tools button')[3]; if (b && innerWidth <= 700) b.click(); };
@@ -223,7 +227,7 @@ function mount(editor) {
   editor.addEventListener('click', e => { if (on && e.target === exportButton) { e.stopImmediatePropagation(); e.preventDefault(); run(false); } }, true);
   const select = v => { native.set.call(edition, v); edition.dispatchEvent(new Event('input', { bubbles: true })); edition.dispatchEvent(new Event('change', { bubbles: true })); };
   names(); if (saved().mode === 'sun') { if (saved().look) native.set.call(look, saved().look); select('sun'); }
-  return { names: () => { names(); draw(); }, end() { if (on) { select('personal'); store({ mode: 'sun' }); } option.remove(); label.remove(); share.remove(); } };
+  return { names: () => { names(); draw(); }, end() { if (on) { select('personal'); store({ mode: 'sun' }); } option.remove(); label.remove(); tongueRow.remove(); share.remove(); } };
 }
 function dress() {
   const editor = document.querySelector('.proposal-editor'); if (!editor) return; const here = mounted.get(editor);
