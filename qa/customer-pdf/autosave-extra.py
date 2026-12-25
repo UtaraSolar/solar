@@ -14,7 +14,7 @@ async def main():
         u=r.request.url.split('?')[0]
         if not LIVE and '/quotation/' in u:
           f=u.rsplit('/',1)[1];f={'workbench':'workbench.html'}.get(f,f)
-          if f in('app.js','bm.mjs','quote-autosave.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
+          if f in('app.js','bm.mjs','quote-autosave.mjs','quote-cloud.mjs','backup-migration.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
         await r.continue_()
       await c.route('**/*',rt)
       g=await c.new_page();er=[];g.on('pageerror',lambda x:er.append(str(x)[:200]));fr=lambda:next(f for f in g.frames if '/quotation/' in f.url)
@@ -46,7 +46,7 @@ async def extra():
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');er=[]
     async def rt(r):
       u=r.request.url.split('?')[0];f=u.rsplit('/',1)[1];f={'workbench':'workbench.html'}.get(f,f)
-      if not LIVE and '/quotation/' in u and f in('app.js','bm.mjs','quote-autosave.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
+      if not LIVE and '/quotation/' in u and f in('app.js','bm.mjs','quote-autosave.mjs','quote-cloud.mjs','backup-migration.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
       await r.continue_()
     async def start(init,l='zh'):
       c=await b.new_context(viewport={'width':1400,'height':900},service_workers='block',accept_downloads=True);await c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='spower-notice-box{display:none!important}';document.head.append(s)});try{localStorage.setItem('spower:ny2027','1')}catch{};"+init);await c.route('**/*',rt)

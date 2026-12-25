@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';
-import {createDrafts,LIMITS} from '../store.mjs';
+import {createDrafts,LIMITS,QUOTES} from '../store.mjs';
 const uid=n=>`${String(n).padStart(8,'0')}-0000-4000-8000-000000000000`,KEY='k'.repeat(40);
 const sqlOf=db=>({exec:(q,...a)=>{const s=db.prepare(q);const f=a.map(v=>v instanceof ArrayBuffer?new Uint8Array(v):v);return /^\s*SELECT/i.test(q)?s.all(...f):(s.run(...f),[])}});
 const rec=(n,at,x='A')=>JSON.stringify({version:1,id:uid(n),writer:uid(900),savedAt:at,step:0,snapshot:{data:{custName:x},changes:{}}});
@@ -14,3 +14,4 @@ test('at most thirty, the oldest leaves',async()=>{const{s,now}=make();for(let i
 test('stored text is unreadable, and unreadable for anyone else',async()=>{const{s,db,now}=make();await s.sync('a',{...none,put:[rec(1,now.t-1,'SECRETNAME')]});const b=Buffer.from(db.prepare('SELECT body FROM drafts').get().body);assert.ok(!b.includes('SECRETNAME'));const other=createDrafts({sql:sqlOf(db),secret:KEY,clock:()=>now.t});assert.equal((await other.sync('b',none)).drafts.length,0)});
 test('a clock that runs ahead does not stop the other drafts',async()=>{const{s,now}=make();const r=await s.sync('a',{...none,put:[rec(1,now.t+4e5),rec(2,now.t-1)]});assert.deepEqual(r.kept,{[uid(2)]:now.t-1})});
 test('bad input is refused whole',async()=>{const{s,now}=make();for(const x of [null,{},{...none,put:['x']},{...none,have:{x:1}},{...none,drop:{[uid(1)]:'1'}},{...none,put:[rec(1,now.t-1,'x'.repeat(LIMITS.record))]}])assert.equal((await s.sync('a',x)).error,'bad_request');assert.throws(()=>createDrafts({sql:{exec:()=>[]},secret:'short'}))});
+test('quotation records: ninety days, fifty of them, room for a picture',async()=>{const now={t:1.8e12},db=new DatabaseSync(':memory:'),s=createDrafts({sql:sqlOf(db),secret:KEY,clock:()=>now.t,limits:QUOTES});await s.sync('q',{...none,put:[rec(1,now.t-1,'x'.repeat(600000))]});now.t+=8*864e5;assert.equal(s.sweep(),1);for(let i=0;i<50;i++)await s.sync('q',{...none,put:[rec(i+2,now.t-1000+i)]});const r=await s.sync('q',{...none,have:{[uid(1)]:1.8e12-1}});assert.equal(Object.keys(r.kept).length,50);assert.ok(r.gone[uid(1)]);now.t+=QUOTES.ttl;assert.equal(s.sweep(),0)});

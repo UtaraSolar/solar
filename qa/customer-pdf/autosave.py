@@ -14,7 +14,7 @@ async def main():
         u=r.request.url.split('?')[0]
         if not LIVE and '/quotation/' in u:
           f=u.rsplit('/',1)[1];f={'workbench':'workbench.html'}.get(f,f)
-          if f in('app.js','bm.mjs','quote-autosave.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
+          if f in('app.js','bm.mjs','quote-autosave.mjs','quote-cloud.mjs','backup-migration.mjs','workbench.html'):return await r.fulfill(path=D+f,content_type='text/html' if f.endswith('html') else 'text/javascript')
         await r.continue_()
       await c.route('**/*',rt)
       g=await c.new_page();er=[];g.on('pageerror',lambda x:er.append(str(x)[:200]));fr=lambda:next(f for f in g.frames if '/quotation/' in f.url)
@@ -32,7 +32,7 @@ async def main():
       await g.wait_for_timeout(1500);await q.locator('h1').first.click();ck('no needless saves',await q.evaluate(K)==r2)
       await g.reload();await g.wait_for_timeout(7500);q=fr();r=await q.evaluate(K);ck('still there after reload',len(r)==2,r)
       await q.locator('.top-tabs button').nth(2).evaluate('x=>x.click()');await g.wait_for_timeout(900);t=await q.evaluate("document.querySelector('.records-page').innerText");ck('records page lists both','Lim' in t and 'Tan Ah Kow' in t and '50份' in t,t[:200])
-      await q.locator('.record-card button').nth(2).evaluate('x=>x.click()');await g.wait_for_timeout(1500);ck('reopen fills the form',await q.input_value('#name')=='Tan Ah Kow' and await q.input_value('#bill')=='900')
+      await q.locator('.record-card button').nth(3).evaluate('x=>x.click()');await g.wait_for_timeout(1500);ck('reopen fills the form',await q.input_value('#name')=='Tan Ah Kow' and await q.input_value('#bill')=='900')
       await calc('950');r=await q.evaluate(K);ck('editing a reopened record updates it',[x[:2] for x in r]==[['Tan Ah Kow',950],['Lim',600]],r)
       await calc('850','Tan Ah Kow');ck('prices unchanged by saving',await q.evaluate(price)==p1,(p1,await q.evaluate(price)))
       for i in range(7):

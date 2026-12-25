@@ -23,11 +23,11 @@ export function mount({apply,lang,guest}) {
  let agScope=Object.freeze({mode:'checking',generation:0});
  if(agScopeEnabled)Object.defineProperty(window,'getWorkshopAgRecoveryScope',{value:()=>agScope});
  // Agreement drafts follow the account. AG asks through here, so the sign-in never leaves this file; an answer for someone who has left is dropped.
- if(agScopeEnabled)Object.defineProperty(window,'syncWorkshopAgDrafts',{value:async(body,generation)=>{
+ if(agScopeEnabled)Object.defineProperty(window,'syncWorkshopAgDrafts',{value:async(body,generation,kind='sync')=>{
   const u=user,same=()=>!!u&&user===u&&auth?.currentUser?.uid===u.uid&&agScope.mode==='member'&&agScope.generation===generation;
   if(!same())throw Error('signed_out');
   const token=await auth.currentUser.getIdToken();if(!same())throw Error('stale');
-  const res=await fetch(DRAFTS,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body,cache:'no-store',signal:AbortSignal.timeout(20000)});
+  const res=await fetch(kind==='quotes'?DRAFTS.replace(/sync$/,'quotes'):DRAFTS,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body,cache:'no-store',signal:AbortSignal.timeout(20000)});
   const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'server');if(!same())throw Error('stale');return d;
  }});
  function agRecoveryScope(mode,identity){
@@ -54,7 +54,7 @@ export function mount({apply,lang,guest}) {
   reminder.hidden=visualBeta||!known||!!user||dismissed||Date.now()>=until
   if(reminder.hidden)return
   reminder.querySelector('strong').textContent=lang()==='both'?'Google 登录 / Sign in':tr('Google 登录已开放','Google sign-in')
-  reminder.querySelector('p').textContent=tr('目前仍可使用访客模式。为保护资料安全，工具将逐步要求登录。建议提前登录，同步语言、收藏和协议草稿。','Guests can still use the tools. To protect data, sign-in will gradually become required. Sign in now to sync language, favorites and agreement drafts.')
+  reminder.querySelector('p').textContent=tr('目前仍可使用访客模式。为保护资料安全，工具将逐步要求登录。建议提前登录，同步语言、收藏、协议草稿和报价记录。','Guests can still use the tools. To protect data, sign-in will gradually become required. Sign in now to sync language, favorites, agreement drafts and quotation records.')
   reminder.querySelector('button').textContent=lang()==='both'?'登录 / Sign in':tr('立即登录','Sign in')
  }
  document.addEventListener('visibilitychange',news)
