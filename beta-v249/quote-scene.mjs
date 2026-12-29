@@ -21,7 +21,7 @@ export function scene({day,full,cap,W,X,words}){
  // Land
  add('path',{d:`M0 ${G-16}Q${W*.14} ${G-50} ${W*.3} ${G-20}T${W*.62} ${G-26}T${W} ${G-34}V${H}H0Z`,fill:'#5f9a72'});add('path',{d:`M0 ${G-4}Q${W*.25} ${G-20} ${W*.5} ${G-6}T${W} ${G-10}V${H}H0Z`,fill:'#417a57'});add('rect',{y:G,width:W,height:H-G,fill:'#2c5c43'});
  const palm=(x,s)=>node('g',{transform:`translate(${x} ${G}) scale(${s})`},node('path',{d:'M-2 0Q1 -26 6 -46L10 -45Q6 -24 4 0Z',fill:'#7a5a3d'}),...[-150,-115,-75,-35,0].map(a=>node('path',{d:'M0 0Q14 -11 31 1Q15 -4 0 3Z',fill:'#2f7d50',transform:`translate(8 -46) rotate(${a+20})`})));
- const px=small?38:Math.max(70,W*.13),bx=small?W-46:Math.min(W-90,cx+W*.27),hw=(small?66:86),top=G-(small?50:58);
+ const px=small?46:Math.max(70,W*.13),bx=small?W-46:Math.min(W-90,cx+W*.27),hw=(small?66:86),top=G-(small?50:58);
  if(!small)add('g',{},palm(cx-hw-48,.9),palm(bx+62,.72));
  // TNB pole
  const pole=add('g',{transform:`translate(${px} ${G}) scale(${k})`});pole.append(node('path',{d:'M-3 0L-1.6 -92H1.6L3 0Z',fill:'#6d7683'}),node('path',{d:'M-23 -84H23M-16 -70H16',stroke:'#6d7683','stroke-width':4,'stroke-linecap':'round'}),...[-20,-8,8,20].map(x=>node('rect',{x:x-2,y:-92,width:4,height:7,rx:1.5,fill:'#dfe6ee'})),node('path',{d:`M-20 -91Q${-px} -78 ${-px-40} -88M20 -91Q-10 -84 ${-px-40} -80`,stroke:'#39424f','stroke-width':1.2,fill:'none',opacity:.7}));
@@ -37,15 +37,15 @@ export function scene({day,full,cap,W,X,words}){
  const lamps=[win(L+hw*.24,hw*.42),win(R-hw*.66,hw*.42)];add('rect',{x:cx-hw*.13,y:top+(hy-top)*.28,width:hw*.26,height:(hy-top)*.72,rx:2,fill:'#6e4a33'});add('circle',{cx:cx+hw*.07,cy:top+(hy-top)*.66,r:1.6,fill:'#f0c674'});
  // Battery cabinet with its level
  const bw=(small?34:42),bh=(small?70:84),bt=G-bh,box=add('g',{});box.append(node('ellipse',{cx:bx,cy:G+3,rx:bw*.75,ry:4.5,fill:'#000',opacity:.24}),node('rect',{x:bx-7,y:bt-4,width:14,height:6,rx:2,fill:'#cfd7e1'}),node('rect',{x:bx-bw/2,y:bt,width:bw,height:bh,rx:7,fill:grad('b',[[0,'#fbfcfe'],[1,'#d5dde8']])}),node('rect',{x:bx-bw/2+5,y:bt+7,width:bw-10,height:bh-14,rx:4,fill:'#14213c'}));
- const inner=bh-18,fill=node('rect',{x:bx-bw/2+7,width:bw-14,rx:2.5,fill:grad('f',[[0,'#69c0ff'],[1,'#2f8fe0']])}),pct=node('text',{x:bx,y:bt+bh/2+4,'text-anchor':'middle',class:'q5-pct'}),bolt=node('path',{d:'M2 -9L-6 2H-1L-2 9L6 -2H1Z',fill:'#ffe07a',stroke:'#8a5c00','stroke-width':.6,transform:`translate(${bx} ${bt+20})`,opacity:0});box.append(fill,pct,bolt);
- const night=add('rect',{width:W,height:H,fill:'#060c22',opacity:0});for(const l of lamps)g.append(l);g.append(box);
+ const inner=bh-18,fill=node('rect',{x:bx-bw/2+7,width:bw-14,rx:2.5,fill:grad('f',[[0,'#69c0ff'],[1,'#2f8fe0']])}),pct=node('text',{x:bx,y:bt-11,'text-anchor':'middle',class:'q5-pct'}),bolt=node('path',{d:'M2 -9L-6 2H-1L-2 9L6 -2H1Z',fill:'#ffe07a',stroke:'#8a5c00','stroke-width':.6,transform:`translate(${bx} ${bt+bh/2}) scale(1.35)`,opacity:0});box.append(fill,pct,bolt);
+ const night=add('rect',{width:W,height:H,fill:'#060c22',opacity:0});g.append(moon);for(const l of lamps)g.append(l);g.append(box);
  // Flows run above the night shade.
  const flow=(d,c)=>{const n=add('g',{opacity:0},node('path',{d,fill:'none',stroke:c,'stroke-width':6,'stroke-opacity':.22,'stroke-linecap':'round'}),node('path',{d,fill:'none',stroke:c,'stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'2 9',class:'q5-flow'}));return n};
  const wall=G-16,wire=small?G-60:G-70,F={
   into:flow(`M${R+4} ${top-8}Q${(R+bx)/2} ${top-26} ${bx-bw/2-3} ${bt+20}`,'#ffc23d'),battery:flow(`M${bx-bw/2-3} ${wall}H${R-4}`,'#69c0ff'),
   grid:flow(`M${px+14*k} ${wall}H${L+4}`,'#e3e9f1'),sold:flow(`M${L-4} ${top-8}Q${(L+px)/2} ${wire-14} ${px+18*k} ${wire}`,'#ffc23d'),beam:flow('M0 0','#ffd257')};
  const label=(x,y,anchor='middle')=>{const n=add('text',{x,y,'text-anchor':anchor,class:'q5-tag'}),b=node('tspan',{class:'q5-tagv'});const a=node('tspan');n.append(a,b);return(t,v)=>{if(a._t!==t)a.textContent=a._t=t;if(b._t!==v)b.textContent=b._t=v}};
- const tagT=label(small?px+2:px,H-12),tagH=label(cx,H-12),tagB=label(bx,H-12);
+ const tagT=small?label(10,H-12,'start'):label(px,H-12),tagH=label(cx,H-12),tagB=small?label(W-10,H-12,'end'):label(bx,H-12);
  const pill=add('g',{transform:`translate(${W/2} 20)`},node('rect',{x:-52,y:-14,width:104,height:27,rx:13.5,fill:'#0a1022','fill-opacity':.72}),node('text',{y:4.5,'text-anchor':'middle',class:'q5-pill'})),pillText=pill.lastChild;
  const put=(n,a,v)=>{if(n['_'+a]!==v){n['_'+a]=v;n.setAttribute(a,v)}},f2=v=>v.toFixed(3);
  const val=(key,t)=>{const h=Math.min(23,Math.floor(t));return day[h][key]};
@@ -54,12 +54,12 @@ export function scene({day,full,cap,W,X,words}){
    low=t<12?1-Math.abs(t-5)/7:0,isNight=clamp((t-10.6)/1.6)*(1-clamp((t-22.2)/1.6)),red=Math.max(1-Math.abs(t-10.8)/1.5,1-Math.abs(t-23.2)/1.4,0);
   const sx=X(t),sy=mix(G-6,34*k+6,Math.sin(Math.PI*clamp((t+1.2)/13.2)));put(sun,'transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);put(sun,'opacity',f2(t<12.2?clamp((12.2-t)/.8):0));
   const m=clamp((t-11)/12.5);put(moon,'transform',`translate(${X(t).toFixed(1)} ${mix(G*.62,34*k+4,Math.sin(Math.PI*m)).toFixed(1)})`);put(moon,'opacity',f2(clamp((t-11.4)/.9)*(1-clamp((t-22.8)/1))));
-  put(dusk,'opacity',f2(clamp(red)*.92));put(dark,'opacity',f2(isNight));put(stars,'opacity',f2(isNight));put(night,'opacity',f2(isNight*.5));put(clouds,'opacity',f2(.8*(1-isNight*.92)));for(const l of lamps)put(l,'opacity',f2(isNight));put(shine,'opacity',f2(clamp(made/(cap||8))*.9*clamp(low+.3)));
+  put(dusk,'opacity',f2(clamp(red)*.92));put(dark,'opacity',f2(isNight));put(stars,'opacity',f2(isNight));put(night,'opacity',f2(isNight*.4));put(clouds,'opacity',f2(.8*(1-isNight*.92)));for(const l of lamps)put(l,'opacity',f2(isNight));put(shine,'opacity',f2(clamp(made/(cap||8))*.9*clamp(low+.3)));
   const u=full?clamp(level/full):0;put(fill,'height',f2(Math.max(.01,inner*u)));put(fill,'y',f2(bt+9+inner*(1-u)));const w=Math.round(u*100)+'%';if(pct._t!==w)pct.textContent=pct._t=w;put(bolt,'opacity',val('into',t)>.02&&u<.995?1:0);
-  for(const key of ['into','battery','grid','sold'])put(F[key],'opacity',val(key,t)>.02?1:0);
+  for(const key of ['into','battery','grid','sold'])put(F[key],'opacity',val(key,t)>.05?1:0);
   const beam=made>.05&&sy<roof-22;put(F.beam,'opacity',beam?f2(.35+.65*clamp(made/(cap||8))):0);if(beam)for(const p of F.beam.children)put(p,'d',`M${mix(sx,cx,.16).toFixed(1)} ${mix(sy,roof,.24).toFixed(1)}L${mix(sx,cx,.9).toFixed(1)} ${(roof-5).toFixed(1)}`);
-  const kw=v=>' '+v.toFixed(1);tagH(words.house,kw(val('need',t)));const s=val('sold',t),b=val('grid',t);tagT(s>.02?words.sell:words.tnb,s>.02?kw(s):b>.02?kw(b):' 0');const into=val('into',t),out=val('battery',t);tagB(into>.02?words.charge:words.battery,into>.02?kw(into):out>.02?kw(out):' 0');
-  const c=Math.floor(t*2)/2,time=words.clock(c);if(pillText._t!==time)pillText.textContent=pillText._t=time;
+  const kw=v=>' '+v.toFixed(1)+words.unit;tagH(words.house,kw(val('need',t)));const s=val('sold',t),b=val('grid',t);tagT(s>.05?words.sell:words.tnb,s>.05?kw(s):b>.05?kw(b):' 0');const into=val('into',t),out=val('battery',t);tagB(into>.05?words.charge:words.battery,into>.05?kw(into):out>.05?kw(out):' 0');
+  const c=Math.round(t*2)/2,time=words.clock(c);if(pillText._t!==time)pillText.textContent=pillText._t=time;
  }
  return{node:svg,set};
 }
