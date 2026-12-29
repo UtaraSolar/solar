@@ -3,7 +3,7 @@ import os,shutil,re
 B='/home/claude/v249/';O=B+'out/release/';P=B+'rel/orig/';shutil.rmtree(O,ignore_errors=True)
 def put(src,to):os.makedirs(os.path.dirname(O+to),exist_ok=True);shutil.copy(src,O+to)
 for f in ['app.js','customer-pdf.mjs','carry-buttons.mjs','workbench.html','price-ui.mjs','quote-tools.mjs']:put(B+'out/prod/quotation/'+f,'quotation/'+f)
-for f in ['company-new.mjs','quote-ui.css','quote-ui.mjs','quote-scene.mjs','prices.mjs','prices.css','price.css','sales-guide.mjs','sales-guide.css']:put(B+'out/beta/quotation/'+f,'quotation/'+f)
+for f in ['company-new.mjs','quote-ui.css','quote-ui.mjs','quote-scene.mjs','prices.mjs','prices.css','price.css','sales-guide.mjs','sales-guide.css','bm.mjs']:put(B+'out/beta/quotation/'+f,'quotation/'+f)
 for f in os.listdir(B+'out/beta/quotation/company'):put(B+'out/beta/quotation/company/'+f,'quotation/company/'+f)
 w=O+'quotation/workbench.html';h=open(w).read();x='<link rel="stylesheet" href="quote-ui.css?v=11">';assert h.count(x)==1;open(w,'w').write(h.replace(x,'<link rel="stylesheet" href="price.css">'+x))
 put(B+'out/prod/tool-workshop.mjs','tool-workshop.mjs')

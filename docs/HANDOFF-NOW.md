@@ -101,3 +101,10 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Names service, PREPARED, NOT DEPLOYED: `names/worker-open.mjs`. With the text variable `OPEN` = `beta`, `live` or `beta,live`, any name passes at once in that roster (commission range included); reserved owner names and blocked accounts stay refused; the owner's `/me` carries `check`, the number of automatic names nobody has looked at, which the tools centre shows on the account button. The deployed service (version `0942d534`) serves Beta and production, so it waits for Wei's yes.
 - `names/patch-auto.py` changes the account and console files; the production package `out/release` is built from the changed Beta files.
 - 00:55: the text button for the grey line and the second Datasheets button under the plans are gone (Wei): the eye and the tab on top do it. The library button stays in the page, hidden, because the app addresses the four result buttons by position. This replaces `dc7da953` on Beta.
+
+## Production release, 30 Dec 01:15 (Wei: "就直接上")
+- Pages production `87804e81` (before: `70ef8c8c`). It carries everything listed above for the evening of 29 Dec and 30 Dec. All 78 package files equal to the live ones.
+- Names service version `c4bbf17a`, `OPEN` = `beta,live`: any name passes at once on both sites (Wei: yes for both). Go back: version `0942d534`, or set `OPEN` to empty.
+- Malay: `quotation/bm.mjs` completed (options and labels of the full proposal were Chinese or English), "Inverter" and "Fasa tunggal" as in the company template. On production; Beta gets this one file with its next deployment (`out/beta` already has it).
+- Checked on the production address with the real price service: 1,395 prices and 930 cards, 0 different; record flow 27/27; payback 16/16; extras 38/38; pointer and notes 51/51; hand-over 11/11 (Chromium 1440, WebKit 390); company PDFs in three languages plus the English company edition. Before release on the package: lowest price 34/34, sales line 78/78, price list 74/74.
+- Not tried with a real colleague's account yet: the automatic pass and the count on Wei's account button.
