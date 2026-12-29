@@ -182,6 +182,8 @@ const IDLE=120000,CHOICE='spower:sales-line',may=()=>{try{return window!==top&&!
 let off=false;try{off=localStorage.getItem(CHOICE)==='off'}catch{}
 const mode={get on(){return !off&&may()},peek:false,edit:null,show:null,seen:0,keep:false,node:null,paint:()=>{},forget:()=>{}};
 const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+// The first time a signed-in colleague sees the line: two short pointers (sales-guide.mjs), then never again on this device.
+let asking=false;const pointer=()=>{if(asking||!mode.on)return;try{if(localStorage.getItem('spower:sales-tip')==='1')return}catch{return}asking=true;import('./sales-guide.mjs?v=1').then(m=>m.startTip(()=>mode.on?[...document.querySelectorAll('.sale-strip button.sale-code')].find(x=>x.getClientRects().length):null,()=>document.querySelector('.q5-size .sales-eye'))).catch(()=>{}).finally(()=>{asking=false})};
 const shut=()=>{if(mode.peek||mode.show!==null||mode.edit!==null){mode.peek=false;mode.edit=mode.show=null;mode.paint()}};
 export const salesOpen=()=>mode.on||mode.peek;
 function tell(...lines){const dlg=el('dialog');dlg.className='price-private';dlg.append(...lines.map(x=>el('p',x)),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
@@ -216,7 +218,7 @@ function sales(node,result,apply){
   const go=(again=0)=>{(parent.spowerOwner?full(i).then(d=>fill(box,i,d)):lines().then(m=>{const x=m.get(i);if(!x)throw Error();return x.ok&&!x.range?full(i).then(d=>fill(box,i,d)):short(box,i,x)})).catch(()=>{round=null;if(!box.isConnected)return;if(!again)return setTimeout(()=>box.isConnected&&go(1),2500);const b=button('C —',()=>{box.replaceChildren(wait);go(1)});b.className='sale-code';b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi');box.replaceChildren(b)})};go();
  };
  const range=v=>'C '+v.map(x=>Math.round(x/100).toLocaleString('en-MY')).join('–');
- const short=(box,i,x)=>{if(!live()||!box.isConnected)return;const b=button(x.ok&&x.range?range(x.range):'C —',async()=>{b.disabled=true;try{const d=await full(i);if(!live()||!box.isConnected)return;mode.show=i;fill(box,i,d);mode.paint()}catch{b.disabled=false;b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi')}});b.className='sale-code';b.title=t('点一下看明细','Press for details','Tekan untuk butiran');b.setAttribute('aria-expanded','false');box.replaceChildren(b)};
+ const short=(box,i,x)=>{if(!live()||!box.isConnected)return;const b=button(x.ok&&x.range?range(x.range):'C —',async()=>{b.disabled=true;try{const d=await full(i);if(!live()||!box.isConnected)return;mode.show=i;fill(box,i,d);mode.paint()}catch{b.disabled=false;b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi')}});b.className='sale-code';b.title=t('点一下看明细','Press for details','Tekan untuk butiran');b.setAttribute('aria-expanded','false');box.replaceChildren(b);pointer()};
  const fill=(box,i,data)=>{
   if(!live()||!box.isConnected)return;
   const owner=data.role==='owner',add=plus(i),now=amountOf(i),big=el('strong'),small=el('p'),top=el('div'),head=el('span',owner?t('佣金','Commission','Komisen'):t('佣金约','Commission about','Komisen kira-kira'));top.className='sale-top';
@@ -234,7 +236,7 @@ function sales(node,result,apply){
   const plain=v=>(v/100).toLocaleString('en-MY',{minimumFractionDigits:2}),code=button(!data.allowed?'C —':owner?`C ${plain(data.commission)} · D ${plain(Math.max(0,now-data.floor))}`:range(data.range),()=>{mode.show=mode.show===i?null:i;if(mode.show===null)mode.edit=null;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()}),more=el('div');
   code.className='sale-code';code.title=t('点一下看明细','Press for details','Tekan untuk butiran');more.className='sale-more';const inner=box.redraw;
   box.redraw=()=>{const on=mode.on&&mode.show===i;code.setAttribute('aria-expanded',String(on));more.hidden=!on;box.classList.toggle('open',on);inner()};
-  more.append(top,small,...notes.map(x=>el('p',x)),panel);box.replaceChildren(code,more);small.hidden=!small.children.length;box.redraw();
+  more.append(top,small,...notes.map(x=>el('p',x)),panel);box.replaceChildren(code,more);small.hidden=!small.children.length;box.redraw();pointer();
   function edit(){
    const field=el('input'),label=el('label',t('卖价 RM','Selling price RM','Harga jualan RM')),info=el('p'),marks=el('div'),std=data.standard,cap=owner?Math.max(std,now):0;let turn=0,slide=null;
    Object.assign(field,{type:'number',step:'0.01',min:'0',max:'1000000',inputMode:'decimal',value:((now+add)/100).toFixed(2)});label.append(field);info.className='sale-info';info.setAttribute('role','status');marks.className='sale-marks';

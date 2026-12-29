@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=256';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=257';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -282,11 +282,18 @@ desk.addEventListener('change',soon);draw();rate60().then(soon);
 // More: the price list for the owner's account; for a signed-in colleague the view-only board, once the owner has opened it.
 // The price service checks the account again every time.
 let boardFor='',boardOpen=false;
-function ownerMenu(){
+function ownerMenu(){guideMenu();
  const nav=document.querySelector('.standalone-nav');if(!nav)return;let mine=false,name='';try{if(window!==top){mine=parent.spowerOwner===true;name=!parent.spowerNameWaiting&&parent.spowerApprovedName||''}}catch{}
  let b=nav.querySelector('.q-prices');const kind=mine?'list':name&&boardFor===name&&boardOpen?'board':'';if(!kind){b?.remove();return}
  if(!b){b=el('button','q-prices');b.type='button';b.onclick=async()=>{b.disabled=true;try{const m=await import('./prices.mjs?v=1');b.dataset.kind==='list'?m.openPrices():m.openBoard();nav.querySelector('.q-more[aria-expanded=true]')?.click()}finally{b.disabled=false}};nav.append(b)}
  b.dataset.kind=kind;put(b,kind==='list'?say('价钱表','Price list','Senarai harga'):say('价钱参考','Price reference','Rujukan harga'));
+}
+// The sales notes: for a signed-in colleague whose name is confirmed, nobody else.
+function guideMenu(){
+ const nav=document.querySelector('.standalone-nav');if(!nav)return;let on=false;try{on=window!==top&&!!parent.spowerApprovedName&&!parent.spowerNameWaiting}catch{}
+ let b=nav.querySelector('.q-guide');if(!on){b?.remove();return}
+ if(!b){b=el('button','q-guide');b.type='button';b.onclick=async()=>{const m=await import('./sales-guide.mjs?v=1');nav.querySelector('.q-more[aria-expanded=true]')?.click();m.openGuide()};nav.append(b)}
+ put(b,say('销售说明','Sales notes','Nota jualan'));
 }
 // A colleague's page asks whether the board is open only when More is pressed, once for each sign-in.
 document.addEventListener('click',async e=>{if(!e.target.closest?.('.q-more'))return;let name='';try{if(window===top||parent.spowerOwner||parent.spowerNameWaiting)return;name=parent.spowerApprovedName}catch{return}if(!name||boardFor===name)return;boardFor=name;boardOpen=false;try{boardOpen=(await parent.readSalesPrice(window,{},'board')).open===true}catch{boardFor=''}ownerMenu()});

@@ -94,3 +94,9 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - New edition `newco`: English only, as the company website's PDF. Pages 2, 3, 6 to 11 are the company's own pages (`quotation/company/co*.webp`, no prices in them); 1, 4, 5, 12, 13 are drawn. Page 6 is drawn for GenixGreen, page 7 when the terms are not 5/65/30. Cover boxes as the company website draws them, with roof type and building type (optional fields, kept with the customer's name).
 - Checked on the live Beta address: sales line 78/78, extras 38/38, nothing of the line in the simple PDF or the saved record; locally lowest price 34/34, money 24/24, record flow 28/28.
 - The production package is rebuilt with this, but these files are NOT uploaded for production yet.
+
+### 30 Dec, 00:20 to 00:50, Beta `dc7da953`
+- First time the grey line appears for a signed-in colleague: two short pointers (the line, then the eye), once per device (`spower:sales-tip`). "Sales notes" under More, only for a signed-in, confirmed name; owner and colleague versions, three languages, no amounts (`sales-guide.mjs`, `.css`). Not in the public tour or the announcement, on purpose.
+- Console, Colleagues: every name is marked "automatic" or "confirmed by admin"; automatic ones stay on top and are counted until an admin presses "Checked, OK". Block works as before.
+- Names service, PREPARED, NOT DEPLOYED: `names/worker-open.mjs`. With the text variable `OPEN` = `beta`, `live` or `beta,live`, any name passes at once in that roster (commission range included); reserved owner names and blocked accounts stay refused; the owner's `/me` carries `check`, the number of automatic names nobody has looked at, which the tools centre shows on the account button. The deployed service (version `0942d534`) serves Beta and production, so it waits for Wei's yes.
+- `names/patch-auto.py` changes the account and console files; the production package `out/release` is built from the changed Beta files.

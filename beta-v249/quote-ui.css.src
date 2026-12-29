@@ -339,8 +339,14 @@ Q .q5-why b{color:var(--q-text)}
 /* More: the owner's price list comes first. */
 #tool3 body nav.standalone-nav button.q-prices:not(#x){display:none!important}
 #tool3.in-centre body nav.standalone-nav.expanded button.q-prices:not(#x){display:inline-flex!important;position:absolute!important;top:calc(100% + 4px);right:3vw;z-index:46;justify-content:flex-start!important;width:auto!important;padding:8px 12px!important;border:1px solid #f0c674!important;border-radius:10px!important;background:#f0c674!important;color:#1b1406!important;box-shadow:0 10px 24px #0008!important}
-#tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices) .q-backup{top:calc(100% + 52px)}
-#tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices) .q-out{top:calc(100% + 100px)}
+/* Under it the sales notes; the entries below move down for each of the two that is there. */
+#tool3 body nav.standalone-nav button.q-guide:not(#x){display:none!important}
+#tool3.in-centre body nav.standalone-nav.expanded button.q-guide:not(#x){display:inline-flex!important;position:absolute!important;top:calc(100% + 4px);right:3vw;z-index:46;justify-content:flex-start!important;width:auto!important;padding:8px 12px!important;border:1px solid #ffffff40!important;border-radius:10px!important;background:#18212f!important;color:#f2f5fb!important;box-shadow:0 10px 24px #0008!important}
+#tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices) button.q-guide:not(#x){top:calc(100% + 52px)}
+#tool3.in-centre body nav.standalone-nav.expanded:is(:has(.q-prices),:has(.q-guide)) .q-backup{top:calc(100% + 52px)}
+#tool3.in-centre body nav.standalone-nav.expanded:is(:has(.q-prices),:has(.q-guide)) .q-out{top:calc(100% + 100px)}
+#tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices):has(.q-guide) .q-backup{top:calc(100% + 100px)}
+#tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices):has(.q-guide) .q-out{top:calc(100% + 148px)}
 
 /* Sales mode: an eye beside the panel count, and one gold strip in each card. */
 @media screen{
