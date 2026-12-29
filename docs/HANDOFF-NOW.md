@@ -1,6 +1,6 @@
 # Handoff, current state (read this first)
 
-Updated: 29 Dec 2026, 21:50. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 29 Dec 2026, 22:10. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
@@ -13,7 +13,7 @@ Updated: 29 Dec 2026, 21:50. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `16726e99` | `45fb62ae`, `386e0362`, `a137c1e6` |
+| Beta `workshop-beta` | `8a153113` | `16726e99`, `45fb62ae`, `386e0362` |
 | Production `main` | `70ef8c8c`, 29 Dec 20:26, quotation V24.9 | `be77fbf4` (V24.4) |
 | `spower-price-desk` | serves Beta and production, each with its own record (price list, board switch) | version `321dd7d5` (Beta only) |
 | `spower-sales-names-beta` | serves both, each with its own roster; production's began with the names already approved there | version `627881ea` (Beta only) |
@@ -77,12 +77,12 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - "Included" for an extra only changes the wording on the PDF, no money (Wei, 19:48).
 - Price list files: `prices.mjs`, `prices.css`; ops `board`, `board-open` in the service. The console no longer has a price page; sections above that say "console" are older.
 
-## Evening of 29 Dec, on Beta `16726e99`, waiting for Wei's yes for production
-- Sales mode lives on the plan cards: eye beside the panel count (or hold a price), strip with commission, room, company receipts, lowest price; slider and typed price. Closes when another tool is opened, the tab is hidden, or after two idle minutes. Test `qa/mode.py` (holds prices, private pack).
+## Evening of 29 Dec, on Beta `8a153113`, waiting for Wei's yes for production
+- Sales mode lives on the plan cards: eye beside the panel count (or hold a price), one grey line "C ... · D ..." without a telling word; a press on it opens commission, room, company receipts, lowest price, slider and typed price (Wei found the gold box too visible). Closes when another tool is opened, the tab is hidden, or after two idle minutes. Test `qa/mode.py` (holds prices, private pack).
 - Lowest price unchanged: company price / 0.95. The company page says the same ("Maximum Agent discount", checked by reading it on 29 Dec).
 - Payback is after the SuRIA rebate by default, also when the rebate is not shown in the price, as the company page does (Wei). `table.net`, `settings.rebateFull`; older saved quotations keep what they had.
 - The note about too many panels appears only above the inverter limit (twice the kW); quoting stays possible (Wei).
-- Company template redone after the company's own 13 pages, same order and look, three languages in plain words; a short edition of 5 pages. Plans are named by their batteries, not Silver/Gold/Platinum. Payment 5/65/30 in this template (Wei). SEDA certificate disappears after 31 Dec 2026, its expiry; the CIDB certificate is shown as in the company file and reads "DORMAN".
+- Company template redone after the company's own 13 pages, same order and look, English as printed by the company, Chinese and Malay reworded in a polished register (Wei: not literal, not blunt); a short edition of 5 pages. Package names, row heights and header as in the company file (Silver/Gold/Platinum, 白银/黄金/白金; 3 and 4 batteries: Diamond, Signature). Payment 5/65/30 in this template (Wei). SEDA certificate disappears after 31 Dec 2026, its expiry; the CIDB certificate is shown as in the company file and reads "DORMAN".
 - Codex's 13-page edition is no longer in the list; saved ones open in this template.
-- Quotation number: SP-R-YYMM-NAME-T001, the T keeps it apart from the company system.
+- Quotation number: SP-R-YYMM-NAME-501, the company's format; starts at 501 each month so that it does not meet the company system's own numbers. Older T001 numbers stay.
 - Production package: `build-release.py`, `out/release`; its files are already uploaded to Pages, only the deployment is missing. It also carries the RHB/BSN rates as the fallback of the instalment page.

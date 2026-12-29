@@ -177,9 +177,9 @@ export function present(node,result,apply){
 const lowest=v=>t(`低过公司最低可卖价，不能用。最低可以卖 ${rm(v)}`,`Below the lowest selling price. You can sell from ${rm(v)}`,`Di bawah harga jualan minimum. Boleh dijual dari ${rm(v)}`);
 // Sales mode. Off by default. One press on the eye shows commission on the plan cards, another press hides it;
 // holding a price shows it only while the finger is down. It never enters a PDF, a share link or a saved quotation.
-const IDLE=120000,mode={on:false,peek:false,edit:null,seen:0,node:null,paint:()=>{}};
+const IDLE=120000,mode={on:false,peek:false,edit:null,show:null,seen:0,node:null,paint:()=>{}};
 const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
-const shut=()=>{if(mode.on||mode.peek){mode.on=mode.peek=false;mode.edit=null;mode.paint()}};
+const shut=()=>{if(mode.on||mode.peek){mode.on=mode.peek=false;mode.edit=mode.show=null;mode.paint()}};
 export const salesOpen=()=>mode.on||mode.peek;
 function tell(...lines){const dlg=el('dialog');dlg.className='price-private';dlg.append(...lines.map(x=>el('p',x)),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
 function mayOpen(quiet){
@@ -221,7 +221,11 @@ function sales(node,result,apply){
   if(add)notes.push(t(`已包括附加收费 ${rm(add)}，全归公司，没有佣金。`,`Includes ${rm(add)} of extra charges. They go to the company and carry no commission.`,`Termasuk caj tambahan ${rm(add)}. Semuanya milik syarikat, tiada komisen.`));
   const panel=el('div');panel.className='sale-edit';
   box.redraw=()=>{const on=mode.edit===i&&mode.on;change.hidden=!mode.on;change.setAttribute('aria-expanded',String(on));change.textContent=on?t('收起','Close','Tutup'):t('改价','Change price','Tukar harga');if(!on){panel.replaceChildren();panel.hidden=true;show(data);facts(now)}else if(panel.hidden||!panel.children.length){panel.hidden=false;edit()}};
-  box.replaceChildren(top,small,...notes.map(x=>el('p',x)),panel);small.hidden=!small.children.length;box.redraw();
+  // Closed: one grey line that reads like a specification, no word a customer would notice. A press opens the details.
+  const plain=v=>(v/100).toLocaleString('en-MY',{minimumFractionDigits:2}),code=button(!data.allowed?'C —':owner?`C ${plain(data.commission)} · D ${plain(Math.max(0,now-data.floor))}`:'C '+data.range.map(v=>Math.round(v/100).toLocaleString('en-MY')).join('–'),()=>{mode.show=mode.show===i?null:i;if(mode.show===null)mode.edit=null;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()}),more=el('div');
+  code.className='sale-code';code.title=t('点一下看明细','Press for details','Tekan untuk butiran');more.className='sale-more';const inner=box.redraw;
+  box.redraw=()=>{const on=mode.on&&mode.show===i;code.setAttribute('aria-expanded',String(on));more.hidden=!on;box.classList.toggle('open',on);inner()};
+  more.append(top,small,...notes.map(x=>el('p',x)),panel);box.replaceChildren(code,more);small.hidden=!small.children.length;box.redraw();
   function edit(){
    const field=el('input'),label=el('label',t('卖价 RM','Selling price RM','Harga jualan RM')),info=el('p'),marks=el('div'),std=data.standard,cap=owner?Math.max(std,now):0;let turn=0,slide=null;
    Object.assign(field,{type:'number',step:'0.01',min:'0',max:'1000000',inputMode:'decimal',value:((now+add)/100).toFixed(2)});label.append(field);info.className='sale-info';info.setAttribute('role','status');marks.className='sale-marks';
