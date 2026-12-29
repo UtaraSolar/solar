@@ -277,3 +277,18 @@ watch.observe(app,{childList:true,subtree:true});
 new MutationObserver(soon).observe(root,{attributes:true,attributeFilter:['lang']});
 for(const t of ['input','change','click'])app.addEventListener(t,()=>setTimeout(soon));
 desk.addEventListener('change',soon);draw();rate60().then(soon);
+
+// More: the price list for the owner's account; for a signed-in colleague the view-only board, once the owner has opened it.
+// The price service checks the account again every time.
+let boardFor='',boardOpen=false;
+function ownerMenu(){
+ const nav=document.querySelector('.standalone-nav');if(!nav)return;let mine=false,name='';try{if(window!==top){mine=parent.spowerOwner===true;name=!parent.spowerNameWaiting&&parent.spowerApprovedName||''}}catch{}
+ let b=nav.querySelector('.q-prices');const kind=mine?'list':name&&boardFor===name&&boardOpen?'board':'';if(!kind){b?.remove();return}
+ if(!b){b=el('button','q-prices');b.type='button';b.onclick=async()=>{b.disabled=true;try{const m=await import('./prices.mjs?v=1');b.dataset.kind==='list'?m.openPrices():m.openBoard();nav.querySelector('.q-more[aria-expanded=true]')?.click()}finally{b.disabled=false}};nav.append(b)}
+ b.dataset.kind=kind;put(b,kind==='list'?say('价钱表','Price list','Senarai harga'):say('价钱参考','Price reference','Rujukan harga'));
+}
+// A colleague's page asks whether the board is open only when More is pressed, once for each sign-in.
+document.addEventListener('click',async e=>{if(!e.target.closest?.('.q-more'))return;let name='';try{if(window===top||parent.spowerOwner||parent.spowerNameWaiting)return;name=parent.spowerApprovedName}catch{return}if(!name||boardFor===name)return;boardFor=name;boardOpen=false;try{boardOpen=(await parent.readSalesPrice(window,{},'board')).open===true}catch{boardFor=''}ownerMenu()});
+try{parent.document.addEventListener('spower-approved-name',ownerMenu)}catch{}
+new MutationObserver(ownerMenu).observe(root,{attributes:true,attributeFilter:['lang']});
+{let n=0;const wait=setInterval(()=>{ownerMenu();if(++n>20)clearInterval(wait)},500)}

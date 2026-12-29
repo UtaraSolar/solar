@@ -70,8 +70,8 @@ export function mount({apply,lang,guest}) {
  if(!valid())throw Error('Restricted')
  const jwt=await who.getIdToken()
  if(!valid())throw Error('Changed')
- const res=await fetch('https://spower-price-desk.weiqianchan33.workers.dev/'+(kind==='bound'?'bound':'sales'),{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)})
- if(!res.ok)throw Error('Restricted')
+ const res=await fetch('https://spower-price-desk.weiqianchan33.workers.dev/'+(/^(bound|many|board(-open)?|units(-preview|-change)?)$/.test(kind)?kind:'sales'),{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)})
+ if(!res.ok&&!(kind?.startsWith('units')&&res.status===422))throw Error(kind?.startsWith('units')?String(res.status):'Restricted')
  const data=await res.json()
  if(!valid())throw Error('Changed')
  return data

@@ -6,7 +6,7 @@ num=lambda s:float(re.sub(r'[^\d.]','',str(s)) or 0)
 R='()=>[...document.querySelectorAll("#results-slot>*")].find(n=>n.quoteResult)?.quoteResult'
 with sync_playwright() as p:
     b,c=ctx(p,eng,viewport={'width':w,'height':880},has_touch=w<700,accept_downloads=True)
-    c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='spower-notice-box{display:none!important}';document.head.append(s)});try{localStorage.setItem('spower:ny2027','1');localStorage.setItem('spower:tour:3.0',JSON.stringify({done:true}))}catch{};if(parent===window)Object.defineProperty(window,'spowerApprovedName',{get:()=>'QW',set(){},configurable:true})")
+    c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='spower-notice-box{display:none!important}';document.head.append(s)});try{localStorage.setItem('spower:ny2027','1');localStorage.setItem('spower:tour:3.0',JSON.stringify({done:true}))}catch{};if(parent===window)Object.defineProperty(window,'spowerApprovedName',{get:()=>'QW',set(){},configurable:true}),Object.defineProperty(window,'spowerOwner',{get:()=>true,set(){},configurable:true})")
     pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
     pg.goto(BASE+'/?lang=zh#quotation');pg.wait_for_timeout(8000)
     fr=lambda k:next(f for f in pg.frames if k in f.url);q=fr('/quotation/')

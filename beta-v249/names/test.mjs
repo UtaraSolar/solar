@@ -15,6 +15,7 @@ const why=async u=>({why:(await adm('/admin/list')).items.find(x=>x.uid===u)?.wh
 is('Wei',await me('wei'),{status:'approved',name:'QW',commission:true,owner:true});
 is('already approved stays',await me('old1'),{status:'approved',commission:true,owner:false});
 is('not yet reviewed starts fresh',await me('old2'),{status:'none'});
+const L='https://spower-tools.pages.dev',li=(u,p,b,a)=>call(u,p,b,a,L);is('production: approved carried over',await li('old1','/me',null,undefined),{status:'approved',name:'JASON',commission:true});is('production: owner',await li('wei','/me',null,undefined),{owner:true,commission:true});is('production: new name works, waits',await li('liveonly','/request',{name:'Farhan'},undefined),{status:'approved',name:'FARHAN',commission:false});is('Beta does not see it',await me('liveonly'),{status:'none'});
 is('list saved',await adm('/admin/people',{text:'Alex Tan / AT\nSiti\nKah Wai=KW\nBKTSK'}),{people:4});
 is('on list',await ask('u1','Alex Tan'),{status:'approved',commission:true});
 is('other name of the same person',await ask('u2','a.t.'),{status:'approved',commission:false});is('… reason',await why('u2'),{why:'same|ALEXTAN'});
@@ -37,6 +38,6 @@ is('block an approved one',await act('u5','block'),{ok:true});is('… at once',a
 is('Wei cannot be blocked',await act('wei','block'),{s:409,error:'owner'});
 is('stale decision',await adm('/admin/decide',{uid:'u8',name:'ALEXTEN',updated_at:1,action:'block'}),{s:409,error:'changed'});
 is('not an admin',await call('notadmin','/admin/list',null,'adm'),{s:403,error:'not_super'});is('member token on admin',await call('u1','/admin/list'),{s:401});
-is('production origin',await call('u1','/me',null,'mem','https://spower-tools.pages.dev'),{s:403,error:'origin'});is('not a Google account',await ask('plain','SITI2'),{s:403,error:'google'});
+is('unknown origin',await call('u1','/me',null,'mem','https://evil.pages.dev'),{s:403,error:'origin'});is('not a Google account',await ask('plain','SITI2'),{s:403,error:'google'});
 is('bad name',await ask('u9','a<b>'),{s:400,error:'name'});
 const l=await adm('/admin/list');console.log({good,bad,rows:l.items.length});await mf.dispose();

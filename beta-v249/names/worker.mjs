@@ -2,7 +2,7 @@
 // Members sign in with Google (spower-tools-login-beta); reviewers are live Super Admins of spower-crm.
 // Google validates every token on each call. A block belongs to the account, not to the name.
 import {DurableObject} from 'cloudflare:workers';
-const ORIGINS=new Set(['https://workshop-beta.spower-tools.pages.dev']);
+const ORIGINS=new Set(['https://workshop-beta.spower-tools.pages.dev','https://spower-tools.pages.dev']);
 export const cleanName=v=>typeof v==='string'?v.normalize('NFKC').toUpperCase().replace(/[.\s]/gu,''):'';
 export const validName=n=>/^[A-Z0-9一-龥'_-]{1,48}$/u.test(n);
 class Fail extends Error{constructor(status,code){super(code);this.status=status}}
@@ -107,7 +107,7 @@ export async function handle(request,env,fetcher=fetch){
  if(!ok)return send({error:'origin'},403);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...H,'Access-Control-Allow-Methods':'GET,POST','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'600'}});
  try{
-  const route=request.method+' '+url.pathname,now=Date.now(),book=env.ROSTER.get(env.ROSTER.idFromName('beta')),done=r=>{if(r.fail)throw new Fail(...r.fail);return r};
+  const route=request.method+' '+url.pathname,now=Date.now(),book=env.ROSTER.get(env.ROSTER.idFromName(origin==='https://spower-tools.pages.dev'?'live':'beta')),done=r=>{if(r.fail)throw new Fail(...r.fail);return r};
   const ready=async()=>{if(!await book.seeded())await book.seed((await env.DB.prepare("SELECT uid,lower(email) AS email,name,updated_at FROM names WHERE status='approved'").all()).results,now)};
   const member=async()=>{const u=await identify(request,env.MEMBER_PROJECT,env.MEMBER_KEY,fetcher);await ready();return{...u,owner:u.google&&await hash(u.email)===env.OWNER_HASH}};
   if(route==='GET /me'){const u=await member();return send(await book.me(u.uid,u.email,u.owner))}

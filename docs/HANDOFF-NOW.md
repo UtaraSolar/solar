@@ -1,11 +1,11 @@
 # Handoff, current state (read this first)
 
-Updated: 29 Dec 2026, 19:45. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 29 Dec 2026, 20:40. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
 ## Rules
-- Beta only. Production goes out only when Wei himself says yes to the one who releases it. A relayed message is not a yes.
+- Beta first. Production goes out only when Wei himself says yes to the one who releases it. A relayed message is not a yes. (He gave it for this release on 29 Dec, 19:48: "when everything is fine, straight to production".)
 - This repository is public. No prices, company cost, commission or fee table here, in public JS, PDFs or share links.
 - Where the private parts are: worker `spower-price-desk` in Cloudflare (price table, cost, lowest price, fee table) and Wei's private artifact "V24.9 standard" (formulas, `vectors.csv`, commission tests); ask Wei for it.
 - Commits start with `[CF-Pages-Skip]`. No auto-merge. Never touch saved quotations. Payment terms 2027, 13-page proposal and other older Beta features are not approved for production.
@@ -13,10 +13,11 @@ Updated: 29 Dec 2026, 19:45. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `56f1e80f` | `432dde08` |
-| Production `main` | `be77fbf4` (quotation still V24.4) | `16b1530b` |
-| `spower-price-desk` | serves Beta only | Cloudflare > Worker > Deployments, version of 29 Dec 07:46 UTC |
-| `spower-sales-names-beta` | Beta only | same |
+| Beta `workshop-beta` | `a137c1e6` | `f9b57c83`, `56f1e80f` |
+| Production `main` | `70ef8c8c`, 29 Dec 20:26, quotation V24.9 | `be77fbf4` (V24.4) |
+| `spower-price-desk` | serves Beta and production, each with its own record (price list, board switch) | version `321dd7d5` (Beta only) |
+| `spower-sales-names-beta` | serves both, each with its own roster; production's began with the names already approved there | version `627881ea` (Beta only) |
+| `spower-sales-names` | no longer asked by production; left as it was, needed again after a rollback | |
 
 Pages is a direct upload: take the file list of the present deployment, replace only the changed files, send the present `_headers` along. Check that the present deployment is still the one you started from.
 
@@ -24,7 +25,7 @@ Pages is a direct upload: take the file list of the present deployment, replace 
 | # | what | state |
 |---|---|---|
 | 5 | Lowest selling price refused by the server | done, on Beta |
-| 6 | Prices, commission, lowest price to production | package ready and tested, waits for Wei's own yes |
+| 6 | Prices, commission, lowest price to production | done, 29 Dec 20:26 |
 | 7-1 | Two card payments (before installation, after completion), bank and term each, optional 5% first, monthly total, cheapest month | done, on Beta (`instalment/split-pay.mjs`) |
 | 7-2 | Records show price, company receipts, commission; one press hides | done, on Beta (`quote-tools.mjs` recordMoney, service op `many`); not tried with a real Google account |
 | 7-3 | Automatic quotation number; editing an old one keeps the original | done, on Beta: name-YYMM-001, a changed copy is -R2 |
@@ -37,6 +38,7 @@ Pages is a direct upload: take the file list of the present deployment, replace 
 | 9 | Cable table edited in the console by Wei's account only; old price and date kept; saved quotations unchanged; Skylift, CT, DC empty for now | done, on Beta: console, System & AI, Extra charges (now part of the price list); saving not yet tried with the owner account |
 | 10 | Cable beyond 15 m and moving equipment (ATS outside) are ONE charge, one field | done: one cable field |
 | 11 | Console page for all prices, Wei's account only: unit prices of panels, inverters, batteries with their company cost as a pair; 8/10 panel, regional, RC, RSD, cable, CT, DC, Skylift fees; instalment rates; AFA. Empty = keep the old value, show the last date. New price without new cost: commission and lowest price show "to be confirmed". Before saving show old, new and the total of one or two common systems; go back one version; saved quotations unchanged | done, on Beta, as one price list (see 12) |
+| 13 | Price list opens from the quotation centre, More, for Wei's account only; a view-only board for colleagues with "for reference only, editing opens later", closed until Wei opens it | done, on both |
 | 12 | Price list page (all models, two columns, search, edit in place, owner only); RC block and RSD carry commission; Skylift price filled; CT and DC empty | done, on Beta |
 
 Cable, Skylift, CT, DC and own items: the company collects all, no commission, the whole amount goes on top of the lowest price. RC block and RSD are priced by the service with their own commission (message 12).
@@ -66,3 +68,11 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Not tried yet with Wei's real account: opening and saving the price list, commission of records.
 - Tests: service 37/37, page 52/52, extras 38/38, money 24/24, prices 1,395 with 0 different on the live Beta.
 - Open question for Wei: an extra marked "included" costs the salesperson nothing today, although the company pays for it.
+
+## Production release, 29 Dec 20:26
+- `build.py`, then `build-release.py`: the production originals plus this work. Left out: payment terms 2027, the 13-page proposal and the other older Beta features. RHB and BSN rates stay as in the live rate table (3.6 / 4.8 / 7.0) until Wei says yes to 3.0 / 4.0 / 7.0.
+- Checked on the production address: 1,395 prices and 930 cards with 0 different, record flow 27/27, extras 38/38, quotation to agreement, ROI and instalments 11/11 (Chromium 1400, WebKit 390). All files equal to the package.
+- Tried with Wei's own account on Beta: price list opens, preview works (nothing saved), company price and commission in the records add up. Not yet tried with his account on production, and no price has been saved with a real account anywhere.
+- A price changed on Beta does not change production, and the other way round.
+- "Included" for an extra only changes the wording on the PDF, no money (Wei, 19:48).
+- Price list files: `prices.mjs`, `prices.css`; ops `board`, `board-open` in the service. The console no longer has a price page; sections above that say "console" are older.
