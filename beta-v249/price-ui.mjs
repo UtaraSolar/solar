@@ -183,7 +183,7 @@ let off=false;try{off=localStorage.getItem(CHOICE)==='off'}catch{}
 const mode={get on(){return !off&&may()},peek:false,edit:null,show:null,seen:0,keep:false,node:null,paint:()=>{},forget:()=>{}};
 const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
 // The first time a signed-in colleague sees the line: two short pointers (sales-guide.mjs), then never again on this device.
-let asking=false;const pointer=()=>{if(asking||!mode.on)return;try{if(localStorage.getItem('spower:sales-tip')==='1')return}catch{return}asking=true;import('./sales-guide.mjs?v=1').then(m=>m.startTip(()=>mode.on?[...document.querySelectorAll('.sale-strip button.sale-code')].find(x=>x.getClientRects().length):null,()=>document.querySelector('.q5-size .sales-eye'))).catch(()=>{}).finally(()=>{asking=false})};
+let asking=false;const pointer=()=>{if(asking||!mode.on)return;try{if(localStorage.getItem('spower:sales-tip')==='1')return}catch{return}asking=true;import('./sales-guide.mjs?v=2').then(m=>m.startTip(()=>mode.on?[...document.querySelectorAll('.sale-strip button.sale-code')].find(x=>x.getClientRects().length):null,()=>document.querySelector('.q5-size .sales-eye'))).catch(()=>{}).finally(()=>{asking=false})};
 const shut=()=>{if(mode.peek||mode.show!==null||mode.edit!==null){mode.peek=false;mode.edit=mode.show=null;mode.paint()}};
 export const salesOpen=()=>mode.on||mode.peek;
 function tell(...lines){const dlg=el('dialog');dlg.className='price-private';dlg.append(...lines.map(x=>el('p',x)),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
@@ -210,7 +210,7 @@ function sales(node,result,apply){
  let round=null;const lines=()=>round??=(async()=>{const use=result.plans.map((p,i)=>i).filter(i=>ask[i]&&cards().some(c=>Number(c.dataset.plan)===i)),d=await parent.readSalesPrice(window,{list:use.map(i=>({...ask[i],zone,amount:amountOf(i)}))},'many');if(d.rev!==rev)throw Error();return new Map(use.map((i,n)=>[i,d.list[n]]))})();
  const full=i=>{const load=known.get(i)||read(i,amountOf(i)).then(d=>{if(d.rev!==rev)throw Error();return d});known.set(i,load);load.catch(()=>known.delete(i));return load};
  mode.forget=()=>{known.clear();round=null;for(const x of node.querySelectorAll('.sale-strip'))x.remove()};
- const eye=button('',toggle);eye.className='sales-eye';eye.innerHTML=EYE;const open=button('',toggle);open.className='sales-only';
+ const eye=button('',toggle);eye.className='sales-eye';eye.innerHTML=EYE;
  const strip=(card,i)=>{
   let box=card.querySelector('.sale-strip');if(!salesOpen()){box?.remove();return}
   if(box||!ask[i])return;
@@ -261,12 +261,12 @@ function sales(node,result,apply){
   }
  };
  const cards=()=>[...node.querySelectorAll('.plan-card')];
- mode.paint=()=>{if(mode.node!==node)return;const on=mode.on;for(const b of [eye,open])b.setAttribute('aria-pressed',String(on));open.textContent=on?t('隐藏小灰字','Hide the grey line','Sembunyikan baris kelabu'):t('显示小灰字','Show the grey line','Tunjuk baris kelabu');eye.title=open.textContent;eye.setAttribute('aria-label',open.textContent);
+ mode.paint=()=>{if(mode.node!==node)return;const on=mode.on;eye.setAttribute('aria-pressed',String(on));eye.title=on?t('隐藏小灰字','Hide the grey line','Sembunyikan baris kelabu'):t('显示小灰字','Show the grey line','Tunjuk baris kelabu');eye.setAttribute('aria-label',eye.title);
   node.classList.toggle('sales-on',salesOpen());for(const c of cards())strip(c,Number(c.dataset.plan));for(const x of node.querySelectorAll('.sale-strip'))x.redraw?.()};
  // Hold a price to look; let go and it is gone.
  let hold;node.addEventListener('pointerdown',e=>{const x=e.target.closest?.('.q5-price,.final-price');if(!x||mode.on||e.button)return;clearTimeout(hold);hold=setTimeout(()=>{if(node.isConnected&&!mode.on&&mayOpen(true)){mode.peek=true;mode.seen=Date.now();mode.paint()}},420)});
  for(const n of ['pointerup','pointercancel','pointerleave'])node.addEventListener(n,()=>clearTimeout(hold));node.addEventListener('contextmenu',e=>{if(e.target.closest?.('.q5-price'))e.preventDefault()});
- node.querySelector('.result-heading').after(eye,open);mode.paint();
+ node.querySelector('.result-heading').after(eye);mode.paint();
 }
 
 // Battery wording of the simple PDF.

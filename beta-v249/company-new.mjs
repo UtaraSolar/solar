@@ -1,6 +1,6 @@
 // Company template: the pages, order and look of the company's own December 2026 proposal, 13 pages, plus a short edition of 5.
 // Wording is plain in three languages. Nothing internal (cost, commission) is ever read here.
-import {deviceOf,rate60,extraNote,noText,hours,lasts,clock,powersOf} from './price-ui.mjs?v=257';
+import {deviceOf,rate60,extraNote,noText,hours,lasts,clock,powersOf} from './price-ui.mjs?v=258';
 const W=1240,H=1754,M=52,IW=W-2*M,C={title:'#43141d',wine:'#861727',deep:'#6b1530',red:'#cd2c2d',cream:'#fbefd8',fact:'#f5e9db',sec:'#f1e4d4',lab:'#f8eee2',cell:'#fffdf8',cell2:'#fcf7ef',gold:'#b8863c',ink:'#2b1b1e',soft:'#5e4d4f',line:'#ddcdbd',thin:'#ba9c4d',green:'#146349',bar:'#27805b'};
 const HEAD=[['#5f636a','#979a9e'],['#bd8c32','#f0d387'],['#26272b','#5b5c62'],['#4b2c63','#8a68a8'],['#0f4f5c','#4a93a0']],TOP=['#565b63','#a7772b','#34353b','#4b2c63','#0f4f5c'],INK=['#ffffff','#3a2708','#ffffff','#ffffff','#ffffff'];
 const url=n=>new URL('./company/'+n+'.webp',import.meta.url).href,cache=new Map();

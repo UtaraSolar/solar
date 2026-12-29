@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=257';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=258';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -261,13 +261,8 @@ function actions(node){
  put(note,n?say(`PDF 会放 ${n} 个打勾的方案`,`The PDF shows the ${n} ticked plan${n>1?'s':''}`,`PDF memaparkan ${n} pelan yang ditanda`):say('先勾一个方案，才可以下载','Tick a plan first to download','Tandakan satu pelan dahulu'));
  if(pdf)pdf.disabled=!n;const share=row.querySelector('[data-action=share]');if(share)share.disabled=!n;
 }
-// Used now and then, after the quotation itself: datasheets and the private sales view.
-function later(node){
- let row=$('.q5-later',node);if(!row){row=el('div','q5-later');node.append(row)}
- const eye=$('.sales-eye',node),size=$('.q5-size',node);if(eye&&size&&eye.parentElement!==size)size.append(eye);
- for(const b of [$('.sales-only',node),$('.result-actions [data-action=library]',node)])if(b&&b.parentElement!==row)row.append(b);
- const b=$('[data-action=library]',row);if(b)put(b,say('产品资料','Datasheets','Helaian data'));row.hidden=!row.children.length;
-}
+// The eye of the sales line belongs beside the panel count. Datasheets have their own tab, so the result shows no second button for them.
+function later(node){const eye=$('.sales-eye',node),size=$('.q5-size',node);if(eye&&size&&eye.parentElement!==size)size.append(eye)}
 let queued=false;
 const watch=new MutationObserver(()=>{hold();soon()});
 function draw(){queued=false;try{layout();words();result()}catch(e){console.error(e)}watch.takeRecords()}
@@ -292,7 +287,7 @@ function ownerMenu(){guideMenu();
 function guideMenu(){
  const nav=document.querySelector('.standalone-nav');if(!nav)return;let on=false;try{on=window!==top&&!!parent.spowerApprovedName&&!parent.spowerNameWaiting}catch{}
  let b=nav.querySelector('.q-guide');if(!on){b?.remove();return}
- if(!b){b=el('button','q-guide');b.type='button';b.onclick=async()=>{const m=await import('./sales-guide.mjs?v=1');nav.querySelector('.q-more[aria-expanded=true]')?.click();m.openGuide()};nav.append(b)}
+ if(!b){b=el('button','q-guide');b.type='button';b.onclick=async()=>{const m=await import('./sales-guide.mjs?v=2');nav.querySelector('.q-more[aria-expanded=true]')?.click();m.openGuide()};nav.append(b)}
  put(b,say('销售说明','Sales notes','Nota jualan'));
 }
 // A colleague's page asks whether the board is open only when More is pressed, once for each sign-in.

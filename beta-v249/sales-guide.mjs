@@ -18,7 +18,7 @@ export function startTip(code,eye){
  const next=()=>{at=1;draw();const e=eye();if(e){const r=e.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-130)e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
  // Stays beside its target while the page moves; out of sight when the target is.
  const follow=()=>{frame=requestAnimationFrame(follow);if(!may())return stopTip();const e=target(),r=e?.getBoundingClientRect(),busy=!!document.querySelector('dialog[open],.proposal-overlay');
-  if(!r||!r.width||busy||r.bottom<60||r.top>innerHeight-40){box.hidden=true;return}box.hidden=false;
+  if(!r||!r.width||busy||r.bottom<60||r.top>innerHeight-24){box.hidden=true;return}box.hidden=false;
   const w=box.offsetWidth,h=box.offsetHeight,below=r.bottom+h+14<innerHeight,x=Math.max(10,Math.min(innerWidth-w-10,r.left)),y=below?r.bottom+10:r.top-h-10;box.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;box.dataset.side=below?'below':'above';box.style.setProperty('--at',Math.max(14,Math.min(w-26,(at?r.left+r.width/2:r.left+24)-x-6))+'px')};
  const press=e=>{if(!at&&e.target.closest?.('.sale-code'))setTimeout(next);else if(at&&e.target.closest?.('.sales-eye'))stopTip(true)};
  const words=new MutationObserver(draw);words.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});document.addEventListener('click',press,true);

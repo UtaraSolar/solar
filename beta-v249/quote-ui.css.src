@@ -104,6 +104,7 @@ Q .plan-card .carry-row button{min-height:44px;background:none!important;border:
 Q .plan-card .carry-row button:hover{border-color:var(--q-gold)!important}
 Q .q5-extra{order:4;justify-self:start;align-self:flex-start;min-height:44px!important;margin:-4px 0 0!important;padding:0 2px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--q-gold)!important;font-size:14px!important;font-weight:600!important}
 Q .q5-extra[hidden]{display:none!important}
+Q .result-actions [data-action=library]{display:none!important}
 Q .result-actions{order:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
 Q .result-actions>button{order:3;min-height:48px!important;margin:0!important;padding:4px 12px!important;border:1px solid var(--q-line)!important;border-radius:12px!important;background:var(--q-card)!important;color:var(--q-text)!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important;white-space:normal}
 Q .result-actions>button[data-action=pdf]{order:1;background:var(--q-gold)!important;border-color:var(--q-gold)!important;color:#1c1508!important;font-weight:700!important}
@@ -114,9 +115,6 @@ Q .result-actions>p{grid-column:1/-1;margin:0!important;font-size:13px!important
 Q .result-actions>.q5-pick{order:0}
 Q .result-actions>.quote-autosaved{order:9}
 Q .q5-detail{order:6}
-Q .q5-later{order:7;display:flex;flex-wrap:wrap;gap:8px}
-Q .q5-later[hidden]{display:none}
-Q .q5-later>button{flex:1 1 140px;max-width:220px;min-height:44px!important;width:auto!important;margin:0!important;padding:4px 14px!important;background:none!important;border:1px solid var(--q-line)!important;border-radius:10px!important;box-shadow:none!important;color:var(--q-sub)!important;font-size:14px!important;font-weight:600!important}
 Q .q5-detail .system-strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:12px 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 Q .q5-detail .system-strip>div{padding:0!important;border:0!important;background:none!important;min-width:0}
 Q .q5-detail .system-strip :is(span,small){font-size:13px!important;line-height:1.5;color:var(--q-sub)!important}
@@ -191,7 +189,6 @@ Q .plan-card .carry-row>span{margin:0!important;line-height:1.35!important}
 Q .plan-card .carry-row>div{margin:0!important}
 Q .plan-card .carry-row button{min-height:40px;padding:2px 4px!important}
 Q .q5-detail .system-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-Q .q5-later>button{flex:none;min-width:150px}
 Q .empty-result{min-height:300px}
 Q .records-page{max-width:1400px;padding:18px 40px!important;box-sizing:border-box}
 }

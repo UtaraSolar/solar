@@ -13,7 +13,7 @@ class F:
     def w(s,p): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s.t)
 def app(src):
     f=F(src);r=f.r
-    f.t='import * as book from "./price-ui.mjs?v=257";let bookSeq=0;\n'+f.t
+    f.t='import * as book from "./price-ui.mjs?v=258";let bookSeq=0;\n'+f.t
     r('<aside class="proposal-fields">','<aside class="proposal-fields"><input type="hidden" data-proposal="coRoof"><input type="hidden" data-proposal="coBuilding">')
     # defaults
     r('We={afa:.0359,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3}','We={afa:.0361,afaRev:249,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3,pahang:3.3,melaka:3.3,kuantan:3.5,terengganu:3.5,kelantan:3.5,langkawi:3.7}')
@@ -95,7 +95,7 @@ def pdf(src):
 def editions(f,codex):
     """The new company template for everybody, and two more pages in the long QUI edition."""
     r=lambda a,b,n=1:f.r(a,b,n,esc=False)
-    r("import {renderCompany} from './company-proposal-2027.mjs';",("import {renderCompany} from './company-proposal-2027.mjs';" if codex else "")+"\nimport {renderNew,companyName,words249} from './company-new.mjs?v=5';")
+    r("import {renderCompany} from './company-proposal-2027.mjs';",("import {renderCompany} from './company-proposal-2027.mjs';" if codex else "")+"\nimport {renderNew,companyName,words249} from './company-new.mjs?v=6';")
     if not codex: f.t=re.sub(r"mode==='company2027'\?await renderCompany\([^;]*?\):await render\(result, now, innerWidth <= 700 \? \.85 : 1\)","await render(result, now, innerWidth <= 700 ? .85 : 1)",f.t);f.t=f.t.replace("options.edition==='company2027' ? await renderCompany(result,options,1.25) : ","")
     r("const T = TEXT[options.language] || TEXT[forCustomer()], out = ","if(options.edition==='new')return new File([await bind(await renderNew(result,options,1.5))],[(options.name||'').replace(/[\\\\/:*?\"<>|]/g,' ').trim(),companyName(options.language)].filter(Boolean).join(' ')+'.pdf',{type:'application/pdf'});\n  const T = TEXT[options.language] || TEXT[forCustomer()], out = ")
     f.t=f.t.replace("['sun','company2027']","['sun','company2027','new']")
@@ -119,7 +119,7 @@ def editions(f,codex):
     r("total = detail ? 5 : 2","total = detail ? 7 : 2")
     r("if (detail) { need.c1 = 'r50.webp';","if (detail) { need.how = '../company/how.webp'; need.c1 = 'r50.webp';")
     r("P.wrap(T.same, M, end + 50, IW, 25)","P.wrap(T.same + epp + (backNote(result, language || lang()) ? ' ' + backNote(result, language || lang()) : ''), M, end + 50, IW, 25)")
-    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText,backNote} from './price-ui.mjs?v=257';\nimport {renderNew,companyName,words249}")
+    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText,backNote} from './price-ui.mjs?v=258';\nimport {renderNew,companyName,words249}")
     r("  const units = Math.min(3","  const epp = result.table && monthly(1) !== null ? { zh: ' 分期每月（HLB 60 期）：', en: ' Instalment a month (HLB, 60 months): ', ms: ' Ansuran sebulan (HLB, 60 bulan): ' }[language || lang()] + use.map(q => `${T.plan(q.batteries)} ${cash(Math.round(monthly(q.original)))}`).join('　') : '';\n  const units = Math.min(3")
     r('result.input.paybackNet === false ? p.original : p.final',"result.input.paybackNet === false ? p.original : result.table?.net ? p.original - (result.settings.rebateFull ?? result.settings.rebate) : p.final")
     r('foot(P, 2, T.cum)',"foot(P, 2, T.cum + (backNote(result, language || lang()) ? ' ' + backNote(result, language || lang()) : ''))")
@@ -171,7 +171,7 @@ def editions(f,codex):
 def carry(src):
     f=F(src);f.r("roi:round(input.paybackNet===false?plan.original:plan.final)","roi:round(input.paybackNet===false?plan.original:result.table?.net?plan.original-(result.settings.rebateFull??result.settings.rebate):plan.final)",esc=False);f.r("inverter:{brand:result.device.brand||'',model:result.device.model||''}","inverter:(d=>({brand:d.brand||'',model:d.model||''}))(plan.device||result.device)",esc=False);return f
 def html(src):
-    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-257',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=257').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-256');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=10"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=11"></script></body>',esc=False);return f
+    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-258',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=258').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-256');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=11"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=12"></script></body>',esc=False);return f
 def shell(src):
     f=F(src);f.r("bm?'Versi pengiraan dan AFA':en()?'Calculation version & AFA':'计算版本与 AFA 设置'","bm?'Tetapan AFA':en()?'AFA setting':'AFA 设置'",esc=False);return f
 def beta(f):
