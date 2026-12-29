@@ -13,7 +13,7 @@ class F:
     def w(s,p): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s.t)
 def app(src):
     f=F(src);r=f.r
-    f.t='import * as book from "./price-ui.mjs?v=251";let bookSeq=0;\n'+f.t
+    f.t='import * as book from "./price-ui.mjs?v=252";let bookSeq=0;\n'+f.t
     # defaults
     r('We={afa:.0359,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3}','We={afa:.0361,afaRev:249,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3,pahang:3.3,melaka:3.3,kuantan:3.5,terengganu:3.5,kelantan:3.5,langkawi:3.7}')
     r('v244:"V24.4版"}','v244:"V24.4版",v249:"V24.9版"}')
@@ -118,7 +118,7 @@ def editions(f,codex):
     r("total = detail ? 5 : 2","total = detail ? 7 : 2")
     r("if (detail) { need.c1 = 'r50.webp';","if (detail) { need.how = '../company/how.webp'; need.c1 = 'r50.webp';")
     r("P.wrap(T.same, M, end + 50, IW, 25)","P.wrap(T.same + epp, M, end + 50, IW, 25)")
-    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText} from './price-ui.mjs?v=251';\nimport {renderNew,companyName,words249}")
+    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText} from './price-ui.mjs?v=252';\nimport {renderNew,companyName,words249}")
     r("  const units = Math.min(3","  const epp = result.table && monthly(1) !== null ? { zh: ' 分期每月（HLB 60 期）：', en: ' Instalment a month (HLB, 60 months): ', ms: ' Ansuran sebulan (HLB, 60 bulan): ' }[language || lang()] + use.map(q => `${T.plan(q.batteries)} ${cash(Math.round(monthly(q.original)))}`).join('　') : '';\n  const units = Math.min(3")
     r("Math.round(result.input.dayShare * 100));\n","Math.round(result.input.dayShare * 100)) + (extraNote(result, language || lang()) ? ' ' + extraNote(result, language || lang()) : '');\n")
     r("P.text(name || today, W - M, 86,","P.text([name || today, noText(result.input)].filter(Boolean).join(' · '), W - M, 86,")
@@ -136,7 +136,7 @@ def editions(f,codex):
 def carry(src):
     f=F(src);f.r("inverter:{brand:result.device.brand||'',model:result.device.model||''}","inverter:(d=>({brand:d.brand||'',model:d.model||''}))(plan.device||result.device)",esc=False);return f
 def html(src):
-    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-251',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=251').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-251');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=4"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=4"></script></body>',esc=False);return f
+    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-252',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=252').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-252');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=5"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=5"></script></body>',esc=False);return f
 def shell(src):
     f=F(src);f.r("bm?'Versi pengiraan dan AFA':en()?'Calculation version & AFA':'计算版本与 AFA 设置'","bm?'Tetapan AFA':en()?'AFA setting':'AFA 设置'",esc=False);return f
 def beta(f):
@@ -152,6 +152,7 @@ def more(f): # number, extras, second inverter, records money (29 Dec 2026, even
     r('e.querySelector("#count").value=s.count??String(l.count);let f=e.querySelector("#device");','e.querySelector("#count").value=s.count??String(l.count);l.device2&&(Ie[l.device2]?.phase!==l.phase||l.phase===3&&Ie[l.device2]?.brand!==l.brand)&&(l.device2="");book.lend({get:()=>l,devices:Ie,change:(p,again)=>{I();Object.assign(l,p);const had=!!a;a=null;R();had||again?z():G()}});let f=e.querySelector("#device");')
     r('f.add(new Option(`${oe.power} kWac · ${oe.brand}`,Q))','f.add(new Option(`${oe.power} kWac · ${oe.brand} · ${book.limitWord(oe.power)}`,Q))')
     r('language:"zh",version:"v249",battery249:"dyness",plans:[0,1,2]}),l=g()','language:"zh",version:"v249",battery249:"dyness",plans:[0,1,2]}),held=null,l=g()')
+    r('q("settings").then(d=>{if(d.settings&&(r=d.settings,$=r.afa,','q("settings").then(d=>{setTimeout(()=>book.officeAfa(()=>$,v=>{$=v;r={...r,afa:v};if(o==="quote")R()},We.afa),0);if(d.settings&&(r=d.settings,$=r.afa,')
     # number and kept original
     r('if(i.auto&&sum(i.snapshot)===kept)return view();','if(i.auto&&!i.number&&sum(i.snapshot)===kept)return view();')
     r('B=void 0}if(i.auto&&(B?same(B.snapshot,i.snapshot):L.some(x=>same(x.snapshot,i.snapshot))))return L;let h=new Date().toISOString(),P={id:B?.id||crypto.randomUUID(),createdAt:B?.createdAt||h,updatedAt:h,revision:B?B.revision+1:1,...(i.auto&&(!B||B.auto)?{auto:!0}:{}),',

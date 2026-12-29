@@ -1,7 +1,7 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=2';
-export * from './quote-tools.mjs?v=2';
+import * as tools from './quote-tools.mjs?v=3';
+export * from './quote-tools.mjs?v=3';
 const API='https://spower-price-desk.weiqianchan33.workers.dev/';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
@@ -32,7 +32,7 @@ export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING
 const seen=new Map();
 async function load(query){
  const id=JSON.stringify(query),old=seen.get(id);
- if(old&&Date.now()-old.at<300000)return old.data;
+ if(old&&Date.now()-old.at<60000)return old.data;
  let last;
  for(let i=0;i<3;i++){
   try{
@@ -69,7 +69,7 @@ async function advise(input,settings,calc,devices){
   p.annual=p.saving*12;p.after=Math.max(0,input.bill-p.saving);p.available=true;delete p.reason;p.payback=p.annual>0?(input.paybackNet===false?p.original:p.final)/p.annual:null;
  }
  const b=next.plans[0];
- if(!a.available||one==='near'&&(b.saving-a.saving)*60<b.original-next.table.extra[0]/100-a.original+quote.table.extra[0]/100)return quote;
+ if(!a.available||one==='near'&&(b.saving-a.saving)*60<b.original-next.table.added[0]/100-a.original+quote.table.added[0]/100)return quote;
  if(input.mode==='manual'){quote.table.better={count:quote.count+1,kind:one};return quote}
  next.input={...next.input,mode:'auto',count:input.count};next.suggested=quote.suggested;next.table.moved={from:quote.count,kind:one};return next;
 }
@@ -87,7 +87,8 @@ async function price(input,settings,calc,devices){
  const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone};
  const data=await load(query),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
- const ask=data.plans.map(p=>p.key?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{})}}),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
+ const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),extra=await tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),more=extra.parts;
+ const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
  if(sale){
@@ -95,22 +96,21 @@ async function price(input,settings,calc,devices){
   if(i>=0&&sale.zone===zone)try{ok=(await parent.readSalesPrice(window,{...ask[i],zone,amount:sale.amount}).then(x=>{low=x?.allowed===false;return x}))?.allowed===true}catch{}
   if(!ok){sale=null;notes.push(low?t('原本的优惠价低过公司最低可卖价，已改回标准价。','The earlier offer is below the lowest selling price; the standard price is shown.','Tawaran awal di bawah harga jualan minimum; harga standard dipaparkan.'):t('原本的优惠价没有带过来，这里显示标准价。','The earlier offer was not carried over; the standard price is shown.','Tawaran awal tidak dibawa; harga standard dipaparkan.'))}
  }
- const markup=input.markup||0,second=query.device2?devices[query.device2]:null,powers=data.plans.map(p=>[devices[p.device]?.power,...(second?[second.power]:[])]);
- const extra=await tools.extraFor(input,powers.map(p=>({powers:p})),quote.count);
+ const markup=input.markup||0,second=query.device2?devices[query.device2]:null;
  quote.plans=quote.plans.map((plan,i)=>{
   const row=data.plans[i],spec=devices[row.device];
   if(row.batteries!==i||!spec||spec.phase!==input.phase||!Number.isSafeInteger(row.standard)||row.standard<=0)throw Error('Price mismatch');
-  const original=(sale&&sale.id===ids[i]?sale.amount/100:row.standard/100+markup)+extra.cents[i]/100,final=Math.max(0,original-settings.rebate);
+  const original=sale&&sale.id===ids[i]?(sale.amount+extra.through[i])/100:row.standard/100+markup+extra.cents[i]/100,final=Math.max(0,original-settings.rebate);
   return {...plan,original,final,device:second?{...spec,cost:undefined,key:row.device+'+'+query.device2,brand:spec.brand===second.brand?spec.brand:spec.brand+' + '+second.brand,power:spec.power+'+'+second.power,model:spec.model+' + '+second.model}:{key:row.device,...spec,cost:undefined},payback:plan.available&&plan.annual>0?(input.paybackNet===false?original:final)/plan.annual:null};
  });
  // Whatever led to it, a price under the standard needs the service's approval; nothing below the lowest selling price becomes a quotation.
- if(quote.plans.some((p,i)=>Math.round(p.original*100)-extra.cents[i]<(sale&&sale.id===ids[i]?sale.amount:data.plans[i].standard)))throw Error(t('价钱低过公司最低可卖价，不能报价。','This price is below the lowest selling price and cannot be quoted.','Harga ini di bawah harga jualan minimum dan tidak boleh disebut harga.'));
+ if(quote.plans.some((p,i)=>Math.round(p.original*100)<(sale&&sale.id===ids[i]?sale.amount+extra.through[i]:data.plans[i].standard+extra.cents[i])))throw Error(t('价钱低过公司最低可卖价，不能报价。','This price is below the lowest selling price and cannot be quoted.','Harga ini di bawah harga jualan minimum dan tidak boleh disebut harga.'));
  const first=(input.plans||[]).find(i=>quote.plans[i])??0;
  quote.battery=battery;quote.device=quote.plans[first].device;quote.version=VERSION;quote.algorithmVersion='price-v249';
  quote.input={...input,version:VERSION,sale249:sale};delete quote.panelPromotion.discount;
  quote.settings.v244Battery=undefined;
  Object.defineProperty(quote,'query249',{value:query,configurable:true,enumerable:false});
- quote.table={v:249,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.cents,items:extra.items};
+ quote.table={v:249,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items};
  return quote;
 }
 
@@ -190,7 +190,7 @@ function sales(node,result,apply){
   // Commission of every plan at its present price.
   for(const i of choices){const li=el('li'),name=el('b',i?i+t(' 粒电池',' × battery',' bateri'):t('无电池','No battery','Tanpa bateri')),price=el('span',rm(Math.round(result.plans[i].original*100))),value=el('strong','…');li.append(name,price,value);all.append(li);
    (async()=>{try{const r=await parent.readSalesPrice(window,{...ask[i],zone:!!fee,amount:Math.round(result.plans[i].original*100)-plus(i)});if(!dlg.open)return;
-    value.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?t('佣金 ','Commission ','Komisen ')+rm(r.commission):t('佣金约 ','Commission about ','Komisen kira-kira ')+r.range.map(v=>'RM'+Math.round(v/100).toLocaleString('en-MY')).join(' – ')}catch{if(dlg.open)value.textContent='—'}})()}
+    value.title='';if(r.pending)setTimeout(()=>{if(value.isConnected)value.textContent+=t('（待确认）',' (to confirm)',' (belum sah)')});value.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?t('佣金 ','Commission ','Komisen ')+rm(r.commission):t('佣金约 ','Commission about ','Komisen kira-kira ')+r.range.map(v=>'RM'+Math.round(v/100).toLocaleString('en-MY')).join(' – ')}catch{if(dlg.open)value.textContent='—'}})()}
   const show=async index=>{
    const mine=++view,live=()=>mine===view&&dlg.open&&node.isConnected,query={...ask[index],zone:!!fee},id=ids[index],zone=!!fee,add=plus(index),now=Math.round(result.plans[index].original*100)-add;
    const tabs=el('div'),status=el('p',t('正在核验权限…','Checking access…','Menyemak akses…'));
@@ -200,6 +200,7 @@ function sales(node,result,apply){
     const data=await parent.readSalesPrice(window,{...query,amount:now});
     if(!live())return;if(data.rev!==rev)throw Error();
     const owner=data.role==='owner';status.textContent=t('仅供销售 · 不进入报价单','Sales only · excluded from exports','Jualan sahaja · tidak dieksport');
+    if(data.pending)status.after(el('p',t('佣金和最低可卖价待确认：卖价改了，公司价还没更新。','Commission and lowest price to be confirmed: the price changed, the company price has not been updated.','Komisen dan harga minimum belum disahkan: harga berubah, harga syarikat belum dikemas kini.')));
     const field=el('input'),info=el('p');Object.assign(field,{type:'number',step:'0.01',min:'0',max:'1000000',value:((now+add)/100).toFixed(2)});
     const cents=()=>field.validity.valid?Math.round(field.valueAsNumber*100)-add:NaN;let turn=0;
     const save=button(t('应用报价','Apply price','Guna harga'),async()=>{

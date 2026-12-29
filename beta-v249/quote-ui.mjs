@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=251';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=252';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -176,7 +176,7 @@ function plan(card,node,q){
  const d=deviceOf(q,i),b=q.battery?.brand;put(face.querySelector('.q5-inv'),[`${d.brand} ${d.model.replace(/-EU-SM2|-SG05LP3/g,'')} ${d.power}kW`,i&&b?`${b} ${q.battery.batteryNominal} kWh × ${i}`:''].filter(Boolean).join(' · '));
  const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
  put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，请问工程部`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
- const plus=q.table?.extra?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
+ const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
  const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));
 }
 // Battery by the hour. One day from 8 am: where each hour's electricity comes from.
@@ -230,10 +230,19 @@ function nights(node,q){
  const stage=el('div','q5-stage');stage.append(svg,tip);const sky=el('div','q5-sky');sky.append(view.node,play);main.append(sky,legend,stage);show(rest);stop();
  if(fresh&&!calm()){main.classList.add('q5-in');const see=new IntersectionObserver(v=>{if(!v[0].isIntersecting)return;see.disconnect();if(main.isConnected&&!run&&at<0)start()},{threshold:.5});see.observe(sky)}
  new IntersectionObserver(v=>main.classList.toggle('q5-away',!v[0].isIntersecting)).observe(sky);
- // The same figures as a table.
- const all=el('details','q5-table'),table=el('table'),row=(tag,cells)=>{const r=el('tr');for(const c of cells)r.append(el(tag,'',c));table.append(r)};all.append(el('summary','',say('看每小时的数字','Figures for each hour','Angka setiap jam')));
- row('th',[say('时间','Hour','Jam'),say('用电','Use','Guna'),say('太阳能','Solar','Solar'),say('电池','Battery','Bateri'),'TNB',say('电池剩','Level','Baki')]);day.forEach((x,h)=>row('td',[(8+h)%24+':00',x.need.toFixed(2),x.solar.toFixed(2),x.battery.toFixed(2),x.grid.toFixed(2),Math.round(x.left/full*100)+'%']));const roll=el('div');roll.append(table);all.append(roll);
- body.classList.toggle('q5-wide',wide);body.replaceChildren(side,main,el('small','',say('估计值，单位 kWh（度）。照平均日照、每天一样的用电来算；下雨、开冷气或用电时间不同，结果会不一样。','Estimate, in kWh. Based on average sun and the same use every day; rain, air conditioning and different hours change it.','Anggaran, dalam kWh. Berdasarkan purata matahari dan penggunaan sama setiap hari; hujan, penghawa dingin dan masa berbeza akan mengubahnya.')),all);
+ // The day in a few parts: which source carried the house, from when to when.
+ const parts=[];day.forEach((x,h)=>{const k=x.grid>x.need/2?'grid':x.battery>x.need/2?'battery':'solar',p=parts.at(-1);if(p&&p.k===k)p.to=h+1;else parts.push({k,from:h,to:h+1})});
+ const story=el('div','q5-story');for(const p of parts){
+  const S=k=>sum(k,p.from,p.to),from=Math.round(day[(p.from+23)%24].left/full*100),to=Math.round(day[p.to-1].left/full*100),c=el('article'),icon={solar:'☀️',battery:'🔋',grid:'⚡'}[p.k],use=S('need'),more=[];
+  c.style.setProperty('--c',INK[p.k]);
+  if(p.k!=='solar'&&S('solar')>.15)more.push(say(`太阳能 ${S('solar').toFixed(1)} 度`,`solar ${S('solar').toFixed(1)} kWh`,`solar ${S('solar').toFixed(1)} kWh`));if(p.k!=='battery'&&S('battery')>.15)more.push(say(`电池 ${S('battery').toFixed(1)} 度`,`battery ${S('battery').toFixed(1)} kWh`,`bateri ${S('battery').toFixed(1)} kWh`));if(p.k!=='grid'&&S('grid')>.15)more.push(say(`TNB 补 ${S('grid').toFixed(1)} 度`,`TNB ${S('grid').toFixed(1)} kWh`,`TNB ${S('grid').toFixed(1)} kWh`));
+  const pic=el('span','q5-icon',icon);pic.setAttribute('aria-hidden','true');
+  const text=el('div');text.append(el('small','',`${clock(p.from)} – ${clock(p.to)}`),el('strong','',{solar:say('用太阳能','On solar','Guna solar'),battery:say('用电池','On the battery','Guna bateri'),grid:say('跟 TNB 买','From TNB','Dari TNB')}[p.k]),el('span','',say(`家里用 ${use.toFixed(1)} 度`,`House uses ${use.toFixed(1)} kWh`,`Rumah guna ${use.toFixed(1)} kWh`)+(more.length?say('，其中 ',', of which ',', termasuk ')+more.join(say('、',', ',', ')):'')));
+  if(from!==to){const m=el('div','q5-gauge'),i=el('i');i.style.width=to+'%';m.append(i);text.append(m,el('span','',say(`电池 ${from}% → ${to}%`,`Battery ${from}% → ${to}%`,`Bateri ${from}% → ${to}%`)))}
+  c.append(pic,text);story.append(c)}
+ const inv=powersOf(deviceOf(q,look)).join('+'),why=el('p','q5-why');why.append(el('b','',say('数字怎样来：','Where the figures come from: ','Dari mana angka ini: ')),say(`这份报价的每月用电 ${Math.round(q.usage.kwh).toLocaleString('en-MY')} 度、白天用 ${Math.round(q.input.dayShare*100)}%、每天日照 ${q.sun} 小时、${q.count} 片 ${q.kwp.toFixed(2)} kWp、逆变器 ${inv} kW、电池可用 ${full.toFixed(1)} 度。这是估计，照每天一样来算；下雨、开冷气或用电时间不同，结果会不一样。`,`this quotation's monthly use of ${Math.round(q.usage.kwh).toLocaleString('en-MY')} kWh, ${Math.round(q.input.dayShare*100)}% by day, ${q.sun} sun hours, ${q.count} panels ${q.kwp.toFixed(2)} kWp, ${inv} kW inverter and ${full.toFixed(1)} kWh usable battery. An estimate for an average day; rain, air conditioning and different hours change it.`,`penggunaan bulanan ${Math.round(q.usage.kwh).toLocaleString('en-MY')} kWh dalam sebut harga ini, ${Math.round(q.input.dayShare*100)}% siang, ${q.sun} jam matahari, ${q.count} panel ${q.kwp.toFixed(2)} kWp, inverter ${inv} kW dan bateri boleh guna ${full.toFixed(1)} kWh. Ini anggaran untuk hari biasa; hujan, penghawa dingin dan masa berbeza akan mengubahnya.`));
+ main.querySelector('.q5-sky').after(story);
+ body.classList.toggle('q5-wide',wide);body.replaceChildren(side,main,why);
 }
 // Three and four batteries stay one press away until they are chosen.
 function extra(node){

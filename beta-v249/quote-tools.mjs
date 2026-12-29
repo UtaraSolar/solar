@@ -24,12 +24,19 @@ const WORTH=['name','phone','address','bill','area','phase','brand','mode','coun
 const flat=v=>v===''||v==null||v===false?null:v;
 export const sameQuote=(a,b)=>WORTH.every(k=>k==='rebateEnabled'||k==='paybackNet'?(a.input[k]!==false)===(b.input[k]!==false):Object.is(flat(a.input[k]),flat(b.input[k])))&&JSON.stringify([...(a.input.plans||[])].sort())===JSON.stringify([...(b.input.plans||[])].sort())&&JSON.stringify((a.plans||[]).map(p=>p.original))===JSON.stringify((b.plans||[]).map(p=>p.original));
 
-// ---- extra charges. The company collects all of it: no commission, and the lowest selling price goes up by the same amount.
+// ---- extra charges. RC blocks and RSD are priced by the service with their own commission; everything else goes to the company in full,
+// without commission, and raises the lowest selling price by the same amount ("through").
 let fees,at=0;
 export async function loadFees(){
  if(fees&&Date.now()-at<60000)return fees;
  for(let i=0;i<3;i++){try{const r=await fetch(API+'fees',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8000)});if(r.ok){fees=await r.json();at=Date.now();return fees}}catch{}await new Promise(d=>setTimeout(d,300*(i+1)))}
  return fees||null;
+}
+// The AFA set in the console replaces the built-in one, but never a figure the user typed in the settings.
+export async function officeAfa(get,set,base){
+ const f=await loadFees();if(!f)return;const v=Number.isInteger(f.fees?.afa)?f.fees.afa/1e4:null;let last='';try{last=localStorage.getItem('spower-office-afa')||''}catch{}
+ const now=get(),ours=now===base||String(now)===last;if(ours&&now!==(v??base))set(v??base);
+ try{v===null?localStorage.removeItem('spower-office-afa'):ours&&localStorage.setItem('spower-office-afa',String(v))}catch{}
 }
 export const KINDS=['cable','rc','rsd','sky','ct','dc','own'];
 const NAME={cable:['AC 线','AC cable','Kabel AC'],rc:['RC Block','RC Block','RC Block'],rsd:['RSD','RSD','RSD'],sky:['Skylift','Skylift','Skylift'],ct:['CT 线','CT cable','Kabel CT'],dc:['DC 线','DC cable','Kabel DC'],own:['其他','Other item','Lain-lain']};
@@ -47,12 +54,12 @@ export function tablePrice(x,phase,powers){
  const v=row[x.size===16?'mm16':'mm10'];return v===0?{refused:true}:v==null?{}:{unit:v};
 }
 export async function extraFor(input,plans,count){
- const items=list(input.extras);if(!items.length)return{cents:plans.map(()=>0),items:[]};
+ const items=list(input.extras),nil=()=>plans.map(()=>0);if(!items.length)return{cents:nil(),through:nil(),parts:plans.map(()=>({})),items:[]};
  if(items.some(x=>!x.inc))if(!await loadFees())throw Error(t('暂时拿不到附加收费的价钱，请再按一次计算。','The extra charges could not be loaded. Calculate again.','Caj tambahan tidak dapat dimuatkan. Kira semula.'));
- const cents=plans.map(()=>0),out=[];
+ const cents=nil(),through=nil(),parts=plans.map(()=>({})),out=[];
  for(const x of items){
   const qty=amountOf(x,count),name=(x.k==='own'&&x.name?.trim())||kindName(x.k);
-  if(!(qty>0)||qty>1e5)throw Error(t(`「${name}」还没填数量。`,`Enter the quantity of "${name}".`,`Isi kuantiti "${name}".`));
+  if(!(qty>0)||qty>1e5||(x.k==='rc'||x.k==='rsd')&&!(Number.isInteger(qty)&&qty<=500))throw Error(t(`「${name}」还没填数量。`,`Enter the quantity of "${name}".`,`Isi kuantiti "${name}".`));
   if(x.k==='own'&&!x.name?.trim())throw Error(t('「其他」还没填名称。','Enter the name of the other item.','Isi nama item lain.'));
   const units=plans.map((p,i)=>{
    if(x.plans&&!x.plans.includes(i))return null;if(x.inc)return 0;
@@ -63,10 +70,10 @@ export async function extraFor(input,plans,count){
    return unit;
   });
   if(units.every(u=>u===null))continue;
-  units.forEach((u,i)=>{if(u)cents[i]+=Math.round(u*qty)});
+  units.forEach((u,i)=>{if(!u)return;const v=Math.round(u*qty),k={rc:'r',rsd:'s'}[x.k];cents[i]+=v;if(k)parts[i][k]=(parts[i][k]||0)+qty;else through[i]+=v});
   out.push({k:x.k,...(x.k==='own'?{name:x.name.trim()}:{}),...(x.k==='cable'?{size:x.size===16?16:10}:{}),qty,inc:!!x.inc,units});
  }
- return{cents,items:out};
+ return{cents,through,parts,items:out};
 }
 const planName=(i,l)=>i?pick(l,`${i} 粒电池`,`${i} ${i>1?'batteries':'battery'}`,`${i} bateri`):pick(l,'无电池','no battery','tanpa bateri');
 // One line for each extra, for the screen and for the customer's PDF.
@@ -138,9 +145,10 @@ export async function recordMoney(box,records){
  const say=(w,v)=>{
   if(!v){w.note.textContent=t('暂时查不到佣金','Commission not available now','Komisen tidak dapat dipaparkan');return}
   if(!v.ok){w.note.textContent=t('低过现在的最低可卖价','Below the present lowest price','Di bawah harga minimum semasa');return}
+  const wait=v.pending?t(' · 待确认：公司价还没更新',' · to be confirmed: company price not updated',' · belum disahkan: harga syarikat belum dikemas kini'):'';
   const round=c=>'RM '+Math.round(c/100).toLocaleString('en-MY');
   w.note.textContent=v.range?t(`公司实收约 ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · 佣金约 ${v.range.map(round).join(' – ')}`,`Company receives about ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Commission about ${v.range.map(round).join(' – ')}`,`Syarikat terima kira-kira ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Komisen kira-kira ${v.range.map(round).join(' – ')}`)
-   :t(`公司实收 ${rm(w.price-v.commission)} · 佣金 ${rm(v.commission)}`,`Company receives ${rm(w.price-v.commission)} · Commission ${rm(v.commission)}`,`Syarikat terima ${rm(w.price-v.commission)} · Komisen ${rm(v.commission)}`);
+   :t(`公司实收 ${rm(w.price-v.commission)} · 佣金 ${rm(v.commission)}`,`Company receives ${rm(w.price-v.commission)} · Commission ${rm(v.commission)}`,`Syarikat terima ${rm(w.price-v.commission)} · Komisen ${rm(v.commission)}`);w.note.textContent+=wait;
  };
  const ask=wait.filter(w=>{const k=JSON.stringify(w.q);if(known.has(k)){say(w,known.get(k));return false}return true});
  for(let n=0;n<ask.length;n+=40){const part=ask.slice(n,n+40);let got=[];try{got=(await parent.readSalesPrice(window,{list:part.map(w=>w.q)},'many')).list}catch{}if(!open||!box.isConnected)return;part.forEach((w,k)=>{const v=got[k];if(v)known.set(JSON.stringify(w.q),v);say(w,v)})}
