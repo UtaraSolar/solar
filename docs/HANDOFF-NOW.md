@@ -30,7 +30,7 @@ Pages is a direct upload: take the file list of the present deployment, replace 
 | 7-2 | Records show price, company receipts, commission; one press hides | done, on Beta (`quote-tools.mjs` recordMoney, service op `many`); not tried with a real Google account |
 | 7-3 | Automatic quotation number; editing an old one keeps the original | done, on Beta: name-YYMM-001, a changed copy is -R2 |
 | 7-4 | Inverter limit (company rule: twice the kW, whole panels) and highest hourly generation | done, on Beta |
-| 7-B | RHB and BSN rates: 6 months 3.0%, 12 months 4.0%, 24 months 7.0% | done as the Beta default in `instalment/app.js`; the live rate table needs Wei's yes |
+| 7-B | RHB and BSN rates: 6 months 3.0%, 12 months 4.0%, 24 months 7.0% | done as the Beta default in `instalment/app.js`; live since 29 Dec 20:55 |
 | 7-C | other ideas of the company calculator (discount per plan, bank on the card, decimals, 15 m wording in the PDF) | do NOT build, Wei has not chosen |
 | 8-1 | Second inverter, price from the service, commission and lowest price together | done, on Beta (service tested with 75,600 combinations) |
 | 8-2 | Extra charges: RC block, RSD (1 per 2 panels, rounded up), cable, Skylift, CT, DC, own items; included or charged; choose plans; warn when charged without a price | done, on Beta |
@@ -70,9 +70,9 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Open question for Wei: an extra marked "included" costs the salesperson nothing today, although the company pays for it.
 
 ## Production release, 29 Dec 20:26
-- `build.py`, then `build-release.py`: the production originals plus this work. Left out: payment terms 2027, the 13-page proposal and the other older Beta features. RHB and BSN rates stay as in the live rate table (3.6 / 4.8 / 7.0) until Wei says yes to 3.0 / 4.0 / 7.0.
+- `build.py`, then `build-release.py`: the production originals plus this work. Left out: payment terms 2027, the 13-page proposal and the other older Beta features. RHB and BSN: 3.0 / 4.0 / 7.0 since 29 Dec 20:55, shared rate table version 2, published by Wei in the console (go back: version 1 there).
 - Checked on the production address: 1,395 prices and 930 cards with 0 different, record flow 27/27, extras 38/38, quotation to agreement, ROI and instalments 11/11 (Chromium 1400, WebKit 390). All files equal to the package.
-- Tried with Wei's own account on Beta: price list opens, preview works (nothing saved), company price and commission in the records add up. Not yet tried with his account on production, and no price has been saved with a real account anywhere.
+- Tried with Wei's own account on Beta: price list opens, preview works (nothing saved), company price and commission in the records add up. On production with his account: the price list opens, records keep their old price (V24.4 records have no commission data). No price has been saved with a real account yet.
 - A price changed on Beta does not change production, and the other way round.
 - "Included" for an extra only changes the wording on the PDF, no money (Wei, 19:48).
 - Price list files: `prices.mjs`, `prices.css`; ops `board`, `board-open` in the service. The console no longer has a price page; sections above that say "console" are older.
