@@ -64,13 +64,13 @@ export function mount({apply,lang,guest}) {
  // NET: the phone never got through (blocked or offline). TIME: no answer in 12 s. KEY: Google did not renew the sign-in. Anything else is the service's own word.
  const reason=e=>e?.name==='TimeoutError'?'TIME':String(e?.code||'').startsWith('auth/')?'KEY':e instanceof TypeError?'NET':String(e?.message||'server').slice(0,24)
  window.spowerApprovedName='';window.spowerNameWaiting=false;window.spowerOwner=false
- window.readSalesPrice=async(frame,query)=>{
+ window.readSalesPrice=async(frame,query,kind)=>{
  const u=user,v=version,who=auth.currentUser
  const valid=()=>u&&active&&who&&who.uid===u.uid&&user===u&&version===v&&auth.currentUser===who&&review?.status==='approved'&&review.name&&frame!==window&&frame.parent===window&&frame.location.origin===location.origin&&/^\/quotation\/workbench(?:\.html)?$/.test(frame.location.pathname)
  if(!valid())throw Error('Restricted')
  const jwt=await who.getIdToken()
  if(!valid())throw Error('Changed')
- const res=await fetch('https://spower-price-desk.weiqianchan33.workers.dev/sales',{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)})
+ const res=await fetch('https://spower-price-desk.weiqianchan33.workers.dev/'+(kind==='bound'?'bound':'sales'),{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)})
  if(!res.ok)throw Error('Restricted')
  const data=await res.json()
  if(!valid())throw Error('Changed')

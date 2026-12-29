@@ -24,7 +24,7 @@ export const people=text=>String(text||'').split(/[\n,，;；]+/).map(l=>[...new
 export function judge(name,list,others,changed){
  const why=[],who=list.find(p=>p.includes(name)),live=others.filter(o=>o.status!=='blocked');
  const same=live.find(o=>o.name===name||who?.includes(o.name));
- if(same)why.push('same|'+same.name);else{const like=live.find(o=>alike(o.name,name));if(like)why.push('like|'+like.name)}
+ if(same)why.push('same|'+same.name);else if(!who){const like=live.find(o=>alike(o.name,name));if(like)why.push('like|'+like.name)}
  if(others.some(o=>o.status==='blocked'&&alike(o.name,name)))why.push('blocked');
  if(!who){why.push('unlisted');const near=list.flat().find(x=>alike(x,name));if(near)why.push('near|'+near);if(odd(name))why.push('odd')}
  if(changed)why.push('changed|'+changed);
@@ -33,7 +33,9 @@ export function judge(name,list,others,changed){
 
 export class Roster extends DurableObject{
  constructor(ctx,env){super(ctx,env);this.sql=ctx.storage.sql;
-  this.sql.exec("CREATE TABLE IF NOT EXISTS names(uid TEXT PRIMARY KEY,email TEXT,name TEXT,status TEXT,why TEXT,owner INTEGER DEFAULT 0,checked INTEGER DEFAULT 0,created_at INTEGER,updated_at INTEGER);CREATE TABLE IF NOT EXISTS log(at INTEGER,reviewer TEXT,uid TEXT,name TEXT,action TEXT);CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT)")}
+  this.sql.exec("CREATE TABLE IF NOT EXISTS names(uid TEXT PRIMARY KEY,email TEXT,name TEXT,status TEXT,why TEXT,owner INTEGER DEFAULT 0,checked INTEGER DEFAULT 0,created_at INTEGER,updated_at INTEGER);CREATE TABLE IF NOT EXISTS log(at INTEGER,reviewer TEXT,uid TEXT,name TEXT,action TEXT);CREATE TABLE IF NOT EXISTS conf(k TEXT PRIMARY KEY,v TEXT)");
+  // The first staff list comes with the service; after that the console owns it.
+  if(env.STAFF&&!this.rows("SELECT 1 AS x FROM conf WHERE k='people'").length)this.save(env.STAFF,'first list',Date.now())}
  rows(q,...a){return this.sql.exec(q,...a).toArray()}
  conf(k){return this.rows('SELECT v FROM conf WHERE k=?',k)[0]?.v||''}
  row(uid){return this.rows('SELECT * FROM names WHERE uid=?',uid)[0]||null}

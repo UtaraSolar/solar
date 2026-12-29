@@ -50,6 +50,8 @@ Q .q5-group :is(.rebate-option,#payback-choice) input{accent-color:var(--q-gold)
 Q .q5-group #quotation-notes{margin:0!important;padding:0!important;border:0!important;background:none!important}
 Q .q5-group #payment-version{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;max-width:none!important}
 Q .input-card>.primary-action{width:100%!important;min-height:54px!important;margin:4px 0 0!important;border:0!important;border-radius:12px!important;background:var(--q-gold)!important;color:#1c1508!important;font-size:18px!important;font-weight:700!important;box-shadow:none!important;letter-spacing:0}
+/* Stays in sight while the sections below it are being filled in. */
+Q .input-card>.primary-action{position:sticky!important;top:calc(var(--bar-h,56px) + var(--tabs-h,56px) + 8px);z-index:3}
 Q .input-card>.primary-action:hover{filter:brightness(1.06)}
 
 Q #results-slot{min-width:0}
@@ -66,9 +68,9 @@ Q .q5-size{display:flex;align-items:center;gap:10px}
 Q .q5-size strong{font-size:22px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;color:var(--q-text)}
 Q .q5-step{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border-radius:10px!important;border:1px solid var(--q-line)!important;background:var(--q-card)!important;color:var(--q-gold)!important;font-size:22px!important;line-height:1!important;font-weight:600}
 Q .q5-step:disabled{opacity:.35}
-Q .result-section>.price-note,Q .result-section>.sales-only{order:2;margin:0!important}
+Q .result-section>.price-note{order:3;margin:0!important}
 Q .result-section>p:not(.price-note){order:5;margin:0!important;padding:0!important;font-size:13px!important;line-height:1.6!important;color:var(--q-sub)!important}
-Q .plan-grid{order:3;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:0!important}
+Q .plan-grid{order:4;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:0!important}
 Q .plan-grid:not(.q5-all)>.plan-card:is([data-plan="3"],[data-plan="4"]){display:none!important}
 Q .plan-card{display:flex!important;flex-direction:column;gap:12px;margin:0!important;padding:16px!important;min-width:0;transform:none!important;background:var(--q-card)!important;border:1px solid var(--q-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--q-text)!important}
 Q .plan-card::before,Q .plan-card::after{display:none!important}
@@ -99,12 +101,11 @@ Q .plan-card .carry-row{margin:auto 0 0!important;padding:12px 0 0!important;bor
 Q .plan-card .carry-row>span{margin:0 0 6px!important;font-size:13px!important;color:var(--q-sub)!important;opacity:1}
 Q .plan-card .carry-row button{min-height:44px;background:none!important;border:1px solid var(--q-line)!important;color:var(--q-text)!important;font-size:14px!important}
 Q .plan-card .carry-row button:hover{border-color:var(--q-gold)!important}
-Q .q5-extra{order:3;justify-self:start;align-self:flex-start;min-height:44px!important;margin:-4px 0 0!important;padding:0 2px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--q-gold)!important;font-size:14px!important;font-weight:600!important}
+Q .q5-extra{order:4;justify-self:start;align-self:flex-start;min-height:44px!important;margin:-4px 0 0!important;padding:0 2px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--q-gold)!important;font-size:14px!important;font-weight:600!important}
 Q .q5-extra[hidden]{display:none!important}
-Q .result-actions{order:4;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
+Q .result-actions{order:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
 Q .result-actions>button{order:3;min-height:48px!important;margin:0!important;padding:4px 12px!important;border:1px solid var(--q-line)!important;border-radius:12px!important;background:var(--q-card)!important;color:var(--q-text)!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important;white-space:normal}
 Q .result-actions>button[data-action=pdf]{order:1;background:var(--q-gold)!important;border-color:var(--q-gold)!important;color:#1c1508!important;font-weight:700!important}
-Q .result-actions>button[data-action=library]{order:5}
 Q .result-actions>button[data-action=save]{order:4}
 Q .result-actions>button[data-q5=full]{order:2;border-color:var(--q-gold)!important;color:var(--q-gold)!important}
 Q .result-actions>button:disabled{opacity:.45}
@@ -112,6 +113,9 @@ Q .result-actions>p{grid-column:1/-1;margin:0!important;font-size:13px!important
 Q .result-actions>.q5-pick{order:0}
 Q .result-actions>.quote-autosaved{order:9}
 Q .q5-detail{order:6}
+Q .q5-later{order:7;display:flex;flex-wrap:wrap;gap:8px}
+Q .q5-later[hidden]{display:none}
+Q .q5-later>button{flex:1 1 140px;max-width:220px;min-height:44px!important;width:auto!important;margin:0!important;padding:4px 14px!important;background:none!important;border:1px solid var(--q-line)!important;border-radius:10px!important;box-shadow:none!important;color:var(--q-sub)!important;font-size:14px!important;font-weight:600!important}
 Q .q5-detail .system-strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:12px 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 Q .q5-detail .system-strip>div{padding:0!important;border:0!important;background:none!important;min-width:0}
 Q .q5-detail .system-strip :is(span,small){font-size:13px!important;line-height:1.5;color:var(--q-sub)!important}
@@ -121,17 +125,87 @@ Q :is(button,summary,input,.own-select-trigger):focus-visible{outline:2px solid 
 
 @media(min-width:760px){
 Q .plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-Q .result-actions{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+Q .result-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* Computer: the entry is one bar across the top, the plans use the whole width, and one screen holds it all. */
+@media(min-width:1000px){
+Q .app-shell:has(.workspace>.input-card){max-width:1760px!important}
+Q .workspace:has(>.input-card){max-width:none!important;width:auto!important;margin:0 auto!important;padding:16px 40px 28px!important;gap:16px!important}
+Q .input-card{display:grid!important;grid-template-columns:minmax(0,1fr) 190px;gap:12px 16px;padding:14px 20px 10px!important}
+Q .q5-title{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+Q .q5-key{display:flex;gap:16px;align-items:flex-start}
+Q .q5-key>*{flex:1 1 0}
+Q .q5-key>.bill-field{flex:1.25 1 0}
+Q .q5-key>.book249{flex:1.15 1 0}
+Q .q5-key>[hidden]{display:none!important}
+Q .brand-picker:not(:has([data-brand=Sungrow].selected)) small{display:none}
+Q .bill-field .money-input{margin-top:6px;border-width:1px!important;border-color:var(--q-gold)!important;border-radius:10px!important}
+Q .bill-field .money-input{min-height:0!important;height:48px!important;box-sizing:border-box;padding-block:0!important}
+Q .bill-field .money-input input#bill{min-height:0!important;height:44px!important;font-size:24px!important}
+Q .bill-field .money-input>span{font-size:17px!important}
+Q .input-card :is(input:not([type=checkbox]),.own-select-trigger){min-height:48px!important}
+Q .q5-people .segmented{grid-template-columns:auto auto auto!important}
+Q .q5-people .segmented button{white-space:nowrap}
+Q .input-card .segmented{min-height:48px;box-sizing:border-box;align-items:stretch}
+Q .input-card>.primary-action{position:static!important;align-self:start;min-height:48px!important;margin:25px 0 0!important;padding:0 12px!important;font-size:17px!important}
+Q .q5-fold.q5-who,Q .q5-fold.q5-more{grid-column:1/-1}
+Q .q5-who{padding-top:12px}
+Q .q5-more{padding-top:8px}
+Q .q5-who>summary{display:none}
+Q .q5-people{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(290px,1.3fr);gap:16px;padding:0}
+Q .q5-people>:nth-child(n+3){grid-column:auto}
+Q .q5-more>summary{grid-template-columns:auto auto 14px 1fr;justify-content:start}
+Q .q5-more>summary span{text-align:left}
+Q .q5-more[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 28px;align-items:start}
+Q .q5-more[open]::details-content{display:contents}
+Q .q5-more[open]>summary{grid-column:1/-1}
+Q .q5-group{padding:0}
+Q .q5-group+.q5-group{border:0;margin:0}
+Q .result-section{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:start}
+Q .result-section>*{grid-column:1/-1}
+Q .result-section>.q5-sum{grid-column:1;min-height:46px}
+Q .result-section>.q5-extra{justify-self:start}
+Q .result-actions{grid-column:2!important;display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px!important;width:auto!important;max-width:660px}
+Q .result-actions>button{min-height:46px!important;padding:4px 20px!important;font-size:15px!important}
+Q .result-actions>p{order:8;flex:none;font-size:13px!important}
+Q .result-actions>.q5-pick{order:7}
+Q .result-actions::after{content:"";order:6;flex:1 0 100%;margin-top:-8px}
+Q .result-section{gap:10px 20px}
+Q .plan-grid{gap:16px!important}
+Q .plan-card{gap:10px;padding:10px 20px 14px!important}
+Q .plan-card.q5-best{padding:9px 19px 13px!important}
+Q .q5-top{margin-bottom:0}
+Q .q5-face{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:end}
+Q .q5-face>:is(.q5-top,.q5-bar,.q5-inv,.q5-first){grid-column:1/-1}
+Q .q5-price{grid-column:1;grid-row:2;font-size:34px}
+Q .q5-save{grid-column:2;grid-row:2;flex-direction:column;align-items:flex-end;gap:0;padding-bottom:3px}
+Q .q5-save b{font-size:19px;line-height:1.35}
+Q .q5-save span{font-size:14px;color:var(--q-sub)}
+Q .q5-first{grid-row:3}
+Q .q5-bar{height:9px;margin:8px 0 4px}
+Q .q5-bill{white-space:nowrap}
+Q .q5-epp{grid-column:1/-1}
+Q .plan-card .carry-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px 12px!important;align-items:center;padding-top:10px!important}
+Q .plan-card .carry-row>span{margin:0!important;line-height:1.35!important}
+Q .plan-card .carry-row>div{margin:0!important}
+Q .plan-card .carry-row button{min-height:40px;padding:2px 4px!important}
+Q .q5-detail .system-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+Q .q5-later>button{flex:none;min-width:150px}
+Q .empty-result{min-height:300px}
+Q .records-page{max-width:1400px;padding:18px 40px!important;box-sizing:border-box}
 }
 @media(min-width:1000px){
-Q .workspace:has(>.input-card){grid-template-columns:minmax(340px,400px) minmax(0,1fr)!important;gap:22px!important}
-Q .input-card{grid-column:1;grid-row:1/9;position:sticky;top:calc(var(--bar-h,56px) + 16px);max-height:calc(100dvh - var(--bar-h,56px) - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-Q .input-card>.primary-action{position:sticky;bottom:-18px;flex:none;z-index:2}
-Q #results-slot{grid-column:2;grid-row:1}
-Q .result-section{scroll-margin-top:500px}
-Q .empty-result{min-height:360px}
+Q .plan-card{container-type:inline-size}
+@container (min-width:365px){Q .plan-card.q5-zh .q5-epp{grid-column:2;text-align:right}Q .plan-card.q5-zh .carry-row{grid-template-columns:minmax(0,1fr) minmax(216px,1.6fr)!important}}
+@container (min-width:450px){Q .plan-card .q5-epp{grid-column:2;text-align:right}Q .plan-card .carry-row{grid-template-columns:minmax(0,1fr) minmax(230px,1.6fr)!important}}
+@container (max-width:310px){Q .q5-save.q5-save{grid-column:1/-1;grid-row:3;flex-direction:row;justify-content:space-between;align-items:baseline}Q .q5-first.q5-first{grid-row:4}Q .q5-price.q5-price{font-size:26px}Q .q5-save b.q5-m{font-size:16px}}
 }
+@media(min-width:1000px) and (max-width:1250px){Q .q5-key{gap:10px;flex-wrap:wrap}Q .q5-key>:is(fieldset,.book249){flex:1 1 auto;min-width:max-content}Q .q5-key>:is(.bill-field,label){flex:1 1 0;min-width:132px}Q .q5-key .segmented button{white-space:nowrap;padding:4px 8px!important}Q .q5-size strong{font-size:20px;white-space:nowrap}Q .input-card{grid-template-columns:minmax(0,1fr) 150px;gap:12px 10px}Q .q5-price{font-size:28px}}
+@media(min-width:1600px){Q .plan-grid.q5-all{grid-template-columns:repeat(5,minmax(0,1fr))!important}Q .plan-grid.q5-all .q5-price{font-size:28px}}
 
+html[data-q5] body .standalone-nav>button.q-more:not(#x):not(#y){order:50!important}
+/* Tabs by use: quote, records, datasheets, settings. */
+Q .top-tabs>button:nth-child(1){order:1}Q .top-tabs>button:nth-child(3){order:2}Q .top-tabs>button:nth-child(2){order:3}Q .top-tabs>button:nth-child(4){order:4}
 /* Records and settings: same quiet surfaces, one row per quotation. */
 Q .records-page{max-width:1000px;margin:0 auto!important;padding:18px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--q-text)}
 Q .records-page>:is(.section-kicker,[data-action=records]){display:none!important}
@@ -160,4 +234,4 @@ Q .settings-grid{background:none!important}
 Q :is(.settings-grid,.settings-card,.settings-actions,.page-title){box-shadow:none!important}
 }
 @media screen and (prefers-reduced-motion:reduce){Q .q5-bar i{transition:none}}
-Q .result-section>button.sales-only{justify-self:start;align-self:start;width:auto!important;padding:8px 16px;font-size:14px}
+

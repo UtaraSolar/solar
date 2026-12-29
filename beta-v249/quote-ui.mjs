@@ -11,7 +11,8 @@ const put=(node,text)=>{if(node&&node.textContent!==text)node.textContent=text};
 const $=(s,from=app)=>from.querySelector(s);
 root.dataset.q5='';
 const wide=()=>{try{return parent.innerWidth}catch{return innerWidth}};
-const open={who:wide()>=1000,more:false,extra:false};let last=null;
+const desk=matchMedia('(min-width:1000px)');
+const open={who:desk.matches||wide()>=1000,more:false,extra:false,detail:desk.matches};let last=null;
 
 function fold(key,cls){
  const d=el('details','q5-fold '+cls),s=el('summary');s.append(el('b'),el('span'));d.append(s);d.open=open[key];d.ontoggle=()=>{open[key]=d.open};return d;
@@ -32,12 +33,12 @@ function layout(){
  const people=el('div','q5-people');people.append(box('name'),box('phone'),box('address'),tongue);who.append(people);
  const mode=$('.system-mode-picker',card);
  group(more,'system',mode);
+ group(more,'price',box('sales-promotion'),$('.rebate-option',card),$('#payback-choice',card),$('#markup',card).closest('label'));
  group(more,'usage',$('.usage-ratio-field',card),afa,$('.beta-validation-note',work));
- group(more,'price',$('#markup',card).closest('label'),box('sales-promotion'),$('.rebate-option',card),$('#payback-choice',card));
  const payBox=group(more,'pay');payBox.classList.add('q5-pay');payBox.hidden=!pay;if(pay)payBox.append(pay);
  group(more,'notes',$('#quotation-notes',card));
  const head=el('h2','q5-title');
- card.replaceChildren(head,key,who,more,go);
+ card.replaceChildren(head,key,go,who,more);
  $(':scope>.v4-assumptions',work)?.remove();
 }
 
@@ -45,6 +46,9 @@ const chosen=s=>{const e=$(s);return e?.tagName==='SELECT'?e.selectedOptions[0]?
 function words(){
  const card=$('.input-card[data-q5]');if(!card)return;
  put($('.q5-title'),say('顾客用电','Customer usage','Penggunaan pelanggan'));
+ put($('.brand-picker legend'),say('逆变器品牌','Inverter brand','Jenama inverter'));
+ if(desk.matches)for(const b of app.querySelectorAll('.brand-picker button')){if(!b.title)b.title=b.textContent.trim();put(b,b.title.split(' ')[0])}
+ for(const [id,x] of [['name','Mr. Tan'],['phone','012-345 6789'],['address','Alor Setar, Kedah']]){const e=$('#'+id),w=say('例如：','e.g. ','cth. ')+x;if(e&&e.placeholder!==w)e.placeholder=w}
  const who=$('.q5-who>summary'),more=$('.q5-more>summary');
  put(who.children[0],say('顾客资料','Customer','Pelanggan'));put(who.children[1],chosen('#name')||say('还没填','Not filled in','Belum diisi'));
  put(more.children[0],say('更多设置','More settings','Tetapan lain'));
@@ -60,6 +64,7 @@ function words(){
  const afa=$('.quote-afa-field>strong');if(afa&&root.lang==='ms'){put(afa,'AFA untuk sebut harga ini (RM/kWh)');put($('.quote-afa-field>small'),'Ikut bil pelanggan; 3.61 sen = RM0.0361.')}
  const titles={system:say('太阳板和逆变器','Panels and inverter','Panel dan inverter'),usage:say('用电和 AFA','Usage and AFA','Penggunaan dan AFA'),price:say('价钱','Price','Harga'),pay:say('付款条件','Payment terms','Syarat bayaran'),notes:say('报价单备注','Notes on the quotation','Nota sebut harga')};
  for(const g of app.querySelectorAll('.q5-group'))put(g.firstElementChild,titles[g.dataset.g]);
+ if(desk.matches&&!$('.q5-who').open)$('.q5-who').open=true;
  const go=$('.primary-action');put(go,say('计算方案','Calculate plans','Kira pelan'));
 }
 
@@ -89,7 +94,7 @@ function result(){
   less.type=more.type='button';less.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count-1)};more.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count+1)};
   size.append(less,count,more);sum.append(size,meta);node.prepend(sum);
   if('qty' in(q.table||{})||q.version!=='v249')less.hidden=more.hidden=true;
-  const detail=el('details','q5-fold q5-detail'),s=el('summary');s.append(el('b'),el('span'));detail.append(s);const strip=$('.system-strip',node),text=$('.result-heading>div:first-child>p',node);if(strip)detail.append(strip);if(text)detail.append(text);node.append(detail);
+  const detail=fold('detail','q5-detail');const strip=$('.system-strip',node),text=$('.result-heading>div:first-child>p',node);if(strip)detail.append(strip);if(text)detail.append(text);node.append(detail);
  }
  const least=q.input.phase===3&&q.input.brand==='Sungrow'?16:1,[less,count,more]=$('.q5-size',node).children;
  less.disabled=q.count<=least;more.disabled=q.count>=60;less.setAttribute('aria-label',say('少一片','One panel less','Kurang satu panel'));more.setAttribute('aria-label',say('多一片','One panel more','Tambah satu panel'));
@@ -97,7 +102,7 @@ function result(){
  put($('.q5-sum>p',node),[q.panelPromotion?.free?say(`付 ${q.panelPromotion.paid} 片，送 ${q.panelPromotion.free} 片`,`Pay for ${q.panelPromotion.paid}, ${q.panelPromotion.free} free`,`Bayar ${q.panelPromotion.paid}, percuma ${q.panelPromotion.free}`):'',say('每月发电约 ','About ','Kira-kira ')+Math.round(q.monthlyGeneration).toLocaleString('en-MY')+say(' 度',' kWh a month',' kWh sebulan'),q.input.phase===1?say('单相','Single phase','Fasa tunggal'):say('三相','Three phase','Tiga fasa'),{v249:'V24.9',v244:'V24.4',v242:'V24.2',v243:'V24.3',reference:'V23.8'}[q.version],q.table?.better?(q.table.better.kind==='cheaper'?say(`改 ${q.table.better.count} 片反而更便宜`,`${q.table.better.count} panels would cost less`,`${q.table.better.count} panel lebih murah`):say(`改 ${q.table.better.count} 片只多一点点`,`${q.table.better.count} panels cost only a little more`,`${q.table.better.count} panel hanya lebih sedikit`)):q.table?.moved?say(`已多加 1 片，比 ${q.table.moved.from} 片更划算`,`1 panel added: better value than ${q.table.moved.from}`,`Tambah 1 panel: lebih berbaloi daripada ${q.table.moved.from}`):''].filter(Boolean).join(' · '));
  const d=$('.q5-detail>summary',node);put(d.children[0],say('系统细节','System details','Butiran sistem'));put(d.children[1],say(`建议 ${q.suggested.toFixed(1)} 片 · 每天多出 ${q.extra.toFixed(1)} 度`,`Suggested ${q.suggested.toFixed(1)} panels · ${q.extra.toFixed(1)} kWh spare a day`,`Cadangan ${q.suggested.toFixed(1)} panel · lebihan ${q.extra.toFixed(1)} kWh sehari`));
  for(const card of node.querySelectorAll('.plan-card'))plan(card,node,q);
- extra(node);actions(node);
+ extra(node);actions(node);later(node);
  requestAnimationFrame(()=>{if(node.isConnected)node.q5Height=node.offsetHeight});
 }
 function plan(card,node,q){
@@ -111,10 +116,10 @@ function plan(card,node,q){
   star.onclick=e=>{e.stopPropagation();const now=$('#recommended-plan',node),on=star.getAttribute('aria-pressed')==='true';if(!now)return;now.value=on?'':String(i);fire(now,'change')};
   top.append(tick,star);
   const bar=el('div','q5-bar');bar.append(el('i'));
-  const save=el('p','q5-save');save.append(el('b'),el('span'));
+  const save=el('p','q5-save');save.append(el('b','q5-m'),el('span'));
   face.append(top,el('strong','q5-price'),el('p','q5-first'),bar,el('p','q5-bill'),save,el('p','q5-epp'),el('p','q5-inv'));card.prepend(face);
  }
- card.classList.toggle('q5-on',picks);card.classList.toggle('q5-best',best);
+ card.classList.toggle('q5-zh',root.lang.startsWith('zh'));card.classList.toggle('q5-on',picks);card.classList.toggle('q5-best',best);
  const [tick,star]=face.querySelector('.q5-top').children;
  tick.setAttribute('aria-pressed',String(picks));tick.disabled=!toggle;tick.title=say('放进 PDF','Include in the PDF','Masukkan dalam PDF');put(tick.lastChild,name(i));
  star.setAttribute('aria-pressed',String(best));star.hidden=!stars||(!picks&&!best)||!p.available;put(star,best?say('★ 推荐','★ Recommended','★ Disyorkan'):say('☆ 设为推荐','☆ Recommend','☆ Syorkan'));
@@ -142,6 +147,12 @@ function actions(node){
  put(note,n?say(`PDF 会放 ${n} 个打勾的方案`,`The PDF shows the ${n} ticked plan${n>1?'s':''}`,`PDF memaparkan ${n} pelan yang ditanda`):say('先勾一个方案，才可以下载','Tick a plan first to download','Tandakan satu pelan dahulu'));
  if(pdf)pdf.disabled=!n;const share=row.querySelector('[data-action=share]');if(share)share.disabled=!n;
 }
+// Used now and then, after the quotation itself: datasheets and the private sales view.
+function later(node){
+ let row=$('.q5-later',node);if(!row){row=el('div','q5-later');node.append(row)}
+ for(const b of [$('.sales-only',node),$('.result-actions [data-action=library]',node)])if(b&&b.parentElement!==row)row.append(b);
+ const b=$('[data-action=library]',row);if(b)put(b,say('产品资料','Datasheets','Helaian data'));row.hidden=!row.children.length;
+}
 let queued=false;
 const watch=new MutationObserver(()=>{hold();soon()});
 function draw(){queued=false;try{layout();words();result()}catch(e){console.error(e)}watch.takeRecords()}
@@ -151,4 +162,4 @@ function hold(){const slot=$('#results-slot');if(slot&&last&&![...slot.children]
 watch.observe(app,{childList:true,subtree:true});
 new MutationObserver(soon).observe(root,{attributes:true,attributeFilter:['lang']});
 for(const t of ['input','change','click'])app.addEventListener(t,()=>setTimeout(soon));
-draw();rate60().then(soon);
+desk.addEventListener('change',soon);draw();rate60().then(soon);
