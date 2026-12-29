@@ -1,6 +1,6 @@
 // "New company template": the company's December 2026 proposal, reworked. Ten pages instead of thirteen, three languages,
 // every ticked plan side by side with its own inverter. Nothing internal (cost, commission) is ever read here.
-import {deviceOf,rate60} from './price-ui.mjs?v=249';
+import {deviceOf,rate60,extraNote,noText} from './price-ui.mjs?v=250';
 const W=1240,H=1754,M=80,IW=W-2*M,C={wine:'#6b0f22',red:'#c92b2f',cream:'#fbf1de',sand:'#f1e3cf',gold:'#b98a2f',ink:'#2a1a1d',soft:'#6e5c5e',line:'#e6d3bd',green:'#14724f',white:'#fff'};
 const HEAD=[['#5c636d','#9aa3ad'],['#b98a2f','#f1cf7c'],['#23262d','#4a5058'],['#4b2c63','#7d5a9c'],['#0f4f5c','#3b8794']];
 const url=n=>new URL('./company/'+n+'.webp',import.meta.url).href,cache=new Map();
@@ -69,7 +69,7 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
   P.cover(I.cover,M,290,IW,760,0);g.fillStyle=C.red;g.fillRect(M,290,10,760);
   const st=[[T.size,kwp+' kWp'],[T.save,use.length>1?rm0(Math.min(...use.map(p=>p.saving)))+' – '+rm0(Math.max(...use.map(p=>p.saving))).replace('RM',''):rm0(lead.saving)],[T.back,lead.payback?T.years(lead.payback.toFixed(1)):'—']],cw=(IW-40)/3;
   st.forEach(([a,b],i)=>{const x=M+i*(cw+20);P.box(x,1010,cw,136,i===1?C.wine:C.cream,16);P.text(a,x+24,1056,24,600,i===1?'#f3d9c4':C.soft,'left',cw-48);P.text(b,x+24,1114,42,800,i===1?'#ffe2a0':C.wine,'left',cw-48)});
-  let y=1212;P.text(T.for,M,y,24,600,C.soft);P.text(name||'________________',M,y+56,46,800,C.ink,'left',IW);y+=96;if(address)y=P.wrap(address,M,y+8,IW*.62,25,400,C.soft)+4;
+  let y=1212;P.text(T.for,M,y,24,600,C.soft);if(noText(q.input))P.text((language==='zh'?'编号 ':'No. ')+noText(q.input),W-M,y,25,700,C.wine,'right',IW/2);P.text(name||'________________',M,y+56,46,800,C.ink,'left',IW);y+=96;if(address)y=P.wrap(address,M,y+8,IW*.62,25,400,C.soft)+4;
   P.rule(M,1400,W-M,1400);[[T.by,adviser.name||'—'],['WhatsApp',adviser.phone||'—'],[T.date,show(date)],[T.until,show(until)]].forEach(([a,b],i)=>{const x=M+i*IW/4;P.text(a,x,1448,21,600,C.soft,'left',IW/4-16);P.text(b,x,1490,27,700,C.ink,'left',IW/4-16)});
   const ph=String(adviser.phone||'').replace(/\D/g,'').replace(/^0/,'60');if(ph)links.push([M+IW/4,1424,IW/4,80,'https://wa.me/'+ph]);
   P.whole(I.brands,M,1560,IW,38);g.fillStyle=C.red;g.fillRect(0,H-90,W,90);P.text(T.slogan,W/2,H-36,27,600,'#fff','center')},false);
@@ -81,8 +81,11 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
   const rows=[[T.price,p=>rm(p.original),44,800,C.wine,92,rebate?p=>T.rebate(rm(p.final),rm(p.original-p.final)):null]];
   if(pct60)rows.push([T.epp,p=>rm(each(p)),30,700,C.ink,82,()=>T.eppn]);
   rows.push([T.mon,p=>rm0(p.saving),40,800,C.green,112,p=>T.of(Math.round(p.saving/q.input.bill*100)),'bar'],[T.year,p=>rm0(p.annual),27,700,C.green,58],[T.pay,p=>p.payback?T.years(p.payback.toFixed(1)):'—',27,700,C.ink,58],[T.left,p=>rm(p.after),27,700,C.ink,58],[T.panel,p=>'LONGi 655W',24,700,C.ink,78,()=>T.pcs(q.count)+' · '+kwp+' kWp'+(q.panelPromotion?.free?' · '+T.promo(q.panelPromotion.paid,q.panelPromotion.free):'')],[T.inv,p=>`${p.device.brand} ${p.device.power}kW`,24,700,C.ink,78,p=>p.device.model],[T.bat,p=>p.batteries?`${q.battery.brand} × ${p.batteries}`:T.none,24,700,C.ink,78,p=>p.batteries?q.battery.model:'—'],[T.cap,p=>p.batteries?(p.batteries*q.battery.batteryNominal).toFixed(2)+' kWh':'0 kWh',26,700,C.wine,58],[T.gen,p=>Math.round(q.monthlyGeneration).toLocaleString('en-MY')+' kWh',24,600,C.ink,56]);
-  rows.forEach(([t,f,s,w,c,h,sub,bar],r)=>{if(r%2===0)P.box(M,y,IW,h,'#fdf8f0',0);P.wrap(t,M+14,y+h/2+(P.lines(t,22,700,lab-24).length>1?-6:8),lab-24,22,700,C.ink,1.2);use.forEach((p,i)=>{const e=sub?.(p),cy=y+h/2+(e?(bar?-18:-6):0);P.text(f(p),mid(i)-3,cy+s*.35,s,w,c,'center',cw-22);if(e)P.text(e,mid(i)-3,cy+s*.35+(s>36?31:27),18,500,C.soft,'center',cw-18);if(bar){const bw=cw-60,bx=X(i)+27,by=y+h-20;P.box(bx,by,bw,8,'#e8ddd0',4);P.box(bx,by,Math.max(8,bw*Math.min(1,p.saving/q.input.bill)),8,C.green,4)}});P.rule(M,y+h,W-M,y+h);y+=h});
+  // Extra items need room: the rows above give it, so nothing runs into the foot of the page.
+  const plus=extraNote(q,language),tight=plus?Math.max(.85,1-(P.lines(plus,19,600,IW).length*26+30)/rows.reduce((a,v)=>a+v[5],0)):1;
+  rows.forEach(([t,f,s,w,c,h0,sub,bar],r)=>{const h=h0*tight;if(r%2===0)P.box(M,y,IW,h,'#fdf8f0',0);P.wrap(t,M+14,y+h/2+(P.lines(t,22,700,lab-24).length>1?-6:8),lab-24,22,700,C.ink,1.2);use.forEach((p,i)=>{const e=sub?.(p),cy=y+h/2+(e?(bar?-18:-6):0);P.text(f(p),mid(i)-3,cy+s*.35,s,w,c,'center',cw-22);if(e)P.text(e,mid(i)-3,cy+s*.35+(s>36?31:27),18,500,C.soft,'center',cw-18);if(bar){const bw=cw-60,bx=X(i)+27,by=y+h-20;P.box(bx,by,bw,8,'#e8ddd0',4);P.box(bx,by,Math.max(8,bw*Math.min(1,p.saving/q.input.bill)),8,C.green,4)}});P.rule(M,y+h,W-M,y+h);y+=h});
   if(use.length>1){const i=use.indexOf(lead);P.g.strokeStyle=C.gold;P.g.lineWidth=5;P.g.beginPath();P.g.roundRect(X(i)-3,top-3,cw,y-top+6,10);P.g.stroke();if(q.input.recommendedPlan!=null&&Number(q.input.recommendedPlan)===lead.i){const w=P.wide(T.best,19,800)+28;P.box(mid(i)-3-w/2,top-20,w,32,C.wine,16);P.text(T.best,mid(i)-3,top+3,19,800,'#ffe2a0','center')}}
+  if(plus)y=P.wrap(plus,M,y+30,IW,19,600,C.ink,1.35)-26;
   y+=36;P.text(T.inc,M,y+4,25,800,C.wine);y+=30;const bw2=(IW-24)/2;let hy=[y,y];T.incs.forEach(([a,b],i)=>{const s=i%2,x=M+s*(bw2+24);P.text(a,x,hy[s]+14,20,700,C.ink);hy[s]=P.wrap(b,x,hy[s]+40,bw2,18,400,C.soft,1.35)+8});y=Math.max(...hy)+6;P.rule(M,y,W-M,y);const left=1606-y;let s=17;const all=[T.note,pct60?T.noteEpp:'',T.noteBack(rebate&&q.input.paybackNet!==false)].filter(Boolean).join(' ');while(s>14&&P.lines(all,s,400,IW).length*s*1.35>left-14)s-=.5;P.wrap(all,M,y+24,IW,s,400,C.soft,1.35)},T.tn(use.length));
  // 3 How it works
  page(P=>{const ih=IW*727/1024;P.cover(I.how,M,264,IW,ih,16);const at=[[.38,.12],[.545,.545],[.29,.69],[.72,.78],[.88,.22],[.9,.915]];

@@ -1,0 +1,25 @@
+import sys,os;os.environ.setdefault('OUT','/home/claude/v249/out/beta');os.environ.setdefault('BASE','https://workshop-beta.spower-tools.pages.dev');sys.path.insert(0,'/home/claude/v249/qa')
+from common import *
+eng=sys.argv[1] if len(sys.argv)>1 else 'chromium';W=int(sys.argv[2]) if len(sys.argv)>2 else 1300;res=[]
+def ok(n,v,x=''):res.append(bool(v));print(('PASS ' if v else 'FAIL ')+n,'' if v else x,flush=True)
+with sync_playwright() as p:
+    b,c=ctx(p,eng,viewport={'width':W,'height':1000});pg=c.new_page();er=[];pg.on('pageerror',lambda e:er.append(str(e)[:200]));pg.set_default_timeout(15000)
+    pg.goto(BASE+'/instalment/?lang=zh');pg.wait_for_selector('#split-pay ol li');pg.fill('#split-price','27840');pg.wait_for_timeout(200)
+    def sel(card,bank,m):
+        s=pg.locator('.split-cards article').nth(card).locator('select');s.nth(0).evaluate("(e,v)=>{e.value=[...e.options].find(o=>o.text===v).value;e.dispatchEvent(new Event('change',{bubbles:true}))}",bank);pg.locator('.split-cards article').nth(card).locator('select').nth(1).evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",str(m));pg.wait_for_timeout(100)
+    sel(0,'Hong Leong Bank',60);sel(1,'Hong Leong Bank',60);tx=pg.inner_text('#split-pay')
+    ok('company example 18,096 → 325.00, 8,352 → 150.00, 475.00',all(v in tx for v in['RM 18,096.00','RM 325.00','RM 8,352.00','RM 150.00','RM 475.00','RM 1,392.00']),tx)
+    ok('RHB and BSN 3 / 4 / 7',pg.evaluate("async()=>{const {banks}=await import('/instalment/app.js');return JSON.stringify(banks.filter(b=>/RHB|BSN/.test(b.name)).map(b=>b.rates))}")=='[{"6":3,"12":4,"24":7},{"6":3,"12":4,"24":7}]')
+    want=pg.evaluate("async()=>{const {banks,calculate}=await import('/instalment/app.js');let m=[1e9,1e9];for(const [i,a] of banks.entries())for(const x in a.rates)for(const [j,b] of banks.entries())for(const y in b.rates){const s=calculate(18096,a.rates[x],+x).monthly+calculate(8352,b.rates[y],+y).monthly;if(s<m[1])m[1]=s;if(i!==j&&s<m[0])m[0]=s}return m}")
+    first=lambda:float(pg.locator('.split-best li strong').first.inner_text().replace('RM','').replace(',','').split('/')[0]);ok('lowest, different banks',abs(first()-want[0])<.006,(first(),want));low=first()
+    pg.locator('.split-best li button').first.evaluate('e=>e.click()');pg.wait_for_timeout(200);ok('use it',abs(float(pg.inner_text('.split-total').replace('RM','').replace(',',''))-low)<.006)
+    pg.locator('.split-best input').evaluate('e=>e.click()');pg.wait_for_timeout(150);ok('lowest, any bank',abs(first()-want[1])<.006,(first(),want));pg.locator('.split-best input').evaluate('e=>e.click()')
+    sel(1,'CIMB Bank',24);ok('different lengths explained','之后' in pg.inner_text('.split-sum'),pg.inner_text('.split-sum'))
+    pg.locator('.split-share button').nth(1).evaluate('e=>e.click()');pg.wait_for_timeout(100);tx=pg.inner_text('.split-cards');ok('45 / 50',"RM 12,528.00" in tx and 'RM 13,920.00' in tx,tx)
+    pg.locator('.split-top input[type=checkbox]').evaluate('e=>e.click()');pg.wait_for_timeout(100);tx=pg.inner_text('.split-cards');ok('without deposit 50 / 50',tx.count('RM 13,920.00')==2,tx);pg.locator('.split-top input[type=checkbox]').evaluate('e=>e.click()')
+    pg.locator('.split-share button').nth(2).evaluate('e=>e.click()');pg.wait_for_timeout(100);ok('custom 40',"RM 11,136.00" in pg.inner_text('.split-cards'),pg.inner_text('.split-cards'))
+    pg.fill('#split-price','abc');pg.wait_for_timeout(100);ok('bad price told',pg.locator('.split-error').is_visible());pg.fill('#split-price','27,840');pg.locator('.split-share button').nth(0).evaluate('e=>e.click()');pg.wait_for_timeout(200)
+    pg.locator('#split-pay').screenshot(path=f'/tmp/v249/split-{eng}-{W}.png')
+    pg.evaluate("()=>document.querySelector('#en').click()");pg.wait_for_timeout(300);ok('English',not __import__('re').search('[\u4e00-\u9fff]',pg.inner_text('#split-pay')),pg.inner_text('#split-pay'))
+    ok('no overflow',pg.evaluate('()=>document.documentElement.scrollWidth<=innerWidth'))
+    ok('no page errors',not[e for e in er if 'access control' not in e and 'ResizeObserver' not in e],er);print(sum(res),'/',len(res));b.close()

@@ -1,7 +1,7 @@
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60} from './price-ui.mjs?v=249';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=250';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -12,7 +12,7 @@ const $=(s,from=app)=>from.querySelector(s);
 root.dataset.q5='';
 const wide=()=>{try{return parent.innerWidth}catch{return innerWidth}};
 const desk=matchMedia('(min-width:1000px)');
-const open={who:desk.matches||wide()>=1000,more:false,extra:false,detail:desk.matches};let last=null;
+const open={who:desk.matches||wide()>=1000,more:false,extra:false,detail:desk.matches,hours:false};let last=null,look=1;
 
 function fold(key,cls){
  const d=el('details','q5-fold '+cls),s=el('summary');s.append(el('b'),el('span'));d.append(s);d.open=open[key];d.ontoggle=()=>{open[key]=d.open};return d;
@@ -32,8 +32,9 @@ function layout(){
  key.append(bill,box('area'),phase,brand,cell);
  const people=el('div','q5-people');people.append(box('name'),box('phone'),box('address'),tongue);who.append(people);
  const mode=$('.system-mode-picker',card);
- group(more,'system',mode);
+ group(more,'system',mode,el('label','q5-second'));
  group(more,'price',box('sales-promotion'),$('.rebate-option',card),$('#payback-choice',card),$('#markup',card).closest('label'));
+ group(more,'extra',el('div','q5-extras'));
  group(more,'usage',$('.usage-ratio-field',card),afa,$('.beta-validation-note',work));
  const payBox=group(more,'pay');payBox.classList.add('q5-pay');payBox.hidden=!pay;if(pay)payBox.append(pay);
  group(more,'notes',$('#quotation-notes',card));
@@ -59,14 +60,56 @@ function words(){
  if(Number($('#markup')?.value)>0)parts.push(say('加价 ','Mark-up ','Tambahan ')+rm(Number($('#markup').value)));
  if($('#sales-promotion')&&$('#sales-promotion').value!=='none')parts.push(chosen('#sales-promotion'));
  parts.push($('#rebate-enabled')?.checked?say('扣回扣','With rebate','Dengan rebat'):say('不扣回扣','No rebate','Tanpa rebat'));
+ second();extras();
+ const own=lent()?.get(),count=list(own?.extras).length;if(own?.device2)parts.push(say('两台逆变器','Two inverters','Dua inverter'));if(count)parts.push(say(`附加 ${count} 项`,`${count} extra${count>1?'s':''}`,`${count} tambahan`));
  if($('#quote-afa-mode')?.value==='manual')parts.push('AFA '+$('#quote-afa').value);
  put(more.children[1],parts.join(' · '));
  const afa=$('.quote-afa-field>strong');if(afa&&root.lang==='ms'){put(afa,'AFA untuk sebut harga ini (RM/kWh)');put($('.quote-afa-field>small'),'Ikut bil pelanggan; 3.61 sen = RM0.0361.')}
- const titles={system:say('太阳板和逆变器','Panels and inverter','Panel dan inverter'),usage:say('用电和 AFA','Usage and AFA','Penggunaan dan AFA'),price:say('价钱','Price','Harga'),pay:say('付款条件','Payment terms','Syarat bayaran'),notes:say('报价单备注','Notes on the quotation','Nota sebut harga')};
+ const titles={system:say('太阳板和逆变器','Panels and inverter','Panel dan inverter'),usage:say('用电和 AFA','Usage and AFA','Penggunaan dan AFA'),price:say('价钱','Price','Harga'),extra:say('附加收费','Extra charges','Caj tambahan'),pay:say('付款条件','Payment terms','Syarat bayaran'),notes:say('报价单备注','Notes on the quotation','Nota sebut harga')};
  for(const g of app.querySelectorAll('.q5-group'))put(g.firstElementChild,titles[g.dataset.g]);
  if(desk.matches&&!$('.q5-who').open)$('.q5-who').open=true;
  const go=$('.primary-action');put(go,say('计算方案','Calculate plans','Kira pelan'));
 }
+
+// Second inverter of the same phase and brand.
+function second(){
+ const box=$('.q5-second'),h=lent();if(!box||!h)return;const l=h.get(),key=[root.lang,l.phase,l.brand,l.device2||''].join();if(box.dataset.key===key)return;box.dataset.key=key;
+ const pick=el('select');pick.id='device2';pick.add(new Option(say('不加','None','Tiada'),''));
+ for(const [k,d] of Object.entries(h.devices))if(d.phase===l.phase&&(l.phase===1||d.brand===l.brand))pick.add(new Option(`${d.power} kWac · ${d.brand} · ${say(`多 ${limitOf([d.power])} 片`,`+${limitOf([d.power])} panels`,`+${limitOf([d.power])} panel`)}`,k));
+ pick.value=l.device2||'';pick.onchange=e=>{e.stopPropagation();h.change({device2:pick.value,sale249:null},!!last)};
+ box.replaceChildren(document.createTextNode(say('第二台逆变器','Second inverter','Inverter kedua')),pick);
+}
+const unitWord={cable:['米','m','m'],ct:['米','m','m'],dc:['米','m','m'],sky:['次','times','kali'],rc:['个','pcs','unit'],rsd:['个','pcs','unit'],own:['个','units','unit']};
+// Extra charges: what, how many, included or charged, and for which plans.
+function extras(){
+ const box=$('.q5-extras'),h=lent();if(!box||!h)return;
+ const l=h.get(),items=list(l.extras),q=last?.isConnected?last.quoteResult:null,powers=q?.table?q.plans.map(p=>powersOf(p.device)):null,key=JSON.stringify([root.lang,l.extras||'',l.phase,l.device2||'',powers,!!extras.ready]);
+ if(box.dataset.key===key)return;if(box.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)&&!extras.force)return;extras.force=false;box.dataset.key=key;
+ if(items.length&&!extras.ready){extras.ready=true;loadFees().then(()=>{box.dataset.key='';soon()})}
+ const save=next=>{extras.force=true;h.change({extras:next.length?JSON.stringify(next):''},!!last)},edit=(n,patch)=>save(items.map((x,i)=>i===n?{...x,...patch}:x));
+ const seg=(label,choices,now,fn)=>{const g=el('div','segmented');g.setAttribute('role','group');g.setAttribute('aria-label',label);for(const [v,w] of choices){const b=el('button',v===now?'selected':'',w);b.type='button';b.setAttribute('aria-pressed',String(v===now));b.onclick=e=>{e.stopPropagation();if(v!==now)fn(v)};g.append(b)}return g};
+ const field=(label,value,hint,fn,type='number')=>{const w=el('label'),i=el('input');w.append(label,i);i.type=type;if(type==='number'){i.min='0';i.step='any';i.inputMode='decimal'}i.value=value??'';i.placeholder=hint||'';for(const t of ['change','input'])i.addEventListener(t,e=>{e.stopPropagation();if(t==='change')fn(i.value.trim())});return w};
+ const cards=items.map((x,n)=>{
+  const c=el('div','q5-item'),top=el('div','q5-item-top'),off=el('button','','×');off.type='button';off.setAttribute('aria-label',say('删除','Remove','Buang'));off.onclick=e=>{e.stopPropagation();save(items.filter((_,i)=>i!==n))};top.append(el('b','',kindName(x.k)),off);c.append(top);
+  if(x.k==='own')c.append(field(say('名称','Name','Nama'),x.name,'',v=>edit(n,{name:v.slice(0,60)}),'text'));
+  if(x.k==='cable')c.append(seg(say('粗细','Size','Saiz'),[[10,'10mm²'],[16,'16mm²']],x.size===16?16:10,v=>edit(n,{size:v})),el('small','',say('只填超过 15 米的部分。ATS 改装屋外要用的线也算在这里，不用另外加。','Enter only the length beyond 15 m. Cable for moving the ATS outside is counted here too.','Isi panjang melebihi 15 m sahaja. Kabel untuk pindah ATS ke luar juga dikira di sini.')));
+  const row=el('div','q5-item-row'),word=say(...unitWord[x.k]);
+  row.append(field(say('数量（','Quantity (','Kuantiti (')+word+say('）',')',')'),x.qty,x.k==='rsd'?say('自动','Auto','Auto')+(q?' '+Math.ceil(q.count/2):''):'',v=>edit(n,{qty:v===''?null:Number(v)})));
+  c.append(seg(say('收费方式','Charge','Caj'),[[true,say('包含','Included','Termasuk')],[false,say('收费','Charged','Dicaj')]],!!x.inc,v=>edit(n,{inc:v})),row);
+  if(!x.inc){
+   const seen=(powers||[]).filter((_,i)=>!x.plans||x.plans.includes(i)).map(p=>tablePrice(x,l.phase,p)),fixed=x.k==='cable'?(l.device2?[]:seen):[tablePrice(x,l.phase,[])],rate=[...new Set(fixed.filter(v=>v.unit).map(v=>v.unit))],shut=fixed.some(v=>v.refused);
+   if(x.k==='cable'&&!l.device2&&!powers||rate.length||shut){const p=el('p','q5-rate');p.append(el('span','',say('每','Per ','Setiap ')+word),el('b','',shut?say('这个逆变器不接受 10mm²','10mm² not accepted','10mm² tidak diterima'):rate.length?rate.map(rm100).join(' / '):say('照公司收费表','Company table','Jadual syarikat')));row.append(p)}
+   else row.append(field(say(`每${word}单价 RM`,`RM per ${word}`,`RM setiap ${word}`),x.unit,'',v=>edit(n,{unit:v===''?null:Number(v)})));
+  }
+  const all=!x.plans,who=el('div','q5-plans');who.append(el('span','',say('用在','Applies to','Untuk')));
+  for(const [v,w] of [['all',say('全部方案','All plans','Semua pelan')],...[0,1,2,3,4].map(i=>[i,i?say(`${i} 电池`,`${i} batt.`,`${i} bateri`):say('无电池','No batt.','Tanpa')])]){const on=v==='all'?all:!all&&x.plans.includes(v),b=el('button',on?'selected':'',w);b.type='button';b.setAttribute('aria-pressed',String(on));b.onclick=e=>{e.stopPropagation();if(v==='all')return edit(n,{plans:null});const next=on?x.plans.filter(i=>i!==v):[...(x.plans||[]),v].sort();edit(n,{plans:next.length&&next.length<5?next:null})};who.append(b)}
+  c.append(who);return c;
+ });
+ const add=el('div','q5-add');for(const k of KINDS){if(k!=='own'&&k!=='cable'&&items.some(x=>x.k===k)||k==='cable'&&items.filter(x=>x.k===k).length>1)continue;const b=el('button','','＋ '+kindName(k));b.type='button';b.onclick=e=>{e.stopPropagation();save([...items,{k,qty:null,inc:false,...(k==='cable'?{size:16}:{})}])};add.append(b)}
+ const total=(q?.table?.extra||[]).filter((_,i)=>q.input.plans.includes(i));
+ box.replaceChildren(...cards,add,...(items.length?[el('small','',say('选「收费」的会加进价钱；选「包含」的只写在报价单上。','Charged items are added to the price. Included items are only listed on the quotation.','Item dicaj ditambah pada harga. Item termasuk hanya disenaraikan.'))]:[]));
+}
+const rm100=c=>'RM'+(c/100).toLocaleString('en-MY');
 
 const name=(i,cell)=>i?say(`${i} 粒电池`,`${i} ${i>1?'batteries':'battery'}`,`${i} bateri`):say('不装电池','No battery','Tanpa bateri');
 function fire(node,type){node.dispatchEvent(new Event(type,{bubbles:true}))}
@@ -99,10 +142,10 @@ function result(){
  const least=q.input.phase===3&&q.input.brand==='Sungrow'?16:1,[less,count,more]=$('.q5-size',node).children;
  less.disabled=q.count<=least;more.disabled=q.count>=60;less.setAttribute('aria-label',say('少一片','One panel less','Kurang satu panel'));more.setAttribute('aria-label',say('多一片','One panel more','Tambah satu panel'));
  put(count,`${q.count}${say(' 片',' panels',' panel')} · ${q.kwp.toFixed(2)} kWp`);
- put($('.q5-sum>p',node),[q.panelPromotion?.free?say(`付 ${q.panelPromotion.paid} 片，送 ${q.panelPromotion.free} 片`,`Pay for ${q.panelPromotion.paid}, ${q.panelPromotion.free} free`,`Bayar ${q.panelPromotion.paid}, percuma ${q.panelPromotion.free}`):'',say('每月发电约 ','About ','Kira-kira ')+Math.round(q.monthlyGeneration).toLocaleString('en-MY')+say(' 度',' kWh a month',' kWh sebulan'),q.input.phase===1?say('单相','Single phase','Fasa tunggal'):say('三相','Three phase','Tiga fasa'),{v249:'V24.9',v244:'V24.4',v242:'V24.2',v243:'V24.3',reference:'V23.8'}[q.version],q.table?.better?(q.table.better.kind==='cheaper'?say(`改 ${q.table.better.count} 片反而更便宜`,`${q.table.better.count} panels would cost less`,`${q.table.better.count} panel lebih murah`):say(`改 ${q.table.better.count} 片只多一点点`,`${q.table.better.count} panels cost only a little more`,`${q.table.better.count} panel hanya lebih sedikit`)):q.table?.moved?say(`已多加 1 片，比 ${q.table.moved.from} 片更划算`,`1 panel added: better value than ${q.table.moved.from}`,`Tambah 1 panel: lebih berbaloi daripada ${q.table.moved.from}`):''].filter(Boolean).join(' · '));
+ put($('.q5-sum>p',node),[noText(q.input)?say('编号 ','No. ','No. ')+noText(q.input):'',q.panelPromotion?.free?say(`付 ${q.panelPromotion.paid} 片，送 ${q.panelPromotion.free} 片`,`Pay for ${q.panelPromotion.paid}, ${q.panelPromotion.free} free`,`Bayar ${q.panelPromotion.paid}, percuma ${q.panelPromotion.free}`):'',say('每月发电约 ','About ','Kira-kira ')+Math.round(q.monthlyGeneration).toLocaleString('en-MY')+say(' 度',' kWh a month',' kWh sebulan'),q.input.phase===1?say('单相','Single phase','Fasa tunggal'):say('三相','Three phase','Tiga fasa'),{v249:'V24.9',v244:'V24.4',v242:'V24.2',v243:'V24.3',reference:'V23.8'}[q.version],q.table?.better?(q.table.better.kind==='cheaper'?say(`改 ${q.table.better.count} 片反而更便宜`,`${q.table.better.count} panels would cost less`,`${q.table.better.count} panel lebih murah`):say(`改 ${q.table.better.count} 片只多一点点`,`${q.table.better.count} panels cost only a little more`,`${q.table.better.count} panel hanya lebih sedikit`)):q.table?.moved?say(`已多加 1 片，比 ${q.table.moved.from} 片更划算`,`1 panel added: better value than ${q.table.moved.from}`,`Tambah 1 panel: lebih berbaloi daripada ${q.table.moved.from}`):''].filter(Boolean).join(' · '));
  const d=$('.q5-detail>summary',node);put(d.children[0],say('系统细节','System details','Butiran sistem'));put(d.children[1],say(`建议 ${q.suggested.toFixed(1)} 片 · 每天多出 ${q.extra.toFixed(1)} 度`,`Suggested ${q.suggested.toFixed(1)} panels · ${q.extra.toFixed(1)} kWh spare a day`,`Cadangan ${q.suggested.toFixed(1)} panel · lebihan ${q.extra.toFixed(1)} kWh sehari`));
  for(const card of node.querySelectorAll('.plan-card'))plan(card,node,q);
- extra(node);actions(node);later(node);
+ nights(node,q);extra(node);actions(node);later(node);
  requestAnimationFrame(()=>{if(node.isConnected)node.q5Height=node.offsetHeight});
 }
 function plan(card,node,q){
@@ -117,7 +160,7 @@ function plan(card,node,q){
   top.append(tick,star);
   const bar=el('div','q5-bar');bar.append(el('i'));
   const save=el('p','q5-save');save.append(el('b','q5-m'),el('span'));
-  face.append(top,el('strong','q5-price'),el('p','q5-first'),bar,el('p','q5-bill'),save,el('p','q5-epp'),el('p','q5-inv'));card.prepend(face);
+  face.append(top,el('strong','q5-price'),el('p','q5-first'),bar,el('p','q5-bill'),save,el('p','q5-epp'),el('p','q5-more249'),el('p','q5-last'),el('p','q5-inv'),el('p','q5-limit'));card.prepend(face);
  }
  card.classList.toggle('q5-zh',root.lang.startsWith('zh'));card.classList.toggle('q5-on',picks);card.classList.toggle('q5-best',best);
  const [tick,star]=face.querySelector('.q5-top').children;
@@ -130,9 +173,36 @@ function plan(card,node,q){
  const [amount,rest]=face.querySelector('.q5-save').children;put(amount,p.available?say('每月省 ','Save ','Jimat ')+whole(p.saving):'—');put(rest,p.payback!=null?say(`${p.payback.toFixed(1)} 年回本`,`${p.payback.toFixed(1)}-year payback`,`Balik modal ${p.payback.toFixed(1)} tahun`):'');
  const each=q.table?monthly(p.original):null,epp=face.querySelector('.q5-epp');epp.hidden=each==null;if(each!=null)put(epp,say(`分期每月 ${rm(Math.round(each*100)/100)}，HLB 60 期`,`Instalment ${rm(Math.round(each*100)/100)} a month, HLB 60 months`,`Ansuran ${rm(Math.round(each*100)/100)} sebulan, HLB 60 bulan`));
  const d=deviceOf(q,i),b=q.battery?.brand;put(face.querySelector('.q5-inv'),[`${d.brand} ${d.model.replace(/-EU-SM2|-SG05LP3/g,'')} ${d.power}kW`,i&&b?`${b} ${q.battery.batteryNominal} kWh × ${i}`:''].filter(Boolean).join(' · '));
+ const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
+ put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，请问工程部`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
+ const plus=q.table?.extra?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
+ const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));
+}
+// Battery by the hour. One day from 8 am: where each hour's electricity comes from.
+const INK={solar:'#d98a00',battery:'#2f8fe0',grid:'#7a8699'};
+function nights(node,q){
+ let box=$('.q5-hours',node);const usable=q.plans.map((p,i)=>i).filter(i=>i&&q.plans[i].available&&(i<3||q.input.plans.includes(i)||open.extra));
+ if(!usable.length||!q.usage){box?.remove();return}
+ if(!box){box=fold('hours','q5-hours');box.append(el('div','q5-day'));$('.plan-grid',node).after(box);box.addEventListener('toggle',()=>soon())}
+ if(!usable.includes(look))look=usable.includes(1)?1:usable[0];
+ const s=box.firstElementChild,runs=i=>hours(q,i,powersOf(deviceOf(q,i)));put(s.children[0],say('电池每小时','Battery by the hour','Bateri setiap jam'));put(s.children[1],usable.map(i=>{const v=lasts(runs(i));return name(i)+say(' 到',' to ',' hingga ')+(v?v.all?say('早上','morning','pagi'):clock(v.at):'—')}).join(' · '));
+ if(!box.open)return;
+ const body=$('.q5-day',box),key=JSON.stringify([root.lang,look,usable,q.count,q.input.bill,q.input.dayShare,q.input.area,q.battery?.brand,q.plans[look].device?.key,desk.matches]);if(body.dataset.key===key)return;body.dataset.key=key;
+ const day=runs(look),W=desk.matches?720:360,H=220,L=30,B=26,T=14,top=Math.max(.5,...day.map(x=>x.need)),step=top>4?2:top>2?1:.5,max=Math.ceil(top/step)*step,w=(W-L-6)/24,y=v=>T+(H-T-B)*(1-v/max),NS='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(NS,'svg'),mk=(t,a,x)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;svg.append(n);return n};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');
+ const until=lastWord(lasts(day));svg.setAttribute('aria-label',until);
+ for(let v=0;v<=max+1e-9;v+=step){mk('line',{x1:L,x2:W-6,y1:y(v),y2:y(v),stroke:'#ffffff','stroke-opacity':v?.12:.35});mk('text',{x:L-6,y:y(v)+4,'text-anchor':'end',class:'q5-axis'},v)}
+ const tip=el('p','q5-tip'),hint=say('按住或指向一条，看那一小时的数字。','Tap or point at a bar for that hour.','Tekan atau tunjuk satu bar untuk jam itu.'),time=h=>clock(h),tell=h=>{const x=day[h];tip.textContent=`${time(h)} – ${time(h+1)}　${say('用电','Use','Guna')} ${x.need.toFixed(2)} kWh　${say('太阳','Solar','Solar')} ${x.solar.toFixed(2)}　${say('电池','Battery','Bateri')} ${x.battery.toFixed(2)}　${say('TNB','TNB','TNB')} ${x.grid.toFixed(2)}　${say('电池剩','Battery left','Baki bateri')} ${x.left.toFixed(1)}`};tip.textContent=hint;
+ day.forEach((x,h)=>{let at=0;const X=L+h*w+1;for(const k of ['solar','battery','grid']){const v=x[k];if(v<.004)continue;const a=y(at),b=y(at+v);mk('rect',{x:X,y:b,width:w-2,height:Math.max(1,a-b-(at?1.5:0)),fill:INK[k],rx:1.5,...(k==='grid'?{'fill-opacity':.55}:{})});at+=v}
+  if(h%(desk.matches?2:4)===0)mk('text',{x:X+w/2-1,y:H-8,'text-anchor':'middle',class:'q5-axis'},(8+h)%24+':00');
+  const hit=mk('rect',{x:L+h*w,y:T,width:w,height:H-T-B,fill:'transparent',tabindex:0});hit.setAttribute('aria-label',time(h));for(const t of ['pointerenter','pointerdown','focus'])hit.addEventListener(t,()=>tell(h))});
+ const tabs=el('div','q5-tabs');for(const i of usable){const b=el('button',i===look?'selected':'',name(i));b.type='button';b.setAttribute('aria-pressed',String(i===look));b.onclick=e=>{e.stopPropagation();look=i;body.dataset.key='';result()};tabs.append(b)}
+ const key2=el('p','q5-key249');for(const [k,z] of [['solar',say('太阳能直接用','Solar, used directly','Solar terus')],['battery',say('电池供电','From the battery','Dari bateri')],['grid',say('跟 TNB 买','From TNB','Dari TNB')]]){const i=el('i');i.style.background=INK[k];const sp=el('span');sp.append(i,z);key2.append(sp)}
+ body.replaceChildren(tabs,el('strong','q5-until',until||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam')),key2,svg,tip,el('small','',say('这是估计：照平均日照、每天一样的用电来算。下雨、开冷气或用电时间不同，结果会不一样。单位 kWh。','An estimate from average sun and the same use every day. Rain, air conditioning and different hours change it. In kWh.','Anggaran berdasarkan purata matahari dan penggunaan sama setiap hari. Hujan, penghawa dingin dan masa berbeza akan mengubahnya. Dalam kWh.')));
 }
 // Three and four batteries stay one press away until they are chosen.
 function extra(node){
+ const note=extraLines(node.quoteResult);let box=$('.q5-charges',node);if(note.length){if(!box){box=el('ul','q5-charges');$('.plan-grid',node).before(box)}const w=note.join('|');if(box.dataset.w!==w){box.dataset.w=w;box.replaceChildren(...note.map(x=>el('li','',x)))}}else box?.remove();
  const grid=$('.plan-grid',node);if(!grid)return;const spare=[...grid.querySelectorAll('.plan-card')].filter(c=>Number(c.dataset.plan)>2),shown=spare.some(c=>c.classList.contains('q5-on'));
  let b=$('.q5-extra',node);if(!spare.length){b?.remove();return}
  if(!b){b=el('button','q5-extra');b.type='button';b.onclick=e=>{e.stopPropagation();open.extra=!open.extra;result()};grid.after(b)}

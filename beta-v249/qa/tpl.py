@@ -8,6 +8,10 @@ with sync_playwright() as p:
     pg=c.new_page();er=[];pg.on('pageerror',lambda e:er.append(str(e)[:200]));pg.on('console',lambda m:m.type=='error' and er.append(m.text[:200]));pg.goto(BASE+'/?lang=zh#quotation');pg.wait_for_timeout(8000);q=next(f for f in pg.frames if '/quotation/' in f.url)
     q.evaluate("()=>{const set=(k,v)=>{const e=document.querySelector('#'+k);e.value=v;for(const t of['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))};set('name','示例顾客 Tan');set('address','12, Jalan Contoh 3, Taman Contoh, 05400 Alor Setar, Kedah');set('bill','700');document.querySelector('.primary-action').click()}");pg.wait_for_timeout(2500)
     if os.environ.get('REB'):q.evaluate("()=>document.querySelector('#rebate-enabled').click()");pg.wait_for_timeout(1500)
+    if os.environ.get('EXTRA'):
+        q.evaluate("()=>{const e=document.querySelector('#device2');e.value=[...e.options].at(-1).value;e.dispatchEvent(new Event('change',{bubbles:true}))}");pg.wait_for_timeout(1500)
+        for k in ('RSD','RC Block'):q.evaluate("k=>[...document.querySelectorAll('.q5-add button')].find(b=>b.textContent.includes(k)).click()",k);pg.wait_for_timeout(1300)
+        q.evaluate("()=>{const i=[...document.querySelectorAll('.q5-item')].at(-1).querySelector('input[type=number]');i.value=2;i.dispatchEvent(new Event('change',{bubbles:true}))}");pg.wait_for_timeout(1500);print(q.evaluate("()=>document.querySelector('.q5-charges')?.innerText"))
     for l in L:
         q.locator(f'#quote-app [data-language={l}]').first.evaluate('x=>x.click()');pg.wait_for_timeout(500);q.locator('#open-full-proposal').evaluate('x=>x.click()');pg.wait_for_timeout(1500)
         print('menu',q.evaluate("()=>[...document.querySelector('[data-proposal=edition]').options].map(o=>o.text)"))
