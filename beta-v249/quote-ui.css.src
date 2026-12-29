@@ -75,7 +75,7 @@ Q .plan-grid{order:4;display:grid!important;grid-template-columns:minmax(0,1fr)!
 Q .plan-grid:not(.q5-all)>.plan-card:is([data-plan="3"],[data-plan="4"]){display:none!important}
 Q .plan-card{display:flex!important;flex-direction:column;gap:12px;margin:0!important;padding:16px!important;min-width:0;transform:none!important;background:var(--q-card)!important;border:1px solid var(--q-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--q-text)!important}
 Q .plan-card::before,Q .plan-card::after{display:none!important}
-Q .plan-card>:not(.q5-face,.carry-row){display:none!important}
+Q .plan-card>:not(.q5-face,.carry-row,.sale-strip){display:none!important}
 Q .plan-card.q5-best{border:2px solid var(--q-gold)!important;padding:15px!important}
 Q .plan-card:not(.q5-on) .q5-face>:not(.q5-top){opacity:.62}
 Q .q5-face{display:grid;gap:4px;min-width:0}
@@ -341,3 +341,37 @@ Q .q5-why b{color:var(--q-text)}
 #tool3.in-centre body nav.standalone-nav.expanded button.q-prices:not(#x){display:inline-flex!important;position:absolute!important;top:calc(100% + 4px);right:3vw;z-index:46;justify-content:flex-start!important;width:auto!important;padding:8px 12px!important;border:1px solid #f0c674!important;border-radius:10px!important;background:#f0c674!important;color:#1b1406!important;box-shadow:0 10px 24px #0008!important}
 #tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices) .q-backup{top:calc(100% + 52px)}
 #tool3.in-centre body nav.standalone-nav.expanded:has(.q-prices) .q-out{top:calc(100% + 100px)}
+
+/* Sales mode: an eye beside the panel count, and one gold strip in each card. */
+@media screen{
+Q .sales-eye{display:grid;place-items:center;flex:none;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:none!important;color:var(--q-sub)!important;box-shadow:none!important}
+Q .sales-eye[aria-pressed=true]{background:var(--q-gold)!important;border-color:var(--q-gold)!important;color:#1c1508!important}
+Q .q5-price{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+Q .sale-strip{display:block;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--q-gold) 11%,var(--q-bg));border:1px solid color-mix(in srgb,var(--q-gold) 45%,transparent);color:var(--q-text);animation:sale-in .22s ease both}
+@keyframes sale-in{from{opacity:0;transform:translateY(-4px)}}
+Q .sale-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+Q .sale-top>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+Q .sale-top span{font-size:13px;line-height:1.4;color:var(--q-sub)}
+Q .sale-top strong{font-size:22px;line-height:1.2;font-weight:750;color:var(--q-gold);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+Q .sale-strip .low{color:#ffb4a8!important}
+Q .sale-top strong.low{font-size:16px}
+Q .sale-strip p{margin:8px 0 0!important;font-size:13px!important;line-height:1.5!important;color:var(--q-sub)!important}
+Q .sale-strip p>span{display:flex;justify-content:space-between;gap:10px}
+Q .sale-strip p b{font-weight:600;color:var(--q-text);font-variant-numeric:tabular-nums}
+Q .sale-strip button{width:auto!important;min-height:44px!important;margin:0!important;padding:4px 14px!important;border:1px solid color-mix(in srgb,var(--q-gold) 55%,transparent)!important;border-radius:10px!important;background:none!important;color:var(--q-gold)!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;white-space:normal}
+Q .sale-change{flex:none}
+Q .sale-change[hidden]{display:none!important}
+Q .sale-edit{margin-top:12px;padding-top:12px;border-top:1px solid var(--q-line)}
+Q .sale-edit[hidden]{display:none!important}
+Q .sale-edit input[type=range]{display:block;width:100%!important;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:var(--q-gold);touch-action:pan-y;cursor:pointer}
+Q .sale-marks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+Q .sale-marks button{border-color:var(--q-line)!important;color:var(--q-text)!important;font-size:13px!important;padding:4px 6px!important}
+Q .sale-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:12px}
+Q .sale-row label{flex:1 1 120px;display:grid;gap:4px;margin:0!important;font-size:13px!important;color:var(--q-sub)!important}
+Q .sale-row input{width:100%!important;min-width:0;height:46px!important;margin:0!important;padding:0 12px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:var(--q-field)!important;color:var(--q-text)!important;font-size:17px!important;font-variant-numeric:tabular-nums;box-sizing:border-box}
+Q .sale-strip .sale-save{flex:1 0 auto;min-height:46px!important;background:var(--q-gold)!important;color:#1c1508!important;font-weight:700!important}
+Q .sale-strip .sale-save:disabled{opacity:.4}
+Q .sale-strip .sale-info:empty{display:none}
+}
+@media print{Q .sale-strip,Q .sales-eye{display:none!important}}
+@media screen and (prefers-reduced-motion:reduce){Q .sale-strip{animation:none}}

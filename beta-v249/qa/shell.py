@@ -23,7 +23,7 @@ with sync_playwright() as p:
     calc(12)
     for i,inv,price in [(0,'MG8RL',20330),(1,'MG5RL',26414)]:
         carry(i,'ag');v=val('/ag-beta/','inverterModelPicker');ok(f'agreement plan {i}: {inv}',inv in (v or '') and num(val('/ag-beta/','sysPrice'))==price,(v,val('/ag-beta/','sysPrice')))
-    carry(0,'roi');v=[val('/roi/','inverter'),val('/roi/','price')];ok('payback uses its own inverter and price','MG8RL' in v[0] and num(v[1])==20330,v)
+    carry(0,'roi');v=[val('/roi/','inverter'),val('/roi/','price')];ok('payback uses its own inverter and price','MG8RL' in v[0] and num(v[1])==17330,v)
     carry(1,'credit');ok('instalments 95%',abs(num(val('/instalment/','amount'))-26414*.95)<.01,val('/instalment/','amount'))
     pg.evaluate("location.hash='quotation'");pg.wait_for_timeout(500)
     calc(9,'3','DEYE');r=q.evaluate(R);ok('three-phase DEYE 9 panels',[x['original'] for x in r['plans'][:2]]==[19159,27354] and r['plans'][0]['device']['key']=='deye8',[x['original'] for x in r['plans']])

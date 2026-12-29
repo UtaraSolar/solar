@@ -6,13 +6,13 @@ const pick=(l,zh,en,ms)=>l==='ms'?ms:l==='en'?en:zh,t=(zh,en,ms)=>pick(page(),zh
 const rm=c=>'RM '+(c/100).toLocaleString('en-MY',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
 
-// ---- quotation number: name code, year and month, running number; -R2 for a changed copy of an earlier one
+// ---- quotation number in the company's format, with a T so that it never meets a number of the company system; -R2 for a changed copy of an earlier one
 const mark=()=>{let v='';try{v=localStorage.getItem('spower-quote-mark')||'';if(!v){v='SP'+Array.from(crypto.getRandomValues(new Uint8Array(2)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');localStorage.setItem('spower-quote-mark',v)}}catch{}return v||'SP'};
 function owner(){let n='';try{n=String(parent.spowerApprovedName||'')}catch{}const w=n.toUpperCase().match(/[A-Z0-9]{2,}/);return w?w[0].slice(0,8):mark()}
 export const noText=i=>i?.quoteNo?i.quoteNo+(i.quoteRev>1?'-R'+i.quoteRev:''):'';
-export const autoNo=v=>!v||/^[A-Z0-9]{2,8}-\d{4}-\d{3,}(-R\d+)?$/.test(v);
+export const autoNo=v=>!v||/^(SP-R-\d{4}-[A-Z0-9]{2,8}-T\d{3,}|[A-Z0-9]{2,8}-\d{4}-\d{3,})(-R\d+)?$/.test(v);
 export function nextNo(list){
- const d=new Date(Date.now()+288e5),head=`${owner()}-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth()+1).padStart(2,'0')}-`;let used={};
+ const d=new Date(Date.now()+288e5),head=`SP-R-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth()+1).padStart(2,'0')}-${owner()}-T`;let used={};
  try{used=JSON.parse(localStorage.getItem('spower-quote-count')||'{}')||{}}catch{}
  let n=Number(used[head])||0;for(const x of list){const v=String(x.snapshot?.input?.quoteNo||'');if(v.startsWith(head))n=Math.max(n,Number(v.slice(head.length))||0)}
  n++;try{localStorage.setItem('spower-quote-count',JSON.stringify({[head]:n}))}catch{}

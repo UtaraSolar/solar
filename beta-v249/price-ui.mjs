@@ -1,7 +1,7 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=3';
-export * from './quote-tools.mjs?v=3';
+import * as tools from './quote-tools.mjs?v=4';
+export * from './quote-tools.mjs?v=4';
 const API='https://spower-price-desk.weiqianchan33.workers.dev/';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
@@ -45,6 +45,10 @@ async function load(query){
  throw Error(last===400?t('这个配置没有新价，请检查片数和逆变器。','No price for this system. Check the panels and inverter.','Tiada harga untuk sistem ini. Semak panel dan inverter.')
   :t('暂时拿不到最新价格，请检查网络后再按一次计算。','Prices could not be loaded. Check the connection and calculate again.','Harga tidak dapat dimuatkan. Semak sambungan dan kira semula.'));
 }
+// Payback after the SuRIA rebate, as the company calculator does it, also when the rebate is not shown in the price.
+const backBase=(input,original,settings)=>input.paybackNet===false?original:Math.max(0,original-(settings.rebateFull??settings.rebate));
+export const netOf=q=>q.table?.net??(q.input.rebateEnabled!==false&&q.input.paybackNet!==false);
+export const backNote=(q,lang)=>{if(!q.table?.net)return '';const n='RM'+Number(q.settings.rebateFull??q.settings.rebate).toLocaleString('en-MY');return lang==='zh'?`回本年数已先扣 SuRIA 回扣 ${n}，回扣须符合资格并获批。`:lang==='ms'?`Balik modal dikira selepas rebat SuRIA ${n}, tertakluk pada kelayakan dan kelulusan.`:`Payback is after the SuRIA rebate of ${n}, subject to eligibility and approval.`};
 // Panel advice, the same rule as Quillar: compare n with n+1 panels and take the largest price step among 0, 1 and 2 batteries.
 // Cheaper: use n+1. Less than a quarter of one panel, and earned back by the extra saving within 60 months: use n+1 too.
 // Automatic counts only; a count typed by the user is never changed, the screen only shows a hint.
@@ -54,7 +58,7 @@ export async function calculate(input,settings,calc,devices){
  if(!sale)return quote;
  // The accepted offer belongs to one plan of the final panel count.
  const {better,moved}=quote.table,done=quote,use=await price({...input,mode:'manual',count:quote.count},settings,calc,devices);
- use.plans.forEach((p,i)=>{const q=done.plans[i];if(!p.available&&q.available){const {original,final}=p;Object.assign(p,q,{original,final});p.payback=p.annual>0?(input.paybackNet===false?original:final)/p.annual:null}});
+ use.plans.forEach((p,i)=>{const q=done.plans[i];if(!p.available&&q.available){const {original,final}=p;Object.assign(p,q,{original,final});p.payback=p.annual>0?backBase(input,original,settings)/p.annual:null}});
  use.input={...use.input,mode:input.mode,count:input.count};use.suggested=done.suggested;Object.assign(use.table,{better,moved});return use;
 }
 async function advise(input,settings,calc,devices){
@@ -66,7 +70,7 @@ async function advise(input,settings,calc,devices){
  for(const p of next.plans)if(!p.available&&p.deficit>=0){
   const u=next.usage,cfg=next.settings,rate=u.bridge!=null?cfg.atapLow+(cfg.atapHigh-cfg.atapLow)*u.bridge:u.tier==='low'?cfg.atapLow:cfg.atapHigh,store=Math.min(p.capacity,p.extra,p.deficit);
   p.self=(p.direct+store)*30*input.bill/Math.max(u.kwh,.01);p.exportValue=(Math.min(p.extra,p.deficit)-store)*30*rate;p.saving=Math.min(input.bill,p.self+p.exportValue);
-  p.annual=p.saving*12;p.after=Math.max(0,input.bill-p.saving);p.available=true;delete p.reason;p.payback=p.annual>0?(input.paybackNet===false?p.original:p.final)/p.annual:null;
+  p.annual=p.saving*12;p.after=Math.max(0,input.bill-p.saving);p.available=true;delete p.reason;p.payback=p.annual>0?backBase(input,p.original,settings)/p.annual:null;
  }
  const b=next.plans[0];
  if(!a.available||one==='near'&&(b.saving-a.saving)*60<b.original-next.table.added[0]/100-a.original+quote.table.added[0]/100)return quote;
@@ -101,7 +105,7 @@ async function price(input,settings,calc,devices){
   const row=data.plans[i],spec=devices[row.device];
   if(row.batteries!==i||!spec||spec.phase!==input.phase||!Number.isSafeInteger(row.standard)||row.standard<=0)throw Error('Price mismatch');
   const original=sale&&sale.id===ids[i]?(sale.amount+extra.through[i])/100:row.standard/100+markup+extra.cents[i]/100,final=Math.max(0,original-settings.rebate);
-  return {...plan,original,final,device:second?{...spec,cost:undefined,key:row.device+'+'+query.device2,brand:spec.brand===second.brand?spec.brand:spec.brand+' + '+second.brand,power:spec.power+'+'+second.power,model:spec.model+' + '+second.model}:{key:row.device,...spec,cost:undefined},payback:plan.available&&plan.annual>0?(input.paybackNet===false?original:final)/plan.annual:null};
+  return {...plan,original,final,device:second?{...spec,cost:undefined,key:row.device+'+'+query.device2,brand:spec.brand===second.brand?spec.brand:spec.brand+' + '+second.brand,power:spec.power+'+'+second.power,model:spec.model+' + '+second.model}:{key:row.device,...spec,cost:undefined},payback:plan.available&&plan.annual>0?backBase(input,original,settings)/plan.annual:null};
  });
  // Whatever led to it, a price under the standard needs the service's approval; nothing below the lowest selling price becomes a quotation.
  if(quote.plans.some((p,i)=>Math.round(p.original*100)<(sale&&sale.id===ids[i]?sale.amount+extra.through[i]:data.plans[i].standard+extra.cents[i])))throw Error(t('价钱低过公司最低可卖价，不能报价。','This price is below the lowest selling price and cannot be quoted.','Harga ini di bawah harga jualan minimum dan tidak boleh disebut harga.'));
@@ -110,7 +114,7 @@ async function price(input,settings,calc,devices){
  quote.input={...input,version:VERSION,sale249:sale};delete quote.panelPromotion.discount;
  quote.settings.v244Battery=undefined;
  Object.defineProperty(quote,'query249',{value:query,configurable:true,enumerable:false});
- quote.table={v:249,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items};
+ quote.table={v:249,net:input.paybackNet!==false,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items};
  return quote;
 }
 
@@ -165,73 +169,89 @@ export function present(node,result,apply){
  });
  const words=[...table.notes];
  if(table.fee)words.push(t('价格已含地区费 ','Regional fee included: ','Termasuk caj kawasan: ')+'RM '+(table.fee/100).toLocaleString('en-MY'));
- if([0,1,2].some(i=>table.flags[i]))words.push(t('板数超过建议的逆变器比例，请工程部确认','Panel to inverter ratio is above the guideline; check with engineering','Nisbah panel ke inverter melebihi panduan; semak dengan jurutera'));
+ if([0,1,2].some(i=>{const most=tools.limitOf(tools.powersOf(deviceOf(result,i)));return result.plans[i]&&most>0&&result.count>most}))words.push(t('片数超过逆变器的上限。可以照样报价，但要先请工程部确认','More panels than the inverter limit. You can still quote, but check with engineering first','Bilangan panel melebihi had inverter. Masih boleh disebut harga, tetapi semak dengan jurutera dahulu'));
  if(words.length){const p=el('p',words.join(' · '));p.className='price-note';p.style.cssText='margin:10px 0;line-height:1.6;color:#e4c68e';node.querySelector('.result-heading').after(p)}
  sales(node,result,apply);
 }
 
 const lowest=v=>t(`低过公司最低可卖价，不能用。最低可以卖 ${rm(v)}`,`Below the lowest selling price. You can sell from ${rm(v)}`,`Di bawah harga jualan minimum. Boleh dijual dari ${rm(v)}`);
-// Discount and commission view. It appears only where the shell provides readSalesPrice (Beta).
+// Sales mode. Off by default. One press on the eye shows commission on the plan cards, another press hides it;
+// holding a price shows it only while the finger is down. It never enters a PDF, a share link or a saved quotation.
+const IDLE=120000,mode={on:false,peek:false,edit:null,seen:0,node:null,paint:()=>{}};
+const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const shut=()=>{if(mode.on||mode.peek){mode.on=mode.peek=false;mode.edit=null;mode.paint()}};
+export const salesOpen=()=>mode.on||mode.peek;
+function tell(...lines){const dlg=el('dialog');dlg.className='price-private';dlg.append(...lines.map(x=>el('p',x)),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
+function mayOpen(quiet){
+ if(!parent.spowerApprovedName){if(!quiet)tell(t('为了安全，请先登录 Google 才能查看。','For security, sign in with Google first to view this.','Demi keselamatan, sila log masuk dengan Google dahulu.'),t('登录后填上您的名字就可以。','Then enter your name.','Kemudian masukkan nama anda.'));return false}
+ if(parent.spowerNameWaiting){if(!quiet)tell(t('等待确认。','Awaiting confirmation.','Menunggu pengesahan.'),t('报价可以照常用。管理员确认您的名字后，这里就会显示佣金。','You can quote as usual. Commission appears here once the admin confirms your name.','Sebut harga boleh digunakan. Komisen dipaparkan selepas admin mengesahkan nama anda.'));return false}
+ return true}
+let guarded=false;
+function guard(){
+ if(guarded)return;guarded=true;
+ for(const n of ['pointerdown','keydown','input','wheel','touchmove'])document.addEventListener(n,()=>{mode.seen=Date.now()},{capture:true,passive:true});
+ for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{if(mode.peek){mode.peek=false;mode.paint()}},true);
+ for(const n of ['spower-approved-name','spower-workshop-ag-scope'])parent.document.addEventListener(n,shut);
+ parent.addEventListener('hashchange',shut); addEventListener('pagehide',shut);document.addEventListener('visibilitychange',()=>{if(document.hidden)shut()});
+ setInterval(()=>{if(salesOpen()&&(document.hidden||!mode.node?.isConnected&&Date.now()-mode.seen>8000||!window.frameElement?.getClientRects().length||Date.now()-mode.seen>IDLE))shut()},250);
+}
 function sales(node,result,apply){
  if(window===top||!parent.readSalesPrice)return;
  const {ids,ask,rev,fee}=result.table,more=result.table.extra||[],plus=i=>more[i]||0;if(!ask)return;
- const choices=[...new Set([0,1,2,...result.input.plans])].filter(i=>ask[i]).sort();
- const open=button(t('销售模式','Sales mode','Mod jualan'),async()=>{
-  const dlg=el('dialog');dlg.className='price-private';
-  if(parent.spowerApprovedName&&parent.spowerNameWaiting){dlg.append(el('p',t('等待确认。','Awaiting confirmation.','Menunggu pengesahan.')),el('p',t('报价可以照常用。管理员确认您的名字后，这里就会显示佣金。','You can quote as usual. Commission appears here once the admin confirms your name.','Sebut harga boleh digunakan. Komisen dipaparkan selepas admin mengesahkan nama anda.')),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();return}
-  if(!parent.spowerApprovedName){dlg.append(el('p',t('为了安全，请先登录 Google 才能查看。','For security, sign in with Google first to view this.','Demi keselamatan, sila log masuk dengan Google dahulu.')),el('p',t('登录后填上您的名字就可以。','Then enter your name.','Kemudian masukkan nama anda.')),button(t('知道了','OK','OK'),()=>dlg.close()));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();return}
-  const all=el('ul'),body=el('div');all.className='price-all';dlg.append(button(t('返回顾客模式','Customer view','Paparan pelanggan'),()=>dlg.close()),all,body);
-  document.body.append(dlg);dlg.showModal();
-  const close=()=>dlg.close(),scope='spower-workshop-ag-scope';
-  const timer=setInterval(()=>{if(!node.isConnected||document.hidden||!window.frameElement?.getClientRects().length)close()},250);
-  parent.document.addEventListener('spower-approved-name',close);parent.document.addEventListener(scope,close);window.addEventListener('pagehide',close);
-  dlg.onclose=()=>{clearInterval(timer);parent.document.removeEventListener('spower-approved-name',close);parent.document.removeEventListener(scope,close);window.removeEventListener('pagehide',close);dlg.replaceChildren();dlg.remove()};
-  let view=0;
-  // Commission of every plan at its present price.
-  for(const i of choices){const li=el('li'),name=el('b',i?i+t(' 粒电池',' × battery',' bateri'):t('无电池','No battery','Tanpa bateri')),price=el('span',rm(Math.round(result.plans[i].original*100))),value=el('strong','…');li.append(name,price,value);all.append(li);
-   (async()=>{try{const r=await parent.readSalesPrice(window,{...ask[i],zone:!!fee,amount:Math.round(result.plans[i].original*100)-plus(i)});if(!dlg.open)return;
-    value.title='';if(r.pending)setTimeout(()=>{if(value.isConnected)value.textContent+=t('（待确认）',' (to confirm)',' (belum sah)')});value.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?t('佣金 ','Commission ','Komisen ')+rm(r.commission):t('佣金约 ','Commission about ','Komisen kira-kira ')+r.range.map(v=>'RM'+Math.round(v/100).toLocaleString('en-MY')).join(' – ')}catch{if(dlg.open)value.textContent='—'}})()}
-  const show=async index=>{
-   const mine=++view,live=()=>mine===view&&dlg.open&&node.isConnected,query={...ask[index],zone:!!fee},id=ids[index],zone=!!fee,add=plus(index),now=Math.round(result.plans[index].original*100)-add;
-   const tabs=el('div'),status=el('p',t('正在核验权限…','Checking access…','Menyemak akses…'));
-   for(const i of choices){const b=button(i?i+t(' 粒电池',' × battery',' bateri'):t('无电池','No battery','Tanpa bateri'),()=>show(i));b.setAttribute('aria-pressed',String(i===index));tabs.append(b)}
-   body.replaceChildren(tabs,status);
-   try{
-    const data=await parent.readSalesPrice(window,{...query,amount:now});
-    if(!live())return;if(data.rev!==rev)throw Error();
-    const owner=data.role==='owner';status.textContent=t('仅供销售 · 不进入报价单','Sales only · excluded from exports','Jualan sahaja · tidak dieksport');
-    if(data.pending)status.after(el('p',t('佣金和最低可卖价待确认：卖价改了，公司价还没更新。','Commission and lowest price to be confirmed: the price changed, the company price has not been updated.','Komisen dan harga minimum belum disahkan: harga berubah, harga syarikat belum dikemas kini.')));
-    const field=el('input'),info=el('p');Object.assign(field,{type:'number',step:'0.01',min:'0',max:'1000000',value:((now+add)/100).toFixed(2)});
-    const cents=()=>field.validity.valid?Math.round(field.valueAsNumber*100)-add:NaN;let turn=0;
-    const save=button(t('应用报价','Apply price','Guna harga'),async()=>{
-     const value=cents(),at=turn;if(!Number.isSafeInteger(value)||(owner&&value<data.floor))return;save.disabled=true;
-     try{const ok=await parent.readSalesPrice(window,{...query,amount:value});if(!live()||at!==turn||cents()!==value)return;if(ok.rev!==rev||!ok.allowed)throw Error();dlg.close();apply(value===data.standard?null:{id,zone,rev,amount:value})}
-     catch{if(live()&&at===turn)close()}
-    });
-    const draw=async()=>{
-     const at=++turn,value=cents(),low=owner&&value<data.floor;save.disabled=true;
-     const base=!Number.isSafeInteger(value)?'—':low?lowest(data.floor+add):owner?t('可优惠 ','Discount room ','Ruang diskaun ')+rm(value-data.floor):'';
-     info.textContent=base;info.style.color=low?'#ff8080':'inherit';
-     if(!Number.isSafeInteger(value)||low||value>1e8)return;
-     const current=()=>live()&&at===turn&&cents()===value;
-     info.textContent=base+t(' · 正在核实佣金…',' · Verifying commission…',' · Menyemak komisen…');
-     await new Promise(done=>setTimeout(done,180));if(!current())return;
-     try{
-      const r=await parent.readSalesPrice(window,{...query,amount:value});if(!current())return;
-      if(r.rev!==rev||r.role!==data.role)throw Error();
-      if(!r.allowed){info.textContent=lowest((r.min??r.floor)+add);info.style.color='#ff8080';return}
-      if(owner)info.textContent=base+' · '+t('佣金 ','Commission ','Komisen ')+rm(r.commission);
-      else{if(!Array.isArray(r.range))throw Error();info.textContent=t('预计佣金 ','Estimated commission ','Anggaran komisen ')+r.range.map(rm).join(' – ')}
-      save.disabled=false;
-     }catch{if(current())close()}
-    };
-    field.oninput=draw;
-    body.append(button(t('标准价 ','Standard ','Standard ')+rm(data.standard+add),()=>{field.value=(data.standard+add)/100;draw()}),...(owner?[el('p',t('价表公司实收 ','Table receipts ','Terimaan syarikat ')+rm(data.receipts+add)),button(t('最低可卖 ','Lowest ','Minimum ')+rm(data.floor+add),()=>{field.value=(data.floor+add)/100;draw()})]:[]),...(add?[el('p',t(`已包括附加收费 ${rm(add)}，全归公司，没有佣金。`,`Includes ${rm(add)} of extra charges. They go to the company and carry no commission.`,`Termasuk caj tambahan ${rm(add)}. Semuanya milik syarikat, tiada komisen.`))]:[]),el('p',t('实际售价 RM','Selling price RM','Harga jualan RM')),field,info,save);draw();
-   }catch{if(live())status.textContent=t('请使用获批销售账号登录，或重新计算。','Sign in with an approved sales account, or calculate again.','Log masuk dengan akaun jualan diluluskan, atau kira semula.')}
-  };
-  show(choices.includes(Number(result.input.recommendedPlan))&&result.input.recommendedPlan!=null?Number(result.input.recommendedPlan):choices[0]);
- });
- open.className='sales-only';node.querySelector('.result-heading').after(open);
+ guard();mode.node=node;const known=new Map(),zone=!!fee,amountOf=i=>Math.round(result.plans[i].original*100)-plus(i),live=()=>mode.node===node&&node.isConnected&&salesOpen();
+ const read=(i,amount)=>parent.readSalesPrice(window,{...ask[i],zone,amount});
+ const toggle=()=>{if(mode.on)return shut();if(!mayOpen())return;mode.on=true;mode.seen=Date.now();mode.paint();node.querySelector('.plan-grid')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ const eye=button('',toggle);eye.className='sales-eye';eye.innerHTML=EYE;const open=button('',toggle);open.className='sales-only';
+ const strip=(card,i)=>{
+  let box=card.querySelector('.sale-strip');if(!salesOpen()){box?.remove();return}
+  if(box||!ask[i])return;
+  box=el('div');box.className='sale-strip';box.onclick=e=>e.stopPropagation();const wait=el('p','…');box.append(wait);card.querySelector('.carry-row')?card.querySelector('.carry-row').before(box):card.append(box);
+  const load=known.get(i)||read(i,amountOf(i));known.set(i,load);
+  load.then(data=>{if(!live()||!box.isConnected)return;if(data.rev!==rev)throw Error();fill(box,i,data)}).catch(()=>{known.delete(i);if(box.isConnected)wait.textContent=t('暂时看不到，请重新计算。','Not available. Calculate again.','Tidak tersedia. Kira semula.')});
+ };
+ const fill=(box,i,data)=>{
+  const owner=data.role==='owner',add=plus(i),now=amountOf(i),big=el('strong'),small=el('p'),top=el('div'),head=el('span',owner?t('佣金','Commission','Komisen'):t('佣金约','Commission about','Komisen kira-kira'));top.className='sale-top';
+  // Commission is what is left above the company's receipts; checked once against the service before it is used while dragging.
+  const linear=owner&&data.allowed&&Math.abs(data.commission-(now-data.receipts))<=1,facts=v=>{small.replaceChildren(...(owner?[[t('还可优惠 ','Room left ','Baki diskaun '),v-data.floor],[t('公司实收 ','Company receives ','Terimaan syarikat '),data.receipts+add],[t('最低可卖 ','Lowest ','Minimum '),data.floor+add]].map(([w,n])=>{const s=el('span',w);s.append(el('b',rm(Math.max(0,n))));return s}):[]))};
+  const show=r=>{big.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?rm(r.commission):r.range.map(v=>'RM '+Math.round(v/100).toLocaleString('en-MY')).join(' – ');big.classList.toggle('low',!r.allowed)};
+  show(data);facts(now);
+  const change=button(t('改价','Change price','Tukar harga'),()=>{mode.edit=mode.edit===i?null:i;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()});change.className='sale-change';
+  const words=el('div');words.append(head,big);top.append(words,change);
+  const notes=[];if(data.pending)notes.push(t('佣金和最低可卖价待确认：卖价改了，公司价还没更新。','Commission and lowest price to be confirmed: the price changed, the company price has not been updated.','Komisen dan harga minimum belum disahkan: harga berubah, harga syarikat belum dikemas kini.'));
+  if(add)notes.push(t(`已包括附加收费 ${rm(add)}，全归公司，没有佣金。`,`Includes ${rm(add)} of extra charges. They go to the company and carry no commission.`,`Termasuk caj tambahan ${rm(add)}. Semuanya milik syarikat, tiada komisen.`));
+  const panel=el('div');panel.className='sale-edit';
+  box.redraw=()=>{const on=mode.edit===i&&mode.on;change.hidden=!mode.on;change.setAttribute('aria-expanded',String(on));change.textContent=on?t('收起','Close','Tutup'):t('改价','Change price','Tukar harga');if(!on){panel.replaceChildren();panel.hidden=true;show(data);facts(now)}else if(panel.hidden||!panel.children.length){panel.hidden=false;edit()}};
+  box.replaceChildren(top,small,...notes.map(x=>el('p',x)),panel);small.hidden=!small.children.length;box.redraw();
+  function edit(){
+   const field=el('input'),label=el('label',t('卖价 RM','Selling price RM','Harga jualan RM')),info=el('p'),marks=el('div'),std=data.standard,cap=owner?Math.max(std,now):0;let turn=0,slide=null;
+   Object.assign(field,{type:'number',step:'0.01',min:'0',max:'1000000',inputMode:'decimal',value:((now+add)/100).toFixed(2)});label.append(field);info.className='sale-info';info.setAttribute('role','status');marks.className='sale-marks';
+   const cents=()=>field.validity.valid&&field.value!==''?Math.round(field.valueAsNumber*100)-add:NaN;
+   const save=button(t('应用报价','Apply price','Guna harga'),async()=>{const v=cents(),at=turn;if(!Number.isSafeInteger(v)||owner&&v<data.floor)return;save.disabled=true;
+    try{const r=await read(i,v);if(!live()||at!==turn||cents()!==v)return;if(r.rev!==rev||!r.allowed)throw Error();mode.edit=null;apply(v===std?null:{id:ids[i],zone,rev,amount:v})}catch{if(live()&&at===turn){info.textContent=t('没有改到，请再试一次。','Not changed. Try again.','Tidak ditukar. Cuba lagi.');save.disabled=false}}});save.className='sale-save';
+   const low=v=>{info.textContent=lowest(v);info.classList.add('low');save.disabled=true};
+   const draw=async from=>{const at=++turn,v=cents();info.classList.remove('low');info.textContent='';save.disabled=true;
+    if(slide&&from!==slide&&Number.isSafeInteger(v))slide.value=String(cap-Math.min(cap,Math.max(data.floor,v)));
+    if(!Number.isSafeInteger(v)||v<=0||v>1e8)return;if(owner&&v<data.floor){show({allowed:false});facts(data.floor);return low(data.floor+add)}
+    if(owner){facts(v);const cut=std-v;if(cut>0)info.textContent=t(`比标准价少 ${rm(cut)}（${(cut/std*100).toFixed(1)}%）`,`${rm(cut)} below standard (${(cut/std*100).toFixed(1)}%)`,`${rm(cut)} di bawah standard (${(cut/std*100).toFixed(1)}%)`);if(linear){show({allowed:true,role:'owner',commission:v-data.receipts});save.disabled=v===now;return}}
+    big.textContent='…';await new Promise(done=>setTimeout(done,350));const same=()=>live()&&at===turn&&cents()===v&&box.isConnected;if(!same())return;
+    try{const r=await read(i,v);if(!same())return;if(r.rev!==rev||r.role!==data.role)throw Error();show(r);if(!r.allowed)return low((r.min??r.floor)+add);save.disabled=v===now}catch{if(same())info.textContent=t('试得太快了，请等一分钟再试。','Too many tries. Wait a minute.','Terlalu kerap. Tunggu seminit.')}};
+   const put=v=>{field.value=((v+add)/100).toFixed(2);draw()};
+   if(owner){
+    slide=el('input');Object.assign(slide,{type:'range',min:'0',max:String(cap-data.floor),step:'1',value:String(cap-now)});slide.setAttribute('aria-label',t('优惠多少','Discount','Diskaun'));
+    // Whole ringgit while dragging; the two ends stay exact.
+    slide.oninput=()=>{const n=Number(slide.value),max=cap-data.floor;let v=n>=max?data.floor:n<=0?cap:Math.max(data.floor,Math.ceil((cap+add-n)/100)*100-add);field.value=((v+add)/100).toFixed(2);draw(slide)};
+    marks.append(button(t('标准价 ','Standard ','Standard ')+rm(std+add),()=>put(std)),button(t('最低 ','Lowest ','Minimum ')+rm(data.floor+add),()=>put(data.floor)));panel.append(slide,marks);
+   }else{marks.append(button(t('标准价 ','Standard ','Standard ')+rm(std+add),()=>put(std)));panel.append(marks)}
+   const row=el('div');row.className='sale-row';row.append(label,save);panel.append(row,info);field.oninput=()=>draw();save.disabled=true;
+  }
+ };
+ const cards=()=>[...node.querySelectorAll('.plan-card')];
+ mode.paint=()=>{if(mode.node!==node)return;const on=mode.on;for(const b of [eye,open])b.setAttribute('aria-pressed',String(on));open.textContent=on?t('关掉销售模式','Close sales mode','Tutup mod jualan'):t('销售模式','Sales mode','Mod jualan');eye.title=open.textContent;eye.setAttribute('aria-label',open.textContent);
+  node.classList.toggle('sales-on',salesOpen());for(const c of cards())strip(c,Number(c.dataset.plan))};
+ // Hold a price to look; let go and it is gone.
+ let hold;node.addEventListener('pointerdown',e=>{const x=e.target.closest?.('.q5-price,.final-price');if(!x||mode.on||e.button)return;clearTimeout(hold);hold=setTimeout(()=>{if(node.isConnected&&!mode.on&&mayOpen(true)){mode.peek=true;mode.seen=Date.now();mode.paint()}},420)});
+ for(const n of ['pointerup','pointercancel','pointerleave'])node.addEventListener(n,()=>clearTimeout(hold));node.addEventListener('contextmenu',e=>{if(e.target.closest?.('.q5-price'))e.preventDefault()});
+ node.querySelector('.result-heading').after(eye,open);mode.paint();
 }
 
 // Battery wording of the simple PDF.

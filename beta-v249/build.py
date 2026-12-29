@@ -13,7 +13,7 @@ class F:
     def w(s,p): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s.t)
 def app(src):
     f=F(src);r=f.r
-    f.t='import * as book from "./price-ui.mjs?v=252";let bookSeq=0;\n'+f.t
+    f.t='import * as book from "./price-ui.mjs?v=254";let bookSeq=0;\n'+f.t
     # defaults
     r('We={afa:.0359,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3}','We={afa:.0361,afaRev:249,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3,pahang:3.3,melaka:3.3,kuantan:3.5,terengganu:3.5,kelantan:3.5,langkawi:3.7}')
     r('v244:"V24.4版"}','v244:"V24.4版",v249:"V24.9版"}')
@@ -36,7 +36,7 @@ def app(src):
     r('if(i.dataset.version){I(),l.version=i.dataset.version,z();return}','')
     # calculation
     r('function z(d=!1){I(),l.entrySource==="direct"&&(t=null),l.entrySource="system";try{a=Ct(l,{...r,afa:l.afa,rebate:l.rebateEnabled===!1?0:r.rebate}),a.entrySource="system"',
-      'async function z(d=!1){const id=++bookSeq,old=a&&!a.table&&a.version!=="v249"&&Be(a)!=="direct"&&book.sameSystem(l,a.input);I(),l.entrySource==="direct"&&(t=null),l.entrySource="system";try{const cfg={...r,sun:{...We.sun,...r.sun},afa:l.afa,rebate:l.rebateEnabled===!1?0:r.rebate};if(old&&book.sameSystem(l,a.input))a=Ct(l,cfg);else{if(l.version!=="v249"){l.version="v249",l.battery249="dyness",l.sale249=null;for(const k of["book","tier","remote","offerKey","offerZone","offerRev","sale"])delete l[k];t&&S("旧报价没有改动。这份按新价重新计算，会存成新的记录。");t=null,kept="";[0,1,2].some(i=>l.plans.includes(i)&&i)||(l.plans=[0,1,2])}const ask=structuredClone(l);a=null,G("…");const next=await book.calculate(ask,cfg,Ct,Ie);if(id!==bookSeq||o!=="quote"||!book.sameInput(ask,l))return;l.sale249=next.input.sale249,a=next,a.input=structuredClone(l)}a.entrySource="system"')
+      'async function z(d=!1){const id=++bookSeq,old=a&&!a.table&&a.version!=="v249"&&Be(a)!=="direct"&&book.sameSystem(l,a.input);I(),l.entrySource==="direct"&&(t=null),l.entrySource="system";try{const cfg={...r,sun:{...We.sun,...r.sun},afa:l.afa,rebate:l.rebateEnabled===!1?0:r.rebate,rebateFull:r.rebate};if(old&&book.sameSystem(l,a.input))a=Ct(l,cfg);else{if(l.version!=="v249"){l.version="v249",l.battery249="dyness",l.sale249=null;for(const k of["book","tier","remote","offerKey","offerZone","offerRev","sale"])delete l[k];t&&S("旧报价没有改动。这份按新价重新计算，会存成新的记录。");t=null,kept="";[0,1,2].some(i=>l.plans.includes(i)&&i)||(l.plans=[0,1,2])}const ask=structuredClone(l);a=null,G("…");const next=await book.calculate(ask,cfg,Ct,Ie);if(id!==bookSeq||o!=="quote"||!book.sameInput(ask,l))return;l.sale249=next.input.sale249,a=next,a.input=structuredClone(l)}a.entrySource="system"')
     r('catch(i){a=null,G(i.message)}}function G(d=""){','catch(i){if(id!==bookSeq||o!=="quote")return;a=null,G(i.message)}}function G(d=""){')
     r('re(O,"h2",d?"此输入暂时无法生成报价":"报价结果会显示在这里"),re(O,"p",d||','re(O,"h2",d==="…"?"正在读取最新价格…":d?"此输入暂时无法生成报价":"报价结果会显示在这里"),re(O,"p",d==="…"?"":d||')
     # screen
@@ -94,7 +94,7 @@ def pdf(src):
 def editions(f,codex):
     """The new company template for everybody, and two more pages in the long QUI edition."""
     r=lambda a,b,n=1:f.r(a,b,n,esc=False)
-    r("import {renderCompany} from './company-proposal-2027.mjs';",("import {renderCompany} from './company-proposal-2027.mjs';" if codex else "")+"\nimport {renderNew,companyName,words249} from './company-new.mjs?v=1';")
+    r("import {renderCompany} from './company-proposal-2027.mjs';",("import {renderCompany} from './company-proposal-2027.mjs';" if codex else "")+"\nimport {renderNew,companyName,words249} from './company-new.mjs?v=2';")
     if not codex: f.t=re.sub(r"mode==='company2027'\?await renderCompany\([^;]*?\):await render\(result, now, innerWidth <= 700 \? \.85 : 1\)","await render(result, now, innerWidth <= 700 ? .85 : 1)",f.t);f.t=f.t.replace("options.edition==='company2027' ? await renderCompany(result,options,1.25) : ","")
     r("const T = TEXT[options.language] || TEXT[forCustomer()], out = ","if(options.edition==='new')return new File([await bind(await renderNew(result,options,1.5))],[(options.name||'').replace(/[\\\\/:*?\"<>|]/g,' ').trim(),companyName(options.language)].filter(Boolean).join(' ')+'.pdf',{type:'application/pdf'});\n  const T = TEXT[options.language] || TEXT[forCustomer()], out = ")
     f.t=f.t.replace("['sun','company2027']","['sun','company2027','new']")
@@ -117,9 +117,11 @@ def editions(f,codex):
     r("detail = false, language }","detail = false, language, paymentFields = [] }")
     r("total = detail ? 5 : 2","total = detail ? 7 : 2")
     r("if (detail) { need.c1 = 'r50.webp';","if (detail) { need.how = '../company/how.webp'; need.c1 = 'r50.webp';")
-    r("P.wrap(T.same, M, end + 50, IW, 25)","P.wrap(T.same + epp, M, end + 50, IW, 25)")
-    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText} from './price-ui.mjs?v=252';\nimport {renderNew,companyName,words249}")
+    r("P.wrap(T.same, M, end + 50, IW, 25)","P.wrap(T.same + epp + (backNote(result, language || lang()) ? ' ' + backNote(result, language || lang()) : ''), M, end + 50, IW, 25)")
+    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText,backNote} from './price-ui.mjs?v=254';\nimport {renderNew,companyName,words249}")
     r("  const units = Math.min(3","  const epp = result.table && monthly(1) !== null ? { zh: ' 分期每月（HLB 60 期）：', en: ' Instalment a month (HLB, 60 months): ', ms: ' Ansuran sebulan (HLB, 60 bulan): ' }[language || lang()] + use.map(q => `${T.plan(q.batteries)} ${cash(Math.round(monthly(q.original)))}`).join('　') : '';\n  const units = Math.min(3")
+    r('result.input.paybackNet === false ? p.original : p.final',"result.input.paybackNet === false ? p.original : result.table?.net ? p.original - (result.settings.rebateFull ?? result.settings.rebate) : p.final")
+    r('foot(P, 2, T.cum)',"foot(P, 2, T.cum + (backNote(result, language || lang()) ? ' ' + backNote(result, language || lang()) : ''))")
     r("Math.round(result.input.dayShare * 100));\n","Math.round(result.input.dayShare * 100)) + (extraNote(result, language || lang()) ? ' ' + extraNote(result, language || lang()) : '');\n")
     r("P.text(name || today, W - M, 86,","P.text([name || today, noText(result.input)].filter(Boolean).join(' · '), W - M, 86,")
     r("foot(P, 4, T.estimate)","foot(P, 5, T.estimate)");r("foot(P, 5, basis)","foot(P, 7, basis)")
@@ -132,11 +134,26 @@ def editions(f,codex):
       N.ms.forEach(([a, b, c], i) => { const w = i in at ? 640 : IW - 90; P.disc(M + 26, t + 26, 28, C.night); P.text(i + 1, M + 26, t + 38, 30, 800, C.gold, 'center'); P.text(a, x, t + 38, 34, 800, C.ink, 'left', w); let e = P.wrap(b, x, t + 78, w, 23, C.soft, 400, 1.4); if (c) P.wrap(c, x, e + 4, w, 22, C.red, 700, 1.3); if (i in at) { const [p, q] = N.pays[at[i]], bx = W - M - 330; P.box(bx, t - 8, 330, 164, C.cream, 24); P.text(money[at[i]], bx + 26, t + 58, 58, 800, C.red, 'left', 280); P.text(p, bx + 26, t + 94, 25, 700, C.ink, 'left', 280); P.wrap(q, bx + 26, t + 122, 284, 18, C.soft, 400, 1.25); } t += hs[i]; });
       P.box(M, 1470, IW, 116, C.cream, 24); P.wrap(N.note, M + 28, 1508, IW - 56, 20, C.soft, 400, 1.4); foot(P, 6); });
     /* 7. Company roofs, steps, contact */""")
+    # one clear list of editions: company 13 pages, company short, personal, the older master, QUI
+    n0=f.t.count("['company2027','new']");f.t=f.t.replace("['company2027','new']","['company2027','new','new5']").replace("['sun','company2027','new']","['sun','company2027','new','new5']")
+    r("options.edition==='new')return new File([await bind(await renderNew(result,options,1.5))]","/^new/.test(options.edition))return new File([await bind(await renderNew(result,{...options,short:options.edition==='new5'},1.5))]")
+    r("companyName(options.language)]","companyName(options.language,options.edition==='new5')]")
+    r("const made = mode==='new'?await renderNew(result,now,","const made = /^new/.test(mode)?await renderNew(result,{...now,short:mode==='new5'},")
+    r("(mode==='new'?newOption:companyOption)","(mode==='new'?newOption:mode==='new5'?new5Option:companyOption)")
+    r("mine||mode==='new'","mine||/^new/.test(mode)")
+    r("(own||previous==='new')) {","(own||/^new/.test(previous))) {")
+    r("newOption=new Option('', 'new');edition.prepend(newOption);","newOption=new Option('', 'new'),new5Option=new Option('', 'new5');edition.prepend(newOption,new5Option);")
+    if codex:r("edition.append(option,companyOption);","edition.append(option);");r("previous=held?held.value||'':saved().mode||'';","previous=(held?held.value||'':saved().mode||'').replace(/^company2027$/,'new');")
+    r("newOption.remove();option.remove();","newOption.remove();new5Option.remove();option.remove();")
+    r("set(newOption, {zh:'新的公司模板',en:'New company template',ms:'Templat syarikat baharu'}[lang()]); set(option, U[0]);","""const O=v=>[...edition.options].find(o=>o.value===v),name=(o,z,e,m)=>o&&set(o,{zh:z,en:e,ms:m}[lang()]);name(newOption,'公司版 · 完整 13 页（跟公司网站一样）','Company · full 13 pages (same as the company website)','Syarikat · penuh 13 halaman (sama seperti laman syarikat)');name(new5Option,'公司版 · 精简 5 页（价钱、保固、付款）','Company · short 5 pages (price, warranty, payment)','Syarikat · ringkas 5 halaman (harga, waranti, bayaran)');name(O('personal'),'个人版 · 可以选风格','Personal · choose a style','Peribadi · pilih gaya');name(O('company-master'),'旧的公司母版 · 以前的格式','Older company master','Templat lama syarikat'); set(option, U[0]+{zh:' · 只有您看得到',en:' · only you see this',ms:' · hanya anda nampak'}[lang()]);""")
+    # the company's present terms are 5 / 65 / 30; the fields arrive filled with the older split
+    r("if(next===on&&mode===(next?choice:''))return;","if(next===on&&mode===(next?choice:''))return;{const F=['deposit','before','after'].map(find),now=F.map(x=>String(x?.value||'').replace(/\\s/g,'')).join('/'),co=/^new/.test(choice);if(F.every(Boolean)){if(co&&/^(5%\\/45%\\/50%|\\/\\/)$/.test(now)){termsWere=F.map(x=>x.value);['5%','65%','30%'].forEach((v,i)=>{F[i].value=v})}else if(!co&&termsWere&&now==='5%/65%/30%'){termsWere.forEach((v,i)=>{F[i].value=v});termsWere=null}}}")
+    r("const favourite = () =>","let termsWere=null;\n  const favourite = () =>")
     return f
 def carry(src):
-    f=F(src);f.r("inverter:{brand:result.device.brand||'',model:result.device.model||''}","inverter:(d=>({brand:d.brand||'',model:d.model||''}))(plan.device||result.device)",esc=False);return f
+    f=F(src);f.r("roi:round(input.paybackNet===false?plan.original:plan.final)","roi:round(input.paybackNet===false?plan.original:result.table?.net?plan.original-(result.settings.rebateFull??result.settings.rebate):plan.final)",esc=False);f.r("inverter:{brand:result.device.brand||'',model:result.device.model||''}","inverter:(d=>({brand:d.brand||'',model:d.model||''}))(plan.device||result.device)",esc=False);return f
 def html(src):
-    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-252',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=252').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-252');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=6"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=6"></script></body>',esc=False);return f
+    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-254',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=254').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-254');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=8"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=8"></script></body>',esc=False);return f
 def shell(src):
     f=F(src);f.r("bm?'Versi pengiraan dan AFA':en()?'Calculation version & AFA':'计算版本与 AFA 设置'","bm?'Tetapan AFA':en()?'AFA setting':'AFA 设置'",esc=False);return f
 def beta(f):
@@ -153,6 +170,15 @@ def more(f): # number, extras, second inverter, records money (29 Dec 2026, even
     r('f.add(new Option(`${oe.power} kWac · ${oe.brand}`,Q))','f.add(new Option(`${oe.power} kWac · ${oe.brand} · ${book.limitWord(oe.power)}`,Q))')
     r('language:"zh",version:"v249",battery249:"dyness",plans:[0,1,2]}),l=g()','language:"zh",version:"v249",battery249:"dyness",plans:[0,1,2]}),held=null,l=g()')
     r('q("settings").then(d=>{if(d.settings&&(r=d.settings,$=r.afa,','q("settings").then(d=>{setTimeout(()=>book.officeAfa(()=>$,v=>{$=v;r={...r,afa:v};if(o==="quote")R()},We.afa),0);if(d.settings&&(r=d.settings,$=r.afa,')
+    # payback after the rebate by default, as the company calculator (Wei, 29 Dec 2026)
+    r('rebateEnabled:!1,paybackNet:!1,','rebateEnabled:!1,paybackNet:!0,')
+    r('e.input.rebateEnabled===!1||j?o("预计回本期（年）","Payback (yr)"):e.input.paybackNet===!1?','j||e.input.rebateEnabled===!1&&!book.netOf(e)?o("预计回本期（年）","Payback (yr)"):!book.netOf(e)?')
+    r('p.input.rebateEnabled===!1?c("预计回本期","Payback"):p.input.paybackNet===!1?','p.input.rebateEnabled===!1&&!book.netOf(p)?c("预计回本期","Payback"):!book.netOf(p)?')
+    r('l.rebateEnabled!==!1&&re(O,".roi-row span",(()=>{let g=document.documentElement.lang,n=l.paybackNet!==!1;','(l.rebateEnabled!==!1||book.netOf(a))&&re(O,".roi-row span",(()=>{let g=document.documentElement.lang,n=book.netOf(a);')
+    r('l.rebateEnabled!==!1&&re(E,".quote-roi span",l.paybackNet!==!1?','(l.rebateEnabled!==!1||book.netOf(a))&&re(E,".quote-roi span",book.netOf(a)?')
+    r('pb.style.display=rb.checked?"flex":"none"','pb.style.display="flex"')
+    r(U('"回本年数也扣掉回扣来算","Deduct the rebate from the payback period too","Tolak rebat dalam tempoh pulang modal juga"'),'"回本年数先扣回扣来算","Payback after the rebate","Balik modal selepas rebat"')
+    r(U('"不勾：按顾客先付的原价算（跟内部工作台一样）。勾选：按扣掉回扣后的价格算，年数会短一点。","Off: uses the full price the customer pays first, same as the internal workstation. On: uses the price after rebate, so the period is shorter.","Tidak ditanda: guna harga penuh yang dibayar dahulu, sama seperti sistem dalaman. Ditanda: guna harga selepas rebat, jadi tempoh lebih singkat."'),'"勾选：先扣 SuRIA 回扣再算，跟公司计算器一样。不勾：按顾客付的原价算。","On: after the SuRIA rebate, same as the company calculator. Off: on the full price the customer pays.","Ditanda: selepas rebat SuRIA, sama seperti kalkulator syarikat. Tidak ditanda: guna harga penuh yang dibayar."')
     # number and kept original
     r('if(i.auto&&sum(i.snapshot)===kept)return view();','if(i.auto&&!i.number&&sum(i.snapshot)===kept)return view();')
     r('B=void 0}if(i.auto&&(B?same(B.snapshot,i.snapshot):L.some(x=>same(x.snapshot,i.snapshot))))return L;let h=new Date().toISOString(),P={id:B?.id||crypto.randomUUID(),createdAt:B?.createdAt||h,updatedAt:h,revision:B?B.revision+1:1,...(i.auto&&(!B||B.auto)?{auto:!0}:{}),',
@@ -178,7 +204,7 @@ def more(f): # number, extras, second inverter, records money (29 Dec 2026, even
     return f
 
 def ui(o):
-    import shutil;open(o+'company-new.mjs','w').write(open(B+'new/company-new.mjs').read());shutil.copytree(B+'out/assets',o+'company',dirs_exist_ok=True)
+    import shutil;open(o+'company-new.mjs','w').write(open(B+'new/company-new.mjs').read());shutil.copytree(B+'out/assets',o+'company',dirs_exist_ok=True);shutil.copytree(B+'out/assets2',o+'company',dirs_exist_ok=True)
     c=open(B+'new/quote-ui.css.src').read();c=re.sub(r'(?<![\w-])Q (?=[.#:>])','html[data-q5] body #quote-app#quote-app#quote-app ',c).replace('Q = html[data-q5] body #quote-app#quote-app#quote-app ','')
     open(o+'quote-ui.css','w').write(c);open(o+'quote-ui.mjs','w').write(open(B+'new/quote-ui.mjs').read())
 if __name__=='__main__':
@@ -195,4 +221,5 @@ if __name__=='__main__':
     f=F(B+'src/instalment/app.js');f.r("{name:'RHB Bank',rates:{6:3.6,12:4.8,24:7}}","{name:'RHB Bank',rates:{6:3,12:4,24:7}}");f.r("{name:'BSN',rates:{6:3.6,12:4.8,24:7}}","{name:'BSN',rates:{6:3,12:4,24:7}}");f.w(i+'app.js')
     f=F(B+'src/instalment/index.html');f.r('<link rel="stylesheet" href="bank-compare.css?v=1.0.8">','<link rel="stylesheet" href="bank-compare.css?v=1.0.8"><script type="module" src="split-pay.mjs?v=1"></script><link rel="stylesheet" href="split-pay.css?v=1">');f.w(i+'index.html')
     for n in('split-pay.mjs','split-pay.css'):shutil_copy(B+'new/'+n,i+n)
-    f=F(B+'src/carry.mjs');f.r("add('amount',plain(d.price-deposit(d.price)));return","add('amount',plain(d.price-deposit(d.price)));add('split-price',plain(d.price));return",esc=False);f.r("credit:{amount:'30,000'}","credit:{amount:'30,000','split-price':'30,000'}",esc=False);f.r("const LABELS={","const LABELS={'split-price':()=>say('系统价钱（两张卡）','System price (two cards)','Harga sistem (dua kad)'),",esc=False);f.w(B+'out/beta/carry.mjs')
+    f=F(B+'src/carry.mjs');f.r("if(tool==='credit')hints.push(","""if(tool==='roi'&&d.roi<d.price)hints.push(say('已先扣 SuRIA 回扣 '+rm(d.price-d.roi)+'，跟报价的回本年数一样。','After the SuRIA rebate of '+rm(d.price-d.roi)+', same as the quotation.','Selepas rebat SuRIA '+rm(d.price-d.roi)+', sama seperti sebut harga.'));
+  if(tool==='credit')hints.push(""",esc=False);f.r("add('amount',plain(d.price-deposit(d.price)));return","add('amount',plain(d.price-deposit(d.price)));add('split-price',plain(d.price));return",esc=False);f.r("credit:{amount:'30,000'}","credit:{amount:'30,000','split-price':'30,000'}",esc=False);f.r("const LABELS={","const LABELS={'split-price':()=>say('系统价钱（两张卡）','System price (two cards)','Harga sistem (dua kad)'),",esc=False);f.w(B+'out/beta/carry.mjs')

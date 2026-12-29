@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=252';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=254';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -171,11 +171,11 @@ function plan(card,node,q){
  const cut=p.original-p.final>1,first=face.querySelector('.q5-first');first.hidden=!cut;put(first,say(`先付 ${rm(p.original)}，回扣 ${rm(p.original-p.final)}`,`Pay ${rm(p.original)} first, ${rm(p.original-p.final)} rebate`,`Bayar ${rm(p.original)} dahulu, rebat ${rm(p.original-p.final)}`));
  const bill=q.input.bill,left=p.available?Math.max(0,p.after)/bill:1;face.querySelector('.q5-bar>i').style.width=Math.max(2,Math.min(100,left*100)).toFixed(1)+'%';
  put(face.querySelector('.q5-bill'),p.available?say(`电费 ${whole(bill)} → ${whole(p.after)}`,`Bill ${whole(bill)} → ${whole(p.after)}`,`Bil ${whole(bill)} → ${whole(p.after)}`):say('这个组合算不出节省','No saving result for this system','Tiada hasil penjimatan'));
- const [amount,rest]=face.querySelector('.q5-save').children;put(amount,p.available?say('每月省 ','Save ','Jimat ')+whole(p.saving):'—');put(rest,p.payback!=null?say(`${p.payback.toFixed(1)} 年回本`,`${p.payback.toFixed(1)}-year payback`,`Balik modal ${p.payback.toFixed(1)} tahun`):'');
+ const [amount,rest]=face.querySelector('.q5-save').children;put(amount,p.available?say('每月省 ','Save ','Jimat ')+whole(p.saving):'—');put(rest,p.payback!=null?(q.table?.net?say(`扣回扣后 ${p.payback.toFixed(1)} 年回本`,`${p.payback.toFixed(1)}-year payback after rebate`,`Balik modal ${p.payback.toFixed(1)} tahun selepas rebat`):say(`${p.payback.toFixed(1)} 年回本`,`${p.payback.toFixed(1)}-year payback`,`Balik modal ${p.payback.toFixed(1)} tahun`)):'');
  const each=q.table?monthly(p.original):null,epp=face.querySelector('.q5-epp');epp.hidden=each==null;if(each!=null)put(epp,say(`分期每月 ${rm(Math.round(each*100)/100)}，HLB 60 期`,`Instalment ${rm(Math.round(each*100)/100)} a month, HLB 60 months`,`Ansuran ${rm(Math.round(each*100)/100)} sebulan, HLB 60 bulan`));
  const d=deviceOf(q,i),b=q.battery?.brand;put(face.querySelector('.q5-inv'),[`${d.brand} ${d.model.replace(/-EU-SM2|-SG05LP3/g,'')} ${d.power}kW`,i&&b?`${b} ${q.battery.batteryNominal} kWh × ${i}`:''].filter(Boolean).join(' · '));
  const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
- put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，请问工程部`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
+ put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
  const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
  const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));
 }
@@ -264,6 +264,7 @@ function actions(node){
 // Used now and then, after the quotation itself: datasheets and the private sales view.
 function later(node){
  let row=$('.q5-later',node);if(!row){row=el('div','q5-later');node.append(row)}
+ const eye=$('.sales-eye',node),size=$('.q5-size',node);if(eye&&size&&eye.parentElement!==size)size.append(eye);
  for(const b of [$('.sales-only',node),$('.result-actions [data-action=library]',node)])if(b&&b.parentElement!==row)row.append(b);
  const b=$('[data-action=library]',row);if(b)put(b,say('产品资料','Datasheets','Helaian data'));row.hidden=!row.children.length;
 }
