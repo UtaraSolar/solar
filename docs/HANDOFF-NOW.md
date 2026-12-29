@@ -77,7 +77,7 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - "Included" for an extra only changes the wording on the PDF, no money (Wei, 19:48).
 - Price list files: `prices.mjs`, `prices.css`; ops `board`, `board-open` in the service. The console no longer has a price page; sections above that say "console" are older.
 
-## Evening of 29 Dec, on Beta `8a153113`, waiting for Wei's yes for production
+## Evening of 29 Dec, on Beta `48283639` (22:36), waiting for Wei's yes for production
 - Sales mode lives on the plan cards: eye beside the panel count (or hold a price), one grey line "C ... · D ..." without a telling word; a press on it opens commission, room, company receipts, lowest price, slider and typed price (Wei found the gold box too visible). Closes when another tool is opened, the tab is hidden, or after two idle minutes. Test `qa/mode.py` (holds prices, private pack).
 - Lowest price unchanged: company price / 0.95. The company page says the same ("Maximum Agent discount", checked by reading it on 29 Dec).
 - Payback is after the SuRIA rebate by default, also when the rebate is not shown in the price, as the company page does (Wei). `table.net`, `settings.rebateFull`; older saved quotations keep what they had.
@@ -86,3 +86,11 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Codex's 13-page edition is no longer in the list; saved ones open in this template.
 - Quotation number: SP-R-YYMM-NAME-501, the company's format; starts at 501 each month so that it does not meet the company system's own numbers. Older T001 numbers stay.
 - Production package: `build-release.py`, `out/release`; its files are already uploaded to Pages, only the deployment is missing. It also carries the RHB/BSN rates as the fallback of the instalment page.
+
+### 22:15 to 22:40, after Wei looked at it (this replaces what is said above)
+- The grey line shows by default for every signed-in, confirmed name, colleagues included (they see a range). The eye switches it off and on; the choice stays on the device (`spower:sales-line`). Leaving the tool or two idle minutes close only the details. Signed out or name waiting: nothing.
+- Colleagues' lines come in one `many` request per calculation; the full answer of one plan is read when its details open. The owner's account reads each plan.
+- Company edition in three languages: battery names again (No battery / 1 battery ...), not Silver/Gold/Platinum (Wei).
+- New edition `newco`: English only, as the company website's PDF. Pages 2, 3, 6 to 11 are the company's own pages (`quotation/company/co*.webp`, no prices in them); 1, 4, 5, 12, 13 are drawn. Page 6 is drawn for GenixGreen, page 7 when the terms are not 5/65/30. Cover boxes as the company website draws them, with roof type and building type (optional fields, kept with the customer's name).
+- Checked on the live Beta address: sales line 78/78, extras 38/38, nothing of the line in the simple PDF or the saved record; locally lowest price 34/34, money 24/24, record flow 28/28.
+- The production package is rebuilt with this, but these files are NOT uploaded for production yet.
