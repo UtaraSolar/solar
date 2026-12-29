@@ -13,7 +13,7 @@ class F:
     def w(s,p): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s.t)
 def app(src):
     f=F(src);r=f.r
-    f.t='import * as book from "./price-ui.mjs?v=250";let bookSeq=0;\n'+f.t
+    f.t='import * as book from "./price-ui.mjs?v=251";let bookSeq=0;\n'+f.t
     # defaults
     r('We={afa:.0359,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3}','We={afa:.0361,afaRev:249,sun:{kedah:3.7,perlis:3.7,penang:3.5,perak:3.3,selangor_kl:3.2,johor:3,pahang:3.3,melaka:3.3,kuantan:3.5,terengganu:3.5,kelantan:3.5,langkawi:3.7}')
     r('v244:"V24.4版"}','v244:"V24.4版",v249:"V24.9版"}')
@@ -118,7 +118,7 @@ def editions(f,codex):
     r("total = detail ? 5 : 2","total = detail ? 7 : 2")
     r("if (detail) { need.c1 = 'r50.webp';","if (detail) { need.how = '../company/how.webp'; need.c1 = 'r50.webp';")
     r("P.wrap(T.same, M, end + 50, IW, 25)","P.wrap(T.same + epp, M, end + 50, IW, 25)")
-    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText} from './price-ui.mjs?v=250';\nimport {renderNew,companyName,words249}")
+    r("import {renderNew,companyName,words249}","import {monthly,extraNote,noText} from './price-ui.mjs?v=251';\nimport {renderNew,companyName,words249}")
     r("  const units = Math.min(3","  const epp = result.table && monthly(1) !== null ? { zh: ' 分期每月（HLB 60 期）：', en: ' Instalment a month (HLB, 60 months): ', ms: ' Ansuran sebulan (HLB, 60 bulan): ' }[language || lang()] + use.map(q => `${T.plan(q.batteries)} ${cash(Math.round(monthly(q.original)))}`).join('　') : '';\n  const units = Math.min(3")
     r("Math.round(result.input.dayShare * 100));\n","Math.round(result.input.dayShare * 100)) + (extraNote(result, language || lang()) ? ' ' + extraNote(result, language || lang()) : '');\n")
     r("P.text(name || today, W - M, 86,","P.text([name || today, noText(result.input)].filter(Boolean).join(' · '), W - M, 86,")
@@ -136,7 +136,7 @@ def editions(f,codex):
 def carry(src):
     f=F(src);f.r("inverter:{brand:result.device.brand||'',model:result.device.model||''}","inverter:(d=>({brand:d.brand||'',model:d.model||''}))(plan.device||result.device)",esc=False);return f
 def html(src):
-    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-250',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=250').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-250');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=2"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=2"></script></body>',esc=False);return f
+    f=F(src);f.t=re.sub(r'app\.js\?v=[\w-]+','app.js?v=price-251',f.t);f.t=f.t.replace('/tool-workshop.mjs?v=ms18','/tool-workshop.mjs?v=price249').replace('customer-pdf.mjs?v=1','customer-pdf.mjs?v=251').replace('workbench.mjs?v=tier-bridge-1','workbench.mjs?v=price-249');f.t=f.t.replace('customer-pdf.mjs?v=company2027-1','customer-pdf.mjs?v=company2027-251');f.r('</head>','<link rel="stylesheet" href="quote-ui.css?v=4"></head>',esc=False);f.r('</body>','<script type="module" src="quote-ui.mjs?v=4"></script></body>',esc=False);return f
 def shell(src):
     f=F(src);f.r("bm?'Versi pengiraan dan AFA':en()?'Calculation version & AFA':'计算版本与 AFA 设置'","bm?'Tetapan AFA':en()?'AFA setting':'AFA 设置'",esc=False);return f
 def beta(f):
@@ -188,7 +188,7 @@ if __name__=='__main__':
     more(beta(app(B+'merge/app.js'))).w(b+'app.js');editions(pdf(B+'b20/quotation/customer-pdf.mjs'),True).w(b+'customer-pdf.mjs');carry(B+'b20/quotation/carry-buttons.mjs').w(b+'carry-buttons.mjs');html(B+'b20/quotation/workbench.html').w(b+'workbench.html');shell(B+'prod/tool-workshop.mjs').w(B+'out/beta/tool-workshop.mjs')
     css=open(B+'b20/quotation/price.css').read()+'\n.record-money-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px}.record-money-bar[hidden]{display:none!important}.record-money-bar button{min-height:44px;padding:8px 16px;border:1px solid #f6ce89;border-radius:10px;background:#f6ce8922;color:inherit;font:600 15px/1.3 inherit;font-size:15px}.record-money-bar small{font-size:13px;line-height:1.5;opacity:.85}.record-money{list-style:none;margin:10px 0;padding:0;border-top:1px solid #ffffff2e}.record-money li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid #ffffff2e;font-size:14px;line-height:1.5}.record-money span{grid-column:1/-1;opacity:.88}@media print{.record-money,.record-money-bar{display:none!important}}.price-all{list-style:none;margin:14px 0;padding:0;border-top:1px solid #ffffff2e}.price-all li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #ffffff2e;font-size:15px;line-height:1.45}.price-all strong{grid-column:1/-1;color:#ffdc90}\n';open(b+'price.css','w').write(css)
     c=F(B+'b20/quotation/company-proposal-2027.mjs');print('proposal device uses',c.t.count('result.device'));c.r("const a=plans.find(x=>x.index===star)||plans[0];if(!a)throw Error('No calculated quotation is selected');","const a=plans.find(x=>x.index===star)||plans[0];if(!a)throw Error('No calculated quotation is selected');if(a.plan.device)result={...result,device:a.plan.device};",esc=False);c.w(b+'company-proposal-2027.mjs')
-    open(b+'price-ui.mjs','w').write(open(B+'new/price-ui.mjs').read());open(b+'quote-tools.mjs','w').write(open(B+'new/quote-tools.mjs').read());ui(b);print('built')
+    open(b+'price-ui.mjs','w').write(open(B+'new/price-ui.mjs').read());open(b+'quote-tools.mjs','w').write(open(B+'new/quote-tools.mjs').read());open(b+'quote-scene.mjs','w').write(open(B+'new/quote-scene.mjs').read());ui(b);print('built')
     # instalment page: two cards, and the RHB / BSN rates of the company's December table (Beta defaults only)
     i=B+'out/beta/instalment/';os.makedirs(i,exist_ok=True)
     f=F(B+'src/instalment/app.js');f.r("{name:'RHB Bank',rates:{6:3.6,12:4.8,24:7}}","{name:'RHB Bank',rates:{6:3,12:4,24:7}}");f.r("{name:'BSN',rates:{6:3.6,12:4.8,24:7}}","{name:'BSN',rates:{6:3,12:4,24:7}}");f.w(i+'app.js')

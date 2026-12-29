@@ -1,7 +1,7 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=1';
-export * from './quote-tools.mjs?v=1';
+import * as tools from './quote-tools.mjs?v=2';
+export * from './quote-tools.mjs?v=2';
 const API='https://spower-price-desk.weiqianchan33.workers.dev/';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};

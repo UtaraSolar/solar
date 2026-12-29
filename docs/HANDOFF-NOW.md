@@ -1,6 +1,6 @@
 # Handoff, current state (read this first)
 
-Updated: 29 Dec 2026, 18:10. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 29 Dec 2026, 19:10. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
@@ -13,7 +13,7 @@ Updated: 29 Dec 2026, 18:10. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `32747970` | `88cd6423` |
+| Beta `workshop-beta` | `c7f261a7` | `32747970` |
 | Production `main` | `be77fbf4` (quotation still V24.4) | `16b1530b` |
 | `spower-price-desk` | serves Beta only | Cloudflare > Worker > Deployments, version of 29 Dec 07:46 UTC |
 | `spower-sales-names-beta` | Beta only | same |
@@ -52,3 +52,4 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Extras never reach the service as part of a price: the page sends the total minus the extras and shows the lowest price plus the extras.
 - `extra.py`, `private.py`, `fees.py`, `flow.py`, `floor.py`, `vectors.py` hold prices, so they are not in this repository. Wei has them in "SPOWER private test pack".
 - Results: extras 38/38 (Chromium, WebKit, 390 and 1400 wide, also on the live Beta address), money and lowest price 24/24, two cards 13/13, console 24/24, prices 1,395 with 0 different on the live Beta address, record flow 28/28, lowest price 34/34.
+- 19:10: battery section redesigned after Wei looked at it (choice of batteries with the hour, night split, one day chart with solar output, battery level, table). Beta `c7f261a7`.

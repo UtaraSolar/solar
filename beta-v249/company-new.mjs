@@ -1,6 +1,6 @@
 // "New company template": the company's December 2026 proposal, reworked. Ten pages instead of thirteen, three languages,
 // every ticked plan side by side with its own inverter. Nothing internal (cost, commission) is ever read here.
-import {deviceOf,rate60,extraNote,noText} from './price-ui.mjs?v=250';
+import {deviceOf,rate60,extraNote,noText} from './price-ui.mjs?v=251';
 const W=1240,H=1754,M=80,IW=W-2*M,C={wine:'#6b0f22',red:'#c92b2f',cream:'#fbf1de',sand:'#f1e3cf',gold:'#b98a2f',ink:'#2a1a1d',soft:'#6e5c5e',line:'#e6d3bd',green:'#14724f',white:'#fff'};
 const HEAD=[['#5c636d','#9aa3ad'],['#b98a2f','#f1cf7c'],['#23262d','#4a5058'],['#4b2c63','#7d5a9c'],['#0f4f5c','#3b8794']];
 const url=n=>new URL('./company/'+n+'.webp',import.meta.url).href,cache=new Map();

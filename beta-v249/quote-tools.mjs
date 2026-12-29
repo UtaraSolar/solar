@@ -95,14 +95,15 @@ export function hours(result,i,powers){
  const month=result.usage.kwh,share=result.input.dayShare,sun=shape(result.sun),cap=powers.reduce((a,b)=>a+b,0),full=(result.battery?.batteryUsable||0)*i;let left=0,day;
  for(let d=0;d<3;d++){day=[];for(let h=0;h<24;h++){
   const need=month*(h<12?share:1-share)/360,made=h<12?Math.min(result.kwp*sun[h]/100,cap):0,solar=Math.min(need,made),into=Math.min(made-solar,full-left),out=Math.min(need-solar,left);
-  left+=into-out;day.push({need,made,solar,battery:out,grid:Math.max(0,need-solar-out),left});
+  left+=into-out;day.push({need,made,solar,battery:out,grid:Math.max(0,need-solar-out),into,sold:Math.max(0,made-solar-into),left});
  }}
  return day;
 }
 export function lasts(day){
  const from=day.findIndex((x,h)=>h>=5&&x.battery>1e-6);if(from<0)return null;
  const end=day.findIndex((x,h)=>h>=from&&x.grid>1e-6);if(end<0)return{all:true};
- return{at:end+day[end].battery/(day[end].battery+day[end].grid)};
+ // Said to the nearest half hour; raw is the exact point for the chart.
+ const raw=end+day[end].battery/(day[end].battery+day[end].grid);return{raw,at:Math.round(raw*2)/2};
 }
 export function clock(at,l=page()){
  const half=Math.round((8+at)*2)/2%24,h=Math.floor(half),m=half%1?30:0,h12=h%12||12;
