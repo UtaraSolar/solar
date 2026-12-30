@@ -29,8 +29,16 @@ const EVERYTHING=[...SYSTEM,'dayShare','afa','rebateEnabled','paybackNet','batte
 const none=v=>v===''||v==null?null:v,same=(keys,a,b)=>keys.every(k=>Object.is(none(a[k]),none(b[k])));
 export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING,a,b);
 
+// Wei, 30 Dec 2026: single phase under 8 kWp takes the 5 kW inverter, also without a battery (the price table gives 8 kW from 10 panels).
+// A chosen inverter or a second one stays as it is.
+const five=q=>q.device==='auto'&&q.phase===1&&!q.device2&&q.count>9&&q.count*655<8000;
 const seen=new Map();
 async function load(query){
+ if(!five(query))return fetchPlans(query);
+ const [auto,small]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:'mg5'})]);if(auto.rev!==small.rev)throw Error('Price mismatch');
+ return {...auto,plans:[small.plans[0],...auto.plans.slice(1)]};
+}
+async function fetchPlans(query){
  const id=JSON.stringify(query),old=seen.get(id);
  if(old&&Date.now()-old.at<60000)return old.data;
  let last;
@@ -92,7 +100,7 @@ async function price(input,settings,calc,devices){
  const data=await load(query),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
  const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),extra=await tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),more=extra.parts;
- const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
+ const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:i===0&&five(query)?'mg5':query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
  if(sale){

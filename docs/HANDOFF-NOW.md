@@ -140,3 +140,8 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Wei: language fixes to production (done). No Malay for ROI, instalments or the agreement: do not build it.
 - Wei: do not hide the certificates. The SEDA one (valid to 31 Dec 2026) stays in the company PDF until he sends the new one. The CIDB one is valid to 21 Aug 2029 but reads "STATUS: DORMAN"; the earlier note that it expires on 31 Dec 2026 was wrong.
 - Agreement compared, original 12.11.2026 with the present one: 24.12.2026 adds the customer's authorisation on page 16; the 2027 edition (default from 1 Jan 2027) changes 3.1 and the milestones to 5/65/30 with amounts. Nothing else in the 18 pages.
+
+## 30 Dec, 19:10: single phase under 8 kWp takes the 5 kW inverter (Wei, straight to production)
+- `price-ui.mjs`, `five()`: automatic inverter, single phase, 10 to 12 panels, no battery: 5 kW instead of the 8 kW of the company price table. Only that plan changes; three phase, 13 panels and more, a chosen inverter and saved quotations do not. The company calculator still says 8 kW for these.
+- The saving does not take off what a 5 kW inverter cannot pass on at noon; same as before for a chosen inverter.
+- Commercial quotations: Wei asked for the method of the company's calculator. Notes are private (`ci/` in the working folder). Not built; waiting for his yes for a Beta version.
