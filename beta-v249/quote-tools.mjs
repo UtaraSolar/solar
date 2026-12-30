@@ -11,12 +11,28 @@ const mark=()=>{let v='';try{v=localStorage.getItem('spower-quote-mark')||'';if(
 function owner(){let n='';try{n=String(parent.spowerApprovedName||'')}catch{}const w=n.toUpperCase().match(/[A-Z0-9]{2,}/);return w?w[0].slice(0,8):mark()}
 export const noText=i=>i?.quoteNo?i.quoteNo+(i.quoteRev>1?'-R'+i.quoteRev:''):'';
 export const autoNo=v=>!v||/^(SP-R-\d{4}-[A-Z0-9]{2,8}-T?\d{3,}|[A-Z0-9]{2,8}-\d{4}-\d{3,})(-R\d+)?$/.test(v);
+const headNow=()=>{const d=new Date(Date.now()+288e5);return `SP-R-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth()+1).padStart(2,'0')}-${owner()}-`};
+const counted=()=>{try{return JSON.parse(localStorage.getItem('spower-quote-count')||'{}')||{}}catch{return{}}};
+// Signed in, the number comes from the counter everybody shares. One is kept ready, so saving never waits; it belongs to this device until used.
+const READY='spower-quote-ready',ready=()=>{try{const v=JSON.parse(localStorage.getItem(READY)||'null');return v&&typeof v.id==='string'?v:null}catch{return null}},shared=()=>{try{return window!==top&&!!parent.spowerApprovedName&&/[A-Z0-9]{2,}/.test(String(parent.spowerApprovedName).toUpperCase())&&typeof parent.nextQuoteNumber==='function'}catch{return false}};
+let asking=null,later=0;
+function reserve(){
+ if(!shared()||asking)return;const head=headNow();let r=ready();if(r?.head===head&&r.no)return;
+ // The request keeps its id until it is answered: a lost answer is asked for again and gives the same number.
+ if(r?.head!==head)r={head,id:crypto.randomUUID()};try{localStorage.setItem(READY,JSON.stringify(r))}catch{return}
+ const seen=Math.max(0,Number(counted()[head])||0);clearTimeout(later);
+ asking=parent.nextQuoteNumber(window,r.id,seen).then(no=>{if(typeof no==='string'&&no.startsWith(head)&&/^\d{3,}$/.test(no.slice(head.length))&&ready()?.id===r.id)localStorage.setItem(READY,JSON.stringify({...r,no}))}).catch(()=>{later=setTimeout(reserve,20000)}).finally(()=>{asking=null});
+}
+if(window!==top){try{parent.document.addEventListener('spower-approved-name',reserve)}catch{}addEventListener('online',reserve);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reserve()});setTimeout(reserve,2500)}
 export function nextNo(list){
- const d=new Date(Date.now()+288e5),head=`SP-R-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth()+1).padStart(2,'0')}-${owner()}-`;let used={};
- try{used=JSON.parse(localStorage.getItem('spower-quote-count')||'{}')||{}}catch{}
- let n=Math.max(500,Number(used[head])||0);for(const x of list){const v=String(x.snapshot?.input?.quoteNo||'');if(v.startsWith(head)&&/^\d+$/.test(v.slice(head.length)))n=Math.max(n,Number(v.slice(head.length))||0)}
- n++;try{localStorage.setItem('spower-quote-count',JSON.stringify({[head]:n}))}catch{}
- return head+String(n).padStart(3,'0');
+ const head=headNow(),keep=n=>{try{localStorage.setItem('spower-quote-count',JSON.stringify({[head]:n}))}catch{}},numbers=new Set(list.map(x=>String(x.snapshot?.input?.quoteNo||'')));
+ let n=Math.max(500,Number(counted()[head])||0);for(const v of numbers)if(v.startsWith(head)&&/^\d+$/.test(v.slice(head.length)))n=Math.max(n,Number(v.slice(head.length))||0);
+ if(shared()){
+  const r=ready();if(r?.head===head&&r.no){try{localStorage.removeItem(READY)}catch{}keep(Math.max(n,Number(r.no.slice(head.length))));setTimeout(reserve,0);if(!numbers.has(r.no))return r.no}
+  // No answer from the counter (no network): T and five random digits, so it still meets no other number.
+  keep(n);setTimeout(reserve,0);let no;do no=head+'T'+String(1e4+crypto.getRandomValues(new Uint32Array(1))[0]%9e4);while(numbers.has(no));return no;
+ }
+ keep(++n);return head+String(n).padStart(3,'0');
 }
 export const nextRev=(list,no)=>Math.max(1,...list.filter(x=>x.snapshot?.input?.quoteNo===no).map(x=>x.snapshot.input.quoteRev||1))+1;
 // Has a reopened quotation really changed? Things a newer version adds by itself, or the language, do not count.

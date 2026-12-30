@@ -1,6 +1,6 @@
 # Handoff, current state (read this first)
 
-Updated: 30 Dec 2026, 14:00. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 30 Dec 2026, 17:15. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
@@ -13,7 +13,7 @@ Updated: 30 Dec 2026, 14:00. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `e17b3888`, 30 Dec 13:52 | `1130bc60` |
+| Beta `workshop-beta` | `2eb4ba9e`, 30 Dec 17:05 | `e17b3888`, `1130bc60` |
 | Production `main` | `98cb764c`, 30 Dec 13:47 | `f4df8483` (colleagues see a range), `87804e81` |
 | `spower-price-desk` | `f27d0ec8`, serves Beta and production, each with its own record | `86b3bcae` (colleagues get a range only) |
 | `spower-sales-names-beta` | `c4bbf17a`, serves both, each with its own roster; names pass at once, marked automatic | `0942d534`, or empty var `OPEN` |
@@ -122,3 +122,10 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Wei: no sign-in gate for the quotation centre, leave it as it is. The fence against AI readers stays on production.
 - On Beta only, waiting for Wei's yes: `name-mark.mjs` (signed-in name and time, faint on the quotation screen, not in PDFs) and the recommended plan in the new company PDF (13 and 5 pages, three languages; only when the star was pressed; the English company edition is unchanged).
 - Tests: colleague view 78/78 on production and records 24/24 with a stand-in sign-in; name mark 21/21 on Beta. Not tried with a colleague's real account.
+
+## 30 Dec 17:05, Beta: one shared counter for quotation numbers (Wei: yes for Beta; production needs its own yes)
+- New worker `spower-quote-numbers-beta` (`numbers/worker.mjs`), Beta address only. It asks the names service who is signed in and gives the next `SP-R-YYMM-NAME-nnn`. It stores counters and request ids, no customer and no price.
+- The page (`quote-tools.mjs`) keeps one number ready on the device, so a number held by an unused device leaves a gap. No answer and none ready: `T` plus five random digits. Signed out: as before. Without `nextQuoteNumber` in `account.mjs` (production today) the old local count stays.
+- `account.mjs` in Beta has `nextQuoteNumber`. Beta must be deployed with `guard/_worker.beta.js` (relay `numbers`); production keeps `guard/_worker.js`.
+- Production later: add its origin with its own counter in the worker, the relay line, and the four files.
+- Tests: service 17/17, two devices 8/8 (Chromium, WebKit, live Beta page with a stand-in sign-in). Not tried with a real account.
