@@ -119,13 +119,13 @@ const MON={en:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),ms:'J
 const dated=(d,l)=>l==='zh'?`${d.getUTCFullYear()} 年 ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`:`${d.getUTCDate()} ${(MON[l]||MON.en)[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 export const words249=lang=>L[lang]||L.en;
 export const companyName=(lang,short)=>(N[lang]||N.en).file+(short?({zh:' 精简版',ms:' ringkas'}[lang]||' short'):'');
-export async function renderNew(q,{star,adviser={},name='',address='',language='en',quoteDate='',paymentFields=[],short=false,same=false,roof='',building=''},k=1.5){
+export async function renderNew(q,{star,adviser={},name='',address='',language='en',quoteDate='',paymentFields=[],short=false,same=false,roof='',building='',words=null,front=null},k=1.5){
  // same: the English edition that follows the company website's PDF in everything, package names and cover included.
- const l=!same&&N[language]?language:'en',T=same?{...N.en,plan:i=>PACK[i]||PACK[4]}:N[l],HH=same?48:72,use=q.input.plans.map(i=>({...q.plans[i],i,device:deviceOf(q,i)})).filter(p=>p.available&&p.annual>0),n=use.length;if(!n)throw Error('empty');
+ const l=!same&&N[language]?language:'en',T=same?{...N.en,plan:i=>PACK[i]||PACK[4]}:words?words(N[l],l):N[l],HH=same?48:72,use=q.input.plans.map(i=>({...q.plans[i],i,device:deviceOf(q,i)})).filter(p=>p.available&&p.annual>0),n=use.length;if(!n)throw Error('empty');
  const sheets=short?['cover','logo','badge4','mark','brands8','brands9',...[0,1,2,3,4].map(v=>'s'+v),...[0,1,2,3,4,5].map(v=>'w'+v)]:['cover','logo','badge4','mark','brands8','brands9','how','reviews','c-iso','c-x1','c-x2','contact',...[0,1,2,3,4].map(v=>'s'+v),...[0,1,2,3,4,5].flatMap(v=>['w'+v,'f'+v]),...SIZES.map((_,v)=>'p'+v)];
  // Pages that never change in the company file are its own pages; warranty and payment only while brand and terms are the company's.
  const terms=['5%','65%','30%'].every((v,i)=>[v,''].includes(String(paymentFields[i]||'').replace(/\s/g,''))),ready=same?[2,3,...(/genix/i.test(q.battery?.brand||'')?[]:[6]),...(terms?[7]:[]),8,9,10,11]:[];
- const wanted=!same?sheets:[...sheets.filter(v=>!(v==='how'||v==='reviews'||/^[fp]\d/.test(v)||/^w\d/.test(v)&&ready.includes(6)||/^s\d/.test(v)&&ready.includes(7))),...ready.map(v=>'co'+v)];
+ const wanted=!same?sheets.filter(v=>!front||v!=='how'):[...sheets.filter(v=>!(v==='how'||v==='reviews'||/^[fp]\d/.test(v)||/^w\d/.test(v)&&ready.includes(6)||/^s\d/.test(v)&&ready.includes(7))),...ready.map(v=>'co'+v)];
  const I=Object.fromEntries(await Promise.all(wanted.map(async v=>[v,await pic(v)])));await document.fonts?.ready;
  const pct=await rate60(),each=p=>pct?p.original/(1-pct/100)/60:null,date=day(quoteDate),until=new Date(+date+30*864e5),kwp=+q.kwp.toFixed(3)+' kWp',watt=Math.round(q.settings.panelKwp*1000),cell=q.battery?.batteryNominal,out=[],zh=l==='zh';
  if(!same)for(const p of use)p.lasts=p.batteries?lasts(hours(q,p.i,powersOf(p.device))):null;
@@ -142,7 +142,7 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
 
  // 1
  page((P,links)=>{const g=P.g;flat(P,0,0,W,12,C.red);g.fillStyle='#fbefd9';g.beginPath();g.moveTo(1095,12);g.lineTo(W,12);g.lineTo(W,205);g.closePath();g.fill();P.whole(I.logo,945,48,215,125);flat(P,78,96,114,5,C.gold);
-  T.cover.forEach((t,i)=>P.text(t,78,212+i*86,zh?72:80,700,C.red,'left',820));P.rule(55,336,1186,336,C.thin,1.5);P.cover(I.cover,68,354,1118,884,0);flat(P,55,354,13,884,C.red);P.rule(55,1239,1186,1239,C.thin,2);
+  T.cover.forEach((t,i)=>P.text(t,78,212+i*86,zh?72:80,700,C.red,'left',820));P.rule(55,336,1186,336,C.thin,1.5);P.cover(front?I.p6:I.cover,68,354,1118,884,0);flat(P,55,354,13,884,C.red);P.rule(55,1239,1186,1239,C.thin,2);
   if(same){const lw=!!(name||address||adviser.name),rw=!!(roof||building),top=1268,bh=368,pale='#faf3e7',thin='#e7dcc9';
    if(lw){flat(P,55,top,610,bh,pale);flat(P,55,top,610,3,C.gold);const cells=[['Prepared for',name,40,700],['Installation address',address,29,400],['Prepared by',adviser.name,30,400]].filter(v=>v[1]);let y=top+44;
     cells.forEach(([a,b,s,w],i)=>{P.text(a,79,y,20.5,700,'#5a2f33');let ls=P.lines(b,s,w,562),lead=s*1.27;const room=(top+bh-14-y-(cells.length-1-i)*100);while(s>17&&ls.length*lead>room){s-=1;lead=s*1.27;ls=P.lines(b,s,w,562)}y+=s+(w===700?10:9);for(const t of ls){P.text(t,79,y,s,w,C.ink,'left',562);y+=lead}y-=lead;if(i<cells.length-1){P.rule(79,y+26,641,y+26,thin,2);y+=64}})}
@@ -153,6 +153,7 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
   if(noText(q.input)){P.text(T.quote.ref.replace(/[：:]\s*$/,''),78,y,22,400,C.soft);P.text(noText(q.input),330,y,27,700,C.wine)}}
   P.rule(0,1676,W,1676,C.gold,4);flat(P,0,1678,W,76,C.red);const parts=[['Sun',700],['rise begins, ',400],['Power',700],[' your day',400]],w=parts.reduce((s,[t,v])=>s+P.wide(t,21,v),0);let x=(W-w)/2;for(const [t,v] of parts){P.text(t,x,1724,21,v,'#fff');x+=P.wide(t,21,v)}},null);
 
+ if(front)front({page,flat,frame,T,l,C,M,W,IW,rm,date:dated(date,l),until:dated(until,l),no:noText(q.input)});else{
  // 2
  if(!short)page(P=>{const Y=T.why;flat(P,M,282,IW,180,C.cream);flat(P,M,282,7,180,C.gold);P.text(Y.h,85,341,46,700,C.deep,'left',1080);P.text(Y.s,85,382,22.5,400,C.ink,'left',1080);P.rule(85,404,1162,404,'#dcbf8b',1.5);
   let x=85;const gap=(1077-Y.flow.reduce((s,t)=>s+P.wide(t,20.5,700),0));const step=Math.min(48,gap/5);Y.flow.forEach((t,i)=>{P.text(t,x,436,20.5,700,C.deep);x+=P.wide(t,20.5,700);if(i<5){P.text('→',x+step/2,436,21,400,'#8a6a3a','center');x+=step}});
@@ -197,6 +198,7 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
   if(pct){const h=104;flat(P,M,y,lab,h,C.lab);P.text(Y.epp,65,y+46,21.5,700,C.ink,'left',lab-24);P.text(Y.epp2,65,y+73,18,400,C.soft);use.forEach((p,j)=>{flat(P,X(j),y,c,h,C.cell);P.text(Y.per(rm(each(p))),X(j)+c/2,y+60,23,700,C.wine,'center',c-14)});P.rule(M,y,W-M,y);y+=h}
   grid.push([from,y]);for(let j=0;j<=n;j++){P.rule(X(j),top,X(j),top+HH);if(same)for(const [a,b] of grid)P.rule(X(j),a,X(j),b);}frame(P,M,top,IW,y-top,C.line,3);let ny=y+24,s=same?16.4:15.5;const all=Y.notes.map(v=>'- '+v);while(s>12.5&&all.reduce((a,v)=>a+P.lines(v,s,400,IW).length*s*1.25+4,0)>(same?1634:1612)-ny)s-=.25;for(const v of all)ny=P.wrap(v,M,ny,IW,s,400,C.soft,1.25)+4},T.quote.t,'brands9',true);
 
+ }
  // 6
  page(P=>{const Y=T.war;let y=282;const head=t=>{flat(P,53,y,1134,70,C.sec);frame(P,53,y,1134,70);P.text(t,W/2,y+42,21.5,700,C.wine,'center');y+=70};const gx=/genix/i.test(q.battery?.brand||'');
   Y.rows.forEach(([a,sub,b,c],i)=>{if(i===0)head(Y.a);if(i===3){y+=35;head(Y.b)}if(i===2&&gx){b=[[b[0][0],T.war.rows[1][2][0][1]]];c=Y.gx}const h=i===0?169:i===1?118:135;flat(P,53,y,1134,h,i%2?'#fbf3ee':'#fffefa');frame(P,53,y,1134,h);P.rule(415,y,415,y+h);P.whole(I['w'+i],82,y+h/2-32,64,64);

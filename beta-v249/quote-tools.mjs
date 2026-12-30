@@ -102,7 +102,25 @@ export function extraLines(result,lang=page(),ticked=result.input.plans){
   return`${title} ${qty} × ${kinds.map(rm).join(' / ')} = ${kinds.map(u=>rm(Math.round(u*x.qty))).join(' / ')}${pick(lang,'，已算进价钱',', in the price',', dalam harga')}${only}`;
  }).filter(Boolean);
 }
-export const extraNote=(result,lang)=>{const v=extraLines(result,lang);return v.length?pick(lang,'附加项目：','Extra items: ','Item tambahan: ')+v.join(pick(lang,'；','; ','; ')):''};
+export const extraNote=(result,lang)=>{const v=extraLines(result,lang),c=cccNote(result,lang);return[v.length?pick(lang,'附加项目：','Extra items: ','Item tambahan: ')+v.join(pick(lang,'；','; ','; ')):'',c].filter(Boolean).join(pick(lang,'。','. ','. '))};
+
+// ---- CCC: a separate fee when the inverters together are above 5 kW (single phase) or 15 kW (three phase). Never part of the system price,
+// the commission or the lowest price. The amount is the CCC line of the owner's price list. A saved quotation keeps what it had.
+let cccSen,cccAt=0;
+async function cccFee(){
+ if(cccAt&&Date.now()-cccAt<60000)return cccSen;
+ for(let i=0;i<3;i++){try{const r=await desk('ci','ccc',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(6000)}));if(r.ok){cccSen=(await r.json()).sen;cccAt=Date.now();return cccSen}}catch{}await new Promise(d=>setTimeout(d,300*(i+1)))}
+ return null;
+}
+const overCcc=(phase,powers)=>powers.reduce((a,b)=>a+(b||0),0)>(phase===1?5:15);
+export async function cccFor(phase,plans){const on=plans.map(p=>overCcc(phase,p.powers));return on.some(Boolean)?{sen:await cccFee(),on}:null}
+export const cccOf=(result,i)=>result.table?.ccc?.on?.[i]?result.table.ccc:null;
+export const cccText=(sen,lang=page())=>{const v=Number.isFinite(sen)?rm(sen).replace('RM ','RM'):'';return pick(lang,`另加 CCC 申请费${v?' '+v:''}，要等 TNB 批准`,`CCC application fee${v?' of '+v:''} is extra, subject to TNB approval`,`Yuran permohonan CCC${v?' '+v:''} dikenakan berasingan, tertakluk pada kelulusan TNB`)};
+export function cccNote(result,lang=page(),ticked=result.input.plans){
+ const c=result.table?.ccc,use=(ticked||[]).filter(i=>c?.on?.[i]);if(!use.length)return'';
+ const names=use.map(i=>planName(i,lang));
+ return cccText(c.sen,lang)+(use.length<ticked.length?pick(lang,`（只限${names.join('、')}）`,` (${names.join(', ')} only)`,` (${names.join(', ')} sahaja)`):'');
+}
 
 // ---- inverter limit, the company's rule: panels up to twice the inverter's kW, whole panels only
 const PANEL=.655;

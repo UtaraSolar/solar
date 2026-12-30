@@ -379,5 +379,18 @@ Q .sale-strip .sale-save{flex:1 0 auto;min-height:46px!important;background:var(
 Q .sale-strip .sale-save:disabled{opacity:.4}
 Q .sale-strip .sale-info:empty{display:none}
 }
+@media screen{
+Q .plan-card .q5-face>.q5-ccc{margin:0!important;padding:8px 10px!important;border-radius:8px;background:color-mix(in srgb,var(--q-gold) 14%,transparent);font-size:14px!important;line-height:1.45!important;font-weight:600;color:var(--q-gold)!important}
+Q .plan-card .q5-face>.q5-ccc[hidden]{display:none!important}
+Q .plan-card .q5-face>:is(.q5-ccc,.q5-eight){grid-column:1/-1!important}
+Q .q5-eight{display:grid;gap:8px;width:100%}
+Q .q5-eight>button{justify-self:start;min-height:44px!important;padding:6px 14px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:none!important;color:var(--q-text)!important;font:600 14px/1.3 inherit;font-size:14px!important;cursor:pointer}
+Q .q5-eight table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;color:var(--q-text)}
+Q .q5-eight :is(th,td){padding:7px 0!important;border:0!important;border-top:1px solid var(--q-line)!important;background:none!important;text-align:right!important;font-weight:500;color:inherit!important;white-space:nowrap}
+Q .q5-eight tr:first-child :is(th,td){border-top:0!important;color:var(--q-sub)!important}
+Q .q5-eight th:first-child{text-align:left!important;color:var(--q-sub)!important;white-space:normal}
+Q .q5-eight :is(th,td)+:is(th,td){padding-left:12px!important}
+Q .q5-eight .sum :is(th,td){font-weight:700;color:var(--q-gold)!important}
+}
 @media print{Q .sale-strip,Q .sales-eye{display:none!important}}
 @media screen and (prefers-reduced-motion:reduce){Q .sale-strip{animation:none}}

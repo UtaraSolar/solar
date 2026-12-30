@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=260';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText,cccOf,cccText,mayCompare,compare8} from './price-ui.mjs?v=260';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -161,7 +161,7 @@ function plan(card,node,q){
   top.append(tick,star);
   const bar=el('div','q5-bar');bar.append(el('i'));
   const save=el('p','q5-save');save.append(el('b','q5-m'),el('span'));
-  face.append(top,el('strong','q5-price'),el('p','q5-first'),bar,el('p','q5-bill'),save,el('p','q5-epp'),el('p','q5-more249'),el('p','q5-last'),el('p','q5-inv'),el('p','q5-limit'));card.prepend(face);
+  face.append(top,el('strong','q5-price'),el('p','q5-first'),bar,el('p','q5-bill'),save,el('p','q5-epp'),el('p','q5-more249'),el('p','q5-ccc'),el('p','q5-last'),el('p','q5-inv'),el('p','q5-limit'));card.prepend(face);
  }
  card.classList.toggle('q5-zh',root.lang.startsWith('zh'));card.classList.toggle('q5-on',picks);card.classList.toggle('q5-best',best);
  const [tick,star]=face.querySelector('.q5-top').children;
@@ -177,7 +177,22 @@ function plan(card,node,q){
  const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
  put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
  const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
+ const fee=cccOf(q,i),ccc=face.querySelector('.q5-ccc');ccc.hidden=!fee;if(fee)put(ccc,cccText(fee.sen));if(i===0)eight(card,face,q);
  const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));
+}
+// 5 kW beside 8 kW, on request.
+function eight(card,face,q){
+ let box=face.querySelector('.q5-eight');if(!mayCompare(q)){box?.remove();return}
+ if(!box){
+  box=el('div','q5-eight');const b=el('button'),out=el('div');b.type='button';out.hidden=true;b.setAttribute('aria-expanded','false');box.append(b,out);face.append(box);
+  b.onclick=async e=>{e.stopPropagation();if(!out.hidden){out.hidden=true;b.setAttribute('aria-expanded','false');soon();return}
+   b.disabled=true;try{box.rows=await compare8(card.closest('.result-section').quoteResult);box.bad=false}catch{box.bad=true}b.disabled=false;out.hidden=false;b.setAttribute('aria-expanded','true');soon()};
+ }
+ const [b,out]=box.children;put(b,out.hidden?say('比较 8kW','Compare with 8 kW','Banding dengan 8 kW'):say('收起比较','Hide comparison','Sembunyi perbandingan'));if(out.hidden)return;
+ const w=box.bad?say('拿不到价钱，请再按一次。','Prices could not be loaded. Press again.','Harga tidak dapat dimuatkan. Tekan sekali lagi.'):'',data=box.bad?w:JSON.stringify([box.rows,root.lang]);if(out.dataset.w===data)return;out.dataset.w=data;
+ if(box.bad){out.replaceChildren(el('p','',w));return}
+ const cell=v=>v===null?say('另外问','Ask','Tanya'):v?rm(v):say('不用','None','Tiada'),table=el('table'),line=(tag,...t)=>{const r=el('tr');t.forEach((v,i)=>{const c=el(i&&tag!=='head'?'td':'th','',v);c.scope=tag==='head'?'col':'row';if(i&&tag!=='head')c.removeAttribute('scope');r.append(c)});table.append(r);return r};
+ line('head','',...box.rows.map(r=>r.kw+' kW'));line('',say('系统价','System price','Harga sistem'),...box.rows.map(r=>rm(r.price)));line('',say('CCC 申请费','CCC fee','Yuran CCC'),...box.rows.map(r=>cell(r.ccc)));line('',say('总共','Total','Jumlah'),...box.rows.map(r=>r.total===null?'—':rm(r.total))).className='sum';out.replaceChildren(table);
 }
 // Battery by the hour. One day from 8 am: where each hour's electricity comes from.
 const INK={solar:'#d98a00',battery:'#2f8fe0',grid:'#7a8699'};

@@ -99,7 +99,7 @@ async function price(input,settings,calc,devices){
  const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone};
  const data=await load(query),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
- const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),extra=await tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),more=extra.parts;
+ const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),[extra,ccc]=await Promise.all([tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),tools.cccFor(input.phase,powers.map(p=>({powers:p})))]),more=extra.parts;
  const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:i===0&&five(query)?'mg5':query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
@@ -122,8 +122,16 @@ async function price(input,settings,calc,devices){
  quote.input={...input,version:VERSION,sale249:sale};delete quote.panelPromotion.discount;
  quote.settings.v244Battery=undefined;
  Object.defineProperty(quote,'query249',{value:query,configurable:true,enumerable:false});
- quote.table={v:249,net:input.paybackNet!==false,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items};
+ quote.table={v:249,net:input.paybackNet!==false,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items,...(ccc?{ccc}:{})};
  return quote;
+}
+// 10 to 12 panels, single phase, no battery: what the 8 kW inverter would cost beside the 5 kW one, with the CCC fee that comes with it.
+export const mayCompare=q=>q.version===VERSION&&!('qty' in(q.table||{}))&&q.input.phase===1&&q.count>9&&q.count<13&&!q.input.device2&&deviceOf(q,0)?.key==='mg5';
+export async function compare8(q){
+ const kind=q.input.battery249==='genix'?'genix':'dyness',query={phase:1,brand:'Sungrow',count:q.count,free:q.panelPromotion?.free||0,battery:kind,device:'mg5',zone:isFar(q.input.area)};
+ const [a,b,x5,x8,ccc]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:'mg8'}),...[5,8].map(p=>tools.extraFor(q.input,[{powers:[p]}],q.count)),tools.cccFor(1,[{powers:[8]}])]);
+ const now=q.plans[0].original,then=now+(b.plans[0].standard-a.plans[0].standard+x8.cents[0]-x5.cents[0])/100,fee=Number.isFinite(ccc?.sen)?ccc.sen/100:null;
+ return[{kw:5,price:now,ccc:0,total:now},{kw:8,price:then,ccc:fee,total:fee===null?null:then+fee}];
 }
 
 // Card instalment per month: Hong Leong, 60 months, from the shared rate table. The Beta address may not read that table,
