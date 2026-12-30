@@ -224,7 +224,9 @@ function sales(node,result,apply){
   const owner=data.role==='owner',add=plus(i),now=amountOf(i),big=el('strong'),small=el('p'),top=el('div'),head=el('span',owner?t('佣金','Commission','Komisen'):t('佣金约','Commission about','Komisen kira-kira'));top.className='sale-top';
   // Commission is what is left above the company's receipts; checked once against the service before it is used while dragging.
   const linear=owner&&data.allowed&&Math.abs(data.commission-(now-data.receipts))<=1,facts=v=>{small.replaceChildren(...(owner?[[t('还可优惠 ','Room left ','Baki diskaun '),v-data.floor],[t('公司实收 ','Company receives ','Terimaan syarikat '),data.receipts+add],[t('最低可卖 ','Lowest ','Minimum '),data.floor+add]].map(([w,n])=>{const s=el('span',w);s.append(el('b',rm(Math.max(0,n))));return s}):[]))};
-  const show=r=>{big.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?rm(r.commission):r.range.map(v=>'RM '+Math.round(v/100).toLocaleString('en-MY')).join(' – ');big.classList.toggle('low',!r.allowed)};
+  // The share of the equipment price, as the company's history shows it: fixed fees and extras are not in it. Owner only.
+  const share=(c,v)=>{const base=v-(data.fee||0);return base>0?`（${(c/base*100).toFixed(2)}%）`:''},paren=x=>document.documentElement.lang.startsWith('zh')?x:x.replace('（',' (').replace('）',')');
+  const show=(r,v=now)=>{big.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?rm(r.commission)+paren(share(r.commission,v)):r.range.map(v=>'RM '+Math.round(v/100).toLocaleString('en-MY')).join(' – ');big.classList.toggle('low',!r.allowed)};
   show(data);facts(now);
   const change=button(t('改价','Change price','Tukar harga'),()=>{mode.edit=mode.edit===i?null:i;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()});change.className='sale-change';
   const words=el('div');words.append(head,big);top.append(words,change);
@@ -247,9 +249,9 @@ function sales(node,result,apply){
    const draw=async from=>{const at=++turn,v=cents();info.classList.remove('low');info.textContent='';save.disabled=true;
     if(slide&&from!==slide&&Number.isSafeInteger(v))slide.value=String(cap-Math.min(cap,Math.max(data.floor,v)));
     if(!Number.isSafeInteger(v)||v<=0||v>1e8)return;if(owner&&v<data.floor){show({allowed:false});facts(data.floor);return low(data.floor+add)}
-    if(owner){facts(v);const cut=std-v;if(cut>0)info.textContent=t(`比标准价少 ${rm(cut)}（${(cut/std*100).toFixed(1)}%）`,`${rm(cut)} below standard (${(cut/std*100).toFixed(1)}%)`,`${rm(cut)} di bawah standard (${(cut/std*100).toFixed(1)}%)`);if(linear){show({allowed:true,role:'owner',commission:v-data.receipts});save.disabled=v===now;return}}
+    if(owner){facts(v);const cut=std-v;if(cut>0)info.textContent=t(`比标准价少 ${rm(cut)}（${(cut/std*100).toFixed(1)}%）`,`${rm(cut)} below standard (${(cut/std*100).toFixed(1)}%)`,`${rm(cut)} di bawah standard (${(cut/std*100).toFixed(1)}%)`);if(linear){show({allowed:true,role:'owner',commission:v-data.receipts},v);save.disabled=v===now;return}}
     big.textContent='…';await new Promise(done=>setTimeout(done,350));const same=()=>live()&&at===turn&&cents()===v&&box.isConnected;if(!same())return;
-    try{const r=await read(i,v);if(!same())return;if(r.rev!==rev||r.role!==data.role)throw Error();show(r);if(!r.allowed)return low((r.min??r.floor)+add);save.disabled=v===now}catch{if(same())info.textContent=t('试得太快了，请等一分钟再试。','Too many tries. Wait a minute.','Terlalu kerap. Tunggu seminit.')}};
+    try{const r=await read(i,v);if(!same())return;if(r.rev!==rev||r.role!==data.role)throw Error();show(r,v);if(!r.allowed)return low((r.min??r.floor)+add);save.disabled=v===now}catch{if(same())info.textContent=t('试得太快了，请等一分钟再试。','Too many tries. Wait a minute.','Terlalu kerap. Tunggu seminit.')}};
    const put=v=>{field.value=((v+add)/100).toFixed(2);draw()};
    if(owner){
     slide=el('input');Object.assign(slide,{type:'range',min:'0',max:String(cap-data.floor),step:'1',value:String(cap-now)});slide.setAttribute('aria-label',t('优惠多少','Discount','Diskaun'));

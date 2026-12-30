@@ -108,3 +108,9 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Malay: `quotation/bm.mjs` completed (options and labels of the full proposal were Chinese or English), "Inverter" and "Fasa tunggal" as in the company template. On production; Beta gets this one file with its next deployment (`out/beta` already has it).
 - Checked on the production address with the real price service: 1,395 prices and 930 cards, 0 different; record flow 27/27; payback 16/16; extras 38/38; pointer and notes 51/51; hand-over 11/11 (Chromium 1440, WebKit 390); company PDFs in three languages plus the English company edition. Before release on the package: lowest price 34/34, sales line 78/78, price list 74/74.
 - Not tried with a real colleague's account yet: the automatic pass and the count on Wei's account button.
+
+## 30 Dec 13:15, Beta `a2bcb0a1`, waiting for Wei's yes for production
+- **Fence** `guard/_worker.js` with `_routes.json`, sent as form parts `_worker.js` and `_routes.json` beside `_headers` on each deployment. **A deployment without these two parts takes the fence off.** It refuses (403) the exact names of AI readers, crawlers and copying tools, and lets only our own sites show the pages in a frame.
+- **Codex and Claude: browsers pass as before, also headless Chrome. Tools such as curl or Python get 403 unless they send an ordinary browser User-Agent.** `robots.txt` is always readable.
+- Page rules checked before and after on 14 addresses: unchanged, apart from the added frame rule on `/` and `/quotation/`.
+- Commission percentage in the details, owner only: commission over the equipment price without fixed fees, as the company's own history shows it.
