@@ -29,9 +29,9 @@ const EVERYTHING=[...SYSTEM,'dayShare','afa','rebateEnabled','paybackNet','batte
 const none=v=>v===''||v==null?null:v,same=(keys,a,b)=>keys.every(k=>Object.is(none(a[k]),none(b[k])));
 export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING,a,b);
 
-// Wei, 30 Dec 2026: single phase under 8 kWp takes the 5 kW inverter, also without a battery (the price table gives 8 kW from 10 panels).
-// A chosen inverter or a second one stays as it is.
-const five=q=>q.device==='auto'&&q.phase===1&&!q.device2&&q.count>9&&q.count*655<8000;
+// Wei, 31 Dec 2026: an inverter picked automatically is never larger (kW) than the panels (kWp); a chosen one is free. With nothing small
+// enough, the smallest: 5 kW single phase, 8 kW DEYE. The price table breaks this only at 10 to 12 panels, single phase, no battery (8 kW).
+const five=q=>q.device==='auto'&&q.phase===1&&q.count>9&&q.count*655<8000;
 const seen=new Map();
 async function load(query){
  if(!five(query))return fetchPlans(query);

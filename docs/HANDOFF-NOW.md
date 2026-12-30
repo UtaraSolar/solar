@@ -145,3 +145,7 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - `price-ui.mjs`, `five()`: automatic inverter, single phase, 10 to 12 panels, no battery: 5 kW instead of the 8 kW of the company price table. Only that plan changes; three phase, 13 panels and more, a chosen inverter and saved quotations do not. The company calculator still says 8 kW for these.
 - The saving does not take off what a 5 kW inverter cannot pass on at noon; same as before for a chosen inverter.
 - Commercial quotations: Wei asked for the method of the company's calculator. Notes are private (`ci/` in the working folder). Not built; waiting for his yes for a Beta version.
+
+## 31 Dec, 00:45: automatic inverter never larger (kW) than the panels (kWp); production and Beta
+- Wei's rule; a chosen inverter is free. Checked 1 to 60 panels, both phases, both brands: the price table breaks it only at 10 to 12 panels, single phase, no battery, which already took 5 kW. New: the same with a second inverter added (first one was still 8 kW).
+- Three phase and 13 panels or more unchanged; saved quotations open as they were. Three-phase Sungrow starts at 16 panels (10.48 kWp), so its 10 kW fits. Roll back with the earlier `price-ui.mjs`.
