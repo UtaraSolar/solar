@@ -218,8 +218,8 @@ export async function renderNew(q,{star,adviser={},name='',address='',language='
  [0,6].forEach(s=>page(P=>{const Y=T.done;flat(P,M,282,IW,68,C.cream);flat(P,M,282,7,68,C.gold);P.text(Y.a,82,325,28,700,C.deep,'left',660);const bw=P.wide(Y.b,19.5,700);P.text(Y.b,1168,324,19.5,700,C.ink,'right');P.text('4000+',1168-bw-12,326,34,700,'#8a6420','right');for(let i=0;i<6;i++){const x=i%2?640:132,y=374+Math.floor(i/2)*412;P.cover(I['p'+(s+i)],x,y,467,351,0);flat(P,x,y+351,467,36,C.cream);frame(P,x,y,467,387);P.text(SIZES[s+i]+' kWp',x+233,y+377,20.5,700,C.deep,'center')}},T.done.t,'brands8'));
  // 11
  page(P=>{const Y=T.rev;flat(P,M,282,IW,80,C.cream);flat(P,M,282,7,80,C.gold);const w=P.text('4.9 ★',81,336,44,700,'#8a6420');P.text(Y.a,81+w+14,335,31,700,C.deep);P.text(Y.b,1166,331,20.5,700,C.ink,'right');P.whole(I.reviews,M+30,388,IW-60,1216)},T.rev.t,'brands8');
- // 12: an expired certificate is not shown.
- page(P=>{const Y=T.cert,list=[['c-iso',0],...(+date<=Date.UTC(2026,11,31)?[['c-x1',1]]:[]),['c-x2',2]];list.forEach(([v,t],i)=>{const last=list.length===3&&i===2,w=i===0?436:420,h=w*I[v].height/I[v].width,x=last?410:i?677:136,y=last?978:304;flat(P,x,y-26,3,26,C.gold);P.text(Y.a[t],x+15,y-6,20.5,700,C.ink);P.g.drawImage(I[v],x,y,w,h);frame(P,x,y,w,h,'#9a9a9a',1.5)})},T.cert.t,'brands8');
+ // 12: Wei, 30 Dec 2026: keep showing the certificates after 31 Dec 2026 until the new ones are here.
+ page(P=>{const Y=T.cert,list=[['c-iso',0],['c-x1',1],['c-x2',2]];list.forEach(([v,t],i)=>{const last=list.length===3&&i===2,w=i===0?436:420,h=w*I[v].height/I[v].width,x=last?410:i?677:136,y=last?978:304;flat(P,x,y-26,3,26,C.gold);P.text(Y.a[t],x+15,y-6,20.5,700,C.ink);P.g.drawImage(I[v],x,y,w,h);frame(P,x,y,w,h,'#9a9a9a',1.5)})},T.cert.t,'brands8');
  // 13
  page((P,links)=>{P.g.drawImage(I.contact,0,0,W,H);links.push([420,1580,520,60,'https://www.spowersolar.com/'])},null);
  return out;

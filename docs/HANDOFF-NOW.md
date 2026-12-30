@@ -13,8 +13,8 @@ Updated: 30 Dec 2026, 17:55. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `affc133a`, 30 Dec 17:50 | `2eb4ba9e` |
-| Production `main` | `acc31700`, 30 Dec 17:50 | `98cb764c` |
+| Beta `workshop-beta` | `86a728fe`, 30 Dec 17:52 | `affc133a` |
+| Production `main` | `fe865d23`, 30 Dec 17:52 | `acc31700` |
 | `spower-price-desk` | `f27d0ec8`, serves Beta and production, each with its own record | `86b3bcae` (colleagues get a range only) |
 | `spower-sales-names-beta` | `c4bbf17a`, serves both, each with its own roster; names pass at once, marked automatic | `0942d534`, or empty var `OPEN` |
 | `spower-sales-names` | no longer asked by production; left as it was, needed again after a rollback | |
@@ -135,3 +135,8 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - Beta only, waiting for his yes: texts that ignored the language (`lang/patch.py`, applied to `index.html`, `festival/locale.js`, `dashboard.mjs`, `workspace.mjs` of each site) and Malay in the colleagues' price reference (`prices.mjs`). Production files are built in the same way from the live production files.
 - Known: ROI, instalments and the agreement tool have no Malay; a Malay user gets them in English (`workshop-locale.js`, `childLang`). Agreement wording is not to be translated without Wei.
 - `qa/lang-load.py` records every text seen while a tool loads; `AUTO=1` is a first visit without a remembered language.
+
+## 30 Dec 17:52, production `fe865d23` and Beta `86a728fe`
+- Wei: language fixes to production (done). No Malay for ROI, instalments or the agreement: do not build it.
+- Wei: do not hide the certificates. The SEDA one (valid to 31 Dec 2026) stays in the company PDF until he sends the new one. The CIDB one is valid to 21 Aug 2029 but reads "STATUS: DORMAN"; the earlier note that it expires on 31 Dec 2026 was wrong.
+- Agreement compared, original 12.11.2026 with the present one: 24.12.2026 adds the customer's authorisation on page 16; the 2027 edition (default from 1 Jan 2027) changes 3.1 and the milestones to 5/65/30 with amounts. Nothing else in the 18 pages.
