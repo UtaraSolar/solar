@@ -1,6 +1,6 @@
 # Handoff, current state (read this first)
 
-Updated: 30 Dec 2026, 17:15. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 30 Dec 2026, 17:55. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
@@ -13,8 +13,8 @@ Updated: 30 Dec 2026, 17:15. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `2eb4ba9e`, 30 Dec 17:05 | `e17b3888`, `1130bc60` |
-| Production `main` | `98cb764c`, 30 Dec 13:47 | `f4df8483` (colleagues see a range), `87804e81` |
+| Beta `workshop-beta` | `affc133a`, 30 Dec 17:50 | `2eb4ba9e` |
+| Production `main` | `acc31700`, 30 Dec 17:50 | `98cb764c` |
 | `spower-price-desk` | `f27d0ec8`, serves Beta and production, each with its own record | `86b3bcae` (colleagues get a range only) |
 | `spower-sales-names-beta` | `c4bbf17a`, serves both, each with its own roster; names pass at once, marked automatic | `0942d534`, or empty var `OPEN` |
 | `spower-sales-names` | no longer asked by production; left as it was, needed again after a rollback | |
@@ -129,3 +129,9 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - `account.mjs` in Beta has `nextQuoteNumber`. Beta must be deployed with `guard/_worker.beta.js` (relay `numbers`); production keeps `guard/_worker.js`.
 - Production later: add its origin with its own counter in the worker, the relay line, and the four files.
 - Tests: service 17/17, two devices 8/8 (Chromium, WebKit, live Beta page with a stand-in sign-in). Not tried with a real account.
+
+## 30 Dec 17:50, production `acc31700` and Beta `affc133a`
+- Production, with Wei's yes: name mark (made much fainter after he looked), recommended plan in the new company PDF, shared counter for quotation numbers. `guard/_worker.js` now has the `numbers` relay for both sites. The worker `spower-quote-numbers-beta` serves both, each with its own counter; the live one starts at 601 for December 2026 only, because devices gave out 501 and up by themselves before. Wei's real account got 601.
+- Beta only, waiting for his yes: texts that ignored the language (`lang/patch.py`, applied to `index.html`, `festival/locale.js`, `dashboard.mjs`, `workspace.mjs` of each site) and Malay in the colleagues' price reference (`prices.mjs`). Production files are built in the same way from the live production files.
+- Known: ROI, instalments and the agreement tool have no Malay; a Malay user gets them in English (`workshop-locale.js`, `childLang`). Agreement wording is not to be translated without Wei.
+- `qa/lang-load.py` records every text seen while a tool loads; `AUTO=1` is a first visit without a remembered language.

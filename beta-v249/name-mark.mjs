@@ -14,8 +14,8 @@ function draw(){
  }
  if(!layer.isConnected){document.body.append(layer);lift()}
  if(words===shown)return;shown=words;
- const w=Math.max(230,[...words].reduce((a,c)=>a+(c.charCodeAt(0)>255?15:8.4),0)+70),h=150,t=(x,y)=>`<text x="${x}" y="${y}" transform="rotate(-20 ${x} ${y})">${xml(words)}</text>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h*2}"><g fill="#7d8794" fill-opacity=".15" font-family="system-ui,sans-serif" font-size="14" font-weight="600">${t(24,h-12)}${t(24-w/2,h*2-12)}${t(24+w/2,h*2-12)}</g></svg>`;
+ const w=Math.max(230,[...words].reduce((a,c)=>a+(c.charCodeAt(0)>255?13:7.2),0)+190),h=230,t=(x,y)=>`<text x="${x}" y="${y}" transform="rotate(-20 ${x} ${y})">${xml(words)}</text>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h*2}"><g fill="#7d8794" fill-opacity=".06" font-family="system-ui,sans-serif" font-size="12" font-weight="500">${t(24,h-12)}${t(24-w/2,h*2-12)}${t(24+w/2,h*2-12)}</g></svg>`;
  layer.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 // Dialogs open above the page; the layer goes back on top of them.

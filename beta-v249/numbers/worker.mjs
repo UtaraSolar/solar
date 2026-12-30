@@ -1,14 +1,16 @@
 // Quotation numbers for the SPOWER tools centre: one counter for everybody, so a number is never given twice.
 // The names service says who is asking. Kept here: the counters and, for 60 days, which request got which number. No customer, no price.
 import {DurableObject} from 'cloudflare:workers';
-const SITES={'https://workshop-beta.spower-tools.pages.dev':'beta'};
+const SITES={'https://workshop-beta.spower-tools.pages.dev':'beta','https://spower-tools.pages.dev':'live'};
+// December 2026 on the live site begins at 601: some devices already gave out 501 and up on their own that month.
+const first=(site,head)=>site==='live'&&head.includes('-2612-')?600:500;
 export const headOf=(name,now)=>{const d=new Date(now+288e5),w=String(name).toUpperCase().match(/[A-Z0-9]{2,}/);return w?`SP-R-${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth()+1).padStart(2,'0')}-${w[0].slice(0,8)}-`:''};
 export class Counter extends DurableObject{
  constructor(ctx,env){super(ctx,env);this.sql=ctx.storage.sql;this.sql.exec('CREATE TABLE IF NOT EXISTS heads(head TEXT PRIMARY KEY,n INTEGER,minute INTEGER DEFAULT 0,hits INTEGER DEFAULT 0);CREATE TABLE IF NOT EXISTS given(id TEXT PRIMARY KEY,no TEXT,at INTEGER)')}
  // seen: the highest number this device already used, from the time before the shared counter.
- next(head,id,seen,now){
+ next(head,id,seen,now,start=500){
   const had=this.sql.exec('SELECT no FROM given WHERE id=?',id).toArray()[0];if(had)return had.no.startsWith(head)?{no:had.no}:{fail:409};
-  const row=this.sql.exec('SELECT * FROM heads WHERE head=?',head).toArray()[0]||{n:500,minute:0,hits:0},minute=Math.floor(now/6e4),hits=row.minute===minute?row.hits+1:1;
+  const row=this.sql.exec('SELECT * FROM heads WHERE head=?',head).toArray()[0]||{n:start,minute:0,hits:0},minute=Math.floor(now/6e4),hits=row.minute===minute?row.hits+1:1;
   if(hits>40)return{fail:429};
   const n=Math.max(row.n,seen<=row.n+500?seen:0)+1,no=head+String(n).padStart(3,'0');
   this.sql.exec('INSERT OR REPLACE INTO heads VALUES(?,?,?,?)',head,n,minute,hits);this.sql.exec('INSERT INTO given VALUES(?,?,?)',id,no,now);this.sql.exec('DELETE FROM given WHERE at<?',now-60*864e5);
@@ -26,6 +28,6 @@ export default{async fetch(request,env){
   const r=await fetch(env.NAMES+'/me',{headers:{Authorization:auth,Origin:origin},redirect:'manual',signal:AbortSignal.timeout(8000)});if(!r.ok)return send({},r.status===401?401:503);
   const me=await r.json();if(me.status!=='approved'||!me.name)return send({},403);
   const now=Date.now(),head=headOf(me.name,now);if(!head)return send({},422);
-  const out=await env.COUNTER.get(env.COUNTER.idFromName(site)).next(head,q.id,q.seen,now);return out.fail?send({},out.fail):send(out);
+  const out=await env.COUNTER.get(env.COUNTER.idFromName(site)).next(head,q.id,q.seen,now,first(site,head));return out.fail?send({},out.fail):send(out);
  }catch{return send({},503)}
 }};
