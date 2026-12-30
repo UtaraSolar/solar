@@ -1,8 +1,8 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=4';
-export * from './quote-tools.mjs?v=4';
-const API='https://spower-price-desk.weiqianchan33.workers.dev/';
+import * as tools from './quote-tools.mjs?v=5';
+export * from './quote-tools.mjs?v=5';
+import {ask as desk} from '/desk.mjs?v=1';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
 const pick=(l,zh,en,ms)=>l==='ms'?ms:l==='en'?en:zh,t=(zh,en,ms)=>pick(page(),zh,en,ms);
@@ -36,7 +36,7 @@ async function load(query){
  let last;
  for(let i=0;i<3;i++){
   try{
-   const r=await fetch(API+'plans',{method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)});
+   const r=await desk('price','plans',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));
    if(r.ok){const data=await r.json();seen.set(id,{at:Date.now(),data});return data}
    last=r.status;if(r.status===400)break;
   }catch{last=0}
@@ -121,7 +121,7 @@ async function price(input,settings,calc,devices){
 // Card instalment per month: Hong Leong, 60 months, from the shared rate table. The Beta address may not read that table,
 // so it uses the rate checked against the company calculator on 29 December 2026.
 let rate=null,asked;
-export const rate60=()=>asked??=(location.host.startsWith('workshop-beta')?Promise.reject():fetch('https://spower-tools-rates.weiqianchan33.workers.dev/api/rates',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.json())).then(d=>Number(d.banks.find(b=>/hong leong/i.test(b.name)).rates['60'])).catch(()=>location.host.startsWith('workshop-beta')?7.2:NaN).then(v=>{rate=v>0&&v<30?v:null;if(rate===null)asked=undefined;return rate});
+export const rate60=()=>asked??=(location.host.startsWith('workshop-beta')?Promise.reject():desk('rates','api/rates',()=>({cache:'no-store',signal:AbortSignal.timeout(6000)})).then(r=>r.json())).then(d=>Number(d.banks.find(b=>/hong leong/i.test(b.name)).rates['60'])).catch(()=>location.host.startsWith('workshop-beta')?7.2:NaN).then(v=>{rate=v>0&&v<30?v:null;if(rate===null)asked=undefined;return rate});
 rate60();
 export const monthly=price=>rate===null?null:price/(1-rate/100)/60;
 export const monthlyText=(price,lang)=>{const v=monthly(price);return v===null?'':'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2})+(lang==='zh'?' / 月（HLB 60 期）':lang==='ms'?' / bulan (HLB, 60 bulan)':' / month (HLB, 60 months)')};
@@ -217,16 +217,16 @@ function sales(node,result,apply){
   box=el('div');box.className='sale-strip';box.onclick=e=>e.stopPropagation();const wait=el('span','…');wait.className='sale-code';box.append(wait);card.querySelector('.carry-row')?card.querySelector('.carry-row').before(box):card.append(box);
   const go=(again=0)=>{(parent.spowerOwner?full(i).then(d=>fill(box,i,d)):lines().then(m=>{const x=m.get(i);if(!x)throw Error();return x.ok&&!x.range?full(i).then(d=>fill(box,i,d)):short(box,i,x)})).catch(()=>{round=null;if(!box.isConnected)return;if(!again)return setTimeout(()=>box.isConnected&&go(1),2500);const b=button('C —',()=>{box.replaceChildren(wait);go(1)});b.className='sale-code';b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi');box.replaceChildren(b)})};go();
  };
- const range=v=>'C '+v.map(x=>Math.round(x/100).toLocaleString('en-MY')).join('–');
- const short=(box,i,x)=>{if(!live()||!box.isConnected)return;const b=button(x.ok&&x.range?range(x.range):'C —',async()=>{b.disabled=true;try{const d=await full(i);if(!live()||!box.isConnected)return;mode.show=i;fill(box,i,d);mode.paint()}catch{b.disabled=false;b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi')}});b.className='sale-code';b.title=t('点一下看明细','Press for details','Tekan untuk butiran');b.setAttribute('aria-expanded','false');box.replaceChildren(b);pointer()};
+ const range=(v,c)=>c!=null?'C '+(c/100).toLocaleString('en-MY',{minimumFractionDigits:2}):'C '+v.map(x=>Math.round(x/100).toLocaleString('en-MY')).join('–');
+ const short=(box,i,x)=>{if(!live()||!box.isConnected)return;const b=button(x.ok&&x.range?range(x.range,x.commission):'C —',async()=>{b.disabled=true;try{const d=await full(i);if(!live()||!box.isConnected)return;mode.show=i;fill(box,i,d);mode.paint()}catch{b.disabled=false;b.title=t('暂时看不到，点一下再试','Not available. Press to try again','Tidak tersedia. Tekan untuk cuba lagi')}});b.className='sale-code';b.title=t('点一下看明细','Press for details','Tekan untuk butiran');b.setAttribute('aria-expanded','false');box.replaceChildren(b);pointer()};
  const fill=(box,i,data)=>{
   if(!live()||!box.isConnected)return;
-  const owner=data.role==='owner',add=plus(i),now=amountOf(i),big=el('strong'),small=el('p'),top=el('div'),head=el('span',owner?t('佣金','Commission','Komisen'):t('佣金约','Commission about','Komisen kira-kira'));top.className='sale-top';
+  const owner=data.role==='owner',add=plus(i),now=amountOf(i),big=el('strong'),small=el('p'),top=el('div'),head=el('span',owner||data.commission!=null?t('佣金','Commission','Komisen'):t('佣金约','Commission about','Komisen kira-kira'));top.className='sale-top';
   // Commission is what is left above the company's receipts; checked once against the service before it is used while dragging.
   const linear=owner&&data.allowed&&Math.abs(data.commission-(now-data.receipts))<=1,facts=v=>{small.replaceChildren(...(owner?[[t('还可优惠 ','Room left ','Baki diskaun '),v-data.floor],[t('公司实收 ','Company receives ','Terimaan syarikat '),data.receipts+add],[t('最低可卖 ','Lowest ','Minimum '),data.floor+add]].map(([w,n])=>{const s=el('span',w);s.append(el('b',rm(Math.max(0,n))));return s}):[]))};
   // The share of the equipment price, as the company's history shows it: fixed fees and extras are not in it. Owner only.
   const share=(c,v)=>{const base=v-(data.fee||0);return base>0?`（${(c/base*100).toFixed(2)}%）`:''},paren=x=>document.documentElement.lang.startsWith('zh')?x:x.replace('（',' (').replace('）',')');
-  const show=(r,v=now)=>{big.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?rm(r.commission)+paren(share(r.commission,v)):r.range.map(v=>'RM '+Math.round(v/100).toLocaleString('en-MY')).join(' – ');big.classList.toggle('low',!r.allowed)};
+  const show=(r,v=now)=>{big.textContent=!r.allowed?t('低过最低可卖价','Below the lowest price','Di bawah harga minimum'):r.role==='owner'?rm(r.commission)+paren(share(r.commission,v)):r.commission!=null?rm(r.commission):r.range.map(v=>'RM '+Math.round(v/100).toLocaleString('en-MY')).join(' – ');big.classList.toggle('low',!r.allowed)};
   show(data);facts(now);
   const change=button(t('改价','Change price','Tukar harga'),()=>{mode.edit=mode.edit===i?null:i;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()});change.className='sale-change';
   const words=el('div');words.append(head,big);top.append(words,change);
@@ -235,7 +235,7 @@ function sales(node,result,apply){
   const panel=el('div');panel.className='sale-edit';
   box.redraw=()=>{const on=mode.edit===i&&mode.on;change.hidden=!mode.on;change.setAttribute('aria-expanded',String(on));change.textContent=on?t('收起','Close','Tutup'):t('改价','Change price','Tukar harga');if(!on){panel.replaceChildren();panel.hidden=true;show(data);facts(now)}else if(panel.hidden||!panel.children.length){panel.hidden=false;edit()}};
   // Closed: one grey line that reads like a specification, no word a customer would notice. A press opens the details.
-  const plain=v=>(v/100).toLocaleString('en-MY',{minimumFractionDigits:2}),code=button(!data.allowed?'C —':owner?`C ${plain(data.commission)} · D ${plain(Math.max(0,now-data.floor))}`:range(data.range),()=>{mode.show=mode.show===i?null:i;if(mode.show===null)mode.edit=null;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()}),more=el('div');
+  const plain=v=>(v/100).toLocaleString('en-MY',{minimumFractionDigits:2}),code=button(!data.allowed?'C —':owner?`C ${plain(data.commission)} · D ${plain(Math.max(0,now-data.floor))}`:range(data.range,data.commission),()=>{mode.show=mode.show===i?null:i;if(mode.show===null)mode.edit=null;for(const c of node.querySelectorAll('.sale-strip'))c.redraw?.()}),more=el('div');
   code.className='sale-code';code.title=t('点一下看明细','Press for details','Tekan untuk butiran');more.className='sale-more';const inner=box.redraw;
   box.redraw=()=>{const on=mode.on&&mode.show===i;code.setAttribute('aria-expanded',String(on));more.hidden=!on;box.classList.toggle('open',on);inner()};
   more.append(top,small,...notes.map(x=>el('p',x)),panel);box.replaceChildren(code,more);small.hidden=!small.children.length;box.redraw();pointer();
@@ -294,7 +294,7 @@ document.addEventListener('click',async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  let note=box.querySelector('.price-low');if(!note){note=el('p');note.className='price-low';note.setAttribute('role','alert');note.style.cssText='margin:8px 0;color:#c62828;font-weight:600;line-height:1.5';(box.querySelector('#proposal-save')||b).before(note)}
  note.textContent=t('正在核对最低价…','Checking the lowest price…','Menyemak harga minimum…');b.disabled=true;let r;
- try{try{if(!parent.spowerApprovedName)throw 0;r=await parent.readSalesPrice(window,query,'bound')}catch{const x=await fetch(API+'bound',{method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)});if(!x.ok)throw Error();r=await x.json()}
+ try{try{if(!parent.spowerApprovedName)throw 0;r=await parent.readSalesPrice(window,query,'bound')}catch{const x=await desk('price','bound',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));if(!x.ok)throw Error();r=await x.json()}
   if(r.ok){passed=id;note.remove()}else note.textContent=r.role==='guest'?t(`低过标准价。先登录才可以给优惠；没登录最低是 ${rm(r.min)}`,`Below the standard price. Sign in to give a discount; without it the lowest is ${rm(r.min)}`,`Di bawah harga standard. Log masuk untuk memberi diskaun; tanpa log masuk minimum ${rm(r.min)}`):lowest(r.min);
  }catch{note.textContent=t('暂时不能核对最低价，请检查网络再试。','The lowest price could not be checked. Try again.','Harga minimum tidak dapat disemak. Cuba lagi.')}
  b.disabled=false;if(r?.ok)b.click();else note.scrollIntoView({block:'nearest'});

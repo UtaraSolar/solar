@@ -1,6 +1,6 @@
 // Quotation number, extra charges, inverter limit, battery by the hour, and the private money view of saved quotations.
 // No amounts are kept here: fees come from the price service, commission only after the service has checked the sign-in.
-const API='https://spower-price-desk.weiqianchan33.workers.dev/';
+import {ask as desk} from '/desk.mjs?v=1';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
 const pick=(l,zh,en,ms)=>l==='ms'?ms:l==='en'?en:zh,t=(zh,en,ms)=>pick(page(),zh,en,ms);
 const rm=c=>'RM '+(c/100).toLocaleString('en-MY',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
@@ -29,7 +29,7 @@ export const sameQuote=(a,b)=>WORTH.every(k=>k==='rebateEnabled'||k==='paybackNe
 let fees,at=0;
 export async function loadFees(){
  if(fees&&Date.now()-at<60000)return fees;
- for(let i=0;i<3;i++){try{const r=await fetch(API+'fees',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8000)});if(r.ok){fees=await r.json();at=Date.now();return fees}}catch{}await new Promise(d=>setTimeout(d,300*(i+1)))}
+ for(let i=0;i<3;i++){try{const r=await desk('price','fees',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8000)}));if(r.ok){fees=await r.json();at=Date.now();return fees}}catch{}await new Promise(d=>setTimeout(d,300*(i+1)))}
  return fees||null;
 }
 // The AFA set in the console replaces the built-in one, but never a figure the user typed in the settings.
@@ -147,7 +147,7 @@ export async function recordMoney(box,records){
   if(!v.ok){w.note.textContent=t('低过现在的最低可卖价','Below the present lowest price','Di bawah harga minimum semasa');return}
   const wait=v.pending?t(' · 待确认：公司价还没更新',' · to be confirmed: company price not updated',' · belum disahkan: harga syarikat belum dikemas kini'):'';
   const round=c=>'RM '+Math.round(c/100).toLocaleString('en-MY');
-  w.note.textContent=v.range?t(`公司实收约 ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · 佣金约 ${v.range.map(round).join(' – ')}`,`Company receives about ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Commission about ${v.range.map(round).join(' – ')}`,`Syarikat terima kira-kira ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Komisen kira-kira ${v.range.map(round).join(' – ')}`)
+  w.note.textContent=v.range&&v.commission!=null?t(`佣金 ${rm(v.commission)}`,`Commission ${rm(v.commission)}`,`Komisen ${rm(v.commission)}`):v.range?t(`公司实收约 ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · 佣金约 ${v.range.map(round).join(' – ')}`,`Company receives about ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Commission about ${v.range.map(round).join(' – ')}`,`Syarikat terima kira-kira ${round(w.price-v.range[1])} – ${round(w.price-v.range[0])} · Komisen kira-kira ${v.range.map(round).join(' – ')}`)
    :t(`公司实收 ${rm(w.price-v.commission)} · 佣金 ${rm(v.commission)}`,`Company receives ${rm(w.price-v.commission)} · Commission ${rm(v.commission)}`,`Syarikat terima ${rm(w.price-v.commission)} · Komisen ${rm(v.commission)}`);w.note.textContent+=wait;
  };
  const ask=wait.filter(w=>{const k=JSON.stringify(w.q);if(known.has(k)){say(w,known.get(k));return false}return true});

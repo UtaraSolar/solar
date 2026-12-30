@@ -28,7 +28,7 @@ export function startTip(code,eye){
 
 const parts=o=>[
  [t('灰字是什么','What the grey line is','Apa itu baris kelabu'),
-  t(o?'C 是佣金。D 是还可以给顾客优惠多少。':'C 是佣金的大约范围。',o?'C is the commission. D is how much more you can take off for the customer.':'C is the approximate commission range.',o?'C ialah komisen. D ialah baki diskaun yang masih boleh diberi.':'C ialah anggaran julat komisen.'),
+  t(o?'C 是佣金。D 是还可以给顾客优惠多少。':'C 是佣金。',o?'C is the commission. D is how much more you can take off for the customer.':'C is the commission.',o?'C ialah komisen. D ialah baki diskaun yang masih boleh diberi.':'C ialah komisen.'),
   t('登录并填了名字的同事才看得到。','Only colleagues who signed in and gave a name can see it.','Hanya rakan sekerja yang log masuk dan mengisi nama boleh melihatnya.')],
  [t('看明细','See the details','Lihat butiran'),
   t('点灰字就会展开，再点一次收起。换去别的工具，或两分钟没动，明细会自己收起。','Press the grey line to open it, press again to close. It closes by itself when you go to another tool or after two minutes without use.','Tekan baris kelabu untuk buka, tekan lagi untuk tutup. Ia tertutup sendiri apabila anda ke alat lain atau selepas dua minit tidak digunakan.')],

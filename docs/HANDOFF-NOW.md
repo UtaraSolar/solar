@@ -1,6 +1,6 @@
 # Handoff, current state (read this first)
 
-Updated: 29 Dec 2026, 22:10. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 30 Dec 2026, 14:00. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
@@ -13,10 +13,10 @@ Updated: 29 Dec 2026, 22:10. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 ## Versions
 | | now | go back to |
 |---|---|---|
-| Beta `workshop-beta` | `8a153113` | `16726e99`, `45fb62ae`, `386e0362` |
-| Production `main` | `70ef8c8c`, 29 Dec 20:26, quotation V24.9 | `be77fbf4` (V24.4) |
-| `spower-price-desk` | serves Beta and production, each with its own record (price list, board switch) | version `321dd7d5` (Beta only) |
-| `spower-sales-names-beta` | serves both, each with its own roster; production's began with the names already approved there | version `627881ea` (Beta only) |
+| Beta `workshop-beta` | `e17b3888`, 30 Dec 13:52 | `1130bc60` |
+| Production `main` | `98cb764c`, 30 Dec 13:47 | `f4df8483` (colleagues see a range), `87804e81` |
+| `spower-price-desk` | `f27d0ec8`, serves Beta and production, each with its own record | `86b3bcae` (colleagues get a range only) |
+| `spower-sales-names-beta` | `c4bbf17a`, serves both, each with its own roster; names pass at once, marked automatic | `0942d534`, or empty var `OPEN` |
 | `spower-sales-names` | no longer asked by production; left as it was, needed again after a rollback | |
 
 Pages is a direct upload: take the file list of the present deployment, replace only the changed files, send the present `_headers` along. Check that the present deployment is still the one you started from.
@@ -114,3 +114,11 @@ Playwright, Chromium and WebKit, widths 1400 and 390, files substituted in the b
 - **Codex and Claude: browsers pass as before, also headless Chrome. Tools such as curl or Python get 403 unless they send an ordinary browser User-Agent.** `robots.txt` is always readable.
 - Page rules checked before and after on 14 addresses: unchanged, apart from the added frame rule on `/` and `/quotation/`.
 - Commission percentage in the details, owner only: commission over the equipment price without fixed fees, as the company's own history shows it.
+
+## 30 Dec 13:27 to 14:00
+- A colleague's office laptop could not load prices: that network most likely blocks workers.dev. `desk.mjs` now asks `/api/<price|names|drafts|rates>/...` on our own address first, then workers.dev. `guard/_worker.js` passes it on. Production `f4df8483`; Wei confirmed it works. Announcements, voting and the AG AI gateway still go to workers.dev directly.
+- **Every deployment must send `_worker.js` and `_routes.json` with `_headers`.** Without them the fence and the relay are gone.
+- Wei, 13:4x: colleagues see the exact commission as soon as they are signed in with a name, also names that passed automatically. The service adds `commission` to a colleague's answer (`sales`, `many`) and keeps `range` for older pages. Percentage, company receipts and lowest price stay with Wei. On production.
+- Wei: no sign-in gate for the quotation centre, leave it as it is. The fence against AI readers stays on production.
+- On Beta only, waiting for Wei's yes: `name-mark.mjs` (signed-in name and time, faint on the quotation screen, not in PDFs) and the recommended plan in the new company PDF (13 and 5 pages, three languages; only when the star was pressed; the English company edition is unchanged).
+- Tests: colleague view 78/78 on production and records 24/24 with a stand-in sign-in; name mark 21/21 on Beta. Not tried with a colleague's real account.

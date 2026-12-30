@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=259';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText} from './price-ui.mjs?v=260';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -295,3 +295,6 @@ document.addEventListener('click',async e=>{if(!e.target.closest?.('.q-more'))re
 try{parent.document.addEventListener('spower-approved-name',ownerMenu)}catch{}
 new MutationObserver(ownerMenu).observe(root,{attributes:true,attributeFilter:['lang']});
 {let n=0;const wait=setInterval(()=>{ownerMenu();if(++n>20)clearInterval(wait)},500)}
+
+// The name of whoever is signed in, faint on the screen.
+import('./name-mark.mjs?v=1').catch(()=>{});
