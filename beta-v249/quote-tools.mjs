@@ -36,7 +36,7 @@ export function nextNo(list){
 }
 export const nextRev=(list,no)=>Math.max(1,...list.filter(x=>x.snapshot?.input?.quoteNo===no).map(x=>x.snapshot.input.quoteRev||1))+1;
 // Has a reopened quotation really changed? Things a newer version adds by itself, or the language, do not count.
-const WORTH=['name','phone','address','bill','area','phase','brand','mode','count','device','device2','markup','salesPromotion','dayShare','afa','rebateEnabled','paybackNet','battery249','extras','paymentScheduleId','recommendedPlan'];
+const WORTH=['name','phone','address','bill','area','phase','brand','mode','count','device','device2','markup','salesPromotion','dayShare','afa','rebateEnabled','paybackNet','battery249','extras','cccPick','paymentScheduleId','recommendedPlan'];
 const flat=v=>v===''||v==null||v===false?null:v;
 export const sameQuote=(a,b)=>WORTH.every(k=>k==='rebateEnabled'||k==='paybackNet'?(a.input[k]!==false)===(b.input[k]!==false):Object.is(flat(a.input[k]),flat(b.input[k])))&&JSON.stringify([...(a.input.plans||[])].sort())===JSON.stringify([...(b.input.plans||[])].sort())&&JSON.stringify((a.plans||[]).map(p=>p.original))===JSON.stringify((b.plans||[]).map(p=>p.original));
 
@@ -116,11 +116,20 @@ const overCcc=(phase,powers)=>powers.reduce((a,b)=>a+(b||0),0)>(phase===1?5:15);
 export async function cccFor(phase,plans){const on=plans.map(p=>overCcc(phase,p.powers));return on.some(Boolean)?{sen:await cccFee(),on}:null}
 export const cccOf=(result,i)=>result.table?.ccc?.on?.[i]?result.table.ccc:null;
 export const cccText=(sen,lang=page())=>{const v=Number.isFinite(sen)?rm(sen).replace('RM ','RM'):'';return pick(lang,`另加 CCC 申请费${v?' '+v:''}，要等 TNB 批准`,`CCC application fee${v?' of '+v:''} is extra, subject to TNB approval`,`Yuran permohonan CCC${v?' '+v:''} dikenakan berasingan, tertakluk pada kelulusan TNB`)};
+// "No CCC": the smaller inverter is really applied for and installed. Say what that costs at noon; the savings in the quotation do not have it taken off.
+export const smallOf=(result,i)=>{const v=result.table?.small;return v&&(v.plans===undefined||v.plans.includes(i))?v:null};
+export const smallText=(v,lang=page())=>{const less=v.loss>=1?Math.round(v.loss):0;return pick(lang,
+ `配 ${v.kw}kW 逆变器，不用申请 CCC`+(less?`。中午发电受 ${v.kw}kW 限制，每月约少省 RM${less}，节省数字还没扣`:''),
+ `${v.kw} kW inverter, no CCC application needed`+(less?`. Output is held at ${v.kw} kW around noon, about RM${less} less saved a month; the savings shown do not have this taken off`:''),
+ `Inverter ${v.kw} kW, permohonan CCC tidak diperlukan`+(less?`. Penjanaan tengah hari dihadkan pada ${v.kw} kW, penjimatan kurang kira-kira RM${less} sebulan; belum ditolak daripada angka penjimatan`:''))};
 export function cccNote(result,lang=page(),ticked=result.input.plans){
- const c=result.table?.ccc,use=(ticked||[]).filter(i=>c?.on?.[i]);if(!use.length)return'';
- const names=use.map(i=>planName(i,lang));
- return cccText(c.sen,lang)+(use.length<ticked.length?pick(lang,`（只限${names.join('、')}）`,` (${names.join(', ')} only)`,` (${names.join(', ')} sahaja)`):'');
+ const c=result.table?.ccc,plans=ticked||[],only=use=>use.length<plans.length?pick(lang,`（只限${use.map(i=>planName(i,lang)).join('、')}）`,` (${use.map(i=>planName(i,lang)).join(', ')} only)`,` (${use.map(i=>planName(i,lang)).join(', ')} sahaja)`):'';
+ const big=plans.filter(i=>c?.on?.[i]),low=plans.filter(i=>smallOf(result,i));
+ return[big.length?cccText(c.sen,lang)+only(big):'',low.length?smallText(result.table.small,lang)+only(low):''].filter(Boolean).join(pick(lang,'。','. ','. '));
 }
+// One way to write the panels everywhere: the total, how many are paid for and how many are free, and the size, which counts them all.
+export const panelCount=(q,lang=page())=>{const p=q.panelPromotion;return p?.free?pick(lang,`共 ${q.count} 片（付 ${p.paid} + 送 ${p.free}）`,`${q.count} panels in total (${p.paid} paid + ${p.free} free)`,`${q.count} panel semuanya (${p.paid} bayar + ${p.free} percuma)`):pick(lang,`${q.count} 片`,`${q.count} panels`,`${q.count} panel`)};
+export const panelText=(q,lang=page())=>(panelCount(q,lang)+' · '+q.kwp.toFixed(2)+' kWp').replace('） ·','）·');
 
 // ---- inverter limit, the company's rule: panels up to twice the inverter's kW, whole panels only
 const PANEL=.655;
@@ -130,6 +139,7 @@ export const limitWord=p=>t(`最多 ${limitOf([p])} 片`,`up to ${limitOf([p])} 
 // Share of the daily output per kWp in each hour from 08:00 to 20:00, in percent, for each sun-hour area.
 const SHAPE={3:[3,11,24,49,72,51,32,25,15,12,5,1],3.2:[3,13,26,51,75,53,34,27,17,14,6,1],3.3:[4,14,27,52,75,55,35,29,18,13,7,1],3.5:[5,16,29,54,77,57,37,31,20,15,8,1],3.7:[6,18,31,57,77,60,40,33,22,16,9,1]};
 const shape=sun=>{const k=Object.keys(SHAPE).map(Number).sort((a,b)=>Math.abs(a-sun)-Math.abs(b-sun))[0];return SHAPE[k]};
+export const output=result=>shape(result.sun).map(v=>v/100*result.kwp);
 export function peak(result,powers){const made=result.kwp*Math.max(...shape(result.sun))/100,cap=powers.reduce((a,b)=>a+b,0);return{made,cap,out:Math.min(made,cap)}}
 // A day from 08:00, the same way as the company calculator: solar serves the house first, the rest charges the battery.
 export function hours(result,i,powers){

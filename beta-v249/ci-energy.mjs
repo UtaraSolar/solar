@@ -21,4 +21,9 @@ export function energy({kwp,sun,work,off,days,cap=0,ch=Infinity,dis=ch,ac=Infini
  const use=sum(work)*days+off*24*od,full=use>0&&served+rest>use-1e-6,h=full||probe<1e-9?24:10;
  const self=full?use:served+(od?Math.min(rest/od,h*off)*od:0),total=sum(gen)*30-lost;
  return{gen,direct:sum(gen.map((g,i)=>Math.min(g,work[i]))),battery:days?Math.max(0,served/days-sum(gen.map((g,i)=>Math.min(g,work[i],ac)))):0,self,total,spill:full?0:ex}}
+// 图用：连续营业几天以后的那一天，每小时直接用掉多少、电池供多少（跟 dayRun 同一个算法），剩下的才是跟 TNB 买
+export function openDay({gen,work,days,cap=0,ch=Infinity,dis=ch,ac=Infinity,pv=Infinity}){
+ let soc=0,direct=[],battery=[];
+ for(let k=0;k<Math.max(1,days);k++){direct=[];battery=[];for(let i=0;i<24;i++){const g=Math.min(gen[i],pv),l=work[i],d=Math.min(g,l,ac);soc+=Math.min(g-d,ch,cap-soc);const q=Math.min(l-d,soc,dis,ac-d);soc-=q;direct.push(d);battery.push(q)}}
+ return{direct,battery}}
 export const full=(kwh,sun)=>Math.max(1,Math.floor(kwh/(sun*30*WATT/1000)+EPS)); // 公司的建议片数：一个月发的电等于用的电

@@ -390,6 +390,33 @@ Q .q5-eight :is(th,td){padding:7px 0!important;border:0!important;border-top:1px
 Q .q5-eight tr:first-child :is(th,td){border-top:0!important;color:var(--q-sub)!important}
 Q .q5-eight th:first-child{text-align:left!important;color:var(--q-sub)!important;white-space:normal}
 Q .q5-eight :is(th,td)+:is(th,td){padding-left:12px!important}
+Q :is(.q5-ask,.q5-old){display:grid;gap:10px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--q-line);border-radius:14px;background:var(--q-card);color:var(--q-text)}
+Q .q5-ask>strong{font-size:16px;color:var(--q-text)}
+Q .q5-asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+Q .q5-asks>button{display:grid;gap:2px;align-content:center;min-height:56px!important;padding:8px 12px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:var(--q-field)!important;color:var(--q-text)!important;text-align:left;cursor:pointer;transition:transform .12s,background .2s}
+Q .q5-asks>button:active{transform:scale(.97)}
+Q .q5-asks>button b{font-size:15px;line-height:1.3;color:inherit}
+Q .q5-asks>button span{font-size:13px;line-height:1.35;font-weight:500;color:var(--q-sub)}
+Q .q5-asks>button[aria-pressed=true]{background:var(--q-gold)!important;border-color:var(--q-gold)!important;color:#1c1508!important}
+Q .q5-asks>button[aria-pressed=true] span{color:#1c1508}
+Q .q5-asks>button[data-k=both][aria-pressed=true]{background:var(--q-field)!important;color:var(--q-gold)!important}
+Q .q5-asks>button[data-k=both][aria-pressed=true] span{color:var(--q-sub)}
+Q .q5-both[hidden]{display:none!important}
+Q .q5-both{display:grid;gap:8px;max-width:640px}
+Q .q5-both table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;color:var(--q-text)}
+Q .q5-both :is(th,td){padding:8px 0!important;border:0!important;border-top:1px solid var(--q-line)!important;background:none!important;text-align:right!important;font-weight:500;color:inherit!important}
+Q .q5-both :is(th,td)+:is(th,td){padding-left:14px!important;white-space:nowrap}
+Q .q5-both th:first-child{text-align:left!important;color:var(--q-sub)!important}
+Q .q5-both tr:first-child :is(th,td){border-top:0!important;color:var(--q-sub)!important}
+Q .q5-both .plan th{padding-top:14px!important;font-weight:700;color:var(--q-text)!important}
+Q .q5-both .sum :is(th,td){font-weight:700;color:var(--q-gold)!important}
+Q .q5-both p{margin:0;font-size:14px;color:var(--q-sub)}
+Q .q5-old{border-color:var(--q-gold);grid-template-columns:minmax(0,1fr) auto;align-items:center}
+Q .q5-again{justify-self:start;width:auto!important;min-height:44px!important;margin-top:8px!important;padding:8px 14px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:none!important;color:var(--q-gold)!important;font-size:14px!important;cursor:pointer}
+Q .q5-old>p{margin:0;font-size:15px;line-height:1.5;color:var(--q-text)}
+Q .q5-old>button{min-height:44px!important;padding:8px 16px!important;border:0!important;border-radius:10px!important;background:var(--q-gold)!important;color:#1c1508!important;font-size:15px!important;font-weight:700;cursor:pointer}
+Q .plan-card .q5-face>.q5-panels{grid-column:1/-1!important;margin:0!important;font-size:14px!important;color:var(--q-text)!important}
+@media(max-width:700px){Q .q5-asks{grid-template-columns:1fr 1fr}Q .q5-asks>button[data-k=both]{grid-column:1/-1}Q .q5-old{grid-template-columns:1fr}Q .q5-asks>button{min-height:52px!important}}
 Q .q5-eight .sum :is(th,td){font-weight:700;color:var(--q-gold)!important}
 }
 @media print{Q .sale-strip,Q .sales-eye{display:none!important}}

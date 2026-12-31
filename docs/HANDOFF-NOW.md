@@ -4,6 +4,14 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
+## 31 Dec 2026, 14:30: quotation step 1, form guide and commercial battery chart, Beta only
+- Beta is `688e0a3f` (before: `04b1a417`, `6c3aba8f`). Production is unchanged: `352594e4`, version 3.2.0. Wei has not said yes to production for any of the three; when he does, raise the version in the four version files.
+- Step 1 (`step1-patch.py`): one wording for panels everywhere (total, paid, free, kWp); the question about CCC above the plans (`input.cccPick` = no / yes / empty; single phase 12 to 15 panels, three phase DEYE 31 to 36 without a battery); "no CCC" really quotes the smaller inverter and says how much less is saved a month; a saved quotation made with an earlier inverter rule gets a reminder and is never changed. Automatic prices: 728 cases, 3,640 prices, 0 different from production.
+- Form guide (`input-tour.mjs`): five pointers, once on each device (`spower:input-tour`), again from More settings.
+- Commercial "24 hours" chart (`ci3-patch.py`): battery supply has its own colour on the page and in the PDF, on the last of the consecutive working days (`openDay`). Prices and savings untouched.
+- Not to start before Wei has seen step 1: steps 2 to 4 of the plan editing.
+- Not tested: colleague sign-in with a real Google account on the new CCC choice (stand-in only).
+
 ## 31 Dec 2026, 13:35: corrected commercial battery rule live, version 3.2.0
 Production `352594e4` (before: `50ff472b`), Beta `6c3aba8f`. Equal stacks per inverter, ratio 1.6 with batteries, new saving calculation; the service `spower-price-ci-beta` runs one engine for both. Records with batteries but without `plan.run` were made with the first rule: they open unchanged with a red reminder. 134 production and 140 Beta plans equal to an independent calculation.
 **Every production release: raise the version in `release-version.js`, `update-watch.mjs`, `release-notes.json` and `release-data.mjs` together**, otherwise nobody is told (it stood at 3.1.0 from 23 to 31 Dec).

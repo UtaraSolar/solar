@@ -24,7 +24,7 @@ export function migrate(settings,base){
  if(!settings.afaRev){if(settings.afa===.0359)next.afa=base.afa;next.afaRev=249}
  return next;
 }
-const SYSTEM=['bill','area','phase','brand','mode','count','device','markup','salesPromotion','device2'];
+const SYSTEM=['bill','area','phase','brand','mode','count','device','markup','salesPromotion','device2','cccPick'];
 const EVERYTHING=[...SYSTEM,'dayShare','afa','rebateEnabled','paybackNet','battery249','extras'];
 const none=v=>v===''||v==null?null:v,same=(keys,a,b)=>keys.every(k=>Object.is(none(a[k]),none(b[k])));
 export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING,a,b);
@@ -32,11 +32,17 @@ export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING
 // Wei, 31 Dec 2026: an inverter picked automatically is never larger (kW) than the panels (kWp); a chosen one is free. With nothing small
 // enough, the smallest: 5 kW single phase, 8 kW DEYE. The price table breaks this only at 10 to 12 panels, single phase, no battery (8 kW).
 const five=q=>q.device==='auto'&&q.phase===1&&q.count>9&&q.count*655<8000;
+// Panel counts where either inverter is reasonable, so the seller says whether to apply for CCC (Wei, 31 Dec 2026):
+// single phase 12 to 15 panels, 5 or 8 kW, every plan; three phase DEYE 31 to 36 panels, 15 or 20 kW, only the plan without a battery.
+export const choice=q=>q.device!=='auto'||q.device2?null:q.phase===1&&q.count>11&&q.count<16?{no:'mg5',yes:'mg8',kw:[5,8]}:q.phase===3&&q.brand==='DEYE'&&q.count>30&&q.count<37?{no:'deye15',yes:'deye20',kw:[15,20],first:true}:null;
+const chosen=q=>choice(q)?.[q.pick];
+const deviceFor=(q,i)=>{const c=choice(q),d=chosen(q);return d&&(!c.first||i===0)?d:i===0&&five(q)?'mg5':q.device};
 const seen=new Map();
-async function load(query){
- if(!five(query))return fetchPlans(query);
- const [auto,small]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:'mg5'})]);if(auto.rev!==small.rev)throw Error('Price mismatch');
- return {...auto,plans:[small.plans[0],...auto.plans.slice(1)]};
+async function load({pick,...query}){
+ const q={...query,pick},d=chosen(q);if(d&&!choice(q).first)return fetchPlans({...query,device:d});
+ const own=deviceFor(q,0);if(own===query.device)return fetchPlans(query);
+ const [auto,one]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:own})]);if(auto.rev!==one.rev)throw Error('Price mismatch');
+ return {...auto,plans:[one.plans[0],...auto.plans.slice(1)]};
 }
 async function fetchPlans(query){
  const id=JSON.stringify(query),old=seen.get(id);
@@ -87,6 +93,8 @@ async function advise(input,settings,calc,devices){
 }
 async function step(quote,settings){
  const q=quote.query249;delete quote.query249;
+ // A chosen inverter is not traded for one more panel that would need the other one.
+ if(chosen(q)&&!choice({...q,count:quote.count+1}))return null;
  const promo=quote.input.salesPromotion,n=quote.count+1,free=['year-end','year-end-consented'].includes(promo)?Math.min(10,Math.floor(n/11)):0;
  const now=await load(q),then=await load({...q,count:n,free}),most=Math.max(...[0,1,2].map(i=>then.plans[i].standard-now.plans[i].standard));
  return most<0?'cheaper':most<now.panel/4?'near':null;
@@ -96,11 +104,11 @@ async function price(input,settings,calc,devices){
  // Usage, generation and savings follow the same formula as before; prices and inverters are replaced below.
  const quote=calc({...input,version:'v244',device:'auto',markup:0},{...settings,v244Battery:{...battery,batteryPrice:1}});
  if(quote.count>60)throw Error(t('新价目前核对到 60 片。超过 60 片请另外询价。','The new prices cover up to 60 panels. Ask for a separate quotation above that.','Harga baharu meliputi sehingga 60 panel. Minta sebut harga berasingan jika lebih.'));
- const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone};
- const data=await load(query),notes=[];
+ const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone},want={...query,pick:input.cccPick};
+ const data=await load(want),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
  const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),[extra,ccc]=await Promise.all([tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),tools.cccFor(input.phase,powers.map(p=>({powers:p})))]),more=extra.parts;
- const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:i===0&&five(query)?'mg5':query.device,q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
+ const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:deviceFor(want,i),q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
  if(sale){
@@ -121,17 +129,35 @@ async function price(input,settings,calc,devices){
  quote.battery=battery;quote.device=quote.plans[first].device;quote.version=VERSION;quote.algorithmVersion='price-v249';
  quote.input={...input,version:VERSION,sale249:sale};delete quote.panelPromotion.discount;
  quote.settings.v244Battery=undefined;
- Object.defineProperty(quote,'query249',{value:query,configurable:true,enumerable:false});
+ Object.defineProperty(quote,'query249',{value:want,configurable:true,enumerable:false});
  quote.table={v:249,net:input.paybackNet!==false,rev:data.rev,fee:data.fee,ids,ask,flags:data.plans.map(p=>p.flag),notes,extra:extra.through,added:extra.cents,items:extra.items,...(ccc?{ccc}:{})};
+ if(input.cccPick==='no'&&chosen(want)){const c=choice(want);quote.table.small={kw:c.kw[0],loss:clipped(quote,c.kw[0]),...(c.first?{plans:[0]}:{})}}
  return quote;
 }
-// 10 to 12 panels, single phase, no battery: what the 8 kW inverter would cost beside the 5 kW one, with the CCC fee that comes with it.
-export const mayCompare=q=>q.version===VERSION&&!('qty' in(q.table||{}))&&q.input.phase===1&&q.count>9&&q.count<13&&!q.input.device2&&deviceOf(q,0)?.key==='mg5';
-export async function compare8(q){
- const kind=q.input.battery249==='genix'?'genix':'dyness',query={phase:1,brand:'Sungrow',count:q.count,free:q.panelPromotion?.free||0,battery:kind,device:'mg5',zone:isFar(q.input.area)};
- const [a,b,x5,x8,ccc]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:'mg8'}),...[5,8].map(p=>tools.extraFor(q.input,[{powers:[p]}],q.count)),tools.cccFor(1,[{powers:[8]}])]);
- const now=q.plans[0].original,then=now+(b.plans[0].standard-a.plans[0].standard+x8.cents[0]-x5.cents[0])/100,fee=Number.isFinite(ccc?.sen)?ccc.sen/100:null;
- return[{kw:5,price:now,ccc:0,total:now},{kw:8,price:then,ccc:fee,total:fee===null?null:then+fee}];
+// What the smaller inverter leaves unused around noon, in RM a month, at the price surplus electricity is sold for (it would have been surplus).
+// With a battery some of it is still stored, so there it is the most that can be lost.
+export function clipped(q,kw){const u=q.usage||{},c=q.settings,rate=u.bridge!=null?c.atapLow+(c.atapHigh-c.atapLow)*u.bridge:u.tier==='low'?c.atapLow:c.atapHigh;return tools.output(q).reduce((a,g)=>a+Math.max(0,g-kw),0)*30*rate}
+// 10 and 11 panels, single phase, no battery: what the 8 kW inverter would cost beside the 5 kW one, on request.
+export const mayCompare=q=>q.version===VERSION&&!('qty' in(q.table||{}))&&q.input.phase===1&&q.count>9&&q.count<12&&!q.input.device2&&deviceOf(q,0)?.key==='mg5';
+export const askOf=q=>q.version===VERSION&&q.table?.v===249&&!('qty' in q.table)?choice({phase:q.input.phase,brand:q.input.brand,count:q.count,device:q.input.device||'auto',device2:q.input.device2}):null;
+// Both inverters side by side for each plan: price, CCC, total. A discount already agreed stays on both.
+export async function sideBySide(q,plans){
+ const c=askOf(q)||{no:'mg5',yes:'mg8',kw:[5,8]},kind=q.input.battery249==='genix'?'genix':'dyness',query={phase:q.input.phase,brand:q.input.phase===1?'Sungrow':q.input.brand,count:q.count,free:q.panelPromotion?.free||0,battery:kind,zone:isFar(q.input.area)};
+ const use=c.first?[0]:plans,[a,b,xa,xb,ccc]=await Promise.all([c.no,c.yes].map(device=>fetchPlans({...query,device})).concat(c.kw.map(kw=>tools.extraFor(q.input,use.map(()=>({powers:[kw]})),q.count)),tools.cccFor(q.input.phase,[{powers:[c.kw[1]]}])));
+ const fee=Number.isFinite(ccc?.sen)?ccc.sen/100:null;
+ return{kw:c.kw,fee,loss:clipped(q,c.kw[0]),rows:use.map((i,n)=>{const std=[a.plans[i].standard+xa.cents[n],b.plans[i].standard+xb.cents[n]],now=deviceOf(q,i).key===c.yes?1:0,price=std.map(v=>q.plans[i].original+(v-std[now])/100);return{i,price,total:[price[0],fee===null?null:price[1]+fee]}})};
+}
+// The inverter today's rule picks by itself, to notice a saved quotation made with an earlier rule. Same table as the price service.
+export function autoKey(phase,brand,n,b){
+ if(phase===1)return b?(n<=12?'mg5':n<=19?'mg8':'mg10'):(n<=12?'mg5':n<=15?'mg8':'mg10');
+ if(brand==='Sungrow')return n<=(b?24:22)?'mg10tl':'mg15tl';
+ return b?(n<=19?'deye8':n<=29?'deye12':n<=36?'deye15':'deye20'):(n<=18?'deye8':n<=23?'deye12':n<=30?'deye15':'deye20');
+}
+export function oldRule(q){
+ if(q.version!==VERSION||q.table?.v!==249||'qty' in q.table||(q.input.device||'auto')!=='auto'||q.input.device2)return null;
+ const c=askOf(q),d=c&&c[q.input.cccPick];
+ for(const i of q.input.plans){const want=d&&(!c.first||i===0)?d:autoKey(q.input.phase,q.input.brand,q.count,i>0),have=deviceOf(q,i)?.key;if(have&&have!==want)return{i,have,want}}
+ return null;
 }
 
 // Card instalment per month: Hong Leong, 60 months, from the shared rate table. The Beta address may not read that table,
