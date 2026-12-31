@@ -145,6 +145,10 @@ export const forPanel=(words,panel)=>{
  const fix=v=>typeof v==='string'?v.replace(/\b15( ?年|-year| tahun)/g,panel.years+'$1'):Array.isArray(v)?v.map(fix):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
  return fix(words)};
 
+// ---- APsystems micro inverters: one DS3D-H for every four panels, one DS3-H for the last two. Even counts only, never with a battery.
+export const microOf=(n,phase)=>{const four=Math.floor(n/4),two=n%4?1:0;return{brand:'APsystems',model:[four&&`DS3D-H × ${four}`,two&&`DS3-H × ${two}`].filter(Boolean).join(' + '),power:Math.round((four*2+two*.96)*100)/100,phase}};
+export const microWord=()=>t('APsystems 微逆变器（没有电池的方案）','APsystems micro inverters (plan without a battery)','Mikroinverter APsystems (pelan tanpa bateri)');
+
 // ---- inverter limit, the company's rule: panels up to twice the inverter's kW, whole panels only
 const PANEL=.655;
 export const powersOf=d=>String(d?.power??'').split('+').map(Number).filter(v=>v>0);

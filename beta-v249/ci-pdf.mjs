@@ -1,7 +1,7 @@
 // Commercial proposal PDF: the company's own sheet, with two commercial pages (system and saving, quotation) in place of the home ones.
 // Drawn on canvas like the residential file, so the three languages look the same everywhere.
-import {renderNew} from './company-new.mjs?v=9';
-import {PANELS} from './quote-tools.mjs?v=6';
+import {renderNew} from './company-new.mjs?v=10';
+import {PANELS} from './quote-tools.mjs?v=7';
 // The page has already loaded this module; use that same copy, whatever its address, so it is never started twice.
 const {bind}=await import([...document.scripts].find(s=>/\/customer-pdf\.mjs/.test(s.src))?.src||'./customer-pdf.mjs');
 const X={

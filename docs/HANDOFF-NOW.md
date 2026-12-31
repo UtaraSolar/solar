@@ -1,8 +1,15 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 19:45. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 31 Dec 2026, 21:00. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
+
+## 31 Dec 2026, 21:00: micro inverters (home) and low-voltage batteries (commercial), Beta only
+- Beta is `35f3a623` (before: `317ba083`). Production unchanged: `ab658477`, 3.4.0.
+- Home: inverter list has APsystems micro inverters (`input.device = 'micro'`). Only the plan without a battery uses them, the battery plans keep the automatic hybrid. Even panel counts only. One DS3D-H (2 kVA) for four panels, one DS3-H (0.96 kVA) for the last two; 10 years warranty as in the company's quotation (Wei's screenshot). The company calculator does not name the units, so this split is ours; it does not change the price.
+- Commercial: battery choice STACK314, Dyness, GenixGreen on the form (`S.bat`). Low voltage: DEYE three-phase 8 to 20 kW, one or two, ratio 1.6 at most, 1 to 10 batteries. Bringing a home quotation over stays as it was.
+- Patches: `micro-patch.py`, `lvbat-patch.py`. The service `spower-price-ci-panel` was changed for the micro inverters.
+- Asked by Wei, not started: a free calculator (any combination of the price list, no bill). Still missing against the company calculator: more than 4 batteries for homes, Huawei.
 
 ## 31 Dec 2026, 19:45: choice of panel (655W, 740W, 620W), Beta only
 - Wei asked for it in chat for commercial and home. Beta is `317ba083` (before: `47d9f9f8`). Production is unchanged: `ab658477`, 3.4.0. It waits for Wei's yes; then raise the version (3.5.0) in the four version files.

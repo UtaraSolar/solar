@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText,cccOf,cccText,smallOf,smallText,panelText,mayCompare,askOf,sideBySide,oldRule} from './price-ui.mjs?v=261';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText,cccOf,cccText,smallOf,smallText,panelText,mayCompare,askOf,sideBySide,oldRule} from './price-ui.mjs?v=262';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -136,13 +136,13 @@ function result(){
  if(!node.dataset.q5){
   node.dataset.q5='1';
   const sum=el('header','q5-sum'),size=el('div','q5-size'),less=el('button','q5-step','−'),more=el('button','q5-step','+'),count=el('strong'),meta=el('p');
-  less.type=more.type='button';less.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count-1)};more.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count+1)};
+  less.type=more.type='button';less.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count-(node.quoteResult.input.device==='micro'?2:1))};more.onclick=e=>{e.stopPropagation();panels(node.quoteResult.count+(node.quoteResult.input.device==='micro'?2:1))};
   size.append(less,count,more);sum.append(size,meta);node.prepend(sum);
   if('qty' in(q.table||{})||q.version!=='v249')less.hidden=more.hidden=true;
   const detail=fold('detail','q5-detail');const strip=$('.system-strip',node),text=$('.result-heading>div:first-child>p',node);if(strip)detail.append(strip);if(text)detail.append(text);node.append(detail);
  }
  const least=q.input.phase===3&&q.input.brand==='Sungrow'?16:1,[less,count,more]=$('.q5-size',node).children;
- less.disabled=q.count<=least;more.disabled=q.count>=60;less.setAttribute('aria-label',say('少一片','One panel less','Kurang satu panel'));more.setAttribute('aria-label',say('多一片','One panel more','Tambah satu panel'));
+ {const s=q.input.device==='micro'?1:0;less.disabled=q.count-s<=least;more.disabled=q.count+s>=60}less.setAttribute('aria-label',say('少一片','One panel less','Kurang satu panel'));more.setAttribute('aria-label',say('多一片','One panel more','Tambah satu panel'));
  put(count,panelText(q));
  put($('.q5-sum>p',node),[noText(q.input)?say('编号 ','No. ','No. ')+noText(q.input):'',say('每月发电约 ','About ','Kira-kira ')+Math.round(q.monthlyGeneration).toLocaleString('en-MY')+say(' 度',' kWh a month',' kWh sebulan'),q.input.phase===1?say('单相','Single phase','Fasa tunggal'):say('三相','Three phase','Tiga fasa'),{v249:'V24.9',v244:'V24.4',v242:'V24.2',v243:'V24.3',reference:'V23.8'}[q.version],q.table?.better?(q.table.better.kind==='cheaper'?say(`改 ${q.table.better.count} 片反而更便宜`,`${q.table.better.count} panels would cost less`,`${q.table.better.count} panel lebih murah`):say(`改 ${q.table.better.count} 片只多一点点`,`${q.table.better.count} panels cost only a little more`,`${q.table.better.count} panel hanya lebih sedikit`)):q.table?.moved?say(`已多加 1 片，比 ${q.table.moved.from} 片更划算`,`1 panel added: better value than ${q.table.moved.from}`,`Tambah 1 panel: lebih berbaloi daripada ${q.table.moved.from}`):''].filter(Boolean).join(' · '));
  const d=$('.q5-detail>summary',node);put(d.children[0],say('系统细节','System details','Butiran sistem'));put(d.children[1],say(`建议 ${q.suggested.toFixed(1)} 片 · 每天多出 ${q.extra.toFixed(1)} 度`,`Suggested ${q.suggested.toFixed(1)} panels · ${q.extra.toFixed(1)} kWh spare a day`,`Cadangan ${q.suggested.toFixed(1)} panel · lebihan ${q.extra.toFixed(1)} kWh sehari`));
@@ -177,7 +177,7 @@ function plan(card,node,q){
  put(face.querySelector('.q5-panels'),panelText(q));
  const d=deviceOf(q,i),b=q.battery?.brand;put(face.querySelector('.q5-inv'),[`${d.brand} ${d.model.replace(/-EU-SM2|-SG05LP3/g,'')} ${d.power}kW`,i&&b?`${b} ${q.battery.batteryNominal} kWh × ${i}`:''].filter(Boolean).join(' · '));
  const powers=powersOf(d),most=limitOf(powers,q.input.panelW),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
- put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
+ put(lim,(d.key==='micro'?say('DS3D-H 一台接 4 片，DS3-H 一台接 2 片','DS3D-H takes 4 panels, DS3-H takes 2','DS3D-H untuk 4 panel, DS3-H untuk 2'):over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
  const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
  const fee=cccOf(q,i),small=smallOf(q,i),ccc=face.querySelector('.q5-ccc');ccc.hidden=!fee&&!small;put(ccc,fee?cccText(fee.sen):small?smallText(small):'');if(i===0)eight(card,face,q);toShop(card,q,i);
  const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));

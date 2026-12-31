@@ -4,8 +4,8 @@
 // Who may see this edition on the live site: approved sales names from the centre's own name review.
 // The name comes from the signed-in Google account and is confirmed by the server, never typed here.
 
-import {monthly,panelCount,extraNote,noText,backNote, panelOf, forPanel } from './price-ui.mjs?v=261';
-import {renderNew,companyName,words249} from './company-new.mjs?v=9';
+import {monthly,panelCount,extraNote,noText,backNote, panelOf, forPanel } from './price-ui.mjs?v=262';
+import {renderNew,companyName,words249} from './company-new.mjs?v=10';
 const ALLOWED = ['QW'], OPEN = location.hostname.startsWith('workshop-beta.');
 const allowed = () => { if (OPEN) return true; try { if (typeof parent.spowerOwner === 'boolean') return parent.spowerOwner; return ALLOWED.includes(String(parent.spowerApprovedName || '').normalize('NFKC').toUpperCase().replace(/[.\s]/gu, '')); } catch { return false; } };
 const app = document.getElementById('quote-app'), KEY = 'spower.quote.adviser';
@@ -69,7 +69,7 @@ export async function render(result, { star, adviser = {}, name = '', detail = f
   if (!p) throw Error('empty');
   const lead = result.input.paybackNet === false ? p.original : result.table?.net ? p.original - (result.settings.rebateFull ?? result.settings.rebate) : p.final, bill = result.input.bill, kwp = +result.kwp.toFixed(2), promo = result.panelPromotion, cutOf = q => q.original - q.final > 1, netWord = result.input.rebateEnabled && result.settings.rebate > 0 ? T.net : T.deal;
   const store = Math.max(0, ...use.map(q => q.batteries)), dyness = /dyness/i.test(result.battery?.brand), dev = p.device || result.device, kinds = [...new Map(use.map(q => [q.device?.key, q])).values()].filter(q => q.device), split = kinds.length > 1, sungrow = /sungrow/i.test(dev.brand), less = Math.round((1 - p.after / bill) * 100), rec = result.input.recommendedPlan, isRec = q => rec !== null && rec !== '' && rec !== undefined && Number(rec) === q.i;
-  const pics = {}, need = { logo: 'logo.png', home: 'home.webp', a: 'r183.webp', b: 'r93.webp', pv: PV.years === 15 ? 'p-longi.webp' : '..' + PV.image.slice(10), inv: device(dev) && device(dev) + '.webp', bat: /genixgreen/i.test(result.battery?.brand) ? '../catalog/products/genix-box.png' : cell(result.battery) && cell(result.battery) + '.webp' };
+  const pics = {}, need = { logo: 'logo.png', home: 'home.webp', a: 'r183.webp', b: 'r93.webp', pv: PV.years === 15 ? 'p-longi.webp' : '..' + PV.image.slice(10), inv: dev.key === 'micro' ? '../catalog/products/ds3d-machine-v2.png' : device(dev) && device(dev) + '.webp', bat: /genixgreen/i.test(result.battery?.brand) ? '../catalog/products/genix-box.png' : cell(result.battery) && cell(result.battery) + '.webp' };
   if (detail) { need.how = '../company/how.webp'; need.c1 = 'r50.webp'; need.c2 = 'r59.webp'; need.wall = store && dyness ? (sungrow ? 'wall-a.webp' : 'wall-b.webp') : 'r39.webp'; for (const [n] of ROOFS) need[n] = n + '.webp'; }
   await Promise.all(Object.entries(need).filter(([, v]) => v).map(async ([k, v]) => { pics[k] = await load(v); })); await document.fonts?.ready;
   const phone = String(adviser.phone || '').replace(/\D/g, '').replace(/^0/, '60'), nice = '+' + phone.replace(/^(60)(\d{2})(\d{3,4})(\d{4})$/, '$1 $2-$3 $4'), today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), out = [], total = detail ? 7 : 2, basis = T.basis(rm(bill), result.sun, Math.round(result.input.dayShare * 100)) + (extraNote(result, language || lang()) ? ' ' + extraNote(result, language || lang()) : '');
@@ -80,7 +80,7 @@ export async function render(result, { star, adviser = {}, name = '', detail = f
   const foot = (P, n, note, light) => { if (note) P.wrap(note, M, H - 122, IW, 19, light || C.soft, 400, 1.35); P.text('SPOWER SOLAR', M, H - 44, 19, 700, light || C.soft); P.text(`${n} / ${total}`, W - M, H - 44, 19, 500, light || C.soft, 'right'); };
   const inSun = (P, pic, n, x, y, r) => { P.rays(x, y, r + 10, r * .2, 26, C.gold); P.disc(x, y, r, C.cream); const w = r * 1.25 / Math.max(1, n * .72), box = n > 1 ? r * 1.5 / n : w; for (let i = 0; i < n; i++) P.whole(pic, x - box * n / 2 + i * box, y - r * .66, box, r * 1.32); };
   const epp = result.table && monthly(1) !== null ? { zh: ' 分期每月（HLB 60 期）：', en: ' Instalment a month (HLB, 60 months): ', ms: ' Ansuran sebulan (HLB, 60 bulan): ' }[language || lang()] + use.map(q => `${T.plan(q.batteries)} ${cash(Math.round(monthly(q.original)))}`).join('　') : '';
-  const units = Math.min(3, p.batteries || 1), gear = [[pics.pv, 1, T.dev[0], PV.years === 15 ? 'LONGi Hi-MO 9 · 655W' : PV.name + ' · ' + PV.w + 'W', `${panelCount(result, language || lang())}`, T.wPv, T.fact[0]], [pics.inv, 1, T.dev[1], `${dev.brand} ${split ? kinds.map(q => q.device.power).join(' / ') : dev.power}kW`, split ? kinds.map(q => `${q.device.model} · ${q.batteries ? T.dev[2] : T.plan(0)}`).join('　') : dev.model || '', T.w(10), T.fact[1]]];
+  const units = Math.min(3, p.batteries || 1), gear = [[pics.pv, 1, T.dev[0], PV.years === 15 ? 'LONGi Hi-MO 9 · 655W' : PV.name + ' · ' + PV.w + 'W', `${panelCount(result, language || lang())}`, T.wPv, T.fact[0]], [pics.inv, 1, T.dev[1], `${split ? [...new Set(kinds.map(q => q.device.brand))].join(' / ') : dev.brand} ${split ? kinds.map(q => q.device.power).join(' / ') : dev.power}kW`, split ? kinds.map(q => `${q.device.model} · ${q.batteries ? T.dev[2] : T.plan(0)}`).join('　') : dev.model || '', T.w(10), T.fact[1]]];
   if (store) gear.push([pics.bat, units, T.dev[2], `${result.battery.brand} ${result.battery.model || ''}`.trim(), `${T.plan(p.batteries || 1)} · ${result.battery.batteryNominal} kWh`, T.w(10), T.fact[2]]);
 
   const cards = (P, y, room) => {

@@ -1,7 +1,7 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=6';
-export * from './quote-tools.mjs?v=6';
+import * as tools from './quote-tools.mjs?v=7';
+export * from './quote-tools.mjs?v=7';
 import {ask as desk} from '/desk.mjs?v=1';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
@@ -41,10 +41,12 @@ const chosen=q=>choice(q)?.[q.pick];
 const SIZES={1:['mg5','mg8','mg10'],DEYE:['deye8','deye12','deye15','deye20'],Sungrow:['mg10tl','mg15tl']};
 // The same table as for 655W, then never larger than the panels.
 const autoW=(q,i)=>{const list=SIZES[q.phase]||SIZES[q.brand];let k=list.indexOf(autoKey(q.phase,q.brand,like(q),i>0));while(k>0&&Number(list[k].match(/\d+/)[0])>q.count*q.w/1000+1e-9)k--;return list[k]};
-const deviceFor=(q,i)=>{const c=choice(q),d=chosen(q);return d&&(!c.first||i===0)?d:q.w&&q.device==='auto'?autoW(q,i):i===0&&five(q)?'mg5':q.device};
+const deviceFor=(q,i)=>{if(q.device==='micro')return i===0?'micro':q.w?autoW(q,i):'auto';const c=choice(q),d=chosen(q);return d&&(!c.first||i===0)?d:q.w&&q.device==='auto'?autoW(q,i):i===0&&five(q)?'mg5':q.device};
 const seen=new Map();
 async function load({pick,...query}){
  const q={...query,pick},d=chosen(q);
+ // Micro inverters only stand in the plan without a battery; the other plans keep the automatic inverter.
+ if(q.device==='micro'){const [one,rest]=await Promise.all([fetchPlans(query),load({...query,device:'auto'})]);if(one.rev!==rest.rev)throw Error('Price mismatch');return{...rest,plans:[one.plans[0],...rest.plans.slice(1)]}}
  if(q.w){const use=[0,1,2,3,4].map(i=>deviceFor(q,i)),keys=[...new Set(use)],all=await Promise.all(keys.map(device=>fetchPlans({...query,device})));if(all.some(x=>x.rev!==all[0].rev))throw Error('Price mismatch');return{...all[0],plans:use.map((d,i)=>all[keys.indexOf(d)].plans[i])}}
  if(d&&!choice(q).first)return fetchPlans({...query,device:d});
  const own=deviceFor(q,0);if(own===query.device)return fetchPlans(query);
@@ -57,7 +59,7 @@ async function fetchPlans(query){
  let last;
  for(let i=0;i<3;i++){
   try{
-   const r=await desk(query.w?'ci':'price',query.w?'home-plans':'plans',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));
+   const r=await desk(query.w||query.device==='micro'?'ci':'price',query.w||query.device==='micro'?'home-plans':'plans',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));
    if(r.ok){const data=await r.json();seen.set(id,{at:Date.now(),data});return data}
    last=r.status;if(r.status===400)break;
   }catch{last=0}
@@ -84,6 +86,7 @@ export async function calculate(input,settings,calc,devices){
 }
 async function advise(input,settings,calc,devices){
  const quote=await price(input,settings,calc,devices);
+ if(input.device==='micro')return quote;
  if(quote.count>=60)return quote;
  const one=await step(quote,settings);if(!one)return quote;
  const next=await price({...input,mode:'manual',count:quote.count+1},settings,calc,devices),a=quote.plans[0];
@@ -111,10 +114,15 @@ async function price(input,settings,calc,devices){
  // Usage, generation and savings follow the same formula as before; prices and inverters are replaced below.
  const quote=calc({...input,version:'v244',device:'auto',markup:0},{...settings,v244Battery:{...battery,batteryPrice:1}});
  if(quote.count>60)throw Error(t('新价目前核对到 60 片。超过 60 片请另外询价。','The new prices cover up to 60 panels. Ask for a separate quotation above that.','Harga baharu meliputi sehingga 60 panel. Minta sebut harga berasingan jika lebih.'));
- const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone,...(tools.otherPanel(input.panelW)?{w:tools.otherPanel(input.panelW)}:{})},want={...query,pick:input.cccPick};
+ const micro=input.device==='micro',kit=micro?{...devices,micro:tools.microOf(quote.count,input.phase)}:devices;
+ if(micro&&quote.count%2){
+  if(input.mode==='manual')throw Error(t('微逆变器只能配双数的板，请加一片或减一片。','Micro inverters need an even number of panels. Add or remove one.','Mikroinverter perlukan bilangan panel genap. Tambah atau kurangkan satu.'));
+  const even=await price({...input,mode:'manual',count:quote.count-1},settings,calc,devices);even.input={...even.input,mode:input.mode,count:input.count};even.suggested=quote.suggested;return even;
+ }
+ const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2&&!micro?{device2:input.device2}:{}),zone,...(tools.otherPanel(input.panelW)?{w:tools.otherPanel(input.panelW)}:{})},want={...query,pick:input.cccPick};
  const data=await load(want),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
- const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),[extra,ccc]=await Promise.all([tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),tools.cccFor(input.phase,powers.map(p=>({powers:p})))]),more=extra.parts;
+ const powers=data.plans.map(p=>[kit[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),[extra,ccc]=await Promise.all([tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),tools.cccFor(input.phase,powers.map(p=>({powers:p})))]),more=extra.parts;
  const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:deviceFor(want,i),q:p.batteries,...(query.device2?{d2:query.device2}:{}),...(query.w?{w:query.w}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
@@ -125,7 +133,7 @@ async function price(input,settings,calc,devices){
  }
  const markup=input.markup||0,second=query.device2?devices[query.device2]:null;
  quote.plans=quote.plans.map((plan,i)=>{
-  const row=data.plans[i],spec=devices[row.device];
+  const row=data.plans[i],spec=kit[row.device];
   if(row.batteries!==i||!spec||spec.phase!==input.phase||!Number.isSafeInteger(row.standard)||row.standard<=0)throw Error('Price mismatch');
   const original=sale&&sale.id===ids[i]?(sale.amount+extra.through[i])/100:row.standard/100+markup+extra.cents[i]/100,final=Math.max(0,original-settings.rebate);
   return {...plan,original,final,device:second?{...spec,cost:undefined,key:row.device+'+'+query.device2,brand:spec.brand===second.brand?spec.brand:spec.brand+' + '+second.brand,power:spec.power+'+'+second.power,model:spec.model+' + '+second.model}:{key:row.device,...spec,cost:undefined},payback:plan.available&&plan.annual>0?backBase(input,original,settings)/plan.annual:null};
@@ -183,8 +191,8 @@ export function mixed(result,indexes,lang=page()){
  if(!kinds.length)return result.device;
  if(kinds.length===1)return plans[0].device;
  const word=p=>p.batteries?pick(lang,'有电池','with battery','dengan bateri'):pick(lang,'无电池','no battery','tanpa bateri');
- const uses=kinds.map(k=>plans.find(p=>p.device.key===k)),wrap=(m,w)=>lang==='zh'?`${m}（${w}）`:`${m} (${w})`;
- return {...uses[0].device,key:'mixed',power:uses.map(p=>p.device.power).join(' / '),model:uses.map(p=>wrap(p.device.model,word(p))).join(' / ')};
+ const uses=kinds.map(k=>plans.find(p=>p.device.key===k)),brands=[...new Set(uses.map(p=>p.device.brand))],wrap=(m,w)=>lang==='zh'?`${m}（${w}）`:`${m} (${w})`;
+ return {...uses[0].device,brand:brands.join(' / '),key:'mixed',power:uses.map(p=>p.device.power).join(' / '),model:uses.map(p=>wrap(p.device.model,word(p))).join(' / ')};
 }
 export const several=(result,indexes)=>mixed(result,indexes)?.key==='mixed';
 export const deviceOf=(result,i)=>result.plans[i]?.device||result.device;
@@ -333,6 +341,7 @@ export function pdf(root,result,en){
   if(item){item.querySelector('img').src=panel.image;item.querySelector('h3').textContent=panel.name}
   if(cover){cover.querySelector('h3').textContent=panel.brand+' Solar Panel';const p=cover.querySelectorAll('p');p[0].textContent=en?`${panel.years}-year product · 30-year performance`:`${panel.years}年产品保固 · 30年性能保固`;p[1].textContent=en?`About ${panel.keep} power left after 30 years`:`30年后约剩 ${panel.keep} 功率`}
  }
+ if(result.device?.key==='micro'){const i=root.querySelectorAll('.quote-products article')[1]?.querySelector('img');if(i)i.src='/quotation/catalog/products/ds3d-machine-v2.png'}
  if(result.battery?.brand!=='GenixGreen')return;
  const product=root.querySelectorAll('.quote-products article')[2],warranty=root.querySelectorAll('.quote-warranty article')[2];
  if(product){

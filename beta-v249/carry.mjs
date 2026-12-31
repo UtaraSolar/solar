@@ -40,7 +40,7 @@ function planFor(tool,doc,d){
  if(find(doc,'paymentAgreedDate'))set.push(['paymentAgreedDate',String(d.paymentAgreedDate||'')]);
  const pick=(name,...tokens)=>{const value=option(find(doc,name),...tokens);value?add(name,value):missing.push(LABELS[name]())};
  pick('panelModelPicker',d.watt===740?'Trina':'LONGi',d.watt+'W');add('panelQty',d.panels);
- pick('inverterModelPicker',d.inverter.brand,d.inverter.model);add('inverterQty',1);
+ const micro=d.inverter.brand==='APsystems'&&/^(DS3D?-H) × (\d+)$/.exec(d.inverter.model);pick('inverterModelPicker',d.inverter.brand,micro?micro[1]:d.inverter.model);if(micro||d.inverter.brand!=='APsystems')add('inverterQty',micro?micro[2]:1);
  if(d.battery){pick('batteryModelPicker',d.battery.model);add('batteryQty',d.batteries)}else add('batteryModelPicker','none');
  return {set,missing};
 }

@@ -2,15 +2,20 @@
 // Company figures arrive only for a signed-in name, stay on the screen, and never enter a record, a PDF or the copied text.
 import * as E from './ci-energy.mjs?v=4';
 import {ask} from '/desk.mjs?v=1';
-import {nextNo,nextRev,noText,PANELS,otherPanel} from './quote-tools.mjs?v=6';
+import {nextNo,nextRev,noText,PANELS,otherPanel} from './quote-tools.mjs?v=7';
 const root=document.documentElement,lang=()=>root.lang==='ms'?'ms':root.lang.startsWith('en')?'en':'zh',t=(zh,en,ms)=>({zh,en,ms})[lang()];
 const rm=(x,d=0)=>'RM'+Number(x).toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d}),f=(x,d=0)=>Number(x).toLocaleString('en-MY',{maximumFractionDigits:d});
 const AREAS=[['Kedah, Perlis',3.7],['Penang, Kuantan, Terengganu, Kelantan',3.5],['Ipoh, Pahang, Melaka',3.3],['KL, Selangor',3.2],['Johor',3]];
-const BLANK={type:'commercial',bill:8000,area:0,open:9,close:18,wk:6,share:5,name:'',phone:'',address:'',pdf:'',kwh:'',tariff:.51,rate:0,roof:'',batteries:0,council:2500,years:'',count:null,discount:0,carry:null,mine:0,md:'',mdMode:'real',mdList:[],mdWay:'',who:'',fees:'yes',panel:''};
+const BLANK={type:'commercial',bill:8000,area:0,open:9,close:18,wk:6,share:5,name:'',phone:'',address:'',pdf:'',kwh:'',tariff:.51,rate:0,roof:'',batteries:0,council:2500,years:'',count:null,discount:0,carry:null,mine:0,md:'',mdMode:'real',mdList:[],mdWay:'',who:'',fees:'yes',panel:'',bat:'hv'};
 // Equipment brought over from a home quotation: {on,ok,count,d:[inverter keys],b:battery kind,n:batteries,from,notes}. While it is on, the
 // commercial price uses this inverter and battery as they are; ok means the seller has confirmed the hours, days and tariff.
 const HELD={dyness:['Dyness','PowerBrick Plus',16.076],genix:['GenixGreen','ES-BOX12 MAX+',16.08]};
 const held=(s=S)=>s.carry?.on?s.carry:null;
+// Low-voltage batteries chosen here (not brought over): DEYE three-phase hybrids of 8, 12, 15 and 20 kW, one or two of them, never larger
+// than the panels and at most 1.6 kWp for each kW. The smallest total that fits, one inverter before two.
+const lvOf=(s=S)=>!held(s)&&(s.bat==='dyness'||s.bat==='genix')&&n(s.batteries,0)>0?s.bat:null,DEYES=[8,12,15,20];
+const SETS=[...DEYES.map(k=>[k]),...DEYES.flatMap((a,i)=>DEYES.slice(i).map(b=>[a,b]))].map(v=>({kw:v.reduce((a,b)=>a+b,0),d:v.map(k=>'deye'+k)})).sort((a,b)=>a.kw-b.kw||a.d.length-b.d.length);
+const lvSet=(kwp,cap=Infinity)=>SETS.find(x=>x.kw<=kwp+1e-9&&x.kw<=cap+1e-9&&kwp/x.kw<=1.6+1e-9);
 // 740 or 620 when another panel is chosen; the usual 655 sends nothing.
 const wOf=()=>otherPanel(S.panel),panelName=p=>{const v=PANELS[p?.w||655];return v.brand+' '+v.w+'W'};
 export const batName=p=>p.carry?HELD[p.carry.b].slice(0,2).join(' '):'STACK314';
@@ -33,7 +38,8 @@ const signed=()=>{try{return window!==top&&!!parent.spowerApprovedName&&!parent.
 const box=()=>LIST+(window.spowerQuoteOwner?':m:'+window.spowerQuoteOwner:''),records=()=>{try{const v=JSON.parse(localStorage.getItem(box())||'[]');return Array.isArray(v)?v:[]}catch{return[]}},keep=v=>{try{localStorage.setItem(box(),JSON.stringify(v.slice(0,300)));return true}catch{return false}};
 const n=(v,d,a=0,b=1e9)=>{const x=parseFloat(v);return Number.isFinite(x)?Math.min(b,Math.max(a,x)):d};
 export function facts(s){const bill=n(s.bill,0),tariff=n(s.tariff,.51,.05,5);return{bill,tariff,kwh:n(s.kwh,0)>0?n(s.kwh,0):bill/tariff,rate:s.mdWay==='selco'?0:n(s.rate,0,0,5),sun:AREAS[s.area][1],days:Math.round(s.wk*30/7),open:+s.open,close:+s.close,share:s.share/100,batteries:held(s)?held(s).n:Math.round(n(s.batteries,0,0,45)),council:s.fees==='no'?0:n(s.council,0,0,1e6),...(n(s.md,0)>=.1?{md:n(s.md,0,.1,1e6)}:{})}}
-const WHY={inverter:()=>t('这个片数没有刚好的逆变器，请加一片或减一片。','No inverter fits this panel count. Add or remove one panel.','Tiada inverter yang sesuai. Tambah atau kurangkan satu panel.'),
+const WHY={lv:()=>{const u=(wOf()||655)/1000,lo=Math.ceil(8/u-1e-9),hi=Math.floor(64/u+1e-9);return t(`低压电池配 DEYE 8 到 40 kW，大约 ${lo} 到 ${hi} 片。更大请选 STACK314。`,`Low-voltage batteries go with DEYE 8 to 40 kW, about ${lo} to ${hi} panels. Choose STACK314 for larger systems.`,`Bateri voltan rendah digunakan dengan DEYE 8 hingga 40 kW, kira-kira ${lo} hingga ${hi} panel. Pilih STACK314 untuk sistem lebih besar.`)},
+inverter:()=>t('这个片数没有刚好的逆变器，请加一片或减一片。','No inverter fits this panel count. Add or remove one panel.','Tiada inverter yang sesuai. Tambah atau kurangkan satu panel.'),
 hybrid:()=>t('有电池时只配一台混合逆变器，大约 31 到 305 片。这个片数请工程部配。','With batteries only one hybrid inverter is used, about 31 to 305 panels. Ask engineering for this size.','Dengan bateri, hanya satu inverter hibrid digunakan, kira-kira 31 hingga 305 panel. Rujuk jurutera untuk saiz ini.'),
 // Batteries stand in equal stacks; say how many to add or take away, from the counts the server found to work.
 stack:p=>{const n=facts(S).batteries,near=p?.near||[],w=near.map(m=>m<n?t(`减 ${n-m} 粒（共 ${m} 粒）`,`remove ${n-m} (${m} in total)`,`kurangkan ${n-m} (jumlah ${m})`):t(`加 ${m-n} 粒（共 ${m} 粒）`,`add ${m-n} (${m} in total)`,`tambah ${m-n} (jumlah ${m})`));
@@ -72,6 +78,7 @@ function frame(){
 <label>${t('每月电费','Monthly bill','Bil bulanan')}<span class="money">RM<input data-k="bill" class="n" ${NUM} min="100" value="${text(S.bill)}"></span></label>
 <div id="md" class="l"><label><span id="mdT"></span><span class="unit"><input data-k="md" class="n" ${NUM} min="0" step="0.01" value="${text(S.md)}" placeholder="${t('例如：','e.g. ','cth. ')}60">kW</span></label><span id="mdH" style="font-weight:500"></span><div>${radio('mdMode',[['real',t('实际检测的 MD','Recorded MD','MD direkodkan')],['new',t('新店，用申请的 MD','New shop, declared MD','Kedai baharu, MD dipohon')]])}</div><details id="d-md"><summary>${t('填 12 个月，自动平均','Enter 12 months, averaged for you','Isi 12 bulan, purata automatik')}<span id="mdN"></span></summary><div><div class="months">${Array.from({length:12},(_,i)=>`<input data-m="${i}" class="n" ${NUM} min="0" step="0.01" aria-label="${t(`第 ${i+1} 个月的 MD`,`MD, month ${i+1}`,`MD, bulan ${i+1}`)}" placeholder="${i+1}" value="${text(S.mdList?.[i]??'')}">`).join('')}</div></div></details></div>
 <div class="l">${t('太阳板','Solar panel','Panel solar')}${radio('panel',[['','LONGi 655W'],['740','Trina 740W'],['620','LONGi 620W']])}</div>
+<div class="l" id="bat">${t('电池','Battery','Bateri')}${radio('bat',[['hv','STACK314'],['dyness','Dyness'],['genix','GenixGreen']])}<label><span class="unit"><input data-k="batteries" class="n" ${NUM} min="0" max="45" step="1" value="${text(S.batteries)}" aria-label="${t('电池几粒','Number of batteries','Bilangan bateri')}">${t('粒','units','unit')}</span></label><span id="batH" style="font-weight:500"></span></div>
 <label>${t('地区','Area','Kawasan')}<select data-k="area">${AREAS.map(([w],i)=>opt(i,lang()==='zh'?w.replace(/, /g,'、'):w,i===+S.area)).join('')}</select></label>
 <div class="two"><label>${t('开门','Opens','Buka')}<select data-k="open">${hours(S.open)}</select></label><label>${t('关门','Closes','Tutup')}<select data-k="close">${hours(S.close)}</select></label></div>
 <div class="l">${t('每周开几天','Days open a week','Hari buka seminggu')}${radio('wk',[5,6,7].map(d=>[d,t(d+' 天',d+' days',d+' hari')]))}</div>
@@ -79,7 +86,7 @@ function frame(){
 <div id="who" class="l">${t('报价开给谁','Quoted to','Sebut harga kepada')}${radio('who',[['person',t('个人（IC）','Person (IC)','Individu (IC)')],['firm',t('公司（SSM）','Company (SSM)','Syarikat (SSM)')]])}<span style="font-weight:500">${t('用 IC 的个人名字不加 SST。有 SSM 的都加，Enterprise 和 Sdn Bhd 一样。','No SST for a personal name with an IC. SST is added for anything registered with SSM, Enterprise or Sdn Bhd.','Tiada SST untuk nama individu dengan IC. SST ditambah untuk semua yang berdaftar dengan SSM, Enterprise atau Sdn Bhd.')}</span></div>
 <div id="fees" class="l">${t('Council 和 Bomba 费','Council and Bomba fees','Yuran Council dan Bomba')}${radio('fees',[['yes',t('加进去','Include','Masukkan')],['no',t('不加','Leave out','Tidak perlu')]])}<label id="feeA"><span class="unit">RM<input data-k="council" class="n" ${NUM} min="0" value="${text(S.council)}" aria-label="${t('Council 和 Bomba 费','Council and Bomba fees','Yuran Council dan Bomba')}"></span></label></div>
 <details id="d-who"><summary>${t('顾客资料','Customer','Pelanggan')}<span id="whoV"></span></summary><div>${inp('name',t('公司或顾客名','Company or customer','Syarikat atau pelanggan'),`placeholder="${t('例如：','e.g. ','cth. ')}ABC Trading Sdn Bhd" autocomplete="off"`)}${inp('phone',t('电话号码','Phone','Telefon'),'inputmode="tel" placeholder="012-345 6789" autocomplete="off"')}${inp('address',t('安装地址（可留空）','Installation address (optional)','Alamat pemasangan (pilihan)'),'autocomplete="off"')}<div class="l">${t('种类','Type','Jenis')}${radio('type',[['commercial',t('商业','Commercial','Komersial')],['industrial',t('工业','Industrial','Industri')]])}</div></div></details>
-<details id="d-more"><summary>${t('更多设置','More settings','Tetapan lain')}<span id="moreV"></span></summary><div><div class="two">${inp('kwh',t('电单上的 kWh','kWh on the bill','kWh pada bil'),NUM+` placeholder="${t('有就填，更准','More accurate','Lebih tepat')}"`)}${inp('tariff',t('电价 RM/kWh','Tariff RM/kWh','Tarif RM/kWh'),NUM+' step="0.001"')}</div><div class="two">${inp('rate',t('卖回 TNB RM/kWh','Export RM/kWh','Eksport RM/kWh'),NUM+' step="0.001"')}${inp('roof',t('屋顶最多几片','Most panels on roof','Had panel bumbung'),NUM+` placeholder="${t('不限','No limit','Tiada had')}"`)}</div><div class="two">${inp('batteries',t('高压电池（粒）','HV batteries (units)','Bateri HV (unit)'),NUM+' min="0" max="45"')}</div><p class="s">${t('电池用 Dyness STACK314，每粒 16 kWh，最少 4 粒，每组粒数要一样。','Batteries are Dyness STACK314, 16 kWh each, at least 4, in equal stacks.','Bateri Dyness STACK314, 16 kWh seunit, minimum 4, dalam kumpulan yang sama banyak.')}</p></div></details></section>
+<details id="d-more"><summary>${t('更多设置','More settings','Tetapan lain')}<span id="moreV"></span></summary><div><div class="two">${inp('kwh',t('电单上的 kWh','kWh on the bill','kWh pada bil'),NUM+` placeholder="${t('有就填，更准','More accurate','Lebih tepat')}"`)}${inp('tariff',t('电价 RM/kWh','Tariff RM/kWh','Tarif RM/kWh'),NUM+' step="0.001"')}</div><div class="two">${inp('rate',t('卖回 TNB RM/kWh','Export RM/kWh','Eksport RM/kWh'),NUM+' step="0.001"')}${inp('roof',t('屋顶最多几片','Most panels on roof','Had panel bumbung'),NUM+` placeholder="${t('不限','No limit','Tiada had')}"`)}</div></div></details></section>
 <div id="out"><div id="old" hidden><span class="s"></span><button type="button" data-a="fresh">${t('用最新价钱重算','Recalculate with new prices','Kira semula harga terkini')}</button></div><section id="carry" class="card" hidden><div class="top"><h2>${t('从住家报价带过来','Brought over from the home quotation','Dibawa dari sebut harga kediaman')}</h2><button type="button" data-a="drop">${t('清掉','Clear','Kosongkan')}</button></div><p id="carryV"></p><div id="carryP" class="seg" role="group" hidden></div><div class="seg" role="group"><button type="button" data-a="held">${t('用带过来的设备','Keep this equipment','Guna peralatan ini')}</button><button type="button" data-a="auto">${t('自动配','Choose automatically','Pilih automatik')}</button></div><ul id="carryN" class="s"></ul><div id="carryU" hidden><button type="button" data-a="undo">${t('拿回刚才填的商业资料','Bring back my commercial details','Pulihkan maklumat komersial tadi')}</button></div><div id="carryC"><p id="carryW"></p><div class="acts"><button type="button" class="main" data-a="sure">${t('没错，用这个','Correct, use this','Betul, guna ini')}</button><button type="button" data-a="mend">${t('去改','Change','Ubah')}</button></div></div></section><div id="cards" class="fresh"></div><p id="msg" role="status" hidden></p><p id="warn" role="status" hidden></p><div id="mdB" hidden><p id="mdW" role="status"></p><div id="mdC" hidden></div></div>
 <section class="card fresh" id="hero"><div id="step"><button type="button" data-a="less" aria-label="${t('少一片','One panel less','Kurang satu panel')}">−</button><input data-k="count" class="n" ${NUM} min="1" max="1500" aria-label="${t('板数','Panels','Bilangan panel')}"><button type="button" data-a="more" aria-label="${t('多一片','One panel more','Tambah satu panel')}">+</button><span id="size" class="s n"></span></div>
 <div id="big" class="n">${[['total',t('总价','Total price','Jumlah harga')],['saving',t('每月省','Saved a month','Jimat sebulan'),'go'],['after',t('电费变成','Bill becomes','Bil menjadi')],['payback',t('回本','Payback','Balik modal')]].map(([k,w,c])=>`<div><span class="s">${w}</span><b data-v="${k}" class="${c||''}"></b></div>`).join('')}</div>
@@ -96,7 +103,7 @@ function wire(){
   // Twelve months give the average; fewer are not enough to go by.
   if(x.dataset.m){S.mdList=$$('[data-m]').map(i=>i.value);S.mine=1;const v=S.mdList.map(Number),full=v.length===12&&S.mdList.every(i=>i!=='')&&v.every(i=>i>0);if(full){S.md=String(Math.round(v.reduce((a,b)=>a+b,0)/12*100)/100);$('[data-k=md]').value=S.md;S.count=held()?S.carry.count:null;S.discount=0;store();later()}else{store();words()}return}
   const k=x.dataset.k||(x.type==='radio'?x.name:'');if(!k)return;
-  S[k]=x.type==='radio'&&!['type','pdf','mdMode','who','fees','panel'].includes(k)?+x.value:x.value;S.mine=1;
+  S[k]=x.type==='radio'&&!['type','pdf','mdMode','who','fees','panel','bat'].includes(k)?+x.value:x.value;S.mine=1;
   if(k==='md'&&S.mdList?.length){S.mdList=[];for(const i of $$('[data-m]'))i.value=''}
   if(k==='mdMode'){store();if(kept)kept.touched=true;paint();return}
   if(k==='pdf'||k==='years'){$('#years').classList.remove('ask');store();paint();return}
@@ -105,6 +112,7 @@ function wire(){
   if(['name','phone','address','type'].includes(k)){const was=S.who;if(k==='name'){guess();if(S.who!==was){const r=S.who?$(`[name=who][value=${S.who}]`):null;for(const i of $$('[name=who]'))i.checked=i===r}}store();if(kept)kept.touched=true;paint();return}
   if(k==='count')S.count=n(x.value,0)>=1?Math.min(1500,Math.round(n(x.value,1))):null;else if(k!=='discount')S.count=null;
   if(held()){if(k==='count'&&S.count)S.carry.count=S.count;else S.count=S.carry.count}
+  if((k==='bat'||k==='batteries')&&S.bat!=='hv'&&!held()&&n(S.batteries,0)>10){S.batteries=10;$('[data-k=batteries]').value=10}
   if(k!=='discount'&&k!=='count')S.discount=0;store();later()});
  R.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(b.dataset.n){S.count=+b.dataset.n;later(0)}
@@ -135,12 +143,21 @@ function later(ms=320){if(kept)kept.touched=true;clearTimeout(timer);busy=true;$
 async function load(){
  const me=++turn,x=facts(S);if(x.bill<100){busy=false;data=null;failed='bill';paint();return}
  let top=Math.min(E.full(x.kwh,x.sun,wOf()),1500);if(n(S.roof,0)>0)top=Math.max(1,Math.min(top,Math.floor(n(S.roof,0))));
- const h=held(),q={...x,top,...(wOf()?{w:wOf()}:{}),...(S.count?{count:S.count}:{}),...(h?{count:h.count,carry:{d:h.d,b:h.b}}:{})};let got=null;
- if(signed()&&typeof parent.readSalesPrice==='function')try{got=await parent.readSalesPrice(window,{...q,discount:n(S.discount,0)},'ci')}catch{}
- if(me!==turn)return;
- if(!got)for(let i=0;i<3&&!got;i++){try{const r=await ask('ci','quote',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),cache:'no-store',signal:AbortSignal.timeout(9000)}));if(r.ok)got=await r.json();else if(r.status===400)break}catch{}if(me!==turn)return;if(!got)await new Promise(d=>setTimeout(d,350*(i+1)))}
+ const h=held(),low=lvOf(),q={...x,top,...(wOf()?{w:wOf()}:{}),...(S.count?{count:S.count}:{}),...(h?{count:h.count,carry:{d:h.d,b:h.b}}:{})};let got=null;
+ const get=async(q,own)=>{let got=null;
+  if(own&&signed()&&typeof parent.readSalesPrice==='function')try{got=await parent.readSalesPrice(window,{...q,discount:n(S.discount,0)},'ci')}catch{}
+  if(me!==turn)return null;
+  if(!got)for(let i=0;i<3&&!got;i++){try{const r=await ask('ci','quote',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),cache:'no-store',signal:AbortSignal.timeout(9000)}));if(r.ok)got=await r.json();else if(r.status===400)break}catch{}if(me!==turn)return null;if(!got)await new Promise(d=>setTimeout(d,350*(i+1)))}
+  return got};
+ if(low){
+  const unit=(wOf()||655)/1000,cap=x.md?Math.min(x.md,1000):Infinity,big=SETS.filter(v=>v.kw<=cap+1e-9).at(-1),most=big?{kw:big.kw,count:Math.floor(big.kw*1.6/unit+1e-9)}:null;
+  const fit=c=>{for(let k=0;k<=40;k++)for(const v of[c-k,c+k])if(v>0&&(!most||v<=most.count)&&lvSet(v*unit,cap))return v;return 0};
+  const sizes=[...new Set([.5,.75,1].map(r=>fit(Math.max(1,Math.round(Math.min(top,most?.count||top)*r)))))].filter(Boolean),one=(c,own)=>{const v=lvSet(c*unit,cap)||lvSet(c*unit);return v?get({...q,count:c,carry:{d:v.d,b:low}},own):{plan:{count:c,kwp:c*unit,error:'lv'}}};
+  const all=await Promise.all(sizes.map(c=>one(c)));if(me!==turn)return;
+  if(all.every(Boolean)){const options=all.map(v=>{const {over,...p}=v.plan;return p}),good=options.filter(p=>!p.error),best=good.length?good.reduce((a,c)=>c.payback<a.payback-.005?c:a).count:null,main=x.md&&!big?{plan:{count:S.count||sizes[0]||1,kwp:(S.count||1)*unit,error:'md',least:8}}:await one(S.count??best??sizes[0]??Math.max(1,top),true);if(me!==turn)return;if(main)got={...main,options,best,...(x.md?{md:Math.min(x.md,1000),most}:{})}}
+ }else got=await get(q,true);
  // Never show another inverter's price in place of the equipment that was brought over.
- if(got&&(h&&!got.plan.error&&!got.plan.carry||x.md&&!got.md||wOf()&&!got.plan.error&&got.plan.w!==wOf()))got=null;
+ if(got&&((h||low)&&!got.plan.error&&!got.plan.carry||x.md&&!got.md||wOf()&&!got.plan.error&&got.plan.w!==wOf()))got=null;
  if(me!==turn)return;busy=false;failed=got?'':'net';if(got&&S.mdWay&&!(got.plan.over>0)){const again=S.mdWay==='selco'&&n(S.rate,0)>0;S.mdWay='';store();if(again){later(0);return}}
  if(got){got=taxed(got);data=got;if(!got.plan.lines)S.discount=0}paint();
 }
@@ -153,7 +170,7 @@ function words(){
  const neu=S.mdMode==='new',done=(S.mdList||[]).filter(v=>Number(v)>0).length;$('#mdT').textContent=neu?t('申请的 MD','Declared MD','MD yang dipohon'):t('检测到的 MD','Recorded MD','MD direkodkan');
  $('#mdH').textContent=neu?t('新店未满 12 个月，用向 TNB 申请的 MD。PDF 会写明。','Under 12 months: use the MD declared to TNB. The PDF says so.','Belum 12 bulan: guna MD yang dipohon kepada TNB. PDF akan menyatakannya.'):t('看电单上实际检测的 MD，不是申请的 MD；用过去 12 个月的平均。','Use the recorded MD on the bill, not the declared one; the average of the past 12 months.','Guna MD yang direkodkan pada bil, bukan yang dipohon; purata 12 bulan lepas.');
  $('#d-md').hidden=neu;$('#mdN').textContent=done?t(`已填 ${done} / 12`,`${done} / 12 entered`,`${done} / 12 diisi`):'';$('#whoV').textContent=S.name||t('还没填','Not filled in','Belum diisi');
- const b=facts(S).batteries;$('[data-k=batteries]').disabled=!!held();$('#moreV').textContent=[rm(n(S.tariff,.51),3)+'/kWh',b?t(b+' 粒电池',b+' batteries',b+' bateri'):t('没有电池','No battery','Tanpa bateri'),n(S.roof,0)>0?t(`最多 ${S.roof} 片`,`Up to ${S.roof} panels`,`Maks ${S.roof} panel`):''].filter(Boolean).join(' · ');
+ const b=facts(S).batteries;$('[data-k=batteries]').disabled=!!held();for(const i of $$('[name=bat]'))i.disabled=!!held();$('#batH').textContent=held()?t('现在用住家带过来的电池，清掉就可以自己选。','Using the battery brought over from home. Clear it to choose here.','Menggunakan bateri dari kediaman. Kosongkan untuk memilih di sini.'):S.bat==='hv'?t('高压，每粒 16 kWh，最少 4 粒，每组粒数要一样。0 就是不装。','High voltage, 16 kWh each, at least 4, in equal stacks. 0 means none.','Voltan tinggi, 16 kWh seunit, minimum 4, kumpulan sama banyak. 0 bermaksud tiada.'):t('低压，每粒 16 kWh，1 到 10 粒，配 DEYE 混合逆变器。0 就是不装。','Low voltage, 16 kWh each, 1 to 10, with DEYE hybrid inverters. 0 means none.','Voltan rendah, 16 kWh seunit, 1 hingga 10, dengan inverter hibrid DEYE. 0 bermaksud tiada.');$('#moreV').textContent=[rm(n(S.tariff,.51),3)+'/kWh',b?t(b+' 粒电池',b+' batteries',b+' bateri'):t('没有电池','No battery','Tanpa bateri'),n(S.roof,0)>0?t(`最多 ${S.roof} 片`,`Up to ${S.roof} panels`,`Maks ${S.roof} panel`):''].filter(Boolean).join(' · ');
 }
 function paint(){
  if(!R)return;words();$('#out').classList.toggle('wait',busy);
@@ -262,7 +279,7 @@ export async function full(){
  R.append(box);let turn=0,urls=[];const say=w=>{box.querySelector('[role=status]').textContent=w},f=k=>box.querySelector(`[data-f=${k}]`),free=()=>{urls.forEach(URL.revokeObjectURL);urls=[]};
  const draw=async()=>{const me=++turn;for(const k of['pdfgo','share'])f(k).disabled=!S.years;if(!S.years){say(t('先选逆变器保固是 5 年还是 10 年。','Choose a 5 or 10-year inverter warranty first.','Pilih waranti inverter 5 atau 10 tahun dahulu.'));return}
   say(t('正在准备预览…','Preparing the preview…','Menyediakan pratonton…'));
-  try{const m=await import('./ci-pdf.mjs?v=7'),pages=await m.sheets(doc({plan:data.plan,quoteNo:kept?.quoteNo||'',quoteRev:kept?.quoteRev,at:kept?.at||new Date().toISOString()}),tongue(),innerWidth<=700?.7:.85);if(me!==turn||!box.isConnected)return;const fresh=[],list=[];
+  try{const m=await import('./ci-pdf.mjs?v=8'),pages=await m.sheets(doc({plan:data.plan,quoteNo:kept?.quoteNo||'',quoteRev:kept?.quoteRev,at:kept?.at||new Date().toISOString()}),tongue(),innerWidth<=700?.7:.85);if(me!==turn||!box.isConnected)return;const fresh=[],list=[];
    for(const {c} of pages){const u=URL.createObjectURL(await new Promise(k=>c.toBlob(k,'image/jpeg',.9)));c.width=c.height=0;fresh.push(u);const i=new Image();i.src=u;i.alt=`${list.length+1} / ${pages.length}`;list.push(i)}
    if(me!==turn||!box.isConnected){fresh.forEach(URL.revokeObjectURL);return}free();urls=fresh;box.querySelector('.sheets').replaceChildren(...list);say('')}
   catch(e){console.error(e);if(me===turn)say(t('预览打不开，请再选一次语言。','The preview could not be shown. Choose the language again.','Pratonton tidak dapat dipaparkan. Pilih bahasa sekali lagi.'))}};
@@ -277,7 +294,7 @@ async function pdf(kind,b){
  if(!S.years){$('#years').classList.add('ask');$('#years').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});tell(t('先选逆变器保固是 5 年还是 10 年。','Choose a 5 or 10-year inverter warranty first.','Pilih waranti inverter 5 atau 10 tahun dahulu.'));return}
  const r=save();if(!r){tell(t('保存不了，浏览器空间可能满了。','Could not save; the browser storage may be full.','Tidak dapat disimpan; storan pelayar mungkin penuh.'));return}
  b.disabled=true;tell(t('正在制作 PDF…','Creating the PDF…','Menyediakan PDF…'));clearTimeout(tell.t);
- try{const m=await import('./ci-pdf.mjs?v=7');
+ try{const m=await import('./ci-pdf.mjs?v=8');
   const file=await m.make(doc(r),tongue());
   if(kind==='share'&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:file.name}).catch(e=>{if(e.name!=='AbortError')throw e});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
