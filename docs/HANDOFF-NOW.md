@@ -1,8 +1,18 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 31 Dec 2026, 19:45. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
+
+## 31 Dec 2026, 19:45: choice of panel (655W, 740W, 620W), Beta only
+- Wei asked for it in chat for commercial and home. Beta is `317ba083` (before: `47d9f9f8`). Production is unchanged: `ab658477`, 3.4.0. It waits for Wei's yes; then raise the version (3.5.0) in the four version files.
+- LONGi Hi-MO 9 655W stays the default, Trina Vertex N 740W, LONGi Hi-MO 7 620W. `input.panelW` ('' / '740' / '620'), commercial `S.panel`. Price: the same company formula, only the unit price of the panel changes; both come from the price list in the price store, never from these files.
+- New service `spower-price-ci-panel` (Beta only): `quote` takes `w`; `home-plans`, `home-sales`, `home-many`, `home-bound` ask the price desk with the amount moved by the panel difference. For production either point `desk.mjs` and `_worker.js` to it or bring the same text to `spower-price-ci-next`. `guard/_worker.panel.js` is the Beta text.
+- Automatic inverter for the other panels: the table for 655W read by total size, then never larger than the panels. 655W itself: 728 cases, nothing changed.
+- Warranty of 740W and 620W: 12 years product, 30 years output, 87.4% left (makers' data sheets); every PDF says so. The company's own picture pages 2 and 6 say 15 years, so they are drawn by us for these panels.
+- Patches: `panel-patch.py`, `panel-patch2.py`, `panel-patch3.py`; production copies of the differing files: `beta-v249/release-350/`.
+- An old record of a 740W or 620W quotation takes the panel difference from today's list, not from the list of its own day.
+- Next, asked by Wei: micro inverters. The price list has them; even panel counts only, no battery.
 
 ## 31 Dec 2026, 16:15: production 3.4.0
 - Production: version 3.4.0, released on Wei's words in chat ("上", "能的话检查没问题上正式版", "之后有问题在撤"). To go back: redeploy `659155ef` (3.3.0) in Cloudflare Pages.

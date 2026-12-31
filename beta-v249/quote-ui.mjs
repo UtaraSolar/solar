@@ -2,7 +2,7 @@ import {scene,calm} from './quote-scene.mjs?v=1';
 // The quotation screen: customer entry on the left, plans on the right (one column on a phone).
 // It only moves and dresses the controls app.js made. Every choice still goes through those controls,
 // so calculation, saving, syncing and hand-over are untouched. Removing this file and quote-ui.css restores the old screen.
-import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText,cccOf,cccText,smallOf,smallText,panelText,mayCompare,askOf,sideBySide,oldRule} from './price-ui.mjs?v=260';
+import {deviceOf,money,monthly,rate60,lent,list,KINDS,kindName,tablePrice,loadFees,extraLines,powersOf,limitOf,peak,hours,lasts,lastWord,clock,noText,cccOf,cccText,smallOf,smallText,panelText,mayCompare,askOf,sideBySide,oldRule} from './price-ui.mjs?v=261';
 const app=document.getElementById('quote-app'),root=document.documentElement;
 const say=(zh,en,ms)=>root.lang==='ms'?ms:root.lang.startsWith('en')?en:zh;
 const whole=v=>'RM'+Math.round(v).toLocaleString('en-MY');
@@ -75,9 +75,9 @@ function words(){
 
 // Second inverter of the same phase and brand.
 function second(){
- const box=$('.q5-second'),h=lent();if(!box||!h)return;const l=h.get(),key=[root.lang,l.phase,l.brand,l.device2||''].join();if(box.dataset.key===key)return;box.dataset.key=key;
+ const box=$('.q5-second'),h=lent();if(!box||!h)return;const l=h.get(),key=[root.lang,l.phase,l.brand,l.device2||'',l.panelW||''].join();if(box.dataset.key===key)return;box.dataset.key=key;
  const pick=el('select');pick.id='device2';pick.add(new Option(say('不加','None','Tiada'),''));
- for(const [k,d] of Object.entries(h.devices))if(d.phase===l.phase&&(l.phase===1||d.brand===l.brand))pick.add(new Option(`${d.power} kWac · ${d.brand} · ${say(`多 ${limitOf([d.power])} 片`,`+${limitOf([d.power])} panels`,`+${limitOf([d.power])} panel`)}`,k));
+ for(const [k,d] of Object.entries(h.devices))if(d.phase===l.phase&&(l.phase===1||d.brand===l.brand))pick.add(new Option(`${d.power} kWac · ${d.brand} · ${say(`多 ${limitOf([d.power],l.panelW)} 片`,`+${limitOf([d.power],l.panelW)} panels`,`+${limitOf([d.power],l.panelW)} panel`)}`,k));
  pick.value=l.device2||'';pick.onchange=e=>{e.stopPropagation();h.change({device2:pick.value,sale249:null},!!last)};
  box.replaceChildren(document.createTextNode(say('第二台逆变器','Second inverter','Inverter kedua')),pick);
 }
@@ -176,7 +176,7 @@ function plan(card,node,q){
  const each=q.table?monthly(p.original):null,epp=face.querySelector('.q5-epp');epp.hidden=each==null;if(each!=null)put(epp,say(`分期每月 ${rm(Math.round(each*100)/100)}，HLB 60 期`,`Instalment ${rm(Math.round(each*100)/100)} a month, HLB 60 months`,`Ansuran ${rm(Math.round(each*100)/100)} sebulan, HLB 60 bulan`));
  put(face.querySelector('.q5-panels'),panelText(q));
  const d=deviceOf(q,i),b=q.battery?.brand;put(face.querySelector('.q5-inv'),[`${d.brand} ${d.model.replace(/-EU-SM2|-SG05LP3/g,'')} ${d.power}kW`,i&&b?`${b} ${q.battery.batteryNominal} kWh × ${i}`:''].filter(Boolean).join(' · '));
- const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
+ const powers=powersOf(d),most=limitOf(powers,q.input.panelW),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
  put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
  const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
  const fee=cccOf(q,i),small=smallOf(q,i),ccc=face.querySelector('.q5-ccc');ccc.hidden=!fee&&!small;put(ccc,fee?cccText(fee.sen):small?smallText(small):'');if(i===0)eight(card,face,q);toShop(card,q,i);
@@ -187,7 +187,7 @@ const LOW=/^(mg5|mg8|mg10|deye8|deye12|deye15|deye20|mg10tl|mg15tl)$/;
 function shop(q,i){
  const p=q.plans[i],keys=String(p?.device?.key||'').split('+');if(q.table?.v!==249||'qty' in q.table||keys.length>2||!keys.every(k=>LOW.test(k)))return null;
  const field=k=>$('#'+k)?.value.trim()||(q.input[k]||'').trim();
- return{name:field('name'),phone:field('phone'),address:field('address'),bill:q.input.bill,sun:q.sun,count:q.count,d:keys,b:q.input.battery249==='genix'?'genix':'dyness',n:p.batteries,names:p.device.model,from:q.input.quoteNo?noText(q.input):'',
+ return{name:field('name'),phone:field('phone'),address:field('address'),bill:q.input.bill,sun:q.sun,count:q.count,panel:q.input.panelW||'',d:keys,b:q.input.battery249==='genix'?'genix':'dyness',n:p.batteries,names:p.device.model,from:q.input.quoteNo?noText(q.input):'',
   notes:{rebate:p.original-p.final>1||!!q.table.net,free:q.panelPromotion?.free||0,markup:Number(q.input.markup)||0,offer:!!q.input.sale249&&q.input.sale249.id===q.table.ids?.[i],extra:((q.table.added||[])[i]||0)/100}};
 }
 // The chosen plan together with the other ticked ones, so the seller can still switch.

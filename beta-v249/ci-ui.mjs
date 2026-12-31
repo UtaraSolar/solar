@@ -1,16 +1,18 @@
 // Commercial quotation, West Malaysia. Usage and sunshine are worked out here; every price comes from the server (service "ci").
 // Company figures arrive only for a signed-in name, stay on the screen, and never enter a record, a PDF or the copied text.
-import * as E from './ci-energy.mjs?v=3';
+import * as E from './ci-energy.mjs?v=4';
 import {ask} from '/desk.mjs?v=1';
-import {nextNo,nextRev,noText} from './quote-tools.mjs?v=5';
+import {nextNo,nextRev,noText,PANELS,otherPanel} from './quote-tools.mjs?v=6';
 const root=document.documentElement,lang=()=>root.lang==='ms'?'ms':root.lang.startsWith('en')?'en':'zh',t=(zh,en,ms)=>({zh,en,ms})[lang()];
 const rm=(x,d=0)=>'RM'+Number(x).toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d}),f=(x,d=0)=>Number(x).toLocaleString('en-MY',{maximumFractionDigits:d});
 const AREAS=[['Kedah, Perlis',3.7],['Penang, Kuantan, Terengganu, Kelantan',3.5],['Ipoh, Pahang, Melaka',3.3],['KL, Selangor',3.2],['Johor',3]];
-const BLANK={type:'commercial',bill:8000,area:0,open:9,close:18,wk:6,share:5,name:'',phone:'',address:'',pdf:'',kwh:'',tariff:.51,rate:0,roof:'',batteries:0,council:2500,years:'',count:null,discount:0,carry:null,mine:0,md:'',mdMode:'real',mdList:[],mdWay:'',who:'',fees:'yes'};
+const BLANK={type:'commercial',bill:8000,area:0,open:9,close:18,wk:6,share:5,name:'',phone:'',address:'',pdf:'',kwh:'',tariff:.51,rate:0,roof:'',batteries:0,council:2500,years:'',count:null,discount:0,carry:null,mine:0,md:'',mdMode:'real',mdList:[],mdWay:'',who:'',fees:'yes',panel:''};
 // Equipment brought over from a home quotation: {on,ok,count,d:[inverter keys],b:battery kind,n:batteries,from,notes}. While it is on, the
 // commercial price uses this inverter and battery as they are; ok means the seller has confirmed the hours, days and tariff.
 const HELD={dyness:['Dyness','PowerBrick Plus',16.076],genix:['GenixGreen','ES-BOX12 MAX+',16.08]};
 const held=(s=S)=>s.carry?.on?s.carry:null;
+// 740 or 620 when another panel is chosen; the usual 655 sends nothing.
+const wOf=()=>otherPanel(S.panel),panelName=p=>{const v=PANELS[p?.w||655];return v.brand+' '+v.w+'W'};
 export const batName=p=>p.carry?HELD[p.carry.b].slice(0,2).join(' '):'STACK314';
 const DRAFT='spower:ci-draft',LIST='spower-quotation-ci-v1';
 let next='',before=null;
@@ -69,6 +71,7 @@ function frame(){
  R.innerHTML=`<style>${CSS}</style><div id="new" class="g"><section class="card" id="form"><h2>${t('商业用电','Business usage','Penggunaan perniagaan')}</h2>
 <label>${t('每月电费','Monthly bill','Bil bulanan')}<span class="money">RM<input data-k="bill" class="n" ${NUM} min="100" value="${text(S.bill)}"></span></label>
 <div id="md" class="l"><label><span id="mdT"></span><span class="unit"><input data-k="md" class="n" ${NUM} min="0" step="0.01" value="${text(S.md)}" placeholder="${t('例如：','e.g. ','cth. ')}60">kW</span></label><span id="mdH" style="font-weight:500"></span><div>${radio('mdMode',[['real',t('实际检测的 MD','Recorded MD','MD direkodkan')],['new',t('新店，用申请的 MD','New shop, declared MD','Kedai baharu, MD dipohon')]])}</div><details id="d-md"><summary>${t('填 12 个月，自动平均','Enter 12 months, averaged for you','Isi 12 bulan, purata automatik')}<span id="mdN"></span></summary><div><div class="months">${Array.from({length:12},(_,i)=>`<input data-m="${i}" class="n" ${NUM} min="0" step="0.01" aria-label="${t(`第 ${i+1} 个月的 MD`,`MD, month ${i+1}`,`MD, bulan ${i+1}`)}" placeholder="${i+1}" value="${text(S.mdList?.[i]??'')}">`).join('')}</div></div></details></div>
+<div class="l">${t('太阳板','Solar panel','Panel solar')}${radio('panel',[['','LONGi 655W'],['740','Trina 740W'],['620','LONGi 620W']])}</div>
 <label>${t('地区','Area','Kawasan')}<select data-k="area">${AREAS.map(([w],i)=>opt(i,lang()==='zh'?w.replace(/, /g,'、'):w,i===+S.area)).join('')}</select></label>
 <div class="two"><label>${t('开门','Opens','Buka')}<select data-k="open">${hours(S.open)}</select></label><label>${t('关门','Closes','Tutup')}<select data-k="close">${hours(S.close)}</select></label></div>
 <div class="l">${t('每周开几天','Days open a week','Hari buka seminggu')}${radio('wk',[5,6,7].map(d=>[d,t(d+' 天',d+' days',d+' hari')]))}</div>
@@ -93,7 +96,7 @@ function wire(){
   // Twelve months give the average; fewer are not enough to go by.
   if(x.dataset.m){S.mdList=$$('[data-m]').map(i=>i.value);S.mine=1;const v=S.mdList.map(Number),full=v.length===12&&S.mdList.every(i=>i!=='')&&v.every(i=>i>0);if(full){S.md=String(Math.round(v.reduce((a,b)=>a+b,0)/12*100)/100);$('[data-k=md]').value=S.md;S.count=held()?S.carry.count:null;S.discount=0;store();later()}else{store();words()}return}
   const k=x.dataset.k||(x.type==='radio'?x.name:'');if(!k)return;
-  S[k]=x.type==='radio'&&!['type','pdf','mdMode','who','fees'].includes(k)?+x.value:x.value;S.mine=1;
+  S[k]=x.type==='radio'&&!['type','pdf','mdMode','who','fees','panel'].includes(k)?+x.value:x.value;S.mine=1;
   if(k==='md'&&S.mdList?.length){S.mdList=[];for(const i of $$('[data-m]'))i.value=''}
   if(k==='mdMode'){store();if(kept)kept.touched=true;paint();return}
   if(k==='pdf'||k==='years'){$('#years').classList.remove('ask');store();paint();return}
@@ -131,13 +134,13 @@ function tell(w){note=w;$('#say').textContent=w;clearTimeout(tell.t);tell.t=setT
 function later(ms=320){if(kept)kept.touched=true;clearTimeout(timer);busy=true;$('#out').classList.add('wait');words();timer=setTimeout(load,ms)}
 async function load(){
  const me=++turn,x=facts(S);if(x.bill<100){busy=false;data=null;failed='bill';paint();return}
- let top=Math.min(E.full(x.kwh,x.sun),1500);if(n(S.roof,0)>0)top=Math.max(1,Math.min(top,Math.floor(n(S.roof,0))));
- const h=held(),q={...x,top,...(S.count?{count:S.count}:{}),...(h?{count:h.count,carry:{d:h.d,b:h.b}}:{})};let got=null;
+ let top=Math.min(E.full(x.kwh,x.sun,wOf()),1500);if(n(S.roof,0)>0)top=Math.max(1,Math.min(top,Math.floor(n(S.roof,0))));
+ const h=held(),q={...x,top,...(wOf()?{w:wOf()}:{}),...(S.count?{count:S.count}:{}),...(h?{count:h.count,carry:{d:h.d,b:h.b}}:{})};let got=null;
  if(signed()&&typeof parent.readSalesPrice==='function')try{got=await parent.readSalesPrice(window,{...q,discount:n(S.discount,0)},'ci')}catch{}
  if(me!==turn)return;
  if(!got)for(let i=0;i<3&&!got;i++){try{const r=await ask('ci','quote',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q),cache:'no-store',signal:AbortSignal.timeout(9000)}));if(r.ok)got=await r.json();else if(r.status===400)break}catch{}if(me!==turn)return;if(!got)await new Promise(d=>setTimeout(d,350*(i+1)))}
  // Never show another inverter's price in place of the equipment that was brought over.
- if(got&&(h&&!got.plan.error&&!got.plan.carry||x.md&&!got.md))got=null;
+ if(got&&(h&&!got.plan.error&&!got.plan.carry||x.md&&!got.md||wOf()&&!got.plan.error&&got.plan.w!==wOf()))got=null;
  if(me!==turn)return;busy=false;failed=got?'':'net';if(got&&S.mdWay&&!(got.plan.over>0)){const again=S.mdWay==='selco'&&n(S.rate,0)>0;S.mdWay='';store();if(again){later(0);return}}
  if(got){got=taxed(got);data=got;if(!got.plan.lines)S.discount=0}paint();
 }
@@ -163,7 +166,7 @@ function paint(){
  const old=$('#old');old.hidden=!kept||kept.touched;old.classList.toggle('bad',stale(kept));if(kept)old.firstChild.textContent=stale(kept)?t(`这是 ${day(kept.at)} 存的报价 ${noText(kept)}，用的是旧的电池算法，配的组合公司可能不接受。给顾客之前请先重算；原本这份不会改。`,`Quotation ${noText(kept)}, saved ${day(kept.at)}, used the old battery rule; the company may not accept its set-up. Recalculate before giving it to the customer. The saved one stays as it is.`,`Sebut harga ${noText(kept)}, disimpan ${day(kept.at)}, guna kaedah bateri lama; gabungannya mungkin tidak diterima syarikat. Kira semula sebelum beri kepada pelanggan. Yang disimpan tidak berubah.`):t(`这是 ${day(kept.at)} 存的报价 ${noText(kept)}，价钱没有变。改资料就会用最新价钱。`,`Quotation ${noText(kept)}, saved ${day(kept.at)}, with its own prices. Any change uses the latest prices.`,`Sebut harga ${noText(kept)}, disimpan ${day(kept.at)}, harga asal. Sebarang perubahan guna harga terkini.`);
  const count=$('[data-k=count]');if(p&&R.activeElement!==count)count.value=p.count;
  $('#cards').innerHTML=failed?'':(data?.options||[]).map((o,i,all)=>`<button type="button" data-n="${o.count}" aria-pressed="${o.count===p.count}"><span class="top"><span>${o.label||(all.length===3?[t('先装一半','Start with half','Mula separuh'),t('装七成半','Three quarters','Tiga suku'),t('装满','Full size','Saiz penuh')][i]+' · ':'')}${f(o.count)} ${t('片','panels','panel')}</span>${o.count===data.best&&all.length>1?`<span class="tag">${t('最快回本','Fastest payback','Balik modal terpantas')}</span>`:''}</span>${o.error?`<span class="s">${WHY[o.error](o)}</span>`:`<strong class="n">${rm(o.total)}</strong><em class="n">${t('每月省 ','Saves ','Jimat ')}${rm(o.saving)}${t('',' a month',' sebulan')}</em><span class="s n">${years(o.payback)}${t('回本',' payback',' balik modal')} · ${t(`用掉 ${Math.round(o.selfShare*100)}% 的发电`,`${Math.round(o.selfShare*100)}% of output used`,`${Math.round(o.selfShare*100)}% penjanaan diguna`)}</span>`}</button>`).join('');
- $('#size').textContent=p?`${p.kwp.toFixed(2)} kWp`+(p.inv?` · ${t('逆变器','inverter','inverter')} ${p.inv.kw} kW · ratio ${(p.kwp/p.inv.kw).toFixed(2)}`:''):'';
+ $('#size').textContent=p?`${p.kwp.toFixed(2)} kWp`+(p.w?' · '+panelName(p):'')+(p.inv?` · ${t('逆变器','inverter','inverter')} ${p.inv.kw} kW · ratio ${(p.kwp/p.inv.kw).toFixed(2)}`:''):'';
  for(const a of['pdf','share','save','copy'])$(`[data-a=${a}]`).disabled=!ok||!!p.low||busy||wait||over||past&&!way;$('[data-a=full]').disabled=$('[data-a=pdf]').disabled;
  if(!ok){for(const b of $$('#big b'))b.textContent='—';$('#rows').textContent=$('#use').textContent='';$('#own').hidden=true;$('#chart').innerHTML='';return}
  roll($('[data-v=total]'),'total',p.total,v=>rm(v));roll($('[data-v=saving]'),'saving',p.saving,v=>rm(v));roll($('[data-v=after]'),'after',p.after,v=>rm(v));roll($('[data-v=payback]'),'payback',p.payback,years);
@@ -171,7 +174,7 @@ function paint(){
  $('#use').textContent=t(`一个月用电约 ${f(x.kwh)} 度，发电约 ${f(e.total)} 度，自己用掉 ${100-lost}%。`,`About ${f(x.kwh)} kWh used and ${f(e.total)} kWh generated a month; ${100-lost}% of it is used on site.`,`Kira-kira ${f(x.kwh)} kWh diguna dan ${f(e.total)} kWh dijana sebulan; ${100-lost}% diguna sendiri.`)+(lost>=25?t(`有 ${lost}% 用不到，${x.rate?'按您填的价钱卖回 TNB':'现在当作不赚钱'}。`,` ${lost}% is not used${x.rate?' and is sold to TNB at your rate':', counted as earning nothing'}.`,` ${lost}% tidak diguna${x.rate?' dan dijual kepada TNB pada kadar anda':', dikira tiada pendapatan'}.`):'');
  chart();
  const l=p.lines,cut=p.sell-p.parts,line=(a,b,c='')=>`<div class="${c}"><span>${text(a)}</span><span>${b<0?'−':''}${rm(Math.abs(b),2)}</span></div>`;
- $('#rows').innerHTML=(l?line(t(`太阳板 655W × ${p.count}`,`Panels 655W × ${p.count}`,`Panel 655W × ${p.count}`),l.panel)+line(t('逆变器 ','Inverter ','Inverter ')+invName(p),l.inv)+(p.batteries?line(t('电池 ','Battery ','Bateri ')+batName(p)+' × '+p.batteries,l.module)+(p.boxes?line(t('电池控制盒 ','Battery control box ','Kotak kawalan bateri ')+'SBDU × '+p.boxes,l.box):''):'')+(cut<-.004?line(t('优惠','Discount','Diskaun'),cut):''):line(t(`设备和安装：${p.count} 片，${invName(p)}`,`Equipment and installation: ${p.count} panels, ${invName(p)}`,`Peralatan dan pemasangan: ${p.count} panel, ${invName(p)}`)+(p.batteries?` + ${batName(p)} × ${p.batteries}`:''),p.sell))+(p.council?line('Council, Bomba',p.council):'')+(p.study?line(t('CAS 研究费','CAS study fee','Yuran kajian CAS'),p.study):'')+(p.sst?line('SST',p.sst):'')+line(t('总价','Total','Jumlah'),p.total,'t');
+ $('#rows').innerHTML=(l?line(t(`太阳板 ${panelName(p)} × ${p.count}`,`Panels ${panelName(p)} × ${p.count}`,`Panel ${panelName(p)} × ${p.count}`),l.panel)+line(t('逆变器 ','Inverter ','Inverter ')+invName(p),l.inv)+(p.batteries?line(t('电池 ','Battery ','Bateri ')+batName(p)+' × '+p.batteries,l.module)+(p.boxes?line(t('电池控制盒 ','Battery control box ','Kotak kawalan bateri ')+'SBDU × '+p.boxes,l.box):''):'')+(cut<-.004?line(t('优惠','Discount','Diskaun'),cut):''):line(t(`设备和安装：${p.count} 片，${invName(p)}`,`Equipment and installation: ${p.count} panels, ${invName(p)}`,`Peralatan dan pemasangan: ${p.count} panel, ${invName(p)}`)+(p.batteries?` + ${batName(p)} × ${p.batteries}`:''),p.sell))+(p.council?line('Council, Bomba',p.council):'')+(p.study?line(t('CAS 研究费','CAS study fee','Yuran kajian CAS'),p.study):'')+(p.sst?line('SST',p.sst):'')+line(t('总价','Total','Jumlah'),p.total,'t');
  own(p);
 }
 const years=v=>v==null?'—':v.toFixed(1)+t(' 年',' years',' tahun'),day=v=>{const d=new Date(v);return lang()==='zh'?`${d.getMonth()+1} 月 ${d.getDate()} 日`:d.toLocaleDateString(lang()==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short'})};
@@ -207,7 +210,7 @@ function list(){
  box.innerHTML=all.map(r=>`<article class="card rec"><div><b>${text(r.input.name||t('没有写名字','No name','Tiada nama'))}</b><p class="s n">${text(noText(r))} · ${day(r.at)}</p></div><div class="acts"><button type="button" data-a="open" data-id="${r.id}">${t('打开','Open','Buka')}</button><button type="button" data-a="del" data-id="${r.id}">${sure===r.id?t('再按一次删除','Press again to delete','Tekan lagi untuk padam'):t('删除','Delete','Padam')}</button></div><p class="n">${f(r.plan.count)} ${t('片','panels','panel')} · ${r.plan.kwp.toFixed(2)} kWp${r.plan.batteries?' · '+batName(r.plan)+' × '+r.plan.batteries:''} · <b>${rm(r.plan.total,2)}</b>${r.plan.over>0?`<br><span style="color:#ffe2a0">${r.input.mdWay==='selco'?'SELCO':t('草稿：超过 MD','Draft: above the MD','Draf: melebihi MD')}</span>`:''}${stale(r)?`<br><span style="color:#ffc2b8">${t('旧的电池算法，请打开重算','Old battery rule, open and recalculate','Kaedah bateri lama, buka dan kira semula')}</span>`:''}</p></article>`).join('');
 }
 const tongue=()=>S.pdf||lang();
-function message(){const p=data.plan,l=tongue(),w=(zh,en,ms)=>({zh,en,ms})[l],b=facts(S).bill,b0=facts(S);return[w('商业太阳能方案','Commercial solar plan','Pelan solar komersial')+(S.name?' · '+S.name:''),'',w(`${p.count} 片 LONGi 655W（${p.kwp.toFixed(2)} kWp）`,`${p.count} × LONGi 655W panels (${p.kwp.toFixed(2)} kWp)`,`${p.count} panel LONGi 655W (${p.kwp.toFixed(2)} kWp)`),w('逆变器：','Inverter: ','Inverter: ')+invName(p),p.over>0&&S.mdWay==='selco'?w('SELCO 自用系统，不输出到 TNB','SELCO self-use system, no export to TNB','Sistem guna sendiri SELCO, tiada eksport ke TNB'):p.over>0?w(`草稿：超过检测到的 MD（MD ${f(b0.md,2)} kW，逆变器 ${p.inv.kw} kW），需要先调整`,`Draft: above the MD (MD ${f(b0.md,2)} kW, inverters ${p.inv.kw} kW), must be adjusted first`,`Draf: melebihi MD (MD ${f(b0.md,2)} kW, inverter ${p.inv.kw} kW), perlu dilaras dahulu`):null,p.batteries?w('电池：','Battery: ','Bateri: ')+(p.carry?'':'Dyness ')+batName(p)+' × '+p.batteries:null,'',w('总价：','Total: ','Jumlah: ')+rm(p.total,2)+(p.sst?w('（已含 SST）',' (SST included)',' (termasuk SST)'):''),w('每月约省：','Saves about ','Jimat kira-kira ')+rm(p.saving)+w('',' a month',' sebulan'),w(`电费约从 ${rm(b)} 变成 ${rm(p.after)}`,`Bill from ${rm(b)} to about ${rm(p.after)}`,`Bil daripada ${rm(b)} kepada kira-kira ${rm(p.after)}`),w(`约 ${p.payback.toFixed(1)} 年回本`,`Payback in about ${p.payback.toFixed(1)} years`,`Balik modal kira-kira ${p.payback.toFixed(1)} tahun`),'',w('以上是估算，实际以电单和上门勘察为准。','This is an estimate, subject to your bills and a site survey.','Ini anggaran, tertakluk pada bil dan tinjauan tapak.')].filter(v=>v!==null).join('\n')}
+function message(){const p=data.plan,l=tongue(),w=(zh,en,ms)=>({zh,en,ms})[l],b=facts(S).bill,b0=facts(S);return[w('商业太阳能方案','Commercial solar plan','Pelan solar komersial')+(S.name?' · '+S.name:''),'',w(`${p.count} 片 ${panelName(p)}（${p.kwp.toFixed(2)} kWp）`,`${p.count} × ${panelName(p)} panels (${p.kwp.toFixed(2)} kWp)`,`${p.count} panel ${panelName(p)} (${p.kwp.toFixed(2)} kWp)`),w('逆变器：','Inverter: ','Inverter: ')+invName(p),p.over>0&&S.mdWay==='selco'?w('SELCO 自用系统，不输出到 TNB','SELCO self-use system, no export to TNB','Sistem guna sendiri SELCO, tiada eksport ke TNB'):p.over>0?w(`草稿：超过检测到的 MD（MD ${f(b0.md,2)} kW，逆变器 ${p.inv.kw} kW），需要先调整`,`Draft: above the MD (MD ${f(b0.md,2)} kW, inverters ${p.inv.kw} kW), must be adjusted first`,`Draf: melebihi MD (MD ${f(b0.md,2)} kW, inverter ${p.inv.kw} kW), perlu dilaras dahulu`):null,p.batteries?w('电池：','Battery: ','Bateri: ')+(p.carry?'':'Dyness ')+batName(p)+' × '+p.batteries:null,'',w('总价：','Total: ','Jumlah: ')+rm(p.total,2)+(p.sst?w('（已含 SST）',' (SST included)',' (termasuk SST)'):''),w('每月约省：','Saves about ','Jimat kira-kira ')+rm(p.saving)+w('',' a month',' sebulan'),w(`电费约从 ${rm(b)} 变成 ${rm(p.after)}`,`Bill from ${rm(b)} to about ${rm(p.after)}`,`Bil daripada ${rm(b)} kepada kira-kira ${rm(p.after)}`),w(`约 ${p.payback.toFixed(1)} 年回本`,`Payback in about ${p.payback.toFixed(1)} years`,`Balik modal kira-kira ${p.payback.toFixed(1)} tahun`),'',w('以上是估算，实际以电单和上门勘察为准。','This is an estimate, subject to your bills and a site survey.','Ini anggaran, tertakluk pada bil dan tinjauan tapak.')].filter(v=>v!==null).join('\n')}
 // Above the MD: back inside it, self-use only (SELCO, nothing sold), or a draft that says so on its pages.
 function choices(p,m,past,way){
  const o=$('#mdC');o.hidden=!past;if(!past){o.textContent='';return}
@@ -236,11 +239,11 @@ function paintCarry(p){
 // A home plan comes in. The home quotation itself is not touched.
 // then: open the 11 pages as soon as the hours and tariff are confirmed. What was typed here before can be brought back.
 export function take(d){
- const c0=S.carry,same=c0?.on&&d.from&&c0.from===d.from&&c0.count===d.count&&+S.bill===+d.bill&&String(c0.d)===String(d.d)&&c0.n===d.n;next=d.then||'';
+ const c0=S.carry,same=c0?.on&&d.from&&c0.from===d.from&&c0.count===d.count&&String(S.panel||'')===String(d.panel||'')&&+S.bill===+d.bill&&String(c0.d)===String(d.d)&&c0.n===d.n;next=d.then||'';
  if(same&&R){S.name=d.name||S.name;S.phone=d.phone||S.phone;S.address=d.address||S.address;store();frame();paint();if(next&&S.carry.ok){next='';full();return}paintCarry();(innerWidth<1000?$('#carry'):R.host).scrollIntoView({block:'start'});return}
  before=S.mine&&!S.carry?{...S}:null;
  const near=AREAS.reduce((a,[,v],i)=>Math.abs(v-d.sun)<Math.abs(AREAS[a][1]-d.sun)?i:a,0);
- S={...BLANK,pdf:S.pdf,name:d.name,phone:d.phone,address:d.address,bill:d.bill,area:near,mine:1,count:d.count,carry:{on:true,ok:false,count:d.count,d:d.d,b:d.b,n:d.n,names:d.names,from:d.from,notes:d.notes,alts:(d.alts||[]).map(({d,n,names,count,notes})=>({d,n,names,count,notes}))}};
+ S={...BLANK,pdf:S.pdf,name:d.name,phone:d.phone,address:d.address,bill:d.bill,area:near,mine:1,panel:otherPanel(d.panel)?String(d.panel):'',count:d.count,carry:{on:true,ok:false,count:d.count,d:d.d,b:d.b,n:d.n,names:d.names,from:d.from,notes:d.notes,alts:(d.alts||[]).map(({d,n,names,count,notes})=>({d,n,names,count,notes}))}};
  S.whoSet=0;guess();kept=null;store();if(!R)return;frame();show('new');later(0);paintCarry();(innerWidth<1000?$('#carry'):R.host).scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});
 }
 const askWho=()=>{$('#who').classList.add('ask');$('#who').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});tell(t('先选报价开给个人还是公司，SST 会不同。','Choose first whether this is for a person or a company; the SST differs.','Pilih dahulu sama ada untuk individu atau syarikat; SST berbeza.'))};
@@ -259,7 +262,7 @@ export async function full(){
  R.append(box);let turn=0,urls=[];const say=w=>{box.querySelector('[role=status]').textContent=w},f=k=>box.querySelector(`[data-f=${k}]`),free=()=>{urls.forEach(URL.revokeObjectURL);urls=[]};
  const draw=async()=>{const me=++turn;for(const k of['pdfgo','share'])f(k).disabled=!S.years;if(!S.years){say(t('先选逆变器保固是 5 年还是 10 年。','Choose a 5 or 10-year inverter warranty first.','Pilih waranti inverter 5 atau 10 tahun dahulu.'));return}
   say(t('正在准备预览…','Preparing the preview…','Menyediakan pratonton…'));
-  try{const m=await import('./ci-pdf.mjs?v=6'),pages=await m.sheets(doc({plan:data.plan,quoteNo:kept?.quoteNo||'',quoteRev:kept?.quoteRev,at:kept?.at||new Date().toISOString()}),tongue(),innerWidth<=700?.7:.85);if(me!==turn||!box.isConnected)return;const fresh=[],list=[];
+  try{const m=await import('./ci-pdf.mjs?v=7'),pages=await m.sheets(doc({plan:data.plan,quoteNo:kept?.quoteNo||'',quoteRev:kept?.quoteRev,at:kept?.at||new Date().toISOString()}),tongue(),innerWidth<=700?.7:.85);if(me!==turn||!box.isConnected)return;const fresh=[],list=[];
    for(const {c} of pages){const u=URL.createObjectURL(await new Promise(k=>c.toBlob(k,'image/jpeg',.9)));c.width=c.height=0;fresh.push(u);const i=new Image();i.src=u;i.alt=`${list.length+1} / ${pages.length}`;list.push(i)}
    if(me!==turn||!box.isConnected){fresh.forEach(URL.revokeObjectURL);return}free();urls=fresh;box.querySelector('.sheets').replaceChildren(...list);say('')}
   catch(e){console.error(e);if(me===turn)say(t('预览打不开，请再选一次语言。','The preview could not be shown. Choose the language again.','Pratonton tidak dapat dipaparkan. Pilih bahasa sekali lagi.'))}};
@@ -274,7 +277,7 @@ async function pdf(kind,b){
  if(!S.years){$('#years').classList.add('ask');$('#years').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});tell(t('先选逆变器保固是 5 年还是 10 年。','Choose a 5 or 10-year inverter warranty first.','Pilih waranti inverter 5 atau 10 tahun dahulu.'));return}
  const r=save();if(!r){tell(t('保存不了，浏览器空间可能满了。','Could not save; the browser storage may be full.','Tidak dapat disimpan; storan pelayar mungkin penuh.'));return}
  b.disabled=true;tell(t('正在制作 PDF…','Creating the PDF…','Menyediakan PDF…'));clearTimeout(tell.t);
- try{const m=await import('./ci-pdf.mjs?v=6');
+ try{const m=await import('./ci-pdf.mjs?v=7');
   const file=await m.make(doc(r),tongue());
   if(kind==='share'&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:file.name}).catch(e=>{if(e.name!=='AbortError')throw e});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}

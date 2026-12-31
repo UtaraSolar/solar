@@ -36,7 +36,7 @@ export function nextNo(list){
 }
 export const nextRev=(list,no)=>Math.max(1,...list.filter(x=>x.snapshot?.input?.quoteNo===no).map(x=>x.snapshot.input.quoteRev||1))+1;
 // Has a reopened quotation really changed? Things a newer version adds by itself, or the language, do not count.
-const WORTH=['name','phone','address','bill','area','phase','brand','mode','count','device','device2','markup','salesPromotion','dayShare','afa','rebateEnabled','paybackNet','battery249','extras','cccPick','paymentScheduleId','recommendedPlan'];
+const WORTH=['name','phone','address','bill','area','phase','brand','mode','count','device','device2','markup','salesPromotion','dayShare','afa','rebateEnabled','paybackNet','battery249','extras','cccPick','panelW','paymentScheduleId','recommendedPlan'];
 const flat=v=>v===''||v==null||v===false?null:v;
 export const sameQuote=(a,b)=>WORTH.every(k=>k==='rebateEnabled'||k==='paybackNet'?(a.input[k]!==false)===(b.input[k]!==false):Object.is(flat(a.input[k]),flat(b.input[k])))&&JSON.stringify([...(a.input.plans||[])].sort())===JSON.stringify([...(b.input.plans||[])].sort())&&JSON.stringify((a.plans||[]).map(p=>p.original))===JSON.stringify((b.plans||[]).map(p=>p.original));
 
@@ -129,13 +129,27 @@ export function cccNote(result,lang=page(),ticked=result.input.plans){
 }
 // One way to write the panels everywhere: the total, how many are paid for and how many are free, and the size, which counts them all.
 export const panelCount=(q,lang=page())=>{const p=q.panelPromotion;return p?.free?pick(lang,`共 ${q.count} 片（付 ${p.paid} + 送 ${p.free}）`,`${q.count} panels in total (${p.paid} paid + ${p.free} free)`,`${q.count} panel semuanya (${p.paid} bayar + ${p.free} percuma)`):pick(lang,`${q.count} 片`,`${q.count} panels`,`${q.count} panel`)};
-export const panelText=(q,lang=page())=>(panelCount(q,lang)+' · '+q.kwp.toFixed(2)+' kWp').replace('） ·','）·');
+export const panelText=(q,lang=page())=>(panelCount(q,lang)+(otherPanel(q.input?.panelW)?' · '+panelOf(q).brand+' '+panelOf(q).w+'W':'')+' · '+q.kwp.toFixed(2)+' kWp').replace('） ·','）·');
+
+// ---- the three panels on the price list. Warranty years and power left after 30 years are from the makers' data sheets.
+export const PANELS={
+ 655:{w:655,brand:'LONGi',name:'LONGi Hi-MO 9',model:'LR8-66HYD-655M',years:15,keep:'88.85%',image:'/quotation/catalog/products/longi.png'},
+ 740:{w:740,brand:'Trina',name:'Trina Vertex N',model:'TSM-NEG21C.20',years:12,keep:'87.4%',image:'/quotation/catalog/products/trina.png'},
+ 620:{w:620,brand:'LONGi',name:'LONGi Hi-MO 7',model:'LR8-66HGD-620M',years:12,keep:'87.4%',image:'/quotation/catalog-20261028/longi7-product.png'}};
+// 740 or 620 when chosen, undefined for the usual 655.
+export const otherPanel=v=>+v===740||+v===620?+v:undefined;
+export const panelOf=q=>{const w=Math.round((q?.settings?.panelKwp||.655)*1000);return PANELS[w]||{...PANELS[655],w,model:''}};
+// The same wording with the product warranty of the panel in this quotation (all written texts say 15 years).
+export const forPanel=(words,panel)=>{
+ if(panel.years===15)return words;
+ const fix=v=>typeof v==='string'?v.replace(/\b15( ?年|-year| tahun)/g,panel.years+'$1'):Array.isArray(v)?v.map(fix):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
+ return fix(words)};
 
 // ---- inverter limit, the company's rule: panels up to twice the inverter's kW, whole panels only
 const PANEL=.655;
 export const powersOf=d=>String(d?.power??'').split('+').map(Number).filter(v=>v>0);
-export const limitOf=powers=>powers.reduce((s,p)=>s+Math.floor(2*p/PANEL+1e-9),0);
-export const limitWord=p=>t(`最多 ${limitOf([p])} 片`,`up to ${limitOf([p])} panels`,`maks ${limitOf([p])} panel`);
+export const limitOf=(powers,w)=>powers.reduce((s,p)=>s+Math.floor(2*p/Math.max(PANEL,(otherPanel(w)||0)/1000)+1e-9),0);
+export const limitWord=(p,w)=>t(`最多 ${limitOf([p],w)} 片`,`up to ${limitOf([p],w)} panels`,`maks ${limitOf([p],w)} panel`);
 // Share of the daily output per kWp in each hour from 08:00 to 20:00, in percent, for each sun-hour area.
 const SHAPE={3:[3,11,24,49,72,51,32,25,15,12,5,1],3.2:[3,13,26,51,75,53,34,27,17,14,6,1],3.3:[4,14,27,52,75,55,35,29,18,13,7,1],3.5:[5,16,29,54,77,57,37,31,20,15,8,1],3.7:[6,18,31,57,77,60,40,33,22,16,9,1]};
 const shape=sun=>{const k=Object.keys(SHAPE).map(Number).sort((a,b)=>Math.abs(a-sun)-Math.abs(b-sun))[0];return SHAPE[k]};

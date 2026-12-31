@@ -26,4 +26,4 @@ export function openDay({gen,work,days,cap=0,ch=Infinity,dis=ch,ac=Infinity,pv=I
  let soc=0,direct=[],battery=[];
  for(let k=0;k<Math.max(1,days);k++){direct=[];battery=[];for(let i=0;i<24;i++){const g=Math.min(gen[i],pv),l=work[i],d=Math.min(g,l,ac);soc+=Math.min(g-d,ch,cap-soc);const q=Math.min(l-d,soc,dis,ac-d);soc-=q;direct.push(d);battery.push(q)}}
  return{direct,battery}}
-export const full=(kwh,sun)=>Math.max(1,Math.floor(kwh/(sun*30*WATT/1000)+EPS)); // 公司的建议片数：一个月发的电等于用的电
+export const full=(kwh,sun,w=WATT)=>Math.max(1,Math.floor(kwh/(sun*30*w/1000)+EPS)); // 公司的建议片数：一个月发的电等于用的电

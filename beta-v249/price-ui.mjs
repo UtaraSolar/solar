@@ -1,7 +1,7 @@
 // V24.9 company prices. The amounts come from the price service; none are kept in this file.
 // One request returns every plan with its own inverter, so nothing here may assume one inverter per quotation.
-import * as tools from './quote-tools.mjs?v=5';
-export * from './quote-tools.mjs?v=5';
+import * as tools from './quote-tools.mjs?v=6';
+export * from './quote-tools.mjs?v=6';
 import {ask as desk} from '/desk.mjs?v=1';
 export const VERSION='v249',LABEL='V24.9';
 const page=()=>{const l=document.documentElement.lang;return l==='ms'?'ms':l.startsWith('en')?'en':'zh'};
@@ -24,7 +24,7 @@ export function migrate(settings,base){
  if(!settings.afaRev){if(settings.afa===.0359)next.afa=base.afa;next.afaRev=249}
  return next;
 }
-const SYSTEM=['bill','area','phase','brand','mode','count','device','markup','salesPromotion','device2','cccPick'];
+const SYSTEM=['bill','area','phase','brand','mode','count','device','markup','salesPromotion','device2','cccPick','panelW'];
 const EVERYTHING=[...SYSTEM,'dayShare','afa','rebateEnabled','paybackNet','battery249','extras'];
 const none=v=>v===''||v==null?null:v,same=(keys,a,b)=>keys.every(k=>Object.is(none(a[k]),none(b[k])));
 export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING,a,b);
@@ -34,12 +34,19 @@ export const sameSystem=(a,b)=>same(SYSTEM,a,b),sameInput=(a,b)=>same(EVERYTHING
 const five=q=>q.device==='auto'&&q.phase===1&&q.count>9&&q.count*655<8000;
 // Panel counts where either inverter is reasonable, so the seller says whether to apply for CCC (Wei, 31 Dec 2026):
 // single phase 12 to 15 panels, 5 or 8 kW, every plan; three phase DEYE 31 to 36 panels, 15 or 20 kW, only the plan without a battery.
-export const choice=q=>q.device!=='auto'||q.device2?null:q.phase===1&&q.count>11&&q.count<16?{no:'mg5',yes:'mg8',kw:[5,8]}:q.phase===3&&q.brand==='DEYE'&&q.count>30&&q.count<37?{no:'deye15',yes:'deye20',kw:[15,20],first:true}:null;
+// Another panel (q.w) counts as the number of 655W panels of the same size, rounded up.
+const like=q=>q.w?Math.ceil(q.count*q.w/655-1e-9):q.count;
+export const choice=q=>q.device!=='auto'||q.device2?null:q.phase===1&&like(q)>11&&like(q)<16?{no:'mg5',yes:'mg8',kw:[5,8]}:q.phase===3&&q.brand==='DEYE'&&like(q)>30&&like(q)<37?{no:'deye15',yes:'deye20',kw:[15,20],first:true}:null;
 const chosen=q=>choice(q)?.[q.pick];
-const deviceFor=(q,i)=>{const c=choice(q),d=chosen(q);return d&&(!c.first||i===0)?d:i===0&&five(q)?'mg5':q.device};
+const SIZES={1:['mg5','mg8','mg10'],DEYE:['deye8','deye12','deye15','deye20'],Sungrow:['mg10tl','mg15tl']};
+// The same table as for 655W, then never larger than the panels.
+const autoW=(q,i)=>{const list=SIZES[q.phase]||SIZES[q.brand];let k=list.indexOf(autoKey(q.phase,q.brand,like(q),i>0));while(k>0&&Number(list[k].match(/\d+/)[0])>q.count*q.w/1000+1e-9)k--;return list[k]};
+const deviceFor=(q,i)=>{const c=choice(q),d=chosen(q);return d&&(!c.first||i===0)?d:q.w&&q.device==='auto'?autoW(q,i):i===0&&five(q)?'mg5':q.device};
 const seen=new Map();
 async function load({pick,...query}){
- const q={...query,pick},d=chosen(q);if(d&&!choice(q).first)return fetchPlans({...query,device:d});
+ const q={...query,pick},d=chosen(q);
+ if(q.w){const use=[0,1,2,3,4].map(i=>deviceFor(q,i)),keys=[...new Set(use)],all=await Promise.all(keys.map(device=>fetchPlans({...query,device})));if(all.some(x=>x.rev!==all[0].rev))throw Error('Price mismatch');return{...all[0],plans:use.map((d,i)=>all[keys.indexOf(d)].plans[i])}}
+ if(d&&!choice(q).first)return fetchPlans({...query,device:d});
  const own=deviceFor(q,0);if(own===query.device)return fetchPlans(query);
  const [auto,one]=await Promise.all([fetchPlans(query),fetchPlans({...query,device:own})]);if(auto.rev!==one.rev)throw Error('Price mismatch');
  return {...auto,plans:[one.plans[0],...auto.plans.slice(1)]};
@@ -50,7 +57,7 @@ async function fetchPlans(query){
  let last;
  for(let i=0;i<3;i++){
   try{
-   const r=await desk('price','plans',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));
+   const r=await desk(query.w?'ci':'price',query.w?'home-plans':'plans',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));
    if(r.ok){const data=await r.json();seen.set(id,{at:Date.now(),data});return data}
    last=r.status;if(r.status===400)break;
   }catch{last=0}
@@ -67,7 +74,7 @@ export const backNote=(q,lang)=>{if(!q.table?.net)return '';const n='RM'+Number(
 // Cheaper: use n+1. Less than a quarter of one panel, and earned back by the extra saving within 60 months: use n+1 too.
 // Automatic counts only; a count typed by the user is never changed, the screen only shows a hint.
 export async function calculate(input,settings,calc,devices){
- const sale=input.sale249||null;
+ const sale=input.sale249||null,panel=tools.otherPanel(input.panelW);if(panel)settings={...settings,panelKwp:panel/1000,panelBrand:tools.PANELS[panel].name,panelModel:tools.PANELS[panel].model+' · '+panel+' Wp'};
  let quote=await advise({...input,sale249:null},settings,calc,devices);
  if(!sale)return quote;
  // The accepted offer belongs to one plan of the final panel count.
@@ -104,11 +111,11 @@ async function price(input,settings,calc,devices){
  // Usage, generation and savings follow the same formula as before; prices and inverters are replaced below.
  const quote=calc({...input,version:'v244',device:'auto',markup:0},{...settings,v244Battery:{...battery,batteryPrice:1}});
  if(quote.count>60)throw Error(t('新价目前核对到 60 片。超过 60 片请另外询价。','The new prices cover up to 60 panels. Ask for a separate quotation above that.','Harga baharu meliputi sehingga 60 panel. Minta sebut harga berasingan jika lebih.'));
- const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone},want={...query,pick:input.cccPick};
+ const zone=isFar(input.area),query={phase:input.phase,brand:input.phase===1?'Sungrow':input.brand,count:quote.count,free:quote.panelPromotion.free,battery:kind,device:input.device||'auto',...(input.device2?{device2:input.device2}:{}),zone,...(tools.otherPanel(input.panelW)?{w:tools.otherPanel(input.panelW)}:{})},want={...query,pick:input.cccPick};
  const data=await load(want),notes=[];
  // How the private service names each plan: the row of the price table, or the plain configuration when the table has no such row.
  const powers=data.plans.map(p=>[devices[p.device]?.power,...(query.device2?[devices[query.device2]?.power]:[])]),[extra,ccc]=await Promise.all([tools.extraFor(input,powers.map(p=>({powers:p})),quote.count),tools.cccFor(input.phase,powers.map(p=>({powers:p})))]),more=extra.parts;
- const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:deviceFor(want,i),q:p.batteries,...(query.device2?{d2:query.device2}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
+ const ask=data.plans.map((p,i)=>({...(data.u>1?{u:data.u}:{}),...(p.key&&!more[i].r&&!more[i].s?{key:p.key}:{spec:{p:query.phase,b:query.brand,n:query.count,f:query.free,k:kind,d:deviceFor(want,i),q:p.batteries,...(query.device2?{d2:query.device2}:{}),...(query.w?{w:query.w}:{}),...more[i]}})})),ids=ask.map(a=>a.key||JSON.stringify(a.spec));
  if(data.count!==quote.count||data.plans?.length!==5)throw Error('Price mismatch');
  let sale=input.sale249||null;
  if(sale){
@@ -138,11 +145,12 @@ async function price(input,settings,calc,devices){
 // With a battery some of it is still stored, so there it is the most that can be lost.
 export function clipped(q,kw){const u=q.usage||{},c=q.settings,rate=u.bridge!=null?c.atapLow+(c.atapHigh-c.atapLow)*u.bridge:u.tier==='low'?c.atapLow:c.atapHigh;return tools.output(q).reduce((a,g)=>a+Math.max(0,g-kw),0)*30*rate}
 // 10 and 11 panels, single phase, no battery: what the 8 kW inverter would cost beside the 5 kW one, on request.
-export const mayCompare=q=>q.version===VERSION&&!('qty' in(q.table||{}))&&q.input.phase===1&&q.count>9&&q.count<12&&!q.input.device2&&deviceOf(q,0)?.key==='mg5';
-export const askOf=q=>q.version===VERSION&&q.table?.v===249&&!('qty' in q.table)?choice({phase:q.input.phase,brand:q.input.brand,count:q.count,device:q.input.device||'auto',device2:q.input.device2}):null;
+const sized=q=>like({count:q.count,w:tools.otherPanel(q.input.panelW)});
+export const mayCompare=q=>q.version===VERSION&&!('qty' in(q.table||{}))&&q.input.phase===1&&sized(q)>9&&sized(q)<12&&!q.input.device2&&deviceOf(q,0)?.key==='mg5';
+export const askOf=q=>q.version===VERSION&&q.table?.v===249&&!('qty' in q.table)?choice({phase:q.input.phase,brand:q.input.brand,count:q.count,device:q.input.device||'auto',device2:q.input.device2,w:tools.otherPanel(q.input.panelW)}):null;
 // Both inverters side by side for each plan: price, CCC, total. A discount already agreed stays on both.
 export async function sideBySide(q,plans){
- const c=askOf(q)||{no:'mg5',yes:'mg8',kw:[5,8]},kind=q.input.battery249==='genix'?'genix':'dyness',query={phase:q.input.phase,brand:q.input.phase===1?'Sungrow':q.input.brand,count:q.count,free:q.panelPromotion?.free||0,battery:kind,zone:isFar(q.input.area)};
+ const c=askOf(q)||{no:'mg5',yes:'mg8',kw:[5,8]},kind=q.input.battery249==='genix'?'genix':'dyness',query={phase:q.input.phase,brand:q.input.phase===1?'Sungrow':q.input.brand,count:q.count,free:q.panelPromotion?.free||0,battery:kind,zone:isFar(q.input.area),...(tools.otherPanel(q.input.panelW)?{w:tools.otherPanel(q.input.panelW)}:{})};
  const use=c.first?[0]:plans,[a,b,xa,xb,ccc]=await Promise.all([c.no,c.yes].map(device=>fetchPlans({...query,device})).concat(c.kw.map(kw=>tools.extraFor(q.input,use.map(()=>({powers:[kw]})),q.count)),tools.cccFor(q.input.phase,[{powers:[c.kw[1]]}])));
  const fee=Number.isFinite(ccc?.sen)?ccc.sen/100:null;
  return{kw:c.kw,fee,loss:clipped(q,c.kw[0]),rows:use.map((i,n)=>{const std=[a.plans[i].standard+xa.cents[n],b.plans[i].standard+xb.cents[n]],now=deviceOf(q,i).key===c.yes?1:0,price=std.map(v=>q.plans[i].original+(v-std[now])/100);return{i,price,total:[price[0],fee===null?null:price[1]+fee]}})};
@@ -155,8 +163,8 @@ export function autoKey(phase,brand,n,b){
 }
 export function oldRule(q){
  if(q.version!==VERSION||q.table?.v!==249||'qty' in q.table||(q.input.device||'auto')!=='auto'||q.input.device2)return null;
- const c=askOf(q),d=c&&c[q.input.cccPick];
- for(const i of q.input.plans){const want=d&&(!c.first||i===0)?d:autoKey(q.input.phase,q.input.brand,q.count,i>0),have=deviceOf(q,i)?.key;if(have&&have!==want)return{i,have,want}}
+ const c=askOf(q),d=c&&c[q.input.cccPick],w=tools.otherPanel(q.input.panelW);
+ for(const i of q.input.plans){const want=d&&(!c.first||i===0)?d:w?autoW({phase:q.input.phase,brand:q.input.brand,count:q.count,w},i):autoKey(q.input.phase,q.input.brand,q.count,i>0),have=deviceOf(q,i)?.key;if(have&&have!==want)return{i,have,want}}
  return null;
 }
 
@@ -190,7 +198,11 @@ export function form(app,input,choose){
  for(const [key,name] of [['dyness','Dyness'],['genix','GenixGreen']]){
   const on=(input.battery249||'dyness')===key,b=button(name,()=>{if(!on)choose(key)});b.dataset.battery249=key;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));group.append(b);
  }
- box.replaceChildren(set);
+ const panels=el('fieldset'),row=el('div'),now=tools.otherPanel(input.panelW)||655;panels.className='panel249';panels.append(el('legend',t('太阳板','Solar panel','Panel solar')),row);row.className='segmented';
+ for(const p of Object.values(tools.PANELS).sort((a,b)=>(a.w!==655)-(b.w!==655)||b.w-a.w)){
+  const on=p.w===now,b=button(`${p.brand} ${p.w}W`,()=>{if(!on)tools.lent()?.change({panelW:p.w===655?'':String(p.w),sale249:null,...(input.cccPick?{cccPick:''}:{})})});b.dataset.panel249=p.w;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));row.append(b);
+ }
+ box.replaceChildren(set,panels);
 }
 export function hideOldPrices(app){
  for(const input of app.querySelectorAll('[data-setting]'))if(/^(panelPrices|devices|v243Battery|v244Battery)\.|^battery/.test(input.dataset.setting)){
@@ -211,7 +223,7 @@ export function present(node,result,apply){
  });
  const words=[...table.notes];
  if(table.fee)words.push(t('价格已含地区费 ','Regional fee included: ','Termasuk caj kawasan: ')+'RM '+(table.fee/100).toLocaleString('en-MY'));
- if([0,1,2].some(i=>{const most=tools.limitOf(tools.powersOf(deviceOf(result,i)));return result.plans[i]&&most>0&&result.count>most}))words.push(t('片数超过逆变器的上限。可以照样报价，但要先请工程部确认','More panels than the inverter limit. You can still quote, but check with engineering first','Bilangan panel melebihi had inverter. Masih boleh disebut harga, tetapi semak dengan jurutera dahulu'));
+ if([0,1,2].some(i=>{const most=tools.limitOf(tools.powersOf(deviceOf(result,i)),result.input.panelW);return result.plans[i]&&most>0&&result.count>most}))words.push(t('片数超过逆变器的上限。可以照样报价，但要先请工程部确认','More panels than the inverter limit. You can still quote, but check with engineering first','Bilangan panel melebihi had inverter. Masih boleh disebut harga, tetapi semak dengan jurutera dahulu'));
  if(words.length){const p=el('p',words.join(' · '));p.className='price-note';p.style.cssText='margin:10px 0;line-height:1.6;color:#e4c68e';node.querySelector('.result-heading').after(p)}
  sales(node,result,apply);
 }
@@ -315,6 +327,12 @@ function sales(node,result,apply){
 
 // Battery wording of the simple PDF.
 export function pdf(root,result,en){
+ const panel=tools.otherPanel(result.input.panelW)&&tools.panelOf(result);
+ if(panel){
+  const [item]=root.querySelectorAll('.quote-products article'),[cover]=root.querySelectorAll('.quote-warranty article');
+  if(item){item.querySelector('img').src=panel.image;item.querySelector('h3').textContent=panel.name}
+  if(cover){cover.querySelector('h3').textContent=panel.brand+' Solar Panel';const p=cover.querySelectorAll('p');p[0].textContent=en?`${panel.years}-year product · 30-year performance`:`${panel.years}年产品保固 · 30年性能保固`;p[1].textContent=en?`About ${panel.keep} power left after 30 years`:`30年后约剩 ${panel.keep} 功率`}
+ }
  if(result.battery?.brand!=='GenixGreen')return;
  const product=root.querySelectorAll('.quote-products article')[2],warranty=root.querySelectorAll('.quote-warranty article')[2];
  if(product){
@@ -336,7 +354,7 @@ document.addEventListener('click',async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  let note=box.querySelector('.price-low');if(!note){note=el('p');note.className='price-low';note.setAttribute('role','alert');note.style.cssText='margin:8px 0;color:#c62828;font-weight:600;line-height:1.5';(box.querySelector('#proposal-save')||b).before(note)}
  note.textContent=t('正在核对最低价…','Checking the lowest price…','Menyemak harga minimum…');b.disabled=true;let r;
- try{try{if(!parent.spowerApprovedName)throw 0;r=await parent.readSalesPrice(window,query,'bound')}catch{const x=await desk('price','bound',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));if(!x.ok)throw Error();r=await x.json()}
+ try{try{if(!parent.spowerApprovedName)throw 0;r=await parent.readSalesPrice(window,query,'bound')}catch{const x=await desk(query.w>700?'ci':'price',query.w>700?'home-bound':'bound',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:id,cache:'no-store',signal:AbortSignal.timeout(9000)}));if(!x.ok)throw Error();r=await x.json()}
   if(r.ok){passed=id;note.remove()}else note.textContent=r.role==='guest'?t(`低过标准价。先登录才可以给优惠；没登录最低是 ${rm(r.min)}`,`Below the standard price. Sign in to give a discount; without it the lowest is ${rm(r.min)}`,`Di bawah harga standard. Log masuk untuk memberi diskaun; tanpa log masuk minimum ${rm(r.min)}`):lowest(r.min);
  }catch{note.textContent=t('暂时不能核对最低价，请检查网络再试。','The lowest price could not be checked. Try again.','Harga minimum tidak dapat disemak. Cuba lagi.')}
  b.disabled=false;if(r?.ok)b.click();else note.scrollIntoView({block:'nearest'});

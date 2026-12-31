@@ -12,7 +12,7 @@ Q .input-card legend{padding:0!important;margin:0 0 6px!important}
 Q .q5-key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}
 Q .q5-key>:is(.bill-field,.brand-picker,.book249){grid-column:1/-1}
 Q .q5-key>*,Q .q5-people>*{margin:0!important;min-width:0}
-Q .choice-row.book249{display:block!important}
+Q .choice-row.book249{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px}Q .panel249 .segmented{display:grid;grid-template-columns:repeat(3,1fr)}Q .panel249 button{white-space:nowrap;padding-inline:4px!important}
 Q .brand-picker small{display:block;margin-top:6px;font-size:13px!important;line-height:1.5;color:var(--q-sub)!important}
 Q .input-card :is(input:not([type=checkbox]),select,textarea,.own-select-trigger){width:100%!important;min-height:46px!important;margin:6px 0 0!important;padding:8px 12px!important;box-sizing:border-box;background:var(--q-field)!important;color:var(--q-text)!important;border:1px solid var(--q-line)!important;border-radius:10px!important;font:500 16px/1.4 inherit;font-size:16px!important;box-shadow:none!important;text-align:left}
 Q .input-card :is(input,textarea)::placeholder{color:#93a0ae!important;opacity:1}
@@ -135,7 +135,7 @@ Q .q5-title{position:absolute!important;width:1px;height:1px;overflow:hidden;cli
 Q .q5-key{display:flex;gap:16px;align-items:flex-start}
 Q .q5-key>*{flex:1 1 0}
 Q .q5-key>.bill-field{flex:1.25 1 0}
-Q .q5-key>.book249{flex:1.15 1 0}
+Q .q5-key>.book249{flex:2.7 1 0;grid-template-columns:1.4fr 1.5fr;gap:14px}
 Q .q5-key>[hidden]{display:none!important}
 Q .brand-picker:not(:has([data-brand=Sungrow].selected)) small{display:none}
 Q .bill-field .money-input{margin-top:6px;border-width:1px!important;border-color:var(--q-gold)!important;border-radius:10px!important}
