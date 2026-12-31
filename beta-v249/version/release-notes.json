@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.5.2",
+    "date": "2027-01-01",
+    "zh": {
+      "title": "所有页面自动换到最新版",
+      "body": "已经开着的页面会自动刷新一次，换到最新版，首页会再播一次新年倒数。3.0 导览按钮和动画已经拿掉。新年快乐！"
+    },
+    "en": {
+      "title": "Every page moves to the latest version by itself",
+      "body": "Pages that are already open refresh once by themselves, and the home page plays the New Year countdown once more. The 3.0 tour button and film are gone. Happy New Year!"
+    },
+    "ms": {
+      "title": "Semua halaman bertukar ke versi terkini secara automatik",
+      "body": "Halaman yang sudah dibuka akan dimuat semula sekali secara automatik, dan laman utama memainkan semula kiraan detik Tahun Baharu. Butang dan animasi lawatan 3.0 telah dibuang. Selamat Tahun Baharu!"
+    }
+  },
+  {
     "version": "3.5.1",
     "date": "2026-12-31",
     "zh": {

@@ -1,8 +1,14 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 23:30. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 1 Jan 2027, 00:15. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
+
+## 1 Jan 2027, 00:15: production 3.5.2
+- Production is `ab0215d4` (before: `2971fbb0`, 3.5.1). Asked by Wei in chat after midnight; he said nobody was working.
+- `release-version.js` also reloads once every tab opened before 00:14 (open pages of any version read this file every 2 minutes). To force a reload again: a new time and a new mark in that file. A reload loses what is typed but not saved in quotation and ROI.
+- `festival/boot.js`: on 1 January the home page plays the countdown once more on each device (`spower:ny2027again`). `guide30.mjs`: the 3.0 tour button and its film are off (a `return`; take it out to bring them back). Files in `beta-v249/newyear-352/`. Beta still has the tour.
+- Announcement "新年快乐！2027 报价中心大更新" published by Claude for Wei, important, all places, until 7 January.
 
 ## 31 Dec 2026, 23:30: production 3.5.1
 - Production is `2971fbb0`, 3.5.1 (before: `64c20a38`, 3.5.0). Wei said yes in chat at 23:10. Only the agreement long-name fix (`beta-v249/ag-long-text/`) and the version files. Checked live with the 2026 and the 2027 edition; a short agreement is the same on all 18 pages. Beta stays `16ebe377`, it already had the fix.
