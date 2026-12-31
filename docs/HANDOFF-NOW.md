@@ -1,8 +1,11 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 21:45. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 31 Dec 2026, 23:30. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
+
+## 31 Dec 2026, 23:30: production 3.5.1
+- Production is `2971fbb0`, 3.5.1 (before: `64c20a38`, 3.5.0). Wei said yes in chat at 23:10. Only the agreement long-name fix (`beta-v249/ag-long-text/`) and the version files. Checked live with the 2026 and the 2027 edition; a short agreement is the same on all 18 pages. Beta stays `16ebe377`, it already had the fix.
 
 ## 31 Dec 2026, evening: production 3.5.0
 - Production is `64c20a38`, version 3.5.0 (before: `ab658477`, 3.4.0), released on Wei's words in chat ("可以 直接做到上正式版"). Beta is `16ebe377`. To go back: redeploy `ab658477`.

@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.5.1",
+    "date": "2026-12-31",
+    "zh": {
+      "title": "协议 PDF 放得下长名字和长地址",
+      "body": "顾客名、公司名或地址太长时，协议 PDF 会自动缩小字体或多排一行，不会再预览失败。本来放得下的协议，样子完全不变。"
+    },
+    "en": {
+      "title": "Long names and addresses fit the agreement PDF",
+      "body": "When a customer name, company name or address is long, the agreement PDF uses smaller type or an extra line, so the preview no longer fails. Agreements that already fitted look exactly the same."
+    },
+    "ms": {
+      "title": "Nama dan alamat panjang muat dalam PDF perjanjian",
+      "body": "Jika nama pelanggan, nama syarikat atau alamat panjang, PDF perjanjian guna huruf lebih kecil atau baris tambahan, jadi pratonton tidak lagi gagal. Perjanjian yang sudah muat kekal sama."
+    }
+  },
+  {
     "version": "3.5.0",
     "date": "2026-12-31",
     "zh": {
