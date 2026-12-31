@@ -71,7 +71,7 @@ export function mount({apply,lang,guest}) {
  if(!valid())throw Error('Changed')
  // Home systems with a 740W or 620W panel are worked out by the service that knows their unit prices.
  const other=query?.spec?.w||query?.spec?.d==='micro'||query?.w>700||query?.list?.some(x=>x?.spec?.w||x?.spec?.d==='micro')
- const res=await desk(kind==='ci'||other&&kind!=='ci'?'ci':'price',kind==='ci'?'quote':other?(kind==='bound'||kind==='many'?'home-'+kind:'home-sales'):/^(bound|many|board(-open)?|units(-preview|-change)?)$/.test(kind)?kind:'sales',()=>({method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)}))
+ const res=await desk(/^(ci|free|find)$/.test(kind)||other?'ci':'price',kind==='ci'?'quote':kind==='free'||kind==='find'?kind:other?(kind==='bound'||kind==='many'?'home-'+kind:'home-sales'):/^(bound|many|board(-open)?|units(-preview|-change)?)$/.test(kind)?kind:'sales',()=>({method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(query),signal:AbortSignal.timeout(10000)}))
  if(!res.ok&&!(kind?.startsWith('units')&&res.status===422))throw Error(kind?.startsWith('units')?String(res.status):'Restricted')
  const data=await res.json()
  if(!valid())throw Error('Changed')

@@ -1,8 +1,16 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 21:00. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 31 Dec 2026, 21:45. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
+
+## 31 Dec 2026, evening: production 3.5.0
+- Production is `64c20a38`, version 3.5.0 (before: `ab658477`, 3.4.0), released on Wei's words in chat ("可以 直接做到上正式版"). Beta is `16ebe377`. To go back: redeploy `ab658477`.
+- In it: panel choice, micro inverters (home), battery choice (commercial), and the new third kind "自由组合 / Free mix": any panel, inverter, battery and extra of the price list without a bill, and a search by budget or kWp. Look-up only: no PDF, no records, a text to copy. Not in it: the agreement long-name fix.
+- `free-ui.mjs` (page, no amounts) and ops `free` and `find` of `spower-price-ci-panel` (signed-in approved names only; colleagues see part prices only while the owner's price list is open to them). `desk.mjs` and `_worker.js` of both sites now point to `spower-price-ci-panel`; `spower-price-ci-next` and `-beta` are unchanged, kept for going back.
+- Six Huawei MAP0/MB0 models have no company price in the list: total shown, commission and discount not.
+- `ci/free.mjs` and its test are private and not in this repository.
+- Not tested with a real sign-in: the free mix and the micro inverter commission.
 
 ## 31 Dec 2026, 21:00: micro inverters (home) and low-voltage batteries (commercial), Beta only
 - Beta is `35f3a623` (before: `317ba083`). Production unchanged: `ab658477`, 3.4.0.

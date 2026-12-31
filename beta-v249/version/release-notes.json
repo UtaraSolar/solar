@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.5.0",
+    "date": "2026-12-31",
+    "zh": {
+      "title": "板、逆变器和电池都可以自己选，新增自由组合",
+      "body": "住宅和商业都可以选 LONGi 655W、Trina 740W 或 LONGi 620W，价钱、保固和 PDF 会跟着改。住宅可以用 APsystems 微逆变器（不加电池的方案）。商业可以直接选 STACK314、Dyness 或 GenixGreen 电池。新的“自由组合”不用电单：板、逆变器、电池、RC Block、RSD、AC 线等自己配，马上看总价，也可以填预算找组合。登录后才看得到价钱。"
+    },
+    "en": {
+      "title": "Choose panels, inverters and batteries, plus a free mix",
+      "body": "Home and commercial quotes can use LONGi 655W, Trina 740W or LONGi 620W; the price, warranty and PDF follow. Homes can use APsystems micro inverters in the plan without a battery. Commercial quotes can pick STACK314, Dyness or GenixGreen batteries directly. The new Free mix needs no bill: combine panels, inverters, batteries, RC Block, RSD, AC cable and more and see the total, or search by budget. Prices show after signing in."
+    },
+    "ms": {
+      "title": "Pilih panel, inverter dan bateri, serta gabungan bebas",
+      "body": "Sebut harga kediaman dan komersial boleh guna LONGi 655W, Trina 740W atau LONGi 620W; harga, waranti dan PDF turut berubah. Kediaman boleh guna mikroinverter APsystems dalam pelan tanpa bateri. Komersial boleh terus pilih bateri STACK314, Dyness atau GenixGreen. Gabungan baharu tidak perlukan bil: gabungkan panel, inverter, bateri, RC Block, RSD, kabel AC dan lain-lain, dan lihat jumlah harga, atau cari mengikut bajet. Harga dipaparkan selepas log masuk."
+    }
+  },
+  {
     "version": "3.4.0",
     "date": "2026-12-31",
     "zh": {
