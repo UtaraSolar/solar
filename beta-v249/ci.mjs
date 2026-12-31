@@ -23,7 +23,7 @@ async function draw(){
  const words=[say('住宅','Residential','Kediaman'),say('商业','Commercial','Komersial')];buttons.forEach((b,i)=>{if(b.textContent!==words[i])b.textContent=words[i];b.setAttribute('aria-pressed',String(b.dataset.k===kind))});
  const on=kind==='ci'&&!!part;root.toggleAttribute('data-ci',on);box.hidden=!on;if(!on)return;
  if(!ui){if(!box.shadowRoot){const r=box.attachShadow({mode:'open'});r.innerHTML='<p style="color:var(--q-sub,#b9c4d0);padding:40px 0;text-align:center"></p>';r.firstChild.textContent=say('正在打开商业报价…','Opening the commercial quotation…','Membuka sebut harga komersial…')}
-  try{ui=await import('./ci-ui.mjs?v=6');ui.mount(box.shadowRoot,()=>{app.querySelector('.top-tabs button')?.click()})}catch(e){console.error(e);box.shadowRoot.firstChild.textContent=say('打不开，请检查网络后重新整理。','Could not open. Check the connection and reload.','Tidak dapat dibuka. Semak sambungan dan muat semula.');return}}
+  try{ui=await import('./ci-ui.mjs?v=7');ui.mount(box.shadowRoot,()=>{app.querySelector('.top-tabs button')?.click()})}catch(e){console.error(e);box.shadowRoot.firstChild.textContent=say('打不开，请检查网络后重新整理。','Could not open. Check the connection and reload.','Tidak dapat dibuka. Semak sambungan dan muat semula.');return}}
  ui.show(part);
 }
 // A home plan turned into a commercial one, or the full proposal asked for in commercial mode. The home page only sends the plan's own data.

@@ -190,9 +190,14 @@ function shop(q,i){
  return{name:field('name'),phone:field('phone'),address:field('address'),bill:q.input.bill,sun:q.sun,count:q.count,d:keys,b:q.input.battery249==='genix'?'genix':'dyness',n:p.batteries,names:p.device.model,from:q.input.quoteNo?noText(q.input):'',
   notes:{rebate:p.original-p.final>1||!!q.table.net,free:q.panelPromotion?.free||0,markup:Number(q.input.markup)||0,offer:!!q.input.sale249&&q.input.sale249.id===q.table.ids?.[i],extra:((q.table.added||[])[i]||0)/100}};
 }
+// The chosen plan together with the other ticked ones, so the seller can still switch.
+const bundle=(q,i)=>{const d=shop(q,i);return d&&{...d,alts:[...new Set([...q.input.plans,i])].sort((a,b)=>a-b).map(k=>shop(q,k)).filter(Boolean)}};
+// The commercial proposal picked from the home editor's list: the home details go along; only the price and the saving are worked out again.
+document.addEventListener('spower-home-ci',e=>{const q=[...document.querySelectorAll('#results-slot>*')].find(n=>n.quoteResult)?.quoteResult,x=e.detail||{},d=q&&bundle(q,q.plans[x.plan]?x.plan:q.input.plans[0]??0);
+ document.dispatchEvent(new CustomEvent('spower-to-ci',{detail:d?{...d,name:x.name||d.name,phone:x.phone||d.phone,address:x.address||d.address,then:'full'}:{full:true}}))});
 function toShop(card,q,i){
  let b=card.querySelector('.q5-ci');if(!shop(q,i)){b?.remove();return}
- if(!b){b=el('button','q5-ci');b.type='button';b.setAttribute('data-html2canvas-ignore','true');b.onclick=e=>{e.stopPropagation();const live=b.closest('.result-section')?.quoteResult,d=live&&shop(live,i);if(d)document.dispatchEvent(new CustomEvent('spower-to-ci',{detail:d}))};card.append(b)}
+ if(!b){b=el('button','q5-ci');b.type='button';b.setAttribute('data-html2canvas-ignore','true');b.onclick=e=>{e.stopPropagation();const live=b.closest('.result-section')?.quoteResult,d=live&&bundle(live,i);if(d)document.dispatchEvent(new CustomEvent('spower-to-ci',{detail:d}))};card.append(b)}
  put(b,say('转成商业 →','Turn into commercial →','Tukar ke komersial →'));
 }
 // 5 kW beside 8 kW, on request.

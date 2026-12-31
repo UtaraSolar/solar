@@ -9,6 +9,7 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 - Not in production: quotation step 1 (panel wording, CCC question, earlier-rule reminder) and the form guide. They wait for Wei's yes.
 - Beta also has: above the MD the seller chooses back inside (recommended), SELCO (self-use, nothing sold) or a draft that says so on the cover and quotation page (`way-patch.py`); the Malay "Kosongkan" button on phones. Waiting for Wei's yes.
 - New service `spower-price-ci-next` answers both sites (relay `/api/ci/`, `desk.mjs`); the old `spower-price-ci-beta` is unchanged and unused, kept for going back. Same store, read only.
+- 31 Dec 15:50, Beta only (`home-patch.py`): picking the commercial edition in the home editor's list now brings the home quotation along (customer, bill, panels, equipment, all ticked plans to switch between), asks for the hours and tariff, then opens the 11 pages. Commercial details typed before can be brought back. Prices still follow the commercial rules.
 - Commercial has no CCC. Rule: inverter total (kWac) not above the recorded MD, 1,000 kW at most; no MD given: allowed, with a reminder and a sentence in the PDF. Never guess the MD from the bill.
 - Brought-over equipment: price = home unit prices without the 8/10-panel fee, regional fee, CCC, promotion, markup; plus Council, CAS, SST 0.3%. Ratio above 1.6 reminds, above 2 no PDF.
 - Checked with Wei's real sign-in: commercial commission 3 of 3 and CCC choice 5 of 5 equal to the hand calculation.
