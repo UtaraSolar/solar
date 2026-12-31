@@ -4,6 +4,10 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
+## 31 Dec 2026, 13:35: corrected commercial battery rule live, version 3.2.0
+Production `352594e4` (before: `50ff472b`), Beta `6c3aba8f`. Equal stacks per inverter, ratio 1.6 with batteries, new saving calculation; the service `spower-price-ci-beta` runs one engine for both. Records with batteries but without `plan.run` were made with the first rule: they open unchanged with a red reminder. 134 production and 140 Beta plans equal to an independent calculation.
+**Every production release: raise the version in `release-version.js`, `update-watch.mjs`, `release-notes.json` and `release-data.mjs` together**, otherwise nobody is told (it stood at 3.1.0 from 23 to 31 Dec).
+
 ## 31 Dec 2026, 13:20: long names and addresses in the agreement PDF, Beta only
 Failure reason `original_field_overflow` (11 failed previews on 23 Dec per Wei): one-line fields such as the signing name hold about 25 capitals, addresses never shrank. Now smaller type (down to 7 pt) and more lines inside the same field, only when the text would otherwise not fit; the output check allows it. Short agreements are pixel-equal on all 18 pages in both editions. Beta `workshop-beta` has it; the production files are ready in `beta-v249/ag-long-text/` (Beta's own in `beta/`), waiting for Wei's yes.
 

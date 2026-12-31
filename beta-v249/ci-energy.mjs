@@ -7,10 +7,18 @@ export function load({kwh,days,open,close,share}){
  const hours=((close-open+24)%24)||24,rest=720-days*hours;if(rest<=0)share=0;
  const on=kwh*(1-share)/(days*hours),off=rest>0?kwh*share/rest:0;
  return{hours,on,off,work:Array.from({length:24},(_,i)=>((8+i)%24-open+24)%24<hours?on:off)}} // i=0 是早上 8 点
-export function energy({kwp,sun,work,off,days,cap=0}){
- const gen=[...PROFILE[sun].map(x=>x/100*kwp),...Array(12).fill(0)],direct=sum(gen.map((g,i)=>Math.min(g,work[i]))),day=sum(gen);
- const extra=day-direct,need=sum(gen.map((g,i)=>Math.max(work[i]-g,0))),battery=Math.min(cap,extra,need);
- const rest=Math.min(sum(gen.map(g=>Math.min(g,off))),off*10); // 公司的休息日算法
- const self=days*(direct+battery)+(30-days)*rest;
- return{gen,direct,battery,self,total:day*30,spill:day*30-self}}
+// 一天从早上 8 点起，一小时一小时算：先给用电，再充电池，剩下才卖
+function dayRun({gen,load,cap,ch,dis,ac,pv},soc){let ex=0,served=0,lost=0;
+ for(let i=0;i<24;i++){const g=Math.min(gen[i],pv),l=load[i],d=Math.min(g,l,ac);let s=g-d;const c=Math.min(s,ch,cap-soc);soc+=c;s-=c;const e=Math.min(s,ac-d);ex+=e;lost+=gen[i]-d-c-e;const q=Math.min(l-d,soc,dis,ac-d);soc-=q;served+=d+q}
+ return{ex,served,lost,soc}}
+// 公司 Commercial 页的省电算法（核对过 22 组全部一样）。ch/dis=充放电上限 kW，ac=逆变器 kW，pv=太阳输入上限（混合机 ac×1.6）
+export function energy({kwp,sun,work,off,days,cap=0,ch=Infinity,dis=ch,ac=Infinity,pv=Infinity}){
+ const gen=[...PROFILE[sun].map(x=>x/100*kwp),...Array(12).fill(0)],b={gen,cap,ch,dis,ac,pv},ol=Array(24).fill(off),od=30-days;
+ let z=0,probe=0,s=0,ex=0,served=0,rest=0,lost=0;
+ for(let k=0;k<days;k++){const r=dayRun({...b,load:work},z);z=r.soc;probe+=r.ex}
+ for(let k=0;k<days;k++){const r=dayRun({...b,load:work},s);s=r.soc;ex+=r.ex;served+=r.served;lost+=r.lost}
+ for(let k=0;k<od;k++){const r=dayRun({...b,load:ol},s);s=r.soc;ex+=r.ex;rest+=r.served;lost+=r.lost}
+ const use=sum(work)*days+off*24*od,full=use>0&&served+rest>use-1e-6,h=full||probe<1e-9?24:10;
+ const self=full?use:served+(od?Math.min(rest/od,h*off)*od:0),total=sum(gen)*30-lost;
+ return{gen,direct:sum(gen.map((g,i)=>Math.min(g,work[i]))),battery:days?Math.max(0,served/days-sum(gen.map((g,i)=>Math.min(g,work[i],ac)))):0,self,total,spill:full?0:ex}}
 export const full=(kwh,sun)=>Math.max(1,Math.floor(kwh/(sun*30*WATT/1000)+EPS)); // 公司的建议片数：一个月发的电等于用的电

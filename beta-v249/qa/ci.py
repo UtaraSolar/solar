@@ -6,7 +6,7 @@ def ok(a,v,x=''):
   global n,bad;n+=1
   if not v:bad+=1;print('FAIL',a,str(x)[:500])
 def local(q,role):
-  r=urllib.request.Request('http://127.0.0.1:18952/quote',data=json.dumps(q).encode(),method='POST',headers={'content-type':'application/json','origin':'https://spower-tools.pages.dev','authorization':'Bearer '+role});return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r).read())
+  r=urllib.request.Request('http://127.0.0.1:18952/quote',data=json.dumps(q).encode(),method='POST',headers={'content-type':'application/json','origin':os.environ.get('ENG','https://workshop-beta.spower-tools.pages.dev'),'authorization':'Bearer '+role});return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r).read())
 SH="document.querySelector('#ci-box').shadowRoot"
 def T(g,q):return g.evaluate(f"q=>{SH}.querySelector(q)?.innerText",q)
 def click(g,q):g.evaluate(f"q=>{SH}.querySelector(q).click()",q)
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     if l!='zh':ok('no Chinese '+l,not re.search('[\u4e00-\u9fff]',re.sub('中文','',T(g,'#new'))),re.findall('[^\n]*[\u4e00-\u9fff][^\n]*',T(g,'#new')))
     g.screenshot(path=S+f'ci-{w}-{l}.png',full_page=True)
     if l=='zh' and w==1400:
-      put(g,'bill','20000');g.wait_for_timeout(1800);put(g,'batteries','8');g.wait_for_timeout(1800);print(T(g,'#cards'));put(g,'batteries','2');g.wait_for_timeout(1500);ok('two batteries refused','最少要 4 粒' in T(g,'#cards')+T(g,'#msg'));put(g,'batteries','0');put(g,'roof','90');g.wait_for_timeout(1800);ok('roof limit',all(int(x)<=90 for x in re.findall(r'· (\d+) 片',T(g,'#cards'))),T(g,'#cards'));put(g,'roof','')
+      put(g,'bill','20000');g.wait_for_timeout(1800);put(g,'batteries','8');g.wait_for_timeout(1800);print(T(g,'#cards'));put(g,'batteries','2');g.wait_for_timeout(1500);ok('two batteries: how many to add','加 2 粒（共 4 粒）' in T(g,'#cards')+T(g,'#msg'),T(g,'#cards'));put(g,'batteries','0');put(g,'roof','90');g.wait_for_timeout(1800);ok('roof limit',all(int(x)<=90 for x in re.findall(r'· (\d+) 片',T(g,'#cards'))),T(g,'#cards'));put(g,'roof','')
       put(g,'bill','8000');g.wait_for_timeout(1800);put(g,'count','30');g.wait_for_timeout(1500);ok('30 panels explained','加一片' in T(g,'#msg'));click(g,'[data-a=more]');g.wait_for_timeout(1500);ok('31 works',T(g,'#msg')=='' and 'RM' in T(g,'#rows'))
       put(g,'count','161');g.wait_for_timeout(1500);put(g,'name','示例工厂 Sdn Bhd');put(g,'address','Lot 12, Kawasan Perindustrian Contoh, 08000 Sungai Petani, Kedah');click(g,'[data-a=pdf]');g.wait_for_timeout(500);ok('warranty asked first','5 年还是 10 年' in T(g,'#say'));radio(g,'years',10)
       for k in('zh','en','ms'):
@@ -40,6 +40,14 @@ with sync_playwright() as p:
       g.evaluate("()=>[...document.querySelectorAll('.top-tabs button')][0].click()");g.wait_for_timeout(500);g.evaluate("()=>document.querySelector('#ci-switch').shadowRoot.querySelector('[data-k=home]').click()");g.wait_for_timeout(500);ok('home back',g.is_visible('.input-card') and not g.is_visible('#ci-box'));g.evaluate("()=>document.querySelector('.primary-action').click()");g.wait_for_timeout(2000);ok('home calculates',g.is_visible('.plan-card'))
       with c.expect_event('page',timeout=1) if False else __import__('contextlib').nullcontext():pass
     ok('no errors',not er,er);b.close()
+  # batteries: the words in three languages, a saved quotation with the old rule, and the PDF
+  for l,w,old in(('zh','减 1 粒（共 14 粒），或加 1 粒（共 16 粒）','旧的电池算法'),('en','remove 1 (14 in total) or add 1 (16 in total)','old battery rule'),('ms','kurangkan 1 (jumlah 14) atau tambah 1 (jumlah 16)','kaedah bateri lama')):
+    b,c=ctx(p,'chromium',viewport={'width':390,'height':844},accept_downloads=True);g=c.new_page();g.goto(BASE+'/quotation/workbench?lang='+l);g.wait_for_selector('.primary-action');g.wait_for_timeout(2500);ci(g);put(g,'bill','20000');put(g,'batteries','15');g.wait_for_timeout(1800);put(g,'count','60');g.wait_for_timeout(1800);ok('stack words '+l,w in T(g,'#msg'),T(g,'#msg'));g.screenshot(path=S+f'ci-stack-{l}.png')
+    put(g,'count','60');put(g,'batteries','16');g.wait_for_timeout(1500);put(g,'count','60');g.wait_for_timeout(1800);t=T(g,'#rows');ok('16 batteries '+l,'SUN-30K-SG01HP3-EU-BM3' in t and 'STACK314 × 16' in t,t);radio(g,'years',10);radio(g,'pdf',l)
+    with g.expect_download(timeout=90000) as d:click(g,'[data-a=pdf]')
+    d.value.save_as(S+f'ci-bat-{l}.pdf');raw=json.loads(g.evaluate("()=>localStorage.getItem('spower-quotation-ci-v1')"));ok('limits kept with the record',raw[0]['plan']['run']['cap']>200)
+    del raw[0]['plan']['run'];before=json.dumps(raw[0]['plan'],sort_keys=True);g.evaluate("s=>localStorage.setItem('spower-quotation-ci-v1',s)",json.dumps(raw));g.reload();g.wait_for_timeout(4500);g.evaluate("()=>document.querySelectorAll('.top-tabs button')[2].click()");g.wait_for_timeout(900);ok('list says so '+l,old.lower() in T(g,'#recs').lower(),T(g,'#recs'));click(g,'[data-a=open]');g.wait_for_timeout(1500);ok('reminder '+l,old in T(g,'#old'),T(g,'#old'));g.screenshot(path=S+f'ci-stale-{l}.png');ok('old one unchanged',json.dumps(json.loads(g.evaluate("()=>localStorage.getItem('spower-quotation-ci-v1')"))[0]['plan'],sort_keys=True)==before)
+    click(g,'[data-a=fresh]');g.wait_for_timeout(1800);ok('recalculated',not g.evaluate(f"()=>{SH}.querySelector('#old').offsetHeight"));b.close()
   for role in('sales','owner'):
     b,c=ctx(p,'chromium',viewport={'width':1400,'height':900});c.expose_function('ciLocal',lambda q:local(q,role))
     c.add_init_script("try{localStorage.setItem('spower:tour:3.0',JSON.stringify({done:true}))}catch{};if(parent===window){Object.defineProperty(window,'spowerApprovedName',{get:()=>'QW',set(){},configurable:true});Object.defineProperty(window,'readSalesPrice',{get:()=>async(f,q,k)=>{if(k!=='ci')throw Error('x');return window.ciLocal(q)},set(){},configurable:true})}")
