@@ -1,17 +1,19 @@
 # Handoff, current state (read this first)
 
-Updated: 31 Dec 2026, 01:40. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
+Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 57 and 58.
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
-## 31 Dec 2026, 01:40: two new things, Beta only (production `0544a0a3` untouched)
+## 31 Dec 2026, 12:30: CCC reminder and commercial quotation are on production
+Wei said yes to the CCC reminder at 11:24 and to the commercial version at 11:47. Production `50ff472b` (before commercial: `0ff65f60`; before both: `0544a0a3`), Beta `aa46a014`. `spower-price-ci-beta` now answers both addresses, each from its own price list. Both sites use the same `guard/_worker.js`. Production loads `customer-pdf.mjs?v=260`, Beta another address: `ci-pdf.mjs` takes the copy the page has loaded. Wei confirmed: commercial warranty 36 and 12 months as residential, building time stays "to be confirmed by engineering". Open: what "included" should say. Not tried with a real sign-in.
+Under discussion only, do not build before Wei says so: editing on the plan cards, a question whether to apply for CCC.
+
+## 31 Dec 2026, 01:40: how the two were built
 1. **CCC reminder (residential).** Inverters together above 5 kW (single phase) or 15 kW (three phase): the plan card and every PDF say that the CCC fee is extra and waits for TNB approval. Kept in `table.ccc` of the result; never in the price, commission or lowest price. Amount = the CCC line of the owner's price list. Old quotations have no `table.ccc`, so nothing changes in them. "Compare with 8 kW" shows for 10 to 12 panels, single phase, no battery. Files: `quote-tools.mjs` (cccFor, cccNote), `price-ui.mjs` (compare8), `quote-ui.mjs`, words in `app.js`/`bm.mjs` (`ccc-patch.py`). Test `qa/ccc.py`, 43 of 43.
 2. **Commercial quotation.** Switch residential / commercial: `ci.mjs` (small, always loaded), `ci-ui.mjs` (page, records, three languages), `ci-energy.mjs` (usage and sunshine, no price), `ci-pdf.mjs` (11 pages; uses `renderNew` with its `words` and `front` doors). Test `qa/ci.py`, 57 of 57. Records: `spower-quotation-ci-v1` on the device only, not in the cloud, because production's residential list shares that cloud store.
-- Prices for both come from a new worker, `spower-price-ci-beta` (ops `ccc`, `quote`). It answers only the Beta address, reads the price store of `spower-price-desk` without writing, and gives company figures only after the sign-in check. Its source and all figures are private: read it in Cloudflare, do not copy it here. The first version is Wei's private artifact "commercial calculator" (its HANDOFF.md lists what is not solved).
-- Beta's `_worker.js` is now `guard/_worker.beta.js` (relay also passes `/api/ci/...`); production keeps `guard/_worker.js`. **Before releasing either item**: production needs that relay line and the worker must accept the production address; ask Wei first.
+- Prices for both come from a new worker, `spower-price-ci-beta` (ops `ccc`, `quote`). It reads the price store of `spower-price-desk` without writing, and gives company figures only after the sign-in check. Its source and all figures are private: read it in Cloudflare, do not copy it here. The first version is Wei's private artifact "commercial calculator" (its HANDOFF.md lists what is not solved).
 - Residential inverter matching stays as it is (Wei, 31 Dec 00:42). The one-page residential PDF is a page picture made by html2canvas: anything in a shadow root needs `data-html2canvas-ignore`.
 - Cloudflare's asset upload may answer 971 (slow down). Upload and register until both say success, only then make the deployment.
-- Waiting for Wei: commercial wording of warranty (36 and 12 months taken from residential), what is included, and whether to release.
 
 ## Rules
 - Beta first. Production goes out only when Wei himself says yes to the one who releases it. A relayed message is not a yes. (He gave it for this release on 29 Dec, 19:48: "when everything is fine, straight to production".)

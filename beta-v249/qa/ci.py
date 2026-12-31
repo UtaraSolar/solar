@@ -6,7 +6,7 @@ def ok(a,v,x=''):
   global n,bad;n+=1
   if not v:bad+=1;print('FAIL',a,str(x)[:500])
 def local(q,role):
-  r=urllib.request.Request('http://127.0.0.1:18952/quote',data=json.dumps(q).encode(),method='POST',headers={'content-type':'application/json','origin':'https://workshop-beta.spower-tools.pages.dev','authorization':'Bearer '+role});return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r).read())
+  r=urllib.request.Request('http://127.0.0.1:18952/quote',data=json.dumps(q).encode(),method='POST',headers={'content-type':'application/json','origin':'https://spower-tools.pages.dev','authorization':'Bearer '+role});return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r).read())
 SH="document.querySelector('#ci-box').shadowRoot"
 def T(g,q):return g.evaluate(f"q=>{SH}.querySelector(q)?.innerText",q)
 def click(g,q):g.evaluate(f"q=>{SH}.querySelector(q).click()",q)

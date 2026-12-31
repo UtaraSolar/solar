@@ -1,7 +1,8 @@
 // Commercial proposal PDF: the company's own sheet, with two commercial pages (system and saving, quotation) in place of the home ones.
 // Drawn on canvas like the residential file, so the three languages look the same everywhere.
 import {renderNew} from './company-new.mjs?v=8';
-import {bind} from './customer-pdf.mjs?v=company2027-256';
+// The page has already loaded this module; use that same copy, whatever its address, so it is never started twice.
+const {bind}=await import([...document.scripts].find(s=>/\/customer-pdf\.mjs/.test(s.src))?.src||'./customer-pdf.mjs');
 const X={
 zh:{file:{commercial:'商业太阳能方案书',industrial:'工业太阳能方案书'},cover:{commercial:['商业太阳能','发电系统方案书'],industrial:['工业太阳能','发电系统方案书']},
  t:'系统与节省概览',facts:['每月电费','预计每月用电量','营业时间'],open:(a,b,d)=>`${a}–${b}，每周 ${d} 天`,big:['预计每月节省','预计每年节省','回本期','安装后预计每月电费'],yrs:n=>n+' 年',of:p=>`相当于目前电费的 ${p}%`,day:'营业日 24 小时',key:['太阳发电','直接用掉','向 TNB 购买'],unit:'每小时 kWh',spec:'系统规格',
