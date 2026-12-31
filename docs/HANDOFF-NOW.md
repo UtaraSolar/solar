@@ -4,6 +4,9 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
+## 31 Dec 2026, 13:20: long names and addresses in the agreement PDF, Beta only
+Failure reason `original_field_overflow` (11 failed previews on 23 Dec per Wei): one-line fields such as the signing name hold about 25 capitals, addresses never shrank. Now smaller type (down to 7 pt) and more lines inside the same field, only when the text would otherwise not fit; the output check allows it. Short agreements are pixel-equal on all 18 pages in both editions. Beta `workshop-beta` has it; the production files are ready in `beta-v249/ag-long-text/` (Beta's own in `beta/`), waiting for Wei's yes.
+
 ## 31 Dec 2026, 12:30: CCC reminder and commercial quotation are on production
 Wei said yes to the CCC reminder at 11:24 and to the commercial version at 11:47. Production `50ff472b` (before commercial: `0ff65f60`; before both: `0544a0a3`), Beta `aa46a014`. `spower-price-ci-beta` now answers both addresses, each from its own price list. Both sites use the same `guard/_worker.js`. Production loads `customer-pdf.mjs?v=260`, Beta another address: `ci-pdf.mjs` takes the copy the page has loaded. Wei confirmed: commercial warranty 36 and 12 months as residential, building time stays "to be confirmed by engineering". Open: what "included" should say. Not tried with a real sign-in.
 Under discussion only, do not build before Wei says so: editing on the plan cards, a question whether to apply for CCC.
