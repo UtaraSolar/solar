@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.4.0",
+    "date": "2026-12-31",
+    "zh": {
+      "title": "报价更清楚，商业方案直接用住家资料",
+      "body": "片数统一写成总数、付几片、送几片。单相 12 到 15 片可以选要不要申请 CCC。住家算好后，在完整版方案选商业版，就会用住家资料。逆变器超过 MD 时，可以改回里面、改走 SELCO 或先出草稿。商业报价分个人（IC，不加 SST）和公司（SSM，加 SST），Council 和 Bomba 费可以不加。第一次打开有填写教学。"
+    },
+    "en": {
+      "title": "Clearer quotes, commercial from home details",
+      "body": "Panels are shown as total, paid and free. For 12 to 15 single-phase panels, choose whether to apply for CCC. Pick the commercial edition in the full proposal to use your home quote's details. Above the MD, go back inside it, use SELCO or make a draft. Commercial quotes are for a person (IC, no SST) or a company (SSM, with SST), and Council and Bomba fees are optional. A short form guide opens the first time."
+    },
+    "ms": {
+      "title": "Sebut harga lebih jelas, komersial daripada maklumat kediaman",
+      "body": "Panel dipaparkan sebagai jumlah, dibayar dan percuma. Untuk 12 hingga 15 panel fasa tunggal, pilih sama ada memohon CCC. Pilih edisi komersial dalam cadangan penuh untuk guna maklumat kediaman. Jika melebihi MD, kembali dalam had, guna SELCO atau buat draf. Sebut harga komersial untuk individu (IC, tiada SST) atau syarikat (SSM, ada SST), dan yuran Council serta Bomba adalah pilihan. Panduan borang dibuka pada kali pertama."
+    }
+  },
+  {
     "version": "3.3.0",
     "date": "2026-12-31",
     "zh": {

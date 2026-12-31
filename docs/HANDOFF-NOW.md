@@ -4,6 +4,13 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
+## 31 Dec 2026, 16:15: production 3.4.0
+- Production: version 3.4.0, released on Wei's words in chat ("上", "能的话检查没问题上正式版", "之后有问题在撤"). To go back: redeploy `659155ef` (3.3.0) in Cloudflare Pages.
+- New in it: quotation step 1, form guide, three choices above the MD, commercial proposal from the home editor with the home details, and: a commercial quotation is for a person (IC, no SST) or a company (SSM, Enterprise or Sdn Bhd, with SST), Council and Bomba fee optional (`sst-patch.py`). SST is taken off on the page (`taxed`); the price service is unchanged. Commission is not affected.
+- Beta has the same. Beta-only `app.js`, `bm.mjs`, `customer-pdf.mjs` still differ from production (payment schedules); the production copies are in `beta-v249/release-340/`.
+- Told Wei: official rules look at the building, not the name; a shop under a personal name should be confirmed with the accountant. He decided: name rule.
+- Next, only when Wei asks: steps 2 to 4 of the plan editing.
+
 ## 31 Dec 2026, 15:10: production 3.3.0 (home to commercial, commercial proposal, MD); three choices above the MD on Beta
 - Production is `659155ef`, version 3.3.0 (before: `352594e4`), released on Wei's own words in chat ("做好直接上正式版 记得检查"). In it: "转成商业" on every home plan, the commercial 11-page full proposal (top bar, commercial page, and the list of the home editor), recorded MD, battery supply in the 24-hour chart. The exact files are in `beta-v249/release-330/`.
 - Not in production: quotation step 1 (panel wording, CCC question, earlier-rule reminder) and the form guide. They wait for Wei's yes.
