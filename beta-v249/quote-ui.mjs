@@ -179,8 +179,21 @@ function plan(card,node,q){
  const powers=powersOf(d),most=limitOf(powers),top=peak(q,powers),lim=face.querySelector('.q5-limit'),over=most>0&&q.count>most;lim.hidden=!most;lim.classList.toggle('q5-over',over);
  put(lim,(over?say(`现在 ${q.count} 片，超过逆变器最多 ${most} 片，要请工程部确认`,`${q.count} panels is over this inverter's limit of ${most}. Check with engineering`,`${q.count} panel melebihi had inverter ${most}. Semak dengan jurutera`):say(`逆变器最多 ${most} 片`,`Inverter takes up to ${most} panels`,`Inverter maksimum ${most} panel`))+' · '+say(`最高一小时发电约 ${top.out.toFixed(1)} 度`,`Best hour about ${top.out.toFixed(1)} kWh`,`Jam terbaik kira-kira ${top.out.toFixed(1)} kWh`));
  const plus=(q.table?.added||q.table?.extra)?.[i]||0,add=face.querySelector('.q5-more249');add.hidden=!plus;if(plus)put(add,say(`已包括附加收费 ${rm(plus/100)}`,`Includes extra charges ${rm(plus/100)}`,`Termasuk caj tambahan ${rm(plus/100)}`));
- const fee=cccOf(q,i),small=smallOf(q,i),ccc=face.querySelector('.q5-ccc');ccc.hidden=!fee&&!small;put(ccc,fee?cccText(fee.sen):small?smallText(small):'');if(i===0)eight(card,face,q);
+ const fee=cccOf(q,i),small=smallOf(q,i),ccc=face.querySelector('.q5-ccc');ccc.hidden=!fee&&!small;put(ccc,fee?cccText(fee.sen):small?smallText(small):'');if(i===0)eight(card,face,q);toShop(card,q,i);
  const until=face.querySelector('.q5-last');until.hidden=!i||!p.available||!q.usage;if(!until.hidden)put(until,lastWord(lasts(hours(q,i,powers)))||say('电池白天就用完','Battery is empty before evening','Bateri habis sebelum malam'));
+}
+// Small shops are often easier to work out as a home first: the same equipment goes to the commercial quotation, which prices it by its own rules.
+const LOW=/^(mg5|mg8|mg10|deye8|deye12|deye15|deye20|mg10tl|mg15tl)$/;
+function shop(q,i){
+ const p=q.plans[i],keys=String(p?.device?.key||'').split('+');if(q.table?.v!==249||'qty' in q.table||keys.length>2||!keys.every(k=>LOW.test(k)))return null;
+ const field=k=>$('#'+k)?.value.trim()||(q.input[k]||'').trim();
+ return{name:field('name'),phone:field('phone'),address:field('address'),bill:q.input.bill,sun:q.sun,count:q.count,d:keys,b:q.input.battery249==='genix'?'genix':'dyness',n:p.batteries,names:p.device.model,from:q.input.quoteNo?noText(q.input):'',
+  notes:{rebate:p.original-p.final>1||!!q.table.net,free:q.panelPromotion?.free||0,markup:Number(q.input.markup)||0,offer:!!q.input.sale249&&q.input.sale249.id===q.table.ids?.[i],extra:((q.table.added||[])[i]||0)/100}};
+}
+function toShop(card,q,i){
+ let b=card.querySelector('.q5-ci');if(!shop(q,i)){b?.remove();return}
+ if(!b){b=el('button','q5-ci');b.type='button';b.setAttribute('data-html2canvas-ignore','true');b.onclick=e=>{e.stopPropagation();const live=b.closest('.result-section')?.quoteResult,d=live&&shop(live,i);if(d)document.dispatchEvent(new CustomEvent('spower-to-ci',{detail:d}))};card.append(b)}
+ put(b,say('转成商业 →','Turn into commercial →','Tukar ke komersial →'));
 }
 // 5 kW beside 8 kW, on request.
 function eight(card,face,q){

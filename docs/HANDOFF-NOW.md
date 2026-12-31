@@ -4,6 +4,16 @@ Updated: 31 Dec 2026, 12:30. Background: `docs/HANDOFF-2026-12-22.md` sections 5
 
 **Who is working on the quotation centre now: Claude.** One party at a time per block. Codex starts only when Wei says so; then change this line, commit, and begin.
 
+## 31 Dec 2026, 15:10: production 3.3.0 (home to commercial, commercial proposal, MD); three choices above the MD on Beta
+- Production is `659155ef`, version 3.3.0 (before: `352594e4`), released on Wei's own words in chat ("做好直接上正式版 记得检查"). In it: "转成商业" on every home plan, the commercial 11-page full proposal (top bar, commercial page, and the list of the home editor), recorded MD, battery supply in the 24-hour chart. The exact files are in `beta-v249/release-330/`.
+- Not in production: quotation step 1 (panel wording, CCC question, earlier-rule reminder) and the form guide. They wait for Wei's yes.
+- Beta also has: above the MD the seller chooses back inside (recommended), SELCO (self-use, nothing sold) or a draft that says so on the cover and quotation page (`way-patch.py`); the Malay "Kosongkan" button on phones. Waiting for Wei's yes.
+- New service `spower-price-ci-next` answers both sites (relay `/api/ci/`, `desk.mjs`); the old `spower-price-ci-beta` is unchanged and unused, kept for going back. Same store, read only.
+- Commercial has no CCC. Rule: inverter total (kWac) not above the recorded MD, 1,000 kW at most; no MD given: allowed, with a reminder and a sentence in the PDF. Never guess the MD from the bill.
+- Brought-over equipment: price = home unit prices without the 8/10-panel fee, regional fee, CCC, promotion, markup; plus Council, CAS, SST 0.3%. Ratio above 1.6 reminds, above 2 no PDF.
+- Checked with Wei's real sign-in: commercial commission 3 of 3 and CCC choice 5 of 5 equal to the hand calculation.
+- Open: cost of export prevention for SELCO; how the company limits charging with two low-voltage inverters (now: the sum of both).
+
 ## 31 Dec 2026, 14:30: quotation step 1, form guide and commercial battery chart, Beta only
 - Beta is `688e0a3f` (before: `04b1a417`, `6c3aba8f`). Production is unchanged: `352594e4`, version 3.2.0. Wei has not said yes to production for any of the three; when he does, raise the version in the four version files.
 - Step 1 (`step1-patch.py`): one wording for panels everywhere (total, paid, free, kWp); the question about CCC above the plans (`input.cccPick` = no / yes / empty; single phase 12 to 15 panels, three phase DEYE 31 to 36 without a battery); "no CCC" really quotes the smaller inverter and says how much less is saved a month; a saved quotation made with an earlier inverter rule gets a reminder and is never changed. Automatic prices: 728 cases, 3,640 prices, 0 different from production.

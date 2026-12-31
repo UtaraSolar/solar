@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.3.0",
+    "date": "2026-12-31",
+    "zh": {
+      "title": "住家报价可以转成商业",
+      "body": "住家算好后按「转成商业」，逆变器和电池会照样带过去，价钱换成商业算法。完整版方案加了商业版 11 页 PDF。商业报价可以填检测到的 MD，自动配的逆变器不会超过它；有电池时，24 小时图也看得到电池供电。"
+    },
+    "en": {
+      "title": "Turn a home quote into a commercial one",
+      "body": "Press Turn into commercial on a home plan: the inverter and battery stay the same and the price follows the commercial rules. The full proposal now has an 11-page commercial PDF. Enter the recorded MD and the inverters chosen for you stay within it. The 24-hour chart now shows battery supply."
+    },
+    "ms": {
+      "title": "Tukar sebut harga kediaman ke komersial",
+      "body": "Tekan Tukar ke komersial pada pelan kediaman: inverter dan bateri kekal sama, harga mengikut kaedah komersial. Cadangan penuh kini ada PDF komersial 11 halaman. Isi MD yang direkodkan dan inverter automatik tidak akan melebihinya. Carta 24 jam kini memaparkan bekalan bateri."
+    }
+  },
+  {
     "version": "3.2.0",
     "date": "2026-12-31",
     "zh": {

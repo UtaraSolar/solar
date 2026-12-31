@@ -75,7 +75,7 @@ Q .plan-grid{order:4;display:grid!important;grid-template-columns:minmax(0,1fr)!
 Q .plan-grid:not(.q5-all)>.plan-card:is([data-plan="3"],[data-plan="4"]){display:none!important}
 Q .plan-card{display:flex!important;flex-direction:column;gap:12px;margin:0!important;padding:16px!important;min-width:0;transform:none!important;background:var(--q-card)!important;border:1px solid var(--q-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--q-text)!important}
 Q .plan-card::before,Q .plan-card::after{display:none!important}
-Q .plan-card>:not(.q5-face,.carry-row,.sale-strip){display:none!important}
+Q .plan-card>:not(.q5-face,.carry-row,.sale-strip,.q5-ci){display:none!important}
 Q .plan-card.q5-best{border:2px solid var(--q-gold)!important;padding:15px!important}
 Q .plan-card:not(.q5-on) .q5-face>:not(.q5-top){opacity:.62}
 Q .q5-face{display:grid;gap:4px;min-width:0}
@@ -415,6 +415,9 @@ Q .q5-old{border-color:var(--q-gold);grid-template-columns:minmax(0,1fr) auto;al
 Q .q5-again{justify-self:start;width:auto!important;min-height:44px!important;margin-top:8px!important;padding:8px 14px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:none!important;color:var(--q-gold)!important;font-size:14px!important;cursor:pointer}
 Q .q5-old>p{margin:0;font-size:15px;line-height:1.5;color:var(--q-text)}
 Q .q5-old>button{min-height:44px!important;padding:8px 16px!important;border:0!important;border-radius:10px!important;background:var(--q-gold)!important;color:#1c1508!important;font-size:15px!important;font-weight:700;cursor:pointer}
+Q .plan-card>.q5-ci{display:block;order:9;width:100%!important;grid-column:1/-1;min-height:44px!important;margin:12px 0 0!important;padding:8px 14px!important;border:1px solid var(--q-line)!important;border-radius:10px!important;background:none!important;color:var(--q-gold)!important;font-size:14px!important;font-weight:650!important;text-align:center;cursor:pointer}
+Q .plan-card>.q5-ci:active{transform:scale(.98)}
+@media print{Q .plan-card>.q5-ci{display:none!important}}
 Q .plan-card .q5-face>.q5-panels{grid-column:1/-1!important;margin:0!important;font-size:14px!important;color:var(--q-text)!important}
 @media(max-width:700px){Q .q5-asks{grid-template-columns:1fr 1fr}Q .q5-asks>button[data-k=both]{grid-column:1/-1}Q .q5-old{grid-template-columns:1fr}Q .q5-asks>button{min-height:52px!important}}
 Q .q5-eight .sum :is(th,td){font-weight:700;color:var(--q-gold)!important}
