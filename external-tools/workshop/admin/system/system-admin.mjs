@@ -30,7 +30,7 @@ async function load(){
 window.spowerSystem={
  async start(next){
   const r=await fetch(endpoint+'/api/ai/admin/usage',{headers:{Authorization:'Bearer '+next.token},cache:'no-store',signal:AbortSignal.timeout(12000)});
-  if(!r.ok)return false;
+  if(r.status===401||r.status===403)return false;if(!r.ok)throw Error('service');
   session=next;await load();panel.hidden=false;status.textContent='';render();window.countSpowerNames?.();window.dispatchEvent(new Event('spower-auth-change'));return true;
  },
  stop(){if(!session)return;session=null;window.__v2=undefined;panel.hidden=true;render();window.dispatchEvent(new Event('spower-auth-change'))}

@@ -1,0 +1,137 @@
+.holiday-trim,.holiday-spark{display:none}
+@media screen{
+ html[data-festival]{--night:#07182e;--pine:#125441;--accent:#a62638;--gold:#e9c77b;--motif:"❄"}
+ html[data-festival=countdown]{--night:#11142e;--pine:#433f85;--accent:#652f70;--gold:#ffda92;--motif:"✧"}
+ html[data-festival=cny]{--night:#300f19;--pine:#902020;--accent:#c53922;--gold:#ffce70;--motif:"福"}
+ html[data-festival=haji]{--night:#071626;--pine:#1b4a60;--accent:#9a5a34;--gold:#ffd99a;--motif:"✦"}
+ html[data-festival=wesak]{--night:#160d2c;--pine:#523071;--accent:#a3447a;--gold:#ffd9b0;--motif:"❀"}
+ html[data-festival=merdeka]{--night:#0a1030;--pine:#23306e;--accent:#a81f35;--gold:#ffd36b;--motif:"✦"}
+ html[data-festival=midautumn]{--night:#0a1232;--pine:#2f3c7c;--accent:#7a4a2c;--gold:#ffe0a0;--motif:"☾"}
+ html[data-festival=raya]{--night:#062422;--pine:#106348;--accent:#366349;--gold:#ffe4a6;--motif:"☾"}
+ html[data-festival] body{background:radial-gradient(ellipse at 85% 0,color-mix(in srgb,var(--pine) 65%,transparent),transparent 60%),var(--night)!important}
+ html[data-festival] body :is(.topbar,.standalone-nav,.app-header,.energy-mode-switch,.top-tabs,.calculator .inputs,.input-panel,.steps,.editor,.summary,.result-panel,.weather-buttons){
+   border-color:color-mix(in srgb,var(--gold) 48%,transparent)!important;
+   box-shadow:inset 0 2px var(--gold),0 6px 24px #02091520!important
+ }
+ html[data-festival] body :is(.topbar,.standalone-nav,.steps,.calculator .inputs,.input-panel,.calculator .result,.payback-card){
+   background:linear-gradient(120deg,var(--night),color-mix(in srgb,var(--pine) 56%,var(--night)))!important;color:#f0f6ff!important
+ }
+ html[data-festival] body :is(.terms button[aria-pressed=true],.steps button[aria-current=step],.step-footer button:last-child,.top-tabs button.active,.segmented button.selected,.primary-action,.energy-mode-switch .selected,.weather-buttons .active,.save-btn,#pdf,.scene-settings,.brief-launch){
+   background:linear-gradient(115deg,var(--pine),color-mix(in srgb,var(--pine) 70%,black))!important;
+   color:#fff8dd!important;border:1px solid var(--gold)!important;box-shadow:inset 0 1px #fff2!important
+ }
+ html[data-festival] body :is(.calculator,.input-panel,.editor,.app-shell) :is(input:not([type=checkbox],[type=radio]),select,textarea):focus{
+   outline:2px solid var(--gold)!important;outline-offset:2px
+ }
+ html[data-festival] body :is(.plan-card,.price-box,.result,.payback-card,.scene-settings,.bank-options,.section-heading){
+   border-color:var(--gold)!important;box-shadow:inset 0 2px var(--gold)!important
+ }
+ html[data-festival] body :is(.intro h1,.page-title h1,.section-heading h2,.plan-eyebrow,.scene-top h2):before{
+   content:var(--motif);color:var(--gold);font-size:.7em;margin-right:.45em
+ }
+ .holiday-trim,.holiday-spark{display:block;position:fixed;z-index:99;pointer-events:none;color:var(--gold)}
+ .holiday-trim{inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--pine),var(--gold),var(--accent),var(--gold),var(--pine));background-size:200% 100%}
+ @media(prefers-reduced-motion:no-preference){.holiday-trim{animation:season-light 8s ease-in-out infinite alternate}}
+ @keyframes season-light{to{background-position:100% 0}}
+}
+@media screen{
+ html[data-product=card] body :is(.intro h1,.intro p,.inputs label,.inputs legend,.inputs .rate-note,.inputs .custom-note,.inputs .bank-options,.inputs .bank-input){color:#ecf4ff!important}
+ html[data-product=card] body :is(.amount-field, .inputs input:not([type=checkbox],[type=radio]),.inputs select,.terms button[aria-pressed=false]){background:#081522!important;color:#f3f7fe!important;border-color:#809497!important}
+ html[data-product=card] body .inputs option{background:#081522;color:white}
+ html[data-product=card] body .intro{color:#ffdf91}
+ html[data-festival=christmas] body :is(.calculator .result,.payback-card,.steps,.top-tabs,.energy-mode-switch){border-radius:14px}
+ html[data-festival] body .step-footer button:disabled{opacity:.55}
+ @media(min-width:960px){
+  html[data-festival=christmas] body :is(.intro,.page-title){position:relative}
+  html[data-festival=christmas][data-product=card] .intro:after,
+  html[data-festival=christmas][data-product=roi] .page-title:after{
+   content:"";position:absolute;right:0;top:0;width:88px;height:62px;background:url(sprig.svg) right top/contain no-repeat;pointer-events:none
+  }
+ }
+}
+.winter-scene{display:none}
+@media screen{
+ html[data-festival=christmas][data-product=ag] body .intro,
+ html[data-festival=christmas][data-product=quotation] body .hero-panel{
+   isolation:isolate;position:relative;overflow:hidden;border-radius:18px;
+   background:#06182c!important;border:1px solid #caaa655e!important;padding:clamp(18px,2.4vw,36px)!important
+ }
+ html[data-festival=christmas][data-product=quotation] body .hero-panel:before,
+ html[data-festival=christmas][data-product=quotation] body .hero-panel:after{display:none!important}
+ .winter-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 78% 30%,#126677,transparent 65%),#05172b}
+ .winter-scene video{position:absolute;height:100%;width:auto;max-width:none;right:6%;top:0;mask-image:linear-gradient(90deg,transparent,#000 27%,#000 80%,transparent)}
+ .winter-scene:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#06142bf7,#06142b99 43%,#05172b24 70%,#05172b80)}
+ .winter-scene:after{content:"";position:absolute;inset:0;z-index:2;background:url(sprig.svg) top right/86px auto no-repeat}
+ html[data-product=quotation] body .hero-copy{position:relative;z-index:1;background:none!important;max-width:68%}
+ html[data-product=quotation] body .hero-copy h1{font-size:clamp(24px,3vw,42px)!important;line-height:1.25!important}
+ html[data-product=quotation] body .hero-panel .offer-seal{align-self:end}
+ html[data-product=ag] body .intro .template-stamp{align-self:end;background:#05172bc9;border-radius:12px;padding:10px}
+ html:is([data-product=ag],[data-product=quotation]) body :is(.editor,.input-card,.plan-card,.summary){
+   background:linear-gradient(135deg,color-mix(in srgb,var(--night) 65%,var(--pine)),var(--night) 88%)!important;
+   border:1px solid #e9c77b55!important;color:#f0f6ff!important
+ }
+ html:is([data-product=ag],[data-product=quotation]) body :is(.nav-footer button,.top-actions button,.result-actions button,.system-options-grid .own-select-trigger){
+   border-color:#e9c77b66!important;border-radius:10px!important
+ }
+ html[data-product=ag] body .steps [aria-current=step],
+ html[data-product=quotation] body .pdf-plan-picker button.selected,
+ html[data-product=quotation] body #open-full-proposal{
+   background:linear-gradient(125deg,var(--accent),color-mix(in srgb,var(--accent),#000 30%))!important;color:#fff8e8!important;border:1px solid var(--gold)!important
+ }
+ html[data-product=ag] body .section-heading,html[data-product=quotation] body .card-heading{
+   padding-top:12px;border-top:1px solid #edce864f;box-shadow:none!important
+ }
+ html[data-product=ag] body .section-heading p,html[data-product=quotation] body .section-kicker{color:var(--gold)!important}
+ html[data-festival=christmas] body :is(.plan-card,.editor .panel:not([data-panel="2"])):before{
+   content:"";float:right;width:52px;height:36px;background:url(sprig.svg) top right/contain no-repeat;pointer-events:none
+ }
+ @media(max-width:760px){
+   .winter-scene video{right:-44%;opacity:.8}
+   .winter-scene:after{background-size:54px auto}
+   html[data-product=quotation] body .hero-copy{max-width:100%;padding-right:18px}
+   html[data-product=quotation] body .hero-copy h1{font-size:23px!important}
+   html[data-product=ag] body .intro h1{font-size:23px!important}
+   html[data-product=ag] body .intro .template-stamp{padding:6px}
+ }
+}
+@media screen{
+ html[data-product=ag] .winter-scene video{left:66%;right:auto;transform:translateX(-50%)}
+ @media(max-width:960px){
+  html[data-product=ag] .winter-scene video{left:79%;opacity:.65}
+  html[data-product=quotation] .winter-scene video{left:80%;right:auto;transform:translateX(-50%);opacity:.55}
+  .winter-scene:before{background:linear-gradient(90deg,#041528f5,#041528b3 55%,#04152822)}
+ }
+}
+@media screen {
+ html[data-festival]:not([data-festival=christmas]) body :is(.intro,.page-title,.hero-panel,.header-actions):has(>.winter-scene){
+ position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,var(--night) 35%,var(--pine))!important;border-radius:18px}
+ html[data-festival]:not([data-festival=christmas]) body :is(.intro,.page-title,.hero-panel):has(>.winter-scene){padding:clamp(18px,2.4vw,36px)!important}
+ html[data-festival]:not([data-festival=christmas]) .winter-scene{background:none;mask-image:linear-gradient(90deg,transparent 36%,black 65%)}
+ html[data-festival]:not([data-festival=christmas]) :is(.winter-scene,.hero-panel:has(>.winter-scene))::before{display:none!important}
+ html[data-festival]:not([data-festival=christmas]) :is(.winter-scene,.hero-panel:has(>.winter-scene))::after{display:none!important} .winter-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+ html[data-product=energy] .winter-scene{opacity:.25}
+ html[data-product=ag] body .intro{display:block!important;border:1px solid #a5c5e235!important;box-shadow:inset 0 1px #ffffff0a,0 14px 36px #0002}
+ html[data-product=ag] body .intro h1:before,html[data-product=ag] .winter-scene:after{display:none}
+ html[data-product=ag] body .intro h1{letter-spacing:.015em;line-height:1.2;margin:10px 0}
+ html[data-product=ag] body .intro .template-stamp{display:flex!important;align-items:center;gap:12px;width:fit-content;border:0;background:none;padding:0;margin:18px 0 0;color:#c2d4e4}
+ html[data-product=ag] body .intro .template-stamp>*{font-size:12px!important;line-height:1.4;margin:0!important}
+ html[data-product=ag] body .intro .template-stamp strong{color:var(--gold);border-right:1px solid #fff3;padding-right:12px}
+ html[data-product=ag] .winter-scene{background:radial-gradient(ellipse at 79% 40%,#125076,transparent 53%),linear-gradient(120deg,#08182c,#072339 68%,#041126)}
+ html[data-product=ag] .winter-scene video{left:77%;mask-image:linear-gradient(90deg,transparent,black 30%,black 72%,transparent)}
+ html[data-product=ag] .winter-scene:before{background:linear-gradient(90deg,#071428 0%,transparent 69%),linear-gradient(0deg,#041327 0%,transparent 20%)}
+ html[data-product=ag] body .intro>div:first-child{max-width:58%}
+ @media(max-width:760px){
+ html[data-festival]:not([data-festival=christmas]) .winter-scene{mask-image:linear-gradient(90deg,transparent 48%,black 75%);opacity:.6}
+ html[data-product=ag] .winter-scene video{left:81%;height:72%;top:5%;opacity:1}
+ html[data-product=ag] .winter-scene:before{background:linear-gradient(90deg,#071428 15%,#071428e6 51%,transparent 79%),linear-gradient(0deg,#061729 23%,transparent 45%)}
+ html[data-product=ag] body .intro>div:first-child{max-width:64%}
+ html[data-product=ag] body .intro h1{font-size:clamp(17px,5vw,23px)!important}
+ html[data-product=ag] body .intro .template-stamp{gap:7px;margin-top:14px;flex-wrap:wrap}
+ html[data-product=ag] body .intro .template-stamp>*{font-size:11px!important}
+ }
+}
+
+@media screen and (max-width:760px){
+ html[data-product=ag]:not([data-festival=christmas]) .winter-scene{mask-image:linear-gradient(90deg,transparent 57%,black 72%);opacity:1;bottom:17%}
+ html[data-product=ag] .winter-scene video{mask-image:linear-gradient(0deg,transparent,black 16%,black 85%,transparent)}
+}

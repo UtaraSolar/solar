@@ -152,14 +152,20 @@ function queue(force=false){
  key=next;stamp++;paint++;clearTimeout(timer);pending=false;paper.setAttribute('aria-busy','true');
  const stale=doc;doc=null;stale?.destroy().catch(()=>{});controls();retry.hidden=true;
  note.textContent=t('正在更新预览…','Updating preview…');
- timer=setTimeout(build,450);
+ timer=setTimeout(start,typing()?Math.min(1800,Math.max(800,cost*4)):350);
 }
+/* The preview rebuilds the whole agreement, so it waits until typing has really stopped;
+   the slower the computer, the longer it waits. The exported file is not affected. */
+let cost=0,lastKey=0;
+document.addEventListener('keydown',e=>{if(e.target.matches?.('input,textarea'))lastKey=performance.now()},true);
+const typing=()=>performance.now()-lastKey<700;
+const start=()=>window.requestIdleCallback?requestIdleCallback(()=>build(),{timeout:600}):build();
 async function build(){
  if(running){pending=true;return}
  running=true;const id=stamp;
  try{
  const d=data(),edits=effectiveEdits(d);
- const blob=await buildAgOfficialPdf(AGCore.values(d));
+ const began=performance.now(),blob=await buildAgOfficialPdf(AGCore.values(d));cost=performance.now()-began;
  if(id!==stamp)return;
  library??=await import(new URL('../vendor/ag-pdf-legacy.min.mjs',document.baseURI).href);
  library.GlobalWorkerOptions.workerSrc=new URL('../vendor/ag-pdf-legacy.worker.min.mjs',document.baseURI).href;

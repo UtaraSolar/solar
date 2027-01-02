@@ -1,0 +1,106 @@
+html body{background:#040e20!important}
+body main header{background:linear-gradient(105deg,#071c29ed,#10332eef)!important;border-bottom:1px solid #ebcd8266!important}
+header .brand{color:#ffda8d!important}
+body main .hero{position:relative;padding-top:36px!important}
+body main .hero h1{color:#fff5d9!important;text-shadow:0 2px 16px #010a18}
+body main .hero p{color:#d2e3eb!important}
+.demo button,body main header button{background:#07182ecd!important;color:#ffe5ad!important;border:1px solid #e4b95e88!important;border-radius:22px!important}
+body main header button[aria-pressed=true],.demo button:hover{background:#f7d48f!important;color:#301908!important}
+body main article.card{position:relative!important;isolation:isolate;overflow:hidden;border:1px solid #d8bc795c!important;border-radius:20px!important;background:linear-gradient(126deg,#0c302efa,#081b25eb 76%)!important;box-shadow:inset 0 1px #fff1,0 10px 24px #01091155!important}
+body main article.card:nth-child(even){background:linear-gradient(130deg,#321b2bf5,#10182aed 76%)!important}
+body main article.card:hover{border-color:#f3d69f!important}
+body main article.card .tool-emblem{background:#fedc8b14!important;border:1px solid #f9d88450!important;color:#ffdc96!important}
+body main article.card h2{color:#fff5e2!important;max-width:calc(100% - 36px)}
+body main article.card p{color:#c6d6da!important}
+body main article.card .sprig{position:absolute;right:0;top:0;width:clamp(80px,9vw,123px);pointer-events:none}
+body main article.card .button.primary,body .brand-opening .opening-skip{
+ display:inline-flex!important;justify-content:center;align-items:center;gap:10px;min-height:45px;padding:10px 18px!important;
+ border:1px solid #ffdc95!important;border-radius:14px!important;
+ background:linear-gradient(#c63646,#97162f)!important;color:#fff9e7!important;
+ box-shadow:inset 0 2px #fff3,0 3px 0 #640f24,0 6px 13px #0003!important;
+ font-weight:650!important;transition:filter .2s,transform .2s}
+body main article.card:nth-child(even) .button.primary{background:linear-gradient(#137b60,#075343)!important;box-shadow:inset 0 2px #fff3,0 3px 0 #042d23,0 6px 13px #0003!important}
+body main article.card .button.primary::before,body .opening-skip::before{content:'❄'!important;position:static!important;background:none!important;color:#ffe6ab;font:20px/1 Georgia,serif;width:auto;height:auto;transform:none!important}
+body main article.card .button.primary:hover{filter:brightness(1.18);transform:translateY(-2px)}
+body main article.card .button.primary:active{transform:translateY(2px)}
+body main .lightstrand{position:absolute;top:0;left:0;width:100%;height:25px;pointer-events:none;overflow:hidden}
+.lightstrand i{display:block;position:absolute;width:6px;height:9px;background:currentColor;border-radius:50%;box-shadow:0 0 9px currentColor;animation:twinkle 2.7s ease-in-out infinite alternate}
+.lightstrand i:before{content:"";position:absolute;bottom:100%;left:2px;height:20px;border-left:1px solid #8a9573}
+@keyframes twinkle{to{opacity:.52}}
+@media(max-width:650px){body main article.card .sprig{width:74px}body main article.card .button.primary{width:100%!important}.demo{gap:8px}body main .hero{padding-top:26px!important}}
+@media(prefers-reduced-motion:reduce){.lightstrand i{animation:none}}
+.brand-opening.festive-live{background:radial-gradient(ellipse at 25% 36%,#075078,transparent 46%),linear-gradient(#010722,#092353 47%,#030d20 70%,#01061a)}
+.brand-opening.festive-live>:not(.xmas26-intro,.xmas26-logo,.opening-skip,.christmas-spark){visibility:hidden}
+.brand-opening.festive-live>.xmas26-logo{pointer-events:auto;cursor:pointer;animation:appear-logo .32s ease-out both}
+@keyframes appear-logo{from{opacity:0}to{opacity:1}}
+.christmas-spark{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+@media(max-aspect-ratio:1/1){
+ .brand-opening.festive-live>.xmas26-logo{width:min(51vw,31dvh);max-width:none;left:50%;transform:translate(-50%,-50%);top:calc(25% - 14.0625vw)}
+ .brand-opening.festive-live>.opening-skip{left:50%;right:auto;transform:translateX(-50%);bottom:max(6dvh,env(safe-area-inset-bottom))}
+}
+@media(max-height:440px) and (orientation:landscape){
+ body .brand-opening.festive-live .opening-skip{min-height:34px;padding:6px 10px!important;bottom:10px;right:max(12px,env(safe-area-inset-right));font-size:11px}
+}
+@media(max-aspect-ratio:16/9){
+ .brand-opening.festive-live>.xmas26-intro{height:56.25vw;top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 8%,#000 96%,transparent)}
+}
+@media(aspect-ratio > 16/9){
+ .brand-opening.festive-live>.xmas26-intro{width:177.777778dvh;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+}
+.festive-live .first-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.brand-opening.festive-live>.xmas26-logo{position:absolute;z-index:6;height:auto}
+@media(min-aspect-ratio:1/1){.brand-opening.festive-live>.xmas26-logo{top:3%;left:3%;width:16vw}}
+@media(aspect-ratio:1/1){.brand-opening.festive-live>.xmas26-logo{left:50%;top:11%;width:31vw}}
+
+/* Keep the feathered film edges over an opaque sky throughout startup. */
+html[data-season="christmas"].brand-opening-active .brand-opening {
+  background:linear-gradient(#05112a,#0b2b58 42%,#061529 69%,#010714);
+}
+@media (min-aspect-ratio:16/10) and (max-aspect-ratio:2/1) {
+  html[data-season="christmas"] .brand-opening.festive-live > .xmas26-intro,
+  html[data-season="christmas"] .brand-opening > .first-frame {
+    inset:0;
+    width:100%;
+    height:100%;
+    transform:none;
+    object-fit:cover;
+    mask-image:none;
+  }
+}
+
+@media(max-aspect-ratio:3/4){
+ html[data-season="christmas"] .brand-opening.festive-live>.xmas26-intro,
+ html[data-season="christmas"] .brand-opening>.first-frame{
+   width:100%;height:min(106vw,58dvh);top:50%;transform:translateY(-50%);object-fit:cover;
+   mask-image:linear-gradient(transparent,#000 8%,#000 96%,transparent)
+ }
+ html[data-season="christmas"] .brand-opening.festive-live>.xmas26-logo{top:11%;width:min(46vw,28dvh)}
+}
+
+/* ---- Christmas 2026, aurora palette: teal light, ice white, ribbon gold. Red is only a small accent. ---- */
+@media screen{
+html#v3#v3[data-workshop-ready][data-season=christmas]{
+ #vscene>.noel-hero{display:block!important;opacity:1!important;visibility:visible;position:absolute!important;z-index:1;pointer-events:none;inset:0 var(--r,0px) auto auto!important;height:var(--h,0px)!important;width:var(--w,0px)!important;max-width:none;mask-image:none}
+ &.noel-banner #vscene::after,&.noel-banner #vscene>.xmas26-background{display:none!important}
+ & #vrail{background:linear-gradient(#06202cc4,#05141fdb 60%,#051a24c4)!important;border-color:#8fe6e02e!important}
+ & #vtop{background:linear-gradient(100deg,#061c28f7,#082b36f7 70%,#0c3a40f7)!important;border-color:#8fe6e02e!important}
+ & .app-tabbar{background:linear-gradient(100deg,#061c28,#0a323c)!important;border-color:#8fe6e02e!important}
+ & #vrail a[aria-current=page],& .app-tabbar [aria-current=page]{background:linear-gradient(110deg,#1b8f8a4d,#0e4c5a40)!important;color:#ffe6a8!important;box-shadow:inset 3px 0 #ffd98a,inset 0 0 0 1px #9ff0e62e!important}
+ & .app-tabbar [aria-current=page]{box-shadow:inset 0 2px #ffd98a,inset 0 0 0 1px #9ff0e62e!important}
+ & #vscene{background:radial-gradient(ellipse at 79% 48%,#1a7c8066,transparent 46%),linear-gradient(105deg,#07202ed9 12%,#0a3440a6 62%,#0b2b46b3)!important;border-color:#a9f3ea4a!important;box-shadow:0 14px 38px #0004,inset 0 1px #d8fffa2e,inset 0 0 40px #4fe3d714!important}
+ & .vc{--sky:#0d4a55;background:linear-gradient(135deg,color-mix(in srgb,var(--sky) 92%,transparent),#071a2aeb 94%)!important;border-color:#a9f3ea33!important}
+ & :is(.v-card,.v-snapdoc){--sky:#134a78}
+ & :is(.v-roi,.v-energy){--sky:#0d5a4f}
+ & .v-ag{--sky:#2a3f86}
+ & .vc:is(:hover,:focus-within){border-color:#ffdf9c8c!important}
+ & .vc .vgo,& #vdate{color:#ffe0a0!important}
+ & .library-tabs button[aria-pressed=true],& .library-tabs button[aria-selected=true],& .library-tabs button.active{background:linear-gradient(110deg,#ffe9b8,#f6cf7d)!important;color:#2a1c05!important}
+ & .library-search{background:#04121dd1!important;border-color:#a9f3ea40!important}
+ & #vactions .sp-select-trigger{background:#04151fe0!important;border-color:#a9f3ea40!important}
+ & spower-notices{--notice-face:linear-gradient(110deg,#07303ae6,#08202fe6);--notice-more:#071d29}
+ & .vicon{background:color-mix(in srgb,var(--tone) 14%,#04151f)!important}
+ & .soft-login-content{background:linear-gradient(110deg,#07303ae6,#08202fe6)!important;border-color:#a9f3ea40!important}
+ & #discover30{background:linear-gradient(105deg,#0c4552e0,#0b2740e0)!important;border-color:#a9f3ea4d!important}
+ & .appearance-options{background:#04151fe0!important;border-color:#a9f3ea40!important}
+}
+}

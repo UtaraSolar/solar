@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0c1b2c;color:#fff;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}#view.on{opacity:1}#view:active{cursor:grabbing}
+.veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#07121fe0 0,#07121f8c 22%,transparent 44%),linear-gradient(180deg,#07121f80 0,transparent 16%)}
+.brand{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));font-weight:800;letter-spacing:.12em;font-size:13px;color:#ffe9c2;text-shadow:0 1px 10px #04101ccc}
+.words{position:fixed;left:clamp(20px,5vw,76px);right:20px;bottom:clamp(92px,14vh,132px);pointer-events:none;max-width:900px}
+.words small{display:block;font-size:13px;color:#ffe0a6;letter-spacing:.02em;min-height:1.5em;margin-bottom:4px}
+.words h1{margin:0;font-weight:800;font-size:clamp(27px,4.5vw,58px);line-height:1.18;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 24px #04101c99}
+.words h1 b{color:#ffd37d;font-variant-numeric:tabular-nums}
+.in{animation:in .6s cubic-bezier(.2,.75,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.bar{position:fixed;left:clamp(20px,5vw,76px);right:clamp(20px,5vw,76px);bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+button,select{font:600 14px system-ui;color:#fff;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff40;background:#0b1c2dcc;cursor:pointer;white-space:nowrap}
+#play{background:#ffd37d;color:#1d1608;border-color:#ffd37d;min-width:92px}button:focus-visible,select:focus-visible,#view:focus-visible{outline:2px solid #ffe0a6;outline-offset:3px}
+#hint{margin-left:auto;font-size:13px;color:#dce8f3;text-shadow:0 1px 8px #000}
+#track{position:fixed;left:0;right:0;bottom:0;height:3px;background:#ffffff1f}#track i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:#ffd37d}
+select{position:fixed;right:18px;top:max(12px,env(safe-area-inset-top))}.guided select{display:none}.guided #hint{display:block}
+.lost #view{display:none}.lost body{background:radial-gradient(ellipse at 70% 40%,#c98a4a55,transparent 50%),linear-gradient(#17324a,#0a1826)}
+.hub :is(.words,.bar,.brand,#track,#hint),.hub select{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:600px){#hint{font-size:12px;text-align:right;line-height:1.3}button{padding:0 13px}}
+@media(max-height:480px){.words{bottom:76px}.words h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}#view{transition:none}}
+
+.words,.bar,.brand,#track,#hint,#lang{display:none!important}#view{opacity:1!important;transition:none}
+body{font-family:"Inter","Noto Sans CJK SC",sans-serif}
+.veil{background:linear-gradient(0deg,#07121fd0 0,#07121f70 24%,transparent 46%),linear-gradient(180deg,#07121f73 0,transparent 20%)}
+#ck{position:fixed;font-weight:750;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 18px #04101c80;white-space:nowrap}
+#ck i{font-style:normal;font-size:.46em;margin-left:.28em;letter-spacing:.06em;color:#ffe2ad}
+#tx{position:fixed;color:#fff;font-weight:850;line-height:1.2;letter-spacing:-.02em;text-shadow:0 3px 30px #04101cc0;text-wrap:balance}
+#tx b{color:#ffd37d}#end{position:fixed;color:#fff;text-shadow:0 3px 34px #04101cc0}
+#end .s{font-weight:800;letter-spacing:.16em;color:#ffe2ad}#end .n{font-weight:900;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#end .d{font-weight:800;letter-spacing:-.01em}#end .l{color:#dfe8f1;font-weight:500}
+.P #ck{left:0;right:0;text-align:center;top:9.2vh;font-size:9.4vw}.P #tx{left:7.5vw;right:7.5vw;bottom:15.5vh;font-size:10.2vw}
+.P #end{left:7.5vw;right:7.5vw;bottom:13.5vh}.P #end .s{font-size:4.4vw}.P #end .n{font-size:31vw;margin:1vw 0 2.4vw -1.2vw}.P #end .d{font-size:8.6vw}.P #end .l{font-size:4.1vw;margin-top:2.6vw}
+.W #ck{left:5vw;top:7.5vh;font-size:4.4vw}.W #tx{left:5vw;bottom:12vh;font-size:5.2vw;max-width:64vw}
+.W #end{left:5vw;bottom:10.5vh}.W #end .s{font-size:1.7vw}.W #end .n{font-size:16.5vw;margin:.4vw 0 1vw -.7vw}.W #end .d{font-size:3.9vw}.W #end .l{font-size:1.75vw;margin-top:1vw}
+</style><canvas id="view"></canvas><div class="veil"></div><div class="brand"></div><div class="words"><small id="kicker"></small><h1 id="line"></h1></div><div class="bar"><button id="play"></button><button id="mute"></button><button id="replay"></button><span id="hint"></span></div><select id="lang"><option value="zh"></select><div id="track"><i></i></div><p class="sr" id="announcement"></p>
+<div id="ck"></div><div id="tx"></div><div id="end"><div class="s">SPOWER 工具站</div><div class="n">3.0</div><div class="d">今天傍晚 6 点上线</div><div class="l">同一个链接，打开就是新版</div></div>
+<script src="teaser.js"></script><script>
+const root=document.documentElement;root.classList.add(innerWidth<innerHeight?'P':'W');
+const L=['今天 6 点，<br>有新东西。','以前，协议<br>在另一个网站。','现在，<br>全部连起来了。',['报价','回本','分期','协议'],'准备好了吗？',''],$$=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(1,v)),ez=k=>1-(1-k)**3;
+window.frame=T=>{const r=__T(T),m=Math.floor(r.clock+1e-6),h=Math.floor(m/60);$$('ck').innerHTML=((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+'<i>'+(h<12?'AM':'PM')+'</i>';
+ const pop=r.i===5?1+.32*(1-ez(cl(r.w/.5))):1;$$('ck').style.transform='scale('+pop+')';$$('ck').style.transformOrigin=innerWidth<innerHeight?'50% 50%':'0 50%';$$('ck').style.color=r.i===5?'#ffd37d':'#fff';
+ let t=L[r.i],w=r.w;if(Array.isArray(t)){const q=r.u*3,n=Math.min(3,Math.round(q));t=t[n];const s=[0,.5,1.5,2.5][n]/3*2.8;w=r.w-s}
+ const k=ez(cl(w/.42)),out=r.i<5&&r.i!==3?cl((1-r.u)/.07):1;$$('tx').innerHTML=t;$$('tx').style.opacity=k*out;$$('tx').style.transform='translateY('+(1-k)*4+'vh)';
+ const E=$$('end');E.style.display=r.i===5?'block':'none';[...E.children].forEach((e,j)=>{const a=ez(cl((r.w-[.25,.05,.6,1.1][j])/.55));e.style.opacity=a;e.style.transform=j===1?'scale('+(1+.5*(1-a))+')':'translateY('+(1-a)*3+'vh)';e.style.transformOrigin='0 100%'});return r.i};
+</script></html>

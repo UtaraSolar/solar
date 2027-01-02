@@ -2,7 +2,7 @@ const root = document.documentElement;
 const hero = document.querySelector('main .hero');
 const grid = document.querySelector('main > .grid');
 const support = document.querySelector('#support-tools')?.parentElement;
-const rank=['quotation','card','roi','ag','energy','snapdoc'];const cards = [...document.querySelectorAll('main .grid .card')].sort((a,b)=>rank.indexOf(a.querySelector('[data-tool]').dataset.tool)-rank.indexOf(b.querySelector('[data-tool]').dataset.tool));
+const rank=['quotation','ag','card','roi','energy','snapdoc'];const cards = [...document.querySelectorAll('main .grid .card')].sort((a,b)=>rank.indexOf(a.querySelector('[data-tool]').dataset.tool)-rank.indexOf(b.querySelector('[data-tool]').dataset.tool));
 const t = window.myText;
 const library = document.createElement('section');
 library.className = 'tool-library';
@@ -11,7 +11,7 @@ library.innerHTML = '<label class="library-search"><svg viewBox="0 0 24 24" aria
 grid.before(library);
 if (support) { support.querySelectorAll('.card').forEach(card => grid.append(card)); support.remove(); }
 library.append(grid);
-const poll = document.querySelector('#update-vote');
+const poll = document.querySelector('#vote-card');
 if (poll && new URLSearchParams(location.search).get('embed') !== '1') library.after(poll);
 const search = library.querySelector('input');
 hero.append(search.closest('label'));
@@ -97,7 +97,7 @@ library.querySelector('.library-empty').after(reset);
 function refreshReset(){reset.hidden=library.querySelector('.library-empty').hidden;reset.textContent=t('查看全部工具','Show all tools')}
 new MutationObserver(refreshReset).observe(library.querySelector('.library-empty'),{attributes:true,childList:true});refreshReset();
 
-import {mount} from './account.mjs?v=names1'
+import {mount} from './account.mjs?v=drafts1'
 const account=mount({
  lang:()=>root.dataset.locale||'zh',
  apply(list,language,reset,ready){

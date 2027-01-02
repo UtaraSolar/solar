@@ -10,10 +10,10 @@ const items={
  energy:['能源模拟','Energy Studio','模拟住家与工厂用电','Model home and factory usage','#ffbf67'],
  snapdoc:['文件扫描','SnapDoc AI','扫描并整理文件','Scan and organize documents','#83dce8']}
 const t=window.myText
-const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
+const label=(id)=>id==='ag'?({ms:'AG · Perjanjian',en:'AG · Agreements',zh:'协议生成器 Agreement'})[html.dataset.locale]||'AG':id==='home'?t('工作台','Home'):t(...items[id])
 const rail=document.createElement('nav')
 rail.id='vrail'
-rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','card','roi','ag'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/instalment/','/roi/','/#ag'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.0 BETA</small>'
+rail.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><small>WORKSPACE</small>'+['home','quotation','ag','card','roi'].map((id,i)=>'<a href="'+['/','/quotation/workbench','/#ag','/instalment/','/roi/'][i]+'" data-quick-tool="'+(id==='card'?'credit':id)+'">'+draw(icons[id])+'<span></span></a>').join('')+'<div class="vspace"></div><button id="vvote">'+draw(icons.vote)+'<span></span></button><button id="vfeedback">'+draw(icons.feedback)+'<span></span></button><small>SPOWER　3.0 BETA</small>'
 document.body.append(rail)
 const top=document.createElement('div');top.id='vtop'
 top.innerHTML='<a class="word" href="/" aria-label="SPOWER"><span class="word-art"><img src="/spower-official-logo-transparent.png" alt="" width="1920" height="1917"></span></a><div id="vcrumb"></div><div id="vactions"></div>'
@@ -23,7 +23,7 @@ const choice=document.createElement('select');choice.id='vlang';choice.setAttrib
 choice.onchange=()=>{lang.querySelector('[data-work-lang="'+choice.value+'"]').click();document.dispatchEvent(new CustomEvent('v-language',{detail:choice.value}))}
 $('#vactions').append(choice,account)
 $('#vfeedback').onclick=()=>$('.workspace-header .feedback-entry')?.click()
-$('#vvote').onclick=()=>{rail.querySelector('a[data-quick-tool]').click();setTimeout(()=>$('#update-vote')?.scrollIntoView({block:'center',behavior:'smooth'}),350)}
+$('#vvote').onclick=()=>{rail.querySelector('a[data-quick-tool]').click();setTimeout(()=>document.getElementById('vote-card')?.shadowRoot?.querySelector('button')?.click(),350)}
 const hero=$('main .hero'),scene=document.createElement('section')
 scene.id='vscene'
 scene.innerHTML='<div class="scenery"></div><canvas aria-hidden="true"></canvas><div class="vcopy"><div id="vdate"></div><h1 id="vtitle"></h1></div><button id="vgift" hidden><img src="/notice-mochi.webp" alt="">Mochi ✧</button>'
@@ -86,7 +86,7 @@ function decorate(doc){
  const style=doc.createElement('style');style.id='vnote'
  style.textContent=`
  :host{width:100%;margin:8px auto 16px}
- .bar{background:#1c1e25!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
+ .bar{background:var(--notice-face,#1c1e25)!important;color:white;border:1px solid #ffffff15!important;border-radius:15px!important;padding:7px 12px!important;box-shadow:none!important;gap:8px}
  .important .bar{border-color:#ff77788c!important}
  .tag,.summary{display:none!important}
  .title{font-size:14px!important;line-height:1.5}

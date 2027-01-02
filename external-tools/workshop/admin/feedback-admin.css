@@ -1,0 +1,14 @@
+.feedback-admin .fa-sum{margin-bottom:14px;color:#dfe5e3}.feedback-admin .fa-sum b{color:#fff;font-size:17px}
+.feedback-admin .fa-test{padding:10px 14px;margin-bottom:14px;border:1px solid #8fd3ff59;border-radius:12px;color:#c5e6fb}
+.feedback-admin .fa-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.feedback-admin .fa-bar .na-tabs{margin:0}
+.feedback-admin .fa-bar :is(select,input){width:auto;max-width:none;min-height:44px;flex:1 1 170px;padding:0 14px;border-radius:12px;border:1px solid #ffffff30;background:#0b1419;color:#fff;font:16px/1.4 system-ui,"Microsoft YaHei",sans-serif}
+.feedback-admin .fa-group{border:1px solid #ffffff24;border-radius:16px;margin-bottom:12px;background:#ffffff06}
+.feedback-admin .fa-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;font-weight:700;font-size:16px;color:#fff6e5}.feedback-admin .fa-group>summary::-webkit-details-marker{display:none}
+.feedback-admin .fa-group>summary::before{content:"";width:8px;height:8px;border:solid #c9d0ce;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .18s;margin:0 4px 0 2px}.feedback-admin .fa-group[open]>summary::before{transform:rotate(45deg)}
+.feedback-admin .fa-group>summary b{min-width:28px;padding:2px 9px;border-radius:12px;background:#ffffff1c;font-size:14px;text-align:center}
+.feedback-admin .fa-list{display:grid;gap:10px;padding:0 12px 12px}.feedback-admin .fa-list h4{margin:10px 4px 0;font-size:14px;color:#b9c4c3;font-weight:650}
+.feedback-admin .fa-card{display:grid;gap:10px;padding:14px 16px;border:1px solid #ffffff21;border-radius:14px;background:#0f181c;min-width:0}.feedback-admin .fa-card.new{border-color:#f3c87473}.feedback-admin .fa-card.resolved{background:none}
+.feedback-admin .fa-card .na-meta{margin:0}.feedback-admin .na-pill.bug{background:#ff8a7329;color:#ffb9aa}.feedback-admin .na-pill.suggestion{background:#8fd3ff29;color:#b4e1ff}.feedback-admin .na-pill.st-new{background:#f3c87429;color:#ffe2a5}.feedback-admin .na-pill.st-read{background:#7fd0a72b;color:#a9e6c6}
+.feedback-admin .fa-text{white-space:pre-wrap;overflow-wrap:anywhere;color:#f4efe4;font-size:16px;line-height:1.65}.feedback-admin .fa-text.cut{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.feedback-admin .fa-card.resolved .fa-text{color:#cdd4d2;font-size:15px}
+.feedback-admin .fa-more{justify-self:start;border:0;background:none;padding:0 4px;color:#ffe2a5;text-decoration:underline;text-underline-offset:3px}.feedback-admin .fa-from{color:#e2e7e5;overflow-wrap:anywhere}.feedback-admin .fa-dev{font-size:13.5px;overflow-wrap:anywhere}
+.feedback-admin a.na-btn{display:inline-flex;align-items:center;text-decoration:none}.feedback-admin .fa-undo{min-height:36px;padding:0 12px;margin-left:6px}

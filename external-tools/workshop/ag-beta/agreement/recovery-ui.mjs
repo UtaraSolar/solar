@@ -1,5 +1,5 @@
 
-import {RECOVERY,createRecoveryStore,recoverable,useful} from './recovery-store.mjs?v=20261221-ag-visitor2';
+import {RECOVERY,createRecoveryStore,memberPrefix,recoverable,useful} from './recovery-store.mjs?v=20261225-cloud1';
 const enabled=()=>parent!==window&&location.pathname.startsWith('/ag-beta/agreement/')&&
  ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
 function verifiedParent(){
@@ -9,12 +9,13 @@ function verifiedParent(){
   return parent.document;
  }catch{return null;}
 }
-const pauseKey=RECOVERY.prefix+'pause';
+// Visitors and each signed-in account keep separate copies and settings on this device.
+const prefixOf=v=>v?.mode==='guest'?RECOVERY.prefix:v?.mode==='member'?memberPrefix(v.space):null;
 export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,dirty,tr,resetForIdentity}){
  if(!enabled())return null;
  const parentDoc=verifiedParent();if(!parentDoc)return null;
  let binding=new AbortController();
- let guestEnabled=false,locked=false,scopeMode='checking',generation=null,confirmedMode=null;
+ let prefix=null,pauseKey='',seenKey='',guestEnabled=false,locked=false,scopeMode='checking',generation=null,confirmedMode=null;
  function identity(){
   if(verifiedParent()!==parentDoc)return null;
   try{
@@ -22,29 +23,73 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
    return v&&['checking','unavailable','guest','member'].includes(v.mode)&&Number.isSafeInteger(v.generation)&&v.generation>=0?v:null;
   }catch{return null;}
  }
- const sameGuest=(at=generation)=>{const current=identity();return !locked&&guestEnabled&&current?.mode==='guest'&&current.generation===at;};
+ const sameGuest=(at=generation)=>{const current=identity();return !locked&&guestEnabled&&!!current&&prefixOf(current)===prefix&&current.generation===at;};
+ const member=()=>scopeMode==='member';
  const text=(name,value='',cls='')=>{const e=document.createElement(name);if(value)e.textContent=value;if(cls)e.className=cls;return e};
  const control=(value,handle,id)=>{const button=text('button',value);button.type='button';button.onclick=handle;if(id)button.id=id;return button};
  const writer=crypto.randomUUID();let storage,store,paused=false;
- function initGuest(){try{storage=window.localStorage;paused=storage.getItem(pauseKey)==='1';store=createRecoveryStore({storage,fields,revision});mode='idle';}catch{mode='error';}}
+ function initStore(next){prefix=next;pauseKey=prefix+'pause';seenKey=prefix+'seen';store=undefined;try{storage=window.localStorage;paused=storage.getItem(pauseKey)==='1';store=createRecoveryStore({storage,fields,revision,prefix,...(prefix===RECOVERY.prefix?{}:{max:30,keepNewest:true})});mode='idle';}catch{mode='error';}}
+ // A copy the person turned down, or already made the document from, is not offered again. It stays in the list.
+ const seen=()=>{try{return Number(storage.getItem(seenKey))||0;}catch{return 0;}};
+ const settle=time=>{try{storage.setItem(seenKey,String(Math.max(seen(),time)));}catch{}};
  let active=null,covered=null,pending=false,timer=0,openingSeen=false,showing=false,loading=false,lastStage=null,lastTime=0,mode=store?'idle':'error';
  let visible=false;
  const strip=text('div','','ag-recovery-strip'),status=text('span');status.id='agRecoveryStatus';status.setAttribute('role','status');
  const listBtn=control('',()=>open('list'),'agRecoveryOpen');strip.append(status,listBtn);
  document.querySelector('.topbar').after(strip);
+ // Signed-in colleagues with an approved name: the same drafts on every device, through the account page that holds this one.
+ let cloud='off',syncing=false,again=false,syncTimer=0,tries=0,lastSync=0,firstLook=false,held={};
+ const note=(name,value)=>{try{if(value===undefined)return JSON.parse(storage.getItem(prefix+name)||'{}')||{};storage.setItem(prefix+name,JSON.stringify(value));}catch{}return {};};
+ const canSync=()=>member()&&!!store&&sameGuest()&&typeof parent.syncWorkshopAgDrafts==='function';
+ const soon=(ms=2500)=>{if(!canSync())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms);};
+ const looked=()=>{if(!firstLook){firstLook=true;request();}};
+ function dropped(r){const all=note('drops');all[r.id]=Math.max(all[r.id]||0,r.savedAt);note('drops',all);soon(300);}
+ async function sync(){
+  clearTimeout(syncTimer);
+  if(!canSync()){if(!member())firstLook=true;return;}
+  if(syncing){again=true;return;}
+  const at=generation,from=store,drop=note('drops');
+  if(paused&&!Object.keys(drop).length){looked();return;}
+  syncing=true;let fresh=0;
+  try{
+   const have={},put=[];let size=0;
+   if(!paused)for(const r of from.list().data){
+    if(drop[r.id]>=r.savedAt)continue;
+    const raw=held[r.id]===r.savedAt?'':JSON.stringify(r);
+    if(raw&&size+raw.length<2400000){put.push(raw);size+=raw.length;}else if(raw)again=true;else have[r.id]=r.savedAt;
+   }
+   const answer=await parent.syncWorkshopAgDrafts(JSON.stringify({have,put,drop}),at);
+   if(!sameGuest(at)||from!==store)return;
+   const now=note('drops');for(const id of Object.keys(drop))if(now[id]===drop[id])delete now[id];note('drops',now);
+   if(!paused){
+    for(const raw of answer.drafts){try{const id=JSON.parse(raw).id;if(!now[id]&&id!==active?.id&&from.adopt(raw))fresh++;}catch{}}
+    for(const r of from.list().data)if(answer.gone[r.id]>=r.savedAt&&r.id!==active?.id)from.remove(r.id,r);
+    held=answer.kept;
+   }
+   cloud='on';tries=0;lastSync=Date.now();
+   const list=document.getElementById('agRecoveryDialog');if(list?.dataset.kind==='list')list.dispatchEvent(new Event('ag-drafts-changed'));
+  }catch(e){
+   if(sameGuest(at)){cloud=e.message==='name_not_approved'?'name':'offline';if(cloud==='offline'&&tries<5)soon([5e3,15e3,45e3,12e4,3e5][tries++]);}
+  }finally{
+   syncing=false;update();
+   if(fresh&&!dirty()&&!active&&!covered)openingSeen=false;
+   if(firstLook)request();else looked();
+   if(again){again=false;soon(400);}
+  }
+ }
  const localTime=t=>new Intl.DateTimeFormat(document.documentElement.lang.startsWith('en')?'en-MY':'zh-MY',{hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
  function update(){
-  strip.hidden=locked||scopeMode==='member';
+  strip.hidden=locked||(member()&&!guestEnabled);
   listBtn.hidden=!sameGuest();
   if(!sameGuest()){
    status.dataset.state=scopeMode==='unavailable'?'unavailable':'checking';
-   status.textContent=scopeMode==='unavailable'?tr('暂不能确认访客状态，自动恢复未开启','Guest status unavailable; recovery is off'):tr('正在核对访客状态…','Checking guest status…');
+   status.textContent=scopeMode==='unavailable'?tr('暂时不能确认登录状态，自动保存未开启','Sign-in status unavailable; autosave is off'):tr('正在确认登录状态…','Checking sign-in status…');
    return;
   }
   const pair=paused?['已暂停此浏览器的自动保存','Autosave paused in this browser']:({
-   idle:['访客自动保存 · 本浏览器 · 7 天','Guest autosave · This browser · 7 days'],
+   idle:member()?cloud==='on'?['自动保存已开启 · 跟着你的账号 · 7 天','Autosave on · Follows your account · 7 days']:cloud==='name'?['自动保存已开启 · 只存在这台设备（名称审核通过后会同步）· 7 天','Autosave on · This device only (syncs once your name is approved) · 7 days']:['自动保存已开启 · 这台设备 · 7 天','Autosave on · This device · 7 days']:['访客自动保存 · 本浏览器 · 7 天','Guest autosave · This browser · 7 days'],
    pending:['等待自动保存…','Waiting to autosave…'],
-   saved:['已自动保存 · '+localTime(lastTime),'Autosaved · '+localTime(lastTime)],
+   saved:active&&member()&&held[active.id]===active.savedAt?['已自动保存并同步 · '+localTime(lastTime),'Autosaved and synced · '+localTime(lastTime)]:['已自动保存 · '+localTime(lastTime),'Autosaved · '+localTime(lastTime)],
    manual:['手动草稿已保存 · 独立版本','Manual draft saved · separate history'],
    error:['自动保存失败，请手动保存','Autosave failed. Please save manually.']
   }[mode]);
@@ -55,6 +100,8 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
  const fingerprint=s=>JSON.stringify(s);
  function cancel(){clearTimeout(timer);timer=0}
  function queue(){
+  // Details just arrived from a quotation: they win over the offer to continue an older agreement.
+  if(!loading)document.querySelector('#agRecoveryDialog[data-kind=offer]')?.close();
   if(loading||paused||!sameGuest())return;
   if(!store){mode='error';update();return;}
   pending=true;mode='pending';update();cancel();timer=setTimeout(()=>flush(),RECOVERY.debounce);
@@ -74,7 +121,7 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
    }
    const id=active?.id||crypto.randomUUID();
    const saved=store.put({id,writer,step,snapshot:snap});
-   active=saved;covered={sig,saved};lastStage=step;lastTime=saved.savedAt;pending=false;mode='saved';update();return true;
+   active=saved;covered={sig,saved};lastStage=step;lastTime=saved.savedAt;pending=false;mode='saved';update();soon();return true;
   }catch{
    pending=true;mode='error';update();return false;
   }
@@ -84,6 +131,8 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
   cancel();active=covered=null;pending=false;lastStage=null;lastTime=0;mode=store?'idle':'error';update();
  }
  function manualSaved(){
+  // For an account the automatic copy stays: it is the one that reaches the person's other devices.
+  if(member()&&canSync()&&!paused){flush();if(active)settle(active.savedAt);mode='manual';update();soon(300);return;}
   cancel();const previous=active;active=covered=null;pending=false;
   if(previous&&store&&sameGuest())try{store.remove(previous.id,previous);}catch{}
   mode='manual';update();
@@ -91,7 +140,8 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
  function validVisible(){return visible&&!document.hidden&&!document.documentElement.classList.contains('brand-opening-active')&&!document.querySelector('dialog[open]');}
  function request(){
   if(!sameGuest()||!store||paused||openingSeen||!validVisible()||dirty())return;
-  try{const {data}=store.list();if(data.length)open('offer',data[0]);else openingSeen=true;}catch{mode='error';update();}
+  if(canSync()&&!firstLook)return; // a newer copy may be on its way from another device
+  try{const {data}=store.list();if(data.length&&data[0].savedAt>seen())open('offer',data[0]);else openingSeen=true;}catch{mode='error';update();}
  }
  const displayName=n=>String(n||'').trim().split(/\s+/).slice(0,3).map(w=>Array.from(w)[0]+'•••').join(' ');
  const factNumber=(s,label)=>{const cleaned=String(s||'').trim();return /^\d[\d,. ]{0,14}(?:\s*kWp)?$/i.test(cleaned)?(label==='size'?cleaned.replace(/\s*kWp$/i,'')+' kWp':'RM '+cleaned):'—'};
@@ -128,15 +178,16 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
  function open(kind,pick=null){
   if(!sameGuest()||document.getElementById('agRecoveryDialog')||!validVisible())return;
   openingSeen=true;
-  const dialog=text('dialog','','ag-recovery-dialog');dialog.id='agRecoveryDialog';dialog.setAttribute('aria-labelledby','agRecoveryTitle');
-  const title=text('h2',kind==='offer'?tr('继续上次的协议？','Continue the last agreement?'):tr('本机恢复草稿','Local recovery drafts'));title.id='agRecoveryTitle';
-  const about=text('p',tr('访客恢复副本只保存在此设备的浏览器，保留 7 天。换设备或清除浏览器资料后无法恢复。不会上传或保存原始文件。共用设备请删除副本或暂停自动保存。','Guest recovery stays in this browser on this device for 7 days. It cannot follow you to another device or survive cleared browser data. No uploads or original files are saved. On shared devices, delete copies or pause autosave.'));
+  const dialog=text('dialog','','ag-recovery-dialog');dialog.id='agRecoveryDialog';dialog.dataset.kind=kind;dialog.setAttribute('aria-labelledby','agRecoveryTitle');
+  const title=text('h2',kind==='offer'?tr('继续上次的协议？','Continue the last agreement?'):canSync()&&cloud!=='name'?tr('我的草稿','My drafts'):tr('本机恢复草稿','Local recovery drafts'));title.id='agRecoveryTitle';
+  const synced=canSync()&&cloud!=='name';
+  const about=text('p',synced?tr('这个账号的草稿会加密后同步到云端。用同一个 Google 账号登录，换电脑或手机都能接着填，7 天后自动删除。只同步你填写的内容，不会上传原始文件。共用设备用完请退出登录并删除副本。','Drafts for this account are encrypted and synced. Sign in with the same Google account on another computer or phone to carry on. They are deleted after 7 days. Only what you typed is synced, never original files. On shared devices, delete copies and sign out when done.'):tr((member()?'这个账号的自动保存副本':'访客恢复副本')+'只保存在此设备的浏览器，保留 7 天。换设备或清除浏览器资料后无法恢复。不会上传或保存原始文件。共用设备请删除副本或暂停自动保存。',(member()?'Copies for this account stay':'Guest recovery stays')+' in this browser on this device for 7 days. It cannot follow you to another device or survive cleared browser data. No uploads or original files are saved. On shared devices, delete copies or pause autosave.'));
   const error=text('p','','ag-recovery-error');error.setAttribute('role','alert');
   const actions=text('div','','ag-recovery-actions'),items=text('div','','ag-recovery-items');const scroll=text('div','','ag-recovery-scroll');
   scroll.append(about,items);dialog.append(title,scroll,error,actions);
   const dismiss=()=>{dialog.close();if(kind==='offer')document.getElementById('custName')?.focus({preventScroll:true});};
   if(kind==='offer'&&pick){
-   items.append(summary(pick));actions.append(control(tr('继续填写','Restore'),()=>use(pick,dialog,error),'agRecoveryRestore'),control(tr('开始新协议','Start a new agreement'),dismiss,'agRecoveryNew'),control(tr('查看草稿','View drafts'),()=>{dialog.close();dialog.remove();open('list')},'agRecoveryView'));
+   items.append(summary(pick));actions.append(control(tr('继续填写','Restore'),()=>use(pick,dialog,error),'agRecoveryRestore'),control(tr('开始新协议','Start a new agreement'),()=>{settle(pick.savedAt);dismiss();},'agRecoveryNew'),control(tr('查看草稿','View drafts'),()=>{dialog.close();dialog.remove();open('list')},'agRecoveryView'));
   }else{
    function render(){
     items.replaceChildren();error.textContent='';
@@ -152,8 +203,9 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
      for(const r of data){
       const card=text('article');card.dataset.recoveryItem=r.id;const btns=text('div','','ag-recovery-actions');
       btns.append(control(tr('恢复这份','Restore this draft'),()=>use(r,dialog,error)),control(tr('删除恢复副本','Delete recovery copy'),()=>{
-       if(!sameGuest()||!confirm(tr('仅删除这份自动恢复副本？手动版本不受影响。','Delete only this automatic recovery copy? Manual versions are unaffected.')))return;
+       if(!sameGuest()||!confirm(synced?tr('删除这份副本？你其他设备上的同一份也会删除。手动版本不受影响。','Delete this copy? It is also removed from your other devices. Manual versions are unaffected.'):tr('仅删除这份自动恢复副本？手动版本不受影响。','Delete only this automatic recovery copy? Manual versions are unaffected.')))return;
        try{if(!store.remove(r.id,r)){render();return;}
+        if(member())dropped(r);
         if(active?.id===r.id){active=covered=null;pending=false;cancel();mode='idle';update();}
         if(covered?.saved?.id===r.id)covered=null;render();
        }catch{error.textContent=tr('浏览器拒绝删除，资料保持原样。','Browser storage refused to delete the copy. It was left intact.');}
@@ -171,11 +223,12 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
     if(!store||!sameGuest())return;
     try{
      if(paused)storage.removeItem(pauseKey);else storage.setItem(pauseKey,'1');
-     paused=!paused;cancel();pending=false;mode='idle';update();
+     paused=!paused;cancel();pending=false;mode='idle';update();if(!paused)soon(0);
      toggle.textContent=paused?tr('开启自动保存','Enable autosave'):tr('暂停自动保存','Pause autosave');
     }catch{error.textContent=tr('无法修改此浏览器的设置。','Unable to update the browser preference.');}
    },'agRecoveryPause');
    actions.append(toggle,control(tr('关闭','Close'),dismiss,'agRecoveryClose'));render();
+   dialog.addEventListener('ag-drafts-changed',render);if(synced)soon(0);
   }
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   document.body.append(dialog);dialog.showModal();(dialog.querySelector('#agRecoveryNew,#agRecoveryClose')||dialog.querySelector('button'))?.focus({preventScroll:true});
@@ -188,12 +241,14 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
  });
  observe.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:false});
  observe.observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else request()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(syncTimer)sync();}else{if(Date.now()-lastSync>15000)soon(0);request();}});
  addEventListener('pagehide',()=>{flush();binding.abort();});
- addEventListener('storage',e=>{if(e.key!==pauseKey)return;paused=e.newValue==='1';if(paused){pending=false;cancel();}update();});
+ addEventListener('online',()=>{tries=0;soon(500);});
+ addEventListener('storage',e=>{if(!pauseKey||e.key!==pauseKey)return;paused=e.newValue==='1';if(paused){pending=false;cancel();}update();});
+ addEventListener('ag-generation-result',e=>{if(/^(?:pdf|word)_success$/.test(e.detail?.action||'')&&sameGuest()){flush();settle(Date.now());}});
  addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.type!=='spower-workspace-season'||typeof e.data.visible!=='boolean')return;
-  visible=e.data.visible;if(visible)request();else flush();
+  visible=e.data.visible;if(visible){if(Date.now()-lastSync>15000)soon(0);request();}else flush();
  });
  // The parent may have committed navigation before the deferred import ran.
  try{visible=!!frameElement&&!frameElement.hidden&&parentDoc.body.dataset.activeTool==='ag';}catch{}
@@ -202,24 +257,27 @@ export function mountRecovery({getSnapshot,fields,revision,replace,go,getStep,di
   const next=identity();
   if(!next){scopeMode='checking';guestEnabled=false;document.getElementById('agRecoveryDialog')?.close();update();return;}
   const confirmed=['member','guest'].includes(next.mode);
+  let carried=false;
   if(generation!==null&&confirmedMode==='guest'&&next.mode==='member'&&next.generation!==generation){
    // The visitor signed in while editing. It is the same person at the same
    // form, so keep it on screen. Any pending edit is first kept as a guest copy;
-   // from here on nothing typed as a member is written to the guest store.
+   // from here on it is saved under the account, never in the guest store.
    if(guestEnabled&&pending)flush({departingGuest:true});
-   cancel();active=covered=null;pending=false;lastStage=null;generation=next.generation;
+   cancel();active=covered=null;pending=false;lastStage=null;generation=next.generation;carried=true;
   }else if(generation!==null&&confirmed&&next.generation!==generation){
    // A confirmed identity boundary, not just transient checking. Flush the
-   // departing guest's typed record, then discard old in-memory DOM, OCR,
-   // preview and form by reloading only the AG child. Member drafts are not
-   // written to the guest store and no previous-account form is auto-filled.
-   if(scopeMode==='guest'&&guestEnabled&&pending)flush({departingGuest:true});
+   // departing person's typed record to their own space, then discard old in-memory DOM, OCR,
+   // preview and form by reloading only the AG child. No previous-account form
+   // is auto-filled.
+   if(guestEnabled&&pending)flush({departingGuest:true});
    locked=true;guestEnabled=false;cancel();document.getElementById('agRecoveryDialog')?.close();update();resetForIdentity();return;
   }
   if(confirmed){generation=next.generation;confirmedMode=next.mode;}
   scopeMode=next.mode;
-  guestEnabled=scopeMode==='guest';
-  if(guestEnabled&&!store)initGuest();
+  const space=prefixOf(next);guestEnabled=!!space;
+  if(space&&space!==prefix){initStore(space);held={};cloud='off';firstLook=false;lastSync=0;tries=0;if(canSync()){soon(0);setTimeout(looked,5000);}else firstLook=true;}
+  // Entries typed before the account was known, or carried over at sign-in, are saved too.
+  if(guestEnabled&&!pending&&!paused&&!active&&!covered&&(carried||dirty()))pending=true;
   if(!guestEnabled){cancel();document.getElementById('agRecoveryDialog')?.close();}
   else if(pending&&!paused){cancel();timer=setTimeout(()=>flush(),RECOVERY.debounce);}
   update();request();

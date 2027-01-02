@@ -1,0 +1,176 @@
+@media screen{
+html:is(#v3,#tool3,html):is([data-season="countdown"],[data-workshop-season="countdown"]){--night:#0f1336;--shine:#342260;--glint:#ffdda2;--art:url(/countdown21.svg);--ws-bg:#0f1336;--ws-card:color-mix(in srgb,#342260 38%,#0f1336)}
+
+html:is([data-season="cny"],[data-workshop-season="cny"]){--night:#2c1020;--shine:#761c27;--glint:#ffdb8a;--art:url(/cny21.svg);--ws-bg:#2c1020;--ws-card:color-mix(in srgb,#761c27 38%,#2c1020)}
+
+html:is([data-season="raya"],[data-workshop-season="raya"]){--night:#05232d;--shine:#075749;--glint:#ffe49d;--art:url(/raya21.svg);--ws-bg:#05232d;--ws-card:color-mix(in srgb,#075749 38%,#05232d)}
+
+html:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak],[data-workshop-season=countdown],[data-workshop-season=cny],[data-workshop-season=raya],[data-workshop-season=merdeka],[data-workshop-season=midautumn],[data-workshop-season=haji],[data-workshop-season=wesak]){
+ & body,& body #vrail,& body #vtop,& body .app-tabbar,& body #ag-synthetic-qa-note,& body .topbar,& body nav.steps{background:linear-gradient(122deg,var(--night),var(--shine))!important;color:#fff6e1!important}
+ & #vscene .scenery,& #vscene canvas,& #vscene:after{display:none!important}
+ & body #vscene,& body #quote-app .hero-panel,& body #agForm .section-heading,& body .page-title,& body main:has(#amount)>.intro{
+ background:var(--art) right 6% center/auto 95% no-repeat,radial-gradient(ellipse at 78% 60%,var(--shine),var(--night) 80%)!important;border:1px solid color-mix(in srgb,var(--glint) 42%,transparent)!important;border-radius:18px;color:#fff5df}
+ & body #agForm .section-heading,& body .page-title,& body main:has(#amount)>.intro{padding:18px!important}
+ & body #agForm .section-heading,& body main:has(#amount)>.intro{padding-right:28%!important}
+ & body .page-title{background-position:70% center,center!important;background-size:auto 86%,cover!important}
+ & body .page-title>.intro{background:var(--night);padding:8px;border-radius:12px}
+ & body .ag-winter-fir{display:none!important}
+ & body #agForm .section-heading{min-height:78px}
+ & body #vgrid .vc,& body :is(.input-panel,.result-panel,.inputs,.result,#quote-app .input-card){background:linear-gradient(135deg,color-mix(in srgb,var(--shine) 65%,var(--night)),var(--night))!important;border-color:color-mix(in srgb,var(--glint) 28%,transparent)!important}
+ & body #vgrid .vc:before{content:"";position:absolute;background:var(--art) right 8% center/32% auto no-repeat;inset:0;opacity:.8;pointer-events:none;transition:opacity .35s,scale .4s}
+ & body #vgrid .vc:hover:before{opacity:1;scale:1.05}
+ & body #vrail [aria-current=page],& body .steps [aria-current=step],& body .app-tabbar [aria-current=page],& body #my-account{color:var(--night)!important;background:var(--glint)!important}
+ & body .vgo,& body #vdate,& body .vicon{color:var(--glint)!important}
+ @media(max-width:780px){
+ & body #vscene{background-position:right 4px top 5px,center!important;background-size:39% auto,cover!important}
+ & body #vgift{top:auto!important;bottom:10px!important;right:9px!important}
+ & body #vgrid .vc:before{background-size:47px auto;background-position:right 32px top 12px}
+ & body .page-title,& body #quote-app .hero-panel{background-position:right bottom,center!important;background-size:32% auto,cover!important;padding-bottom:52px!important}
+ & body #agForm .section-heading,& body main:has(#amount)>.intro{background-size:26% auto,cover!important}
+ }
+ @media(prefers-reduced-motion:reduce){& body #vgrid .vc:before{transition:none;scale:none}}
+}}
+@media screen {
+ html:is([data-season=christmas],[data-workshop-season=christmas],[data-ag-sample-season=christmas]){--night:#071728;--shine:#145069;--glint:#ffe5ab}
+ html:is(#v3,#tool3,html):is([data-season=christmas],[data-workshop-season=christmas],[data-ag-sample-season=christmas],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak],[data-season=countdown],[data-workshop-season=cny],[data-workshop-season=raya],[data-workshop-season=merdeka],[data-workshop-season=midautumn],[data-workshop-season=haji],[data-workshop-season=wesak],[data-workshop-season=countdown]){
+ --pane:color-mix(in srgb,var(--night) 74%,var(--shine));--edge:color-mix(in srgb,var(--shine),white 22%);
+ & body #vrail a[data-quick-tool]{border-radius:12px!important;transition:background-color .18s,color .18s}
+ & body #vrail a[data-quick-tool]:is(:hover,:focus-visible){background:#ffffff14!important;color:white!important}
+ & body #vrail a[data-quick-tool][aria-current=page],& body #quote-app nav.top-tabs button:is(.active,[aria-selected=true]),& body .steps button[aria-current=step]{background:linear-gradient(110deg,var(--shine),var(--pane))!important;box-shadow:inset 3px 0 var(--glint),inset 0 0 0 1px #ffffff25!important;color:var(--glint)!important}
+ & body #vrail a[data-quick-tool] svg{stroke:currentColor}
+ & body #vtop #my-account,& body .brief-ribbon button,& body .brief-ribbon a,& body nav.standalone-nav .primary{background:var(--glint)!important;color:var(--night)!important;box-shadow:none!important}
+ & body nav.standalone-nav,& body #quote-app nav.top-tabs,& body:not(.reviewing,.viewSheet) .workspace :is(section.editor,aside.summary),& body:not(.reviewing,.viewSheet) #agForm .panel,& body #quote-app section.input-card,& body main :is(section.input-panel,section.result-panel,section.inputs,section.result){background:linear-gradient(130deg,var(--pane),var(--night))!important;border-color:var(--edge)!important;color:#f3f8ff}
+ & body main :is(.brief-ribbon,.payback-card,.metrics article,.amount-field,.money-input),& body #agForm .import-box{background:var(--pane)!important;border-color:var(--edge)!important}
+ & body main :is(.monthly strong,.payback-card .roi,.amount-field span){color:var(--glint)!important}
+ & body:not(.reviewing,.viewSheet) :is(#agForm,#quote-app,#calculator,.inputs) :is(textarea,input:not([type=radio],[type=checkbox],[type=range],[type=color],[aria-invalid=true])):not(:invalid,:disabled,:focus){background-color:var(--night)!important;color:#f5faff!important;border-color:var(--edge)}
+ }
+ html[data-ag-sample-season=christmas] body:not(.reviewing,.viewSheet){
+ & header.topbar .ag-winter-fir,& header.topbar::before,& header.topbar::after,& #agForm .panel[data-panel]:not([hidden])>.section-heading::before,& #agForm .panel[data-panel]:not([hidden])>.section-heading::after{display:none!important;content:none!important}
+ & header.topbar{background:linear-gradient(115deg,#071728,#10374d 52%,#071728)!important;border-bottom:1px solid #30566c!important}
+ & #agForm .panel[data-panel]:not([hidden])>.section-heading{background:linear-gradient(100deg,#14435a,#0a2036)!important;padding:14px 16px!important;min-height:0!important;border:0!important;border-left:3px solid #ffdfa4!important}
+ & #agForm .panel[data-panel]:not([hidden])>.section-heading h2{width:auto!important;max-width:none!important;padding:0!important}
+ }
+}
+@media screen{
+ html#tool3[data-workshop-season=christmas] body:has(main){--night:#081c31!important;--shine:#12516a!important;--pane:#102c43!important;--edge:#31566b!important}
+ html#tool3[data-workshop-season]:is([data-workshop-season=christmas],[data-workshop-season=cny],[data-workshop-season=countdown],[data-workshop-season=raya],[data-workshop-season=merdeka],[data-workshop-season=midautumn],[data-workshop-season=haji],[data-workshop-season=wesak]) body :is(nav.standalone-nav #open-full-proposal,main .brief-ribbon button:not(:disabled)){background:var(--glint)!important;color:var(--night)!important;box-shadow:none!important}
+}
+@media screen{html#v3[data-season=christmas] body[data-active-tool] .app-tabbar [aria-current=page]{background:#154964!important;color:#ffe5ab!important;box-shadow:inset 0 2px #ffe5ab!important}}
+
+/* ===== Festival scenes after Christmas: harbour, shophouses, kampung. One scene per festival, one picture per tool. ===== */
+@media screen{
+html:is(#v3,#tool3,html):is([data-season=countdown],[data-workshop-season=countdown]){--scene:url(/festival/art/countdown.svg);--scene-open:url(/festival/art/countdown-open.svg);--fx:url(/festival/art/countdown-fx.svg);--sign:url(/festival/art/countdown-2027.svg);--bit:#ffd37a;--bit2:#8ce6ff;--bit3:#ff9f9f;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/countdown-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/countdown-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/countdown-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/countdown-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/countdown-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/countdown-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/countdown-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=cny],[data-workshop-season=cny]){--scene:url(/festival/art/cny.svg);--scene-open:url(/festival/art/cny-open.svg);--fx:url(/festival/art/cny-fx.svg);--sign:none;--bit:#ffb3c1;--bit2:#ffd0d8;--bit3:#ffd98a;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/cny-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/cny-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/cny-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/cny-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/cny-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/cny-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/cny-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=haji],[data-workshop-season=haji]){--night:#071626;--shine:#1b4f66;--glint:#ffd99a;--ws-bg:#071626;--ws-card:color-mix(in srgb,#1b4f66 38%,#071626);--scene:url(/festival/art/haji.svg);--scene-open:url(/festival/art/haji-open.svg);--art:var(--scene);--fx:url(/festival/art/haji-fx.svg);--sign:none;--bit:#ffd99a;--bit2:#fff3d8;--bit3:#e8a86a;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/haji-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/haji-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/haji-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/haji-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/haji-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/haji-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/haji-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=wesak],[data-workshop-season=wesak]){--night:#160d2c;--shine:#5a3580;--glint:#ffd9b0;--ws-bg:#160d2c;--ws-card:color-mix(in srgb,#5a3580 38%,#160d2c);--scene:url(/festival/art/wesak.svg);--scene-open:url(/festival/art/wesak-open.svg);--art:var(--scene);--fx:url(/festival/art/wesak-fx.svg);--sign:none;--bit:#ffb3cf;--bit2:#ffe1ec;--bit3:#ffd98a;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/wesak-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/wesak-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/wesak-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/wesak-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/wesak-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/wesak-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/wesak-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=merdeka],[data-workshop-season=merdeka]){--night:#0a1030;--shine:#28357c;--glint:#ffd98a;--ws-bg:#0a1030;--ws-card:color-mix(in srgb,#28357c 38%,#0a1030);--scene:url(/festival/art/merdeka.svg);--scene-open:url(/festival/art/merdeka-open.svg);--art:var(--scene);--fx:url(/festival/art/merdeka-fx.svg);--sign:none;--bit:#ff5a5f;--bit2:#ffffff;--bit3:#ffd36b;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/merdeka-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/merdeka-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/merdeka-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/merdeka-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/merdeka-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/merdeka-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/merdeka-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=midautumn],[data-workshop-season=midautumn]){--night:#0a1232;--shine:#35438c;--glint:#ffe3a0;--ws-bg:#0a1232;--ws-card:color-mix(in srgb,#35438c 38%,#0a1232);--scene:url(/festival/art/midautumn.svg);--scene-open:url(/festival/art/midautumn-open.svg);--art:var(--scene);--fx:url(/festival/art/midautumn-fx.svg);--sign:none;--bit:#ffc95c;--bit2:#ffe9b8;--bit3:#ffb347;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/midautumn-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/midautumn-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/midautumn-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/midautumn-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/midautumn-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/midautumn-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/midautumn-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=raya],[data-workshop-season=raya]){--scene:url(/festival/art/raya.svg);--scene-open:url(/festival/art/raya-open.svg);--fx:url(/festival/art/raya-fx.svg);--sign:none;--bit:#ffe08a;--bit2:#d8ff9f;--bit3:#ffd36b;
+ & body #vgrid .v-quotation{--pic:url(/festival/art/raya-quotation.svg)}
+ & body #vgrid .v-card{--pic:url(/festival/art/raya-card.svg)}
+ & body #vgrid .v-roi{--pic:url(/festival/art/raya-roi.svg)}
+ & body #vgrid .v-ag{--pic:url(/festival/art/raya-ag.svg)}
+ & body #vgrid .v-energy{--pic:url(/festival/art/raya-energy.svg)}
+ & body #vgrid .v-snapdoc{--pic:url(/festival/art/raya-snapdoc.svg)}
+ & body #agForm{--pic:url(/festival/art/raya-ag.svg)}}
+html:is(#v3,#tool3,html):is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak],[data-workshop-season=countdown],[data-workshop-season=cny],[data-workshop-season=raya],[data-workshop-season=merdeka],[data-workshop-season=midautumn],[data-workshop-season=haji],[data-workshop-season=wesak]){
+ & body #vscene{background:linear-gradient(90deg,var(--night) 4%,color-mix(in srgb,var(--night) 82%,transparent) 30%,transparent 62%),var(--sign) right bottom/auto 100% no-repeat,var(--scene) right bottom/auto 100% no-repeat,var(--night)!important;min-height:clamp(236px,21vw,320px)}
+ & body #vscene::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;background:var(--fx) right bottom/auto 100% no-repeat!important;opacity:1;mask-image:none;pointer-events:none;transform-origin:78% 0}
+ & body #vscene h1{text-shadow:0 2px 14px var(--night)}
+ & body #vdate::after{content:"  ·  " var(--fest-wish);white-space:pre}
+ & body #vgift{background:color-mix(in srgb,var(--night) 86%,transparent)!important}
+ & body #vgrid .vc::before{background:var(--pic) right 46px center/auto 84px no-repeat!important;opacity:1;mask-image:none;transform:none}
+ & body #vgrid .vc:hover::before{scale:1;translate:0 -3px}
+ & body #agForm .section-heading{background:var(--pic) right 14px center/auto 68px no-repeat,linear-gradient(110deg,var(--night),var(--shine))!important}
+ & body .page-title,& body #quote-app .workspace>.hero-panel,& body main:has(#amount)>.intro{background:linear-gradient(90deg,var(--night) 6%,color-mix(in srgb,var(--night) 70%,transparent) 42%,transparent 78%),var(--scene) right bottom/auto 100% no-repeat,var(--night)!important}
+ & body .page-title{min-height:136px}
+ & body .page-title>.intro{background:color-mix(in srgb,var(--night) 88%,transparent)}
+ & body>.workspace-atmosphere,& body>.fest-canvas{display:none!important}
+}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) body:not(.workspace-active)>.workshop-snow{display:block;background:radial-gradient(ellipse at 84% 8%,color-mix(in srgb,var(--shine) 70%,transparent),transparent 46%),radial-gradient(ellipse at 12% 92%,color-mix(in srgb,var(--shine) 46%,transparent),transparent 52%),var(--night)}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) .workshop-snow i{background:var(--bit);box-shadow:none;opacity:0;animation:fest-fall calc(var(--duration)*1.5) linear var(--delay) infinite}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) .workshop-snow i:nth-child(3n){background:var(--bit2)}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) .workshop-snow i:nth-child(3n+1){background:var(--bit3)}
+#v3[data-season=countdown] .workshop-snow i{width:5px;height:9px;border-radius:1px}
+#v3[data-season=cny] .workshop-snow i{width:9px;height:8px;border-radius:80% 0 70% 50%}
+#v3[data-season=haji] .workshop-snow i{width:4px;height:4px;border-radius:50%;box-shadow:0 0 9px 2px var(--bit);animation-name:fest-firefly}
+#v3[data-season=wesak] .workshop-snow i{width:10px;height:7px;border-radius:90% 10% 90% 10%}
+#v3[data-season=merdeka] .workshop-snow i{width:5px;height:9px;border-radius:1px}
+#v3[data-season=midautumn] .workshop-snow i{width:6px;height:5px;border-radius:60% 40% 60% 40%}
+#v3[data-season=raya] .workshop-snow i{width:4px;height:4px;border-radius:50%;box-shadow:0 0 9px 2px var(--bit);animation-name:fest-firefly}
+@keyframes fest-fall{0%{transform:translate3d(0,-40px,0) rotate(0);opacity:0}15%,75%{opacity:.62}100%{transform:translate3d(46px,170px,0) rotate(300deg);opacity:0}}
+@keyframes fest-firefly{0%,100%{transform:translate3d(0,0,0);opacity:.06}30%{opacity:.85}55%{transform:translate3d(26px,-22px,0);opacity:.15}80%{opacity:.7}}
+html#v3[data-workshop-ready]:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) body #vrail#vrail{background:linear-gradient(180deg,var(--night),color-mix(in srgb,var(--shine) 42%,var(--night)) 72%,var(--night))!important;border-right-color:color-mix(in srgb,var(--glint) 24%,transparent)}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) #vrail#vrail::before{opacity:.28}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+#v3[data-season=countdown] body:not(.workspace-active) #vscene::after{animation:fest-bloom 5.2s ease-in-out infinite}
+#v3[data-season=cny] body:not(.workspace-active) #vscene::after{animation:fest-sway 6s ease-in-out infinite alternate}
+#v3:is([data-season=haji],[data-season=wesak]) body:not(.workspace-active) #vscene::after{animation:fest-sway 7s ease-in-out infinite alternate}
+#v3[data-season=midautumn] body:not(.workspace-active) #vscene::after{animation:fest-sway 7s ease-in-out infinite alternate}
+#v3[data-season=raya] body:not(.workspace-active) #vscene::after{animation:fest-sway 7.5s ease-in-out infinite alternate}
+@keyframes fest-bloom{0%{opacity:.15;transform:scale(.9)}18%,62%{opacity:1;transform:scale(1)}100%{opacity:.15;transform:scale(1.03)}}
+@keyframes fest-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+}
+@media screen and (prefers-reduced-motion:reduce){#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) .workshop-snow i{animation:none;opacity:.3}}
+@media screen and (max-width:780px){
+html:is(#v3,#tool3,html):is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak],[data-workshop-season=countdown],[data-workshop-season=cny],[data-workshop-season=raya],[data-workshop-season=merdeka],[data-workshop-season=midautumn],[data-workshop-season=haji],[data-workshop-season=wesak]){
+ & body #vscene{min-height:258px;align-items:flex-end;background:linear-gradient(180deg,transparent 24%,color-mix(in srgb,var(--night) 90%,transparent) 47%,var(--night) 60%),var(--scene) right -6px top/auto 150px no-repeat,var(--night)!important}
+ & body #vscene::after{background-size:auto 150px!important;background-position:right -6px top!important}
+ & body #vgrid .vc::before{background-size:auto 46px!important;background-position:right 44px top 11px!important}
+ & body #agForm .section-heading{background-size:auto 54px,auto!important;background-position:right 10px center,center!important}
+ & body .page-title,& body #quote-app .workspace>.hero-panel{background-position:center,right -14px bottom,center!important;background-size:auto,auto 104px,auto!important;padding-bottom:18px!important}
+ & body #quote-app .workspace>.hero-panel{background:linear-gradient(90deg,var(--night) 30%,color-mix(in srgb,var(--night) 78%,transparent) 70%,color-mix(in srgb,var(--night) 20%,transparent)),var(--scene) right -14px bottom/auto 104px no-repeat,var(--night)!important}
+ & body main:has(#amount)>.intro{background-size:auto,auto 100%,auto!important;padding-right:34%!important}
+}
+#v3:is([data-season=countdown],[data-season=cny],[data-season=raya],[data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) .workshop-snow i:nth-child(n+9){display:none}
+}
+
+/* National Day and Mid-Autumn: the wish button sits under the search row, clear of the flag and the lanterns. */
+@media screen and (min-width:781px){html#v3#v3[data-workshop-ready]:is([data-season=merdeka],[data-season=midautumn],[data-season=haji],[data-season=wesak]) body{
+ & #vscene{min-height:clamp(268px,22.5vw,336px);padding-bottom:62px}
+ & #vgift{top:auto!important;bottom:14px!important;right:auto!important;left:4.05%!important}}}
+/* The small picture in the head of every side panel (notices/view.mjs). Other seasons use --art. */
+@media screen{html:is([data-season=christmas],[data-workshop-season=christmas],[data-ag-sample-season=christmas]){--panel-art:url(/festival/art/panel-christmas.svg)}html:is([data-season=original],[data-workshop-season=original]){--panel-art:url(/festival/art/panel-sun.svg)}}

@@ -1,0 +1,42 @@
+@media screen{
+html#tool3{background:#101115!important;color-scheme:dark;--accent:#ff696e;--edge:#30323b;--panel:#1a1c22;--ink:#f6f6fa}
+#tool3 body{font-family:Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif!important;background:#101115!important;color:var(--ink)!important;padding-top:0!important}
+#tool3 body :is(.season-controls,.holiday-trim,.motion-dock,.motion-scene,.app-tabbar,.winter-scene,.workspace-atmosphere),#tool3 body:before,#tool3 body:after,#tool3 body :is(.hero-panel,.page-title,.section-heading,.input-card,.result-panel,.inputs,.result,main,.top-tabs,h1):before,#tool3 body :is(.hero-panel,.page-title,.section-heading,.input-card,.result-panel,.inputs,.result,main,.top-tabs,h1):after{display:none!important;content:none!important}
+#tool3 body :is(.input-panel,.result-panel,.inputs,.result,.input-card,.bank-compare,.section-heading,.sales-kit,.metrics article,.hero-panel,.version-picker,.quotation-notes,.empty-result,.selection-groups,.app-shell,.workspace,.calculator){background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+#tool3 body :is(.input-panel,.result-panel,.inputs,.result,.input-card,.bank-compare,.sales-kit,.metrics article,.version-picker,.empty-result,.selection-groups){background:var(--panel)!important;border:1px solid var(--edge)!important;border-radius:20px!important}
+#tool3 body .calculator{gap:18px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#tool3 body :is(.payback-card,.brief-ribbon){background:linear-gradient(120deg,#342029,#1f1b24)!important;border:1px solid #ff687140!important;border-radius:16px!important;box-shadow:none!important}
+#tool3 body :is(.payback-card .roi,.brief-ribbon strong,.step,.live,.eyebrow,.hero-copy>.eyebrow,.result strong){color:#ff9699!important}
+#tool3 body :is(h1,h2,h3){color:#f5f6fc!important;font-family:inherit!important;letter-spacing:-.025em!important;text-shadow:none!important}
+#tool3 body :is(.intro,.page-title p,.hero-copy p,.rate-toolbar,.quotation-notes){color:#bcbeca!important}
+#tool3 body :is(.page-title h1,main>h1,.hero-panel h1){font-size:clamp(24px,2.45vw,34px)!important;line-height:1.3!important;margin:6px 0 10px!important}
+#tool3 body :is(.input-panel,.inputs,.version-picker,.input-card,.result-panel) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),#tool3 .money-input{background:#101116!important;border-color:#3a3c46!important;color:#f5f6fa!important;border-radius:12px!important;box-shadow:none!important}
+#tool3 body :is(input,select,textarea):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+#tool3 body :is(.kit-shortcut,.rate-toolbar button,.brief-ribbon button,.inputs button,.top-tabs button,.standalone-nav button,.standalone-nav a,.version-picker button,.hero-panel button){color:#f0f1f4!important;border:1px solid #ffffff19!important;background:#262832!important;box-shadow:none!important;border-radius:12px!important;min-height:42px!important}
+#tool3 body :is(.top-tabs,.version-picker,.inputs) button:is(.active,[aria-selected=true],[aria-pressed=true]),#tool3 body :is(#open-full-proposal,.brief-ribbon button,.hero-panel button){background:#cc3243!important;color:white!important;border-color:transparent!important}
+#tool3 body>main{margin-top:0!important;padding-top:22px!important}
+#tool3 body .standalone-nav{position:relative!important;inset:auto!important;min-height:0!important;height:auto!important;padding:10px 3vw!important;display:flex!important;justify-content:flex-end!important;gap:8px!important;background:#101115!important;border:0!important;box-shadow:none!important}
+#tool3 body .standalone-nav :is(.q-back,.q-joy,.q-more),#tool3 body .standalone-nav:before{display:none!important}
+#tool3 body .standalone-nav .q-out{display:inline-flex!important;align-items:center;padding:6px 12px!important;order:1!important}
+#tool3 body #quote-app .app-shell{padding-top:0!important}
+#tool3 body #quote-app .top-tabs{position:sticky!important;top:0!important;background:#101115fa!important;border:0!important;box-shadow:none!important;padding:8px!important;gap:6px!important}
+#tool3 body #quote-app .hero-panel{background:linear-gradient(90deg,#211725 4%,#21172599 53%,transparent),url(/ridge.svg) center 56%/cover!important;border-radius:20px!important;min-height:146px!important;padding:18px 24px!important}
+#tool3 body #quote-app .hero-copy{width:100%!important;max-width:none!important}
+#tool3 body .quotation-notes{background:#242028!important;border-left:3px solid #ff9686!important}
+#tool3 body :is(.input-panel,.result-panel,.input-card,.version-picker){animation:arrive3 .23s ease-out}
+@keyframes arrive3{from{opacity:.3;transform:translateY(6px)}}
+@media(max-width:800px){#tool3 body .calculator{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#tool3 body #quote-app .hero-panel{min-height:0!important;padding:14px!important}#tool3 body #quote-app .hero-panel h1{font-size:21px!important}#tool3 body .standalone-nav{justify-content:space-between!important}#tool3 body #quote-app .top-tabs button{padding-inline:4px!important}#tool3 body>main{padding-top:12px!important}}
+@media(prefers-reduced-motion:reduce){#tool3 body :is(.input-panel,.result-panel,.input-card,.version-picker){animation:none!important}}
+}
+@media screen {
+#tool3 body .quick-amounts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
+#tool3 body .quick-amounts button{width:100%;min-width:0;min-height:44px!important;padding:6px 2px!important}
+#tool3 body .inputs .amount-field{background:#101116!important;border-color:#3a3c46!important}
+#tool3 body .inputs .amount-field #amount{border:0!important;background:transparent!important}
+@media(max-width:480px),(min-width:801px) and (max-width:950px){#tool3 body .quick-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tool3 body #quote-app .hero-panel{background:linear-gradient(90deg,#211725 5%,#211725b3 63%,#21172511),url(/ridge.svg) center 56%/cover!important}
+}
+@media screen and (max-width:430px){#tool3 body .page-title h1{font-size:clamp(19px,5.7vw,24px)!important;text-wrap:balance}#tool3 body .page-title{margin-bottom:18px!important}}
+
+/* The proposal is a printed sheet: its headings keep the sheet's own colours on screen too. */
+@media screen{html#tool3 body .qsheet :is(h1,h2,h3){color:inherit!important}}

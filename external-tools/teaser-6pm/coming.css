@@ -1,0 +1,43 @@
+#soon30{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:9px 0;background:linear-gradient(102deg,#0d2337,#153744);border:1px solid #b8935680;border-radius:12px;color:#fff4d8}
+#soon30[hidden],#coming30[hidden]{display:none!important}
+#soon30 .soon-copy{display:grid;gap:3px;flex:1;min-width:0}
+#soon30 .soon-copy strong{font-size:clamp(.88rem,2.4vw,1rem)}
+#soon30 small{color:#cfdeec;font-size:.75rem}
+#soon30 button,#coming30 button{font:inherit;color:#fff4d8;background:#1b3245;border:1px solid #b28d57;border-radius:8px;min-height:38px;padding:5px 10px;cursor:pointer}
+#soon30 button[data-coming-close]{border-color:transparent;background:transparent;padding:3px 7px}
+#coming30{width:min(840px,calc(100% - 24px));max-height:calc(100dvh - 30px);box-sizing:border-box;background:#081524;color:#fff4d8;border:1px solid #b28d57;border-radius:16px;padding:12px}
+#coming30::backdrop{background:#000b}
+#coming30 header{position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 0 8px;background:transparent;border:0}
+#coming30 video{display:block;width:100%;max-height:calc(100dvh - 95px);background:#030917}
+:is(#coming30,#soon30) button:focus-visible{outline:2px solid #ffd48a;outline-offset:2px}
+@media(max-width:430px){#soon30{gap:6px;padding:7px 8px}#soon30 button{padding-inline:7px}}
+@media print{#coming30,#soon30{display:none!important}}
+#soon30 .coming-dock{display:grid;grid-template-columns:repeat(4,minmax(50px,1fr));gap:5px;flex:1 1 280px}
+#soon30 .coming-tile{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 4px;border:1px solid #557590;border-radius:7px;background:#132b41;color:#b5e2ff;font-size:.72rem;white-space:nowrap}
+#soon30 .coming-tile[data-i="0"]{color:#ffd78e}
+#soon30 .coming-tile[data-i="1"]{color:#96eabd}
+#soon30 .coming-tile[data-i="2"]{color:#f4abc5}
+#soon30 .coming-tile[data-i="3"]{color:#c5bbff}
+#soon30 .coming-actions{display:flex;align-items:center;gap:4px;flex:none}
+#soon30 .coming-dock.animate .coming-tile{animation:coming-dock-tile 5s cubic-bezier(.2,.75,.3,1) both}
+#soon30 .coming-dock.animate .coming-tile[data-i="1"]{animation-name:coming-dock-tile-b}
+#soon30 .coming-dock.animate .coming-tile[data-i="2"]{animation-name:coming-dock-tile-c}
+#soon30 .coming-dock.animate .coming-tile[data-i="3"]{animation-name:coming-dock-tile-d}
+@keyframes coming-dock-tile{0%,3%{transform:translateY(9px);opacity:.3}25%,100%{transform:none;opacity:1}}
+@keyframes coming-dock-tile-b{0%,20%{transform:translateY(9px);opacity:.3}48%,100%{transform:none;opacity:1}}
+@keyframes coming-dock-tile-c{0%,35%{transform:translateY(9px);opacity:.3}68%,100%{transform:none;opacity:1}}
+@keyframes coming-dock-tile-d{0%,51%{transform:translateY(9px);opacity:.3}96%,100%{transform:none;opacity:1}}
+@media(max-width:680px){#soon30{flex-wrap:wrap}#soon30 .coming-dock{order:3;flex-basis:100%}#soon30 .coming-tile svg{width:16px;height:16px}}
+@media(prefers-reduced-motion:reduce){#soon30 .coming-tile{animation:none!important}#soon30 .coming-replay{display:none}}
+#coming30 .coming-film-actions{display:flex;gap:6px;flex:none}#coming30 .coming-sound[aria-pressed=true]{background:#253f36}#coming30 header strong{max-width:65%;line-height:1.15}
+
+#soon30{box-sizing:border-box;width:100%}#coming30 header{height:auto;inset:auto;color:inherit}#coming30 video{object-fit:contain}#coming30 .coming-film-actions button{padding-inline:8px}
+
+#soon30 .soon-copy details{background:none;border:0;margin:0;padding:0;min-width:0}#soon30 .soon-copy summary{cursor:pointer;font-size:14px;line-height:2;color:#ffdc99;padding:0}#soon30 .soon-copy p{margin:4px 0 8px;font-size:14px;line-height:1.7;color:#edf6ff;max-width:60ch;overflow-wrap:anywhere}
+#soon30{flex-wrap:wrap}
+#soon30 .coming-key{order:4;flex:1 0 100%;box-sizing:border-box;margin:2px 0 0;padding:12px 14px 13px;background:#ffd98a;border:0;border-radius:9px;color:#2a1c05}
+#soon30 .coming-key strong{display:block;font-size:16px;line-height:1.4;color:inherit}
+#soon30 .coming-key ol{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px;margin:7px 0 0;padding:0;list-style:none;counter-reset:k}
+#soon30 .coming-key li{counter-increment:k;display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px;line-height:1.55;color:inherit;overflow-wrap:anywhere}
+#soon30 .coming-key li:before{content:counter(k);font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#soon30 .coming-key ol{grid-template-columns:1fr}}

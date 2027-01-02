@@ -1,5 +1,6 @@
 import config from './firebase-config.mjs'
 const NAMES='https://spower-sales-names.weiqianchan33.workers.dev' // Sales name review; approval happens in Admin > System & AI
+const DRAFTS='https://spower-agreement-drafts.weiqianchan33.workers.dev/v1/sync'
 import {mountSoftLoginInvite,SOFT_LOGIN} from './soft-login-invite.mjs?v=visual-1'
 export function mount({apply,lang,guest}) {
  const entry=document.createElement('button'),box=document.createElement('dialog')
@@ -13,17 +14,27 @@ export function mount({apply,lang,guest}) {
  let invite, review=null; let user=null,active=false,api,auth,db,watch=[],pending=false,busy=false,ready=false,err='',version=0
  const tr=window.myText
  // AG's visitor recovery may only use our confirmed session state. The
- // browser-local signal contains no UID, email, credential or cloud data.
+ // browser-local signal contains no UID, email, credential or cloud data. For a
+ // member it names a private space, so accounts on one device keep separate copies.
+ const agSpace=id=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of 'spower-ag:'+id){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0');};
  const agScopeEnabled=window===top&&['/','/index.html'].includes(location.pathname)&&
   ['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev','http://127.0.0.1:18806'].includes(location.origin);
  let agIdentity,agRevision=0;
  let agScope=Object.freeze({mode:'checking',generation:0});
  if(agScopeEnabled)Object.defineProperty(window,'getWorkshopAgRecoveryScope',{value:()=>agScope});
+ // Agreement drafts follow the account. AG asks through here, so the sign-in never leaves this file; an answer for someone who has left is dropped.
+ if(agScopeEnabled)Object.defineProperty(window,'syncWorkshopAgDrafts',{value:async(body,generation,kind='sync')=>{
+  const u=user,same=()=>!!u&&user===u&&auth?.currentUser?.uid===u.uid&&agScope.mode==='member'&&agScope.generation===generation;
+  if(!same())throw Error('signed_out');
+  const token=await auth.currentUser.getIdToken();if(!same())throw Error('stale');
+  const res=await fetch(kind==='quotes'?DRAFTS.replace(/sync$/,'quotes'):DRAFTS,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body,cache:'no-store',signal:AbortSignal.timeout(20000)});
+  const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'server');if(!same())throw Error('stale');return d;
+ }});
  function agRecoveryScope(mode,identity){
   if(!agScopeEnabled)return;
   if(identity!==undefined){if(agIdentity!==undefined&&agIdentity!==identity)++agRevision;agIdentity=identity;}
   if(agScope.mode===mode&&agScope.generation===agRevision)return;
-  agScope=Object.freeze({mode,generation:agRevision});
+  agScope=Object.freeze({mode,generation:agRevision,...(mode==='member'&&agIdentity?{space:agSpace(agIdentity)}:{})});
   document.dispatchEvent(new Event('spower-workshop-ag-scope'));
  }
  const visualBeta=SOFT_LOGIN.mode==='soft'&&window.top===window&&['https://spower-tools.pages.dev','https://workshop-beta.spower-tools.pages.dev'].includes(location.origin)&&['/','/index.html'].includes(location.pathname)
@@ -43,12 +54,18 @@ export function mount({apply,lang,guest}) {
   reminder.hidden=visualBeta||!known||!!user||dismissed||Date.now()>=until
   if(reminder.hidden)return
   reminder.querySelector('strong').textContent=lang()==='both'?'Google 登录 / Sign in':tr('Google 登录已开放','Google sign-in')
-  reminder.querySelector('p').textContent=tr('目前仍可使用访客模式。为保护资料安全，工具将逐步要求登录。建议提前登录，同步语言和收藏。客户资料和草稿不会随账号同步。','Guests can still use the tools. To protect data, sign-in will gradually become required. Sign in now to sync language and favorites. Customer data and drafts do not sync.')
+  reminder.querySelector('p').textContent=tr('目前仍可使用访客模式。为保护资料安全，工具将逐步要求登录。建议提前登录，同步语言、收藏、协议草稿和报价记录。','Guests can still use the tools. To protect data, sign-in will gradually become required. Sign in now to sync language, favorites, agreement drafts and quotation records.')
   reminder.querySelector('button').textContent=lang()==='both'?'登录 / Sign in':tr('立即登录','Sign in')
  }
  document.addEventListener('visibilitychange',news)
  if(until>Date.now()&&until-Date.now()<2147483647)setTimeout(news,until-Date.now()+100)
- function paint(){ news();entry.dataset.flow7Account=known?(user?'signed':'guest'):'checking';
+ // The approved sales name, for tools that are only open to named colleagues. Empty when signed out.
+ let unreached=false,again=0,cause=''
+ // NET: the phone never got through (blocked or offline). TIME: no answer in 12 s. KEY: Google did not renew the sign-in. Anything else is the service's own word.
+ const reason=e=>e?.name==='TimeoutError'?'TIME':String(e?.code||'').startsWith('auth/')?'KEY':e instanceof TypeError?'NET':String(e?.message||'server').slice(0,24)
+ window.spowerApprovedName=''
+ function shareName(){const name=user&&active&&review?.status==='approved'?review.name:'';if(name!==window.spowerApprovedName){window.spowerApprovedName=name;document.dispatchEvent(new Event('spower-approved-name'))}}
+ function paint(){ news();shareName();entry.dataset.flow7Account=known?(user?'signed':'guest'):'checking';
   entry.textContent=user?tr('账号','Account'):tr('登录','Sign in')
   entry.title=user?user.email:tr('访客模式','Guest mode')
   el('h2').textContent=user?tr('我的工作台','My workspace'):tr('换台设备，收藏还在','Take your favorites with you')
@@ -58,10 +75,10 @@ export function mount({apply,lang,guest}) {
   invite?.update({known,ready,busy,checking:!known,signedIn:!!user,canLogin:!sign.disabled})
   sign.querySelector('span').textContent=busy?tr('等待 Google…','Waiting for Google…'):tr('使用 Google 登录','Sign in with Google')
   stay.textContent=user?tr('退出登录','Sign out'):tr('继续以访客使用','Continue as guest')
-  sales.hidden=!user||!active||!review||pending||review.status==='approved'
+  sales.hidden=!user||!active||!review||pending||unreached||review.status==='approved'
   el('label').textContent=review?.status==='pending'?ms('要改名称，可以重新提交','Change it by submitting again','Hantar semula untuk menukar nama'):ms('Sales 名称或代号。管理员会看到它和你的 Google 邮箱','Sales name or code. Admins see it with your Google email','Nama atau kod Sales. Admin akan nampak nama ini dan e-mel Google anda')
   sales.querySelector('button').textContent=review?.status==='pending'?ms('更改名称','Change name','Tukar nama'):ms('提交审核','Request verification','Hantar untuk semakan')
-  note.textContent=err||(user?(active?tr('语言与收藏已连接','Preferences connected')+(!review||review.status==='none'?'':review.status==='approved'?ms(' · 名称已通过：',' · Name approved: ',' · Nama diluluskan: ')+review.name:review.status==='pending'?ms(' · 名称审核中：',' · In review: ',' · Dalam semakan: ')+review.name:ms(' · 名称未通过：',' · Name not approved: ',' · Nama ditolak: ')+review.name+(review.reason?ms('（',' (',' (')+review.reason+ms('）',')',')'):'')):tr('正在连接…','Connecting…')):ready?'':tr('正在加载登录服务…','Loading sign-in…'))
+  note.textContent=err||(user?(active?tr('语言与收藏已连接','Preferences connected')+(unreached&&review?.status!=='approved'?ms(' · 暂时连不上名称审核，会自动再试',' · Name review cannot be reached. Trying again',' · Semakan nama tidak dapat dihubungi. Akan dicuba lagi')+' ['+cause+']':'')+(!review||review.status==='none'?'':review.status==='approved'?ms(' · 名称已通过：',' · Name approved: ',' · Nama diluluskan: ')+review.name:review.status==='pending'?ms(' · 名称审核中：',' · In review: ',' · Dalam semakan: ')+review.name:ms(' · 名称未通过：',' · Name not approved: ',' · Nama ditolak: ')+review.name+(review.reason?ms('（',' (',' (')+review.reason+ms('）',')',')'):'')):tr('正在连接…','Connecting…')):ready?'':tr('正在加载登录服务…','Loading sign-in…'))
  }
  entry.addEventListener('mousedown',e=>{if(document.activeElement?.matches('.library-search input'))e.preventDefault()})
  entry.onclick=()=>{paint();box.showModal();if(user&&active)checkName()}
@@ -76,7 +93,12 @@ export function mount({apply,lang,guest}) {
   const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'server');if(v!==version||u!==user)throw Error('stale');return d
  }
  // An approval made while this page is open shows up the next time the sheet is opened.
- async function checkName(old){const v=version;try{let d=await names('/me');if(d.status==='none'&&old)d=await names('/request',old);if(v===version){review=d;paint()}}catch{if(v===version&&!review){review={status:'none'};paint()}}}
+ // When the service cannot be reached, the last answer for this account stays; the form is offered only when the service itself says there is no name.
+ function lastName(d){const key='spower-name:'+user?.uid;try{if(d)localStorage.setItem(key,JSON.stringify({status:d.status,name:d.name,reason:d.reason}));else return JSON.parse(localStorage.getItem(key))}catch{}return null}
+ async function checkName(old,tries=0){const v=version,u=user;clearTimeout(again);
+  try{let d=await names('/me');if(d.status==='none'&&old)d=await names('/request',old);if(v===version){review=d;unreached=false;lastName(d);paint()}}
+  catch(e){if(v!==version||u!==user||!user)return;cause=reason(e);if(!review)review=lastName();unreached=true;paint();if(tries<4)again=setTimeout(()=>checkName(old,tries+1),[2e3,5e3,15e3,45e3][tries])}}
+ addEventListener('online',()=>{if(user&&active&&unreached)checkName()})
  function ref(name){return api.doc(db,name,user.uid)}
  function write(patch){if(patch.language==="ms")return;
   if(!user||!active||auth.currentUser?.uid!==user.uid)return
@@ -90,13 +112,13 @@ export function mount({apply,lang,guest}) {
   if(!/^[A-Z0-9一-龥'_-]{1,48}$/u.test(name)){err=tr('请检查名称，最多 48 个字符。','Check your name, up to 48 characters.');paint();return}
   if(!active||pending||review?.status==='approved')return
   const v=version;pending=true;err='';paint()
-  try{const d=await names('/request',name);if(v===version){review=d;sales.reset()}}
-  catch(e){if(v===version){if(e.message==='approved')checkName();else err=e.message==='slow_down'?ms('提交太快，请稍等几秒。','Too fast. Wait a few seconds.','Terlalu cepat. Tunggu beberapa saat.'):ms('暂时无法提交，请稍后再试。','Could not submit. Try again later.','Tidak dapat dihantar. Cuba lagi nanti.')}}finally{if(v===version){pending=false;paint()}}
+  try{const d=await names('/request',name);if(v===version){review=d;lastName(d);sales.reset()}}
+  catch(e){if(v===version){if(e.message==='approved')checkName();else err=e.message==='slow_down'?ms('提交太快，请稍等几秒。','Too fast. Wait a few seconds.','Terlalu cepat. Tunggu beberapa saat.'):ms('没有送出去。请检查网络，再按一次。','Not sent. Check your connection and press again.','Tidak dihantar. Semak sambungan anda dan tekan sekali lagi.')+' ['+reason(e)+']'}}finally{if(v===version){pending=false;paint()}}
  }
  function session(u){
   const v=++version
   watch.splice(0).forEach(off=>off())
-  busy=active=pending=false;err='';sales.reset();user=u;known=true;agRecoveryScope(u?'member':'guest',u?.uid??null);review=null;paint()
+  busy=active=pending=false;err='';sales.reset();user=u;known=true;agRecoveryScope(u?'member':'guest',u?.uid??null);review=null;unreached=false;clearTimeout(again);paint()
   if(!u){guest();return}
   apply([],null,true,false)
   const failure=()=>{if(v===version){active=false;apply([],null,true,false);fail()}}

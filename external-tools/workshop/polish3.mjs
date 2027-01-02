@@ -1,6 +1,7 @@
 const root=document.documentElement
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-const lean=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||navigator.connection?.saveData
+// Computers show everything; a phone only starts lighter when its own frames were too slow before (adaptive.mjs).
+const lean=navigator.connection?.saveData||root.dataset.perf==='lite'
 const scenes=[]
 const local=()=>new Date(Date.now()+8*3600000)
 const lang=()=>root.dataset.locale||'zh'
